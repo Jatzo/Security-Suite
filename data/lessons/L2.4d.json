@@ -1,0 +1,257 @@
+{
+  "id": "L2.4d",
+  "objective_id": "2.4",
+  "title": "Cryptographic and password attacks, and the indicators of malicious activity",
+  "order": 4,
+  "estimated_minutes": 50,
+  "topics": [
+    "2.4.crypto",
+    "2.4.password",
+    "2.4.indicators"
+  ],
+  "learning_objectives": [
+    "Explain downgrade, collision and birthday attacks and choose the defence for each.",
+    "Distinguish password spraying, online and offline brute force and dictionary attacks from authentication logs.",
+    "State what each of the nine official indicators may suggest and the innocent explanations to rule out.",
+    "Combine several indicators in a scenario to reach the most likely explanation."
+  ],
+  "sections": [
+    {
+      "heading": "Cryptographic attacks: downgrade, collision and birthday",
+      "topics": [
+        "2.4.crypto"
+      ],
+      "body": "Modern algorithms such as AES and SHA-256 are not broken in practice. Real cryptographic attacks therefore go after *how* cryptography is used: persuading systems to use something weaker, or exploiting algorithms that are already known to be weak. Security+ names three.\n\n### Downgrade attacks\n\nWhen a client and server connect with TLS, they first agree which protocol version and cipher suite to use. A **downgrade attack** interferes with that negotiation so both sides settle on an older, weaker option than they actually support, which the attacker can then break or exploit. The attacker needs to be on-path to tamper with the handshake.\n\nWell-known examples:\n\n- **POODLE (2014)** took advantage of clients that retried a failed connection with an older protocol. By disrupting TLS handshakes, an attacker pushed clients back to SSL 3.0, whose padding weakness could then be exploited.\n- **FREAK and Logjam (2015)** tricked servers that still supported deliberately weakened \"export-grade\" cryptography into using it.\n- **SSL stripping** is a downgrade in the broader sense: the attacker rewrites HTTPS links so the victim's browser talks plain HTTP.\n\nA server-side log that should worry you:\n\n```\n2026-03-14 11:02:51  tls  client=10.30.8.41  offered=TLS1.3,TLS1.2  negotiated=TLS1.3  cipher=TLS_AES_256_GCM_SHA384\n2026-03-14 11:02:58  tls  client=10.30.8.41  offered=TLS1.0          negotiated=TLS1.0  cipher=TLS_RSA_WITH_3DES_EDE_CBC_SHA\n2026-03-14 11:03:04  tls  client=10.30.8.41  offered=TLS1.0          negotiated=TLS1.0  cipher=TLS_RSA_WITH_3DES_EDE_CBC_SHA\n```\n\nThe same client offered TLS 1.3 seconds earlier, then suddenly offers only TLS 1.0 with a legacy cipher. Clients do not normally forget how to speak TLS 1.3; something on the path is interfering.\n\nDefences: disable legacy protocol versions and weak cipher suites on servers and clients (TLS 1.0 and 1.1 are formally deprecated, and SSL 2.0 and 3.0 must never be enabled), use TLS 1.3, which includes built-in downgrade protection, signal fallback protection (TLS_FALLBACK_SCSV) where older stacks remain, and use **HSTS** so browsers refuse plain HTTP for your sites.\n\n### Collisions\n\nA hash function turns any input into a fixed-length digest. A secure hash should make it infeasible to find two different inputs with the same digest. When an attacker can find such a pair, that is a **collision**, and anything that relies on the hash to prove uniqueness, such as a digital signature, a certificate or file integrity check, can be fooled. A signature on one document becomes valid for a second, different document with the same hash.\n\n- **MD5** collisions were demonstrated in 2004 and later used to create a rogue certificate authority certificate (2008), and the Flame malware (2012) used an MD5 collision to forge a code-signing certificate.\n- **SHA-1** collisions were demonstrated publicly in 2017 with two different PDF files that had the same SHA-1 digest.\n\nThat is why MD5 and SHA-1 must not be used for signatures or certificates; use SHA-256 or stronger.\n\n### Birthday attacks\n\nThe **birthday attack** is the statistical technique that makes collisions far easier to find than intuition suggests. In a room of only 23 people there is a better than even chance that two of them share a birthday, because you are comparing every pair, not looking for one specific date. In the same way, an attacker searching for *any* two inputs with matching digests needs roughly 2^(n/2) attempts for an n-bit hash, not 2^n. A 128-bit hash such as MD5 therefore offers only about 2^64 work against collisions, which is achievable; SHA-256 offers about 2^128, which is not.\n\nThe defence is a hash with a long enough output that 2^(n/2) is still infeasible, and an algorithm with no known structural weaknesses.\n\n| Attack | What the attacker exploits | Example | Defence |\n|---|---|---|---|\n| Downgrade | Negotiation, to force weaker protocols or ciphers | Pushing a client from TLS 1.3 to SSL 3.0 or export-grade ciphers | Disable legacy versions and ciphers, TLS 1.3, HSTS |\n| Collision | A hash function in which two inputs can be made to share a digest | Two contracts with the same MD5 hash; forged certificates | Retire MD5 and SHA-1; use SHA-256 or stronger |\n| Birthday | Probability: collisions appear after about 2^(n/2) attempts | Finding a collision in a 64-bit or 128-bit digest | Longer digests; strong, unbroken algorithms |\n\n> **Exam tip:** A birthday attack is the *method* for finding collisions; a collision is the *result*. If the question talks about probability, digest length or \"why a 128-bit hash gives only 64 bits of collision resistance\", the answer is birthday. If it says two different files produced the same hash, the answer is collision."
+    },
+    {
+      "heading": "Password attacks: spraying and brute force",
+      "topics": [
+        "2.4.password"
+      ],
+      "body": "Password attacks try to discover or bypass a password. The first thing to decide is whether the attack is **online** or **offline**.\n\n- **Online**: guesses are sent to a live login service (a VPN portal, Microsoft 365, SSH). Each guess is slow, logged, and subject to lockout or throttling, so attackers are careful about how many guesses each account receives.\n- **Offline**: the attacker has stolen password hashes, for example from a database dump, and guesses against them on their own hardware. No login service is involved, so there are **no failed logon events and no lockouts**, and modern graphics processors can test billions of guesses per second against fast hashes.\n\n### Brute force\n\nA **brute-force** attack tries every possible combination until one works. Against a short password this is quick; each extra character multiplies the work. Online brute force against one account is noisy: many failures for one username in a short time, usually ending in an account lockout. Offline brute force is silent from the victim's point of view.\n\nA **dictionary** attack is a smarter variant that tries likely passwords from a wordlist (common passwords, leaked passwords, words), and a **hybrid** attack adds mutations such as `Summer2026!`. **Rainbow tables** are precomputed hash-to-password tables that speed up offline cracking of unsalted hashes. A unique **salt** per password defeats them, and slow, purpose-built password hashing algorithms (bcrypt, scrypt, Argon2, PBKDF2) make every offline guess expensive.\n\n### Password spraying\n\n**Password spraying** reverses the pattern. Instead of many passwords against one account, the attacker tries **one or a few common passwords against many accounts**, then waits before the next round. Each account sees only one or two failures, below the lockout threshold, so lockouts rarely fire. It works because, in any large organisation, someone will have chosen `Winter2026!` or the company name followed by the year.\n\nTwo extracts from the same identity provider:\n\n```\nExtract A (brute force)\n08:00:01  FAIL  user=r.khan      src=203.0.113.50   reason=bad_password\n08:00:02  FAIL  user=r.khan      src=203.0.113.50   reason=bad_password\n...       (612 failures for r.khan from 203.0.113.50 in 9 minutes)\n08:09:14  LOCK  user=r.khan      threshold=10 failures; account locked\n\nExtract B (password spraying)\n02:00:03  FAIL  user=a.adams     src=198.51.100.23  reason=bad_password\n02:00:04  FAIL  user=a.ahmed     src=198.51.100.23  reason=bad_password\n02:00:05  FAIL  user=a.baker     src=198.51.100.23  reason=bad_password\n...       (1 failure each for 1,140 accounts, alphabetical order)\n02:21:40  OK    user=t.wilson    src=198.51.100.23\n```\n\nExtract A shows hundreds of guesses against one account, triggering a lockout: online brute force. Extract B shows a single attempt per account across a whole alphabetical user list, with one success: password spraying.\n\n| Attack | Pattern | Online indicators | Key defences |\n|---|---|---|---|\n| Brute force (online) | Many passwords, one account | Many failures for one user, then lockout | Lockout or throttling, MFA, strong passwords |\n| Brute force (offline) | Many guesses against stolen hashes | None on login systems; evidence is the earlier data theft | Salted, slow password hashing; protect hash stores |\n| Dictionary | Likely passwords from a wordlist | Same as brute force, fewer attempts needed | Block common and breached passwords |\n| Spraying | One or few passwords, many accounts | One or two failures per account from one source; many accounts in a short time | MFA, banned password lists, smart lockout, alerting on many-account failures |\n\nCredential stuffing is closely related: the attacker replays username and password pairs leaked from *another* service, betting that people reuse passwords. It shows many accounts with one attempt each, but a much higher success rate than spraying because the passwords are real.\n\n> **Watch out:** Lockouts protect against online brute force but can be turned into a denial of service: an attacker who deliberately fails logons for every account can lock the whole organisation out. Modern systems use throttling and \"smart\" lockout that distinguishes familiar from unfamiliar locations."
+    },
+    {
+      "heading": "Indicators of malicious activity",
+      "topics": [
+        "2.4.indicators"
+      ],
+      "body": "An indicator is an observation that suggests malicious activity may be happening or has happened. On its own an indicator is a reason to investigate, not proof. Security+ lists nine; learn what each typically suggests and the innocent explanations you must rule out.\n\n| Indicator | What you observe | What it may suggest | Innocent explanations to rule out |\n|---|---|---|---|\n| Account lockout | Accounts locked after repeated failed logons | Online brute force or spraying; a deliberate lockout denial of service; the attacker changed the password | User forgot a changed password; a device still using an old password |\n| Concurrent session usage | The same account active in two places at once | Stolen credentials or session token in use alongside the real user | Shared service accounts; legitimate multiple devices |\n| Blocked content | Security controls blocking downloads, URLs or email attachments; or a host unable to reach security sites | Attempted malware delivery or command and control; malware blocking antivirus updates (for example through the hosts file) | Over-strict filtering of legitimate content |\n| Impossible travel | Logons from places too far apart for the time between them | Credentials used by someone else | VPN or cloud egress points, mobile network routing |\n| Resource consumption | Unexplained high CPU, memory, disk, or bandwidth | Cryptomining, DDoS participation, ransomware encryption, data exfiltration, worm scanning | Backups, updates, legitimate batch jobs |\n| Resource inaccessibility | Files, services or accounts become unavailable | Ransomware, denial of service, attacker changing permissions or credentials | Hardware failure, maintenance, misconfiguration |\n| Out-of-cycle logging | Log activity at unexpected times or outside the normal schedule, such as logons at 03:00 or software installed outside the change window | Attacker activity timed to avoid staff, unauthorised changes | Scheduled maintenance, staff in other time zones |\n| Published/documented | Details of the attack appear publicly: stolen data on a leak site, a ransomware group's announcement, defacement, or a published advisory whose indicators match your systems | The organisation has been breached, sometimes before it noticed | Hoax claims; recycled data from an old breach |\n| Missing logs | Gaps in logs, cleared logs, or logging stopped | An attacker covering their tracks (anti-forensics) | Disk full, log rotation fault, collector outage |\n\n### Indicators in logs\n\nImpossible travel and concurrent sessions from a cloud identity provider:\n\n```\nuser=s.patel  09:02  OK  src=192.0.2.44      geo=Leeds, GB        device=Win11-LT-2231\nuser=s.patel  09:37  OK  src=198.51.100.201  geo=Jakarta, ID      device=unknown (Linux)\nuser=s.patel  09:38  sessions active: 2  (Leeds, Jakarta)\n```\n\nLeeds to Jakarta in 35 minutes is impossible, and two sessions from different devices are active at once. Both indicators point to compromised credentials or a stolen session token. The response is to revoke sessions, reset the password and check MFA registration.\n\nMissing logs on a Windows domain controller:\n\n```\nSecurity log events from DC01, as stored in the SIEM\n01:12:09  4624  An account was successfully logged on      user=svc_backup\n01:12:31  4672  Special privileges assigned to new logon  user=svc_backup\n01:47:55  1102  The audit log was cleared                  user=svc_backup\n          (no events between 01:12:31 and 01:47:55 on a server that normally logs about 40 per minute)\n```\n\nEvent 1102 means the Security log was cleared, and the gap covers half an hour on a busy server. A backup service account has no reason to clear logs at 01:47. Combined with out-of-cycle logging (privileged activity in the early hours), this strongly suggests an intruder removing evidence. On DC01 itself the cleared log now starts at event 1102; the earlier events survive only because they had already been forwarded. Central log collection to a SIEM, where logs are copied as soon as they are created, means the attacker cannot erase the copies.\n\n> **Exam tip:** When a question gives you a single indicator and asks what it suggests, pick the most direct explanation: impossible travel and concurrent sessions suggest compromised credentials; missing logs suggest anti-forensics; resource consumption on a server with an unknown process suggests cryptomining or other malware; files suddenly unreadable suggest ransomware.\n\n### Scenario: putting several indicators together\n\nA council's revenues team cannot open any files on a shared drive on Monday morning (resource inaccessibility). The file server's disk and CPU were at 100% from 02:00 to 04:00 on Sunday (resource consumption, and out-of-cycle activity). The security log on that server has a gap for the same period (missing logs). On Wednesday a criminal group's leak site lists the council with sample documents (published/documented). Individually each could be innocent; together they describe a ransomware attack with data theft and log tampering."
+    }
+  ],
+  "exam_relevance": "Expect log extracts. For password attacks, count accounts and attempts: **many attempts, one account** is brute force; **one attempt, many accounts** is spraying; **no failed logons at all although hashes were stolen** is offline cracking. For cryptographic attacks, **a connection using an older protocol than both ends support** is a downgrade; **two different files, same hash** is a collision; **probability and digest length** is the birthday attack.\n\nFor indicators, questions often describe the observation in plain words (\"the user was logged in from two countries at once\", \"the server's log has a 40-minute gap\") and ask what it indicates or what it most likely suggests. Learn the official names exactly: account lockout, concurrent session usage, blocked content, impossible travel, resource consumption, resource inaccessibility, out-of-cycle logging, published/documented and missing logs.\n\nCommonly confused pairs: spraying and brute force, collision and birthday, downgrade and SSL stripping, impossible travel and concurrent session usage, resource consumption and resource inaccessibility.",
+  "misconceptions": [
+    {
+      "misconception": "Account lockout policies stop password spraying.",
+      "correction": "Spraying deliberately stays below the lockout threshold for each account. MFA, banned password lists and alerting on failures across many accounts are needed."
+    },
+    {
+      "misconception": "A collision attack and a birthday attack are the same thing.",
+      "correction": "A collision is two inputs sharing a digest; the birthday attack is the probability-based method that finds collisions in about 2^(n/2) attempts."
+    },
+    {
+      "misconception": "An offline brute-force attack generates many failed logons.",
+      "correction": "Offline attacks run against stolen hashes on the attacker's hardware, so the victim's login systems record nothing."
+    },
+    {
+      "misconception": "Impossible travel always proves an account is compromised.",
+      "correction": "VPNs, cloud proxies and mobile networks can place a user in an unexpected location. Treat it as a strong indicator to investigate."
+    },
+    {
+      "misconception": "Missing logs are just an operational nuisance.",
+      "correction": "Gaps and cleared logs (such as Windows event 1102) are a classic sign of an attacker removing evidence and must be investigated."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Downgrade attack",
+      "definition": "Forcing two parties to negotiate an older or weaker protocol version or cipher suite than both support, so it can be exploited."
+    },
+    {
+      "term": "Collision",
+      "definition": "Two different inputs that produce the same hash digest; a practical collision breaks signatures and integrity checks that rely on the hash."
+    },
+    {
+      "term": "Birthday attack",
+      "definition": "A probability-based attack that finds hash collisions in roughly 2^(n/2) attempts for an n-bit digest."
+    },
+    {
+      "term": "HSTS",
+      "definition": "HTTP Strict Transport Security: a header telling browsers to use only HTTPS for a site, defeating SSL stripping."
+    },
+    {
+      "term": "Spraying",
+      "definition": "Password spraying: trying one or a few common passwords against many accounts to avoid lockout thresholds."
+    },
+    {
+      "term": "Brute force (password)",
+      "definition": "Trying every possible combination, or very many guesses, against an account (online) or a stolen hash (offline)."
+    },
+    {
+      "term": "Dictionary attack",
+      "definition": "Guessing passwords from a wordlist of likely or previously leaked passwords."
+    },
+    {
+      "term": "Credential stuffing",
+      "definition": "Trying username and password pairs leaked from one service against other services, exploiting password reuse."
+    },
+    {
+      "term": "Salt",
+      "definition": "A random value stored with each password hash so that identical passwords hash differently and precomputed tables are useless."
+    },
+    {
+      "term": "Account lockout",
+      "definition": "An indicator: accounts locked after repeated failures, suggesting guessing attacks or a deliberate lockout denial of service."
+    },
+    {
+      "term": "Concurrent session usage",
+      "definition": "An indicator: the same account active in more than one place at the same time."
+    },
+    {
+      "term": "Blocked content",
+      "definition": "An indicator: security controls blocking malicious content, or a host being prevented from reaching security resources."
+    },
+    {
+      "term": "Impossible travel",
+      "definition": "An indicator: logons from locations too far apart for the elapsed time."
+    },
+    {
+      "term": "Resource consumption",
+      "definition": "An indicator: unexplained high use of CPU, memory, storage or bandwidth."
+    },
+    {
+      "term": "Resource inaccessibility",
+      "definition": "An indicator: files, systems or services unexpectedly becoming unavailable."
+    },
+    {
+      "term": "Out-of-cycle logging",
+      "definition": "An indicator: log activity at unexpected times or outside normal schedules and change windows."
+    },
+    {
+      "term": "Published/documented",
+      "definition": "An indicator: the compromise, stolen data or matching indicators of compromise appear in public sources or advisories."
+    },
+    {
+      "term": "Missing logs",
+      "definition": "An indicator: gaps in log data, cleared logs or disabled logging, often from anti-forensic activity."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Password spraying",
+        "Brute force",
+        "Dictionary"
+      ],
+      "distinction": "Spraying tries few passwords across many accounts; brute force tries very many combinations against one account or hash; dictionary limits guesses to a list of likely passwords.",
+      "tags": [
+        "password-spraying",
+        "online-brute-force",
+        "dictionary-attack"
+      ]
+    },
+    {
+      "concepts": [
+        "Online brute force",
+        "Offline brute force"
+      ],
+      "distinction": "Online guesses against a live service and causes failures and lockouts; offline guesses against stolen hashes and leaves no logon evidence.",
+      "tags": [
+        "online-brute-force",
+        "offline-brute-force"
+      ]
+    },
+    {
+      "concepts": [
+        "Downgrade",
+        "Collision",
+        "Birthday"
+      ],
+      "distinction": "Downgrade attacks negotiation; collision is two inputs with one digest; birthday is the probability method that finds collisions in about 2^(n/2) work.",
+      "tags": [
+        "downgrade-attack",
+        "hash-collision",
+        "birthday-attack"
+      ]
+    },
+    {
+      "concepts": [
+        "Impossible travel",
+        "Concurrent session usage"
+      ],
+      "distinction": "Impossible travel compares locations over time between logons; concurrent session usage is two active sessions at the same moment.",
+      "tags": [
+        "impossible-travel",
+        "concurrent-session-usage"
+      ]
+    },
+    {
+      "concepts": [
+        "Resource consumption",
+        "Resource inaccessibility"
+      ],
+      "distinction": "Consumption is resources being used up abnormally; inaccessibility is resources becoming unavailable to legitimate users.",
+      "tags": [
+        "resource-consumption",
+        "resource-inaccessibility"
+      ]
+    }
+  ],
+  "summary": "- Downgrade attacks force weaker protocols or ciphers; defend by disabling legacy versions, using TLS 1.3 and HSTS.\n- A collision is two inputs with the same digest; MD5 and SHA-1 are broken for signatures.\n- The birthday attack finds collisions in about 2^(n/2) attempts, so digest length matters.\n- Online brute force: many guesses, one account, lockouts. Offline brute force: stolen hashes, no logon evidence. Dictionary: likely passwords only.\n- Spraying: one or few passwords across many accounts, staying below lockout thresholds; MFA and banned password lists counter it.\n- Salting defeats rainbow tables; slow password hashing (bcrypt, scrypt, Argon2, PBKDF2) slows offline attacks.\n- The nine indicators: account lockout, concurrent session usage, blocked content, impossible travel, resource consumption, resource inaccessibility, out-of-cycle logging, published/documented and missing logs.\n- Indicators justify investigation; several together build a convincing picture.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why a password spraying attack might cause no account lockouts at all, and what a defender should monitor instead.",
+      "model_answer": "Spraying tries only one or two passwords per account per round, staying below the lockout threshold. Defenders should monitor for failed logons across many different accounts from the same source or in a short period, and enforce MFA and banned password lists."
+    },
+    {
+      "prompt": "Explain the birthday attack to a colleague and why it means a 128-bit hash gives only about 64 bits of collision resistance.",
+      "model_answer": "When you look for any two matching values, the number of pairs grows with the square of the number of samples, so a match appears after about the square root of the total possibilities. For a 128-bit hash that is about 2^64 attempts, just as 23 people are enough for a likely shared birthday."
+    },
+    {
+      "prompt": "A server's Security log events, as collected by the SIEM, show a 40-minute gap followed by event 1102. Explain what this indicates and why central log collection helps.",
+      "model_answer": "Event 1102 means the audit log was cleared, and the gap means records are missing: an attacker is probably hiding their activity. If logs are forwarded to a SIEM as they are generated, the copies survive even when the local log is cleared."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        17,
+        18
+      ],
+      "section": "2.4 Indicators of Malicious Activity, malware and attack techniques",
+      "coverage": "partial",
+      "note": "Covers brute force, dictionary and spraying briefly and lists general indicators (unusual outbound traffic, high CPU, disabled security tools). Cryptographic attacks and most official indicators (impossible travel, concurrent session usage, out-of-cycle logging, published/documented, missing logs) are taught here from supplementary sources."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "RFC 7457, Summarizing Known Attacks on TLS and DTLS",
+      "url": "https://www.rfc-editor.org/rfc/rfc7457",
+      "used_for": "Downgrade attacks such as POODLE and export cipher attacks"
+    },
+    {
+      "title": "RFC 8996, Deprecating TLS 1.0 and TLS 1.1",
+      "url": "https://www.rfc-editor.org/rfc/rfc8996",
+      "used_for": "Legacy protocol versions to disable"
+    },
+    {
+      "title": "RFC 7507, TLS Fallback Signaling Cipher Suite Value (SCSV)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7507",
+      "used_for": "Protection against protocol downgrade on fallback"
+    },
+    {
+      "title": "NIST SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management",
+      "url": "https://pages.nist.gov/800-63-3/sp800-63b.html",
+      "used_for": "Throttling, breached password screening and password storage"
+    },
+    {
+      "title": "MITRE ATT&CK technique T1110, Brute Force",
+      "url": "https://attack.mitre.org/techniques/T1110/",
+      "used_for": "Password guessing, spraying, cracking and credential stuffing"
+    },
+    {
+      "title": "MITRE ATT&CK technique T1070, Indicator Removal",
+      "url": "https://attack.mitre.org/techniques/T1070/",
+      "used_for": "Log clearing and missing logs"
+    }
+  ]
+}

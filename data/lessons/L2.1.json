@@ -1,0 +1,295 @@
+{
+  "id": "L2.1",
+  "objective_id": "2.1",
+  "title": "Threat actors, their attributes and their motivations",
+  "order": 1,
+  "estimated_minutes": 40,
+  "topics": [
+    "2.1.actors",
+    "2.1.attributes",
+    "2.1.motivations"
+  ],
+  "learning_objectives": [
+    "Identify the six SY0-701 threat actors (nation-state, unskilled attacker, hacktivist, insider threat, organised crime and shadow IT) from the clues in a scenario.",
+    "Describe any threat actor using the three attributes: internal or external, resources and funding, and level of sophistication or capability.",
+    "Match an attack to its most likely motivation, distinguishing close pairs such as espionage and data exfiltration, or service disruption and disruption for its own sake.",
+    "Explain why knowing the actor and motive helps an organisation choose proportionate defences."
+  ],
+  "sections": [
+    {
+      "heading": "Threats, threat actors and why the label matters",
+      "topics": [
+        "2.1.actors",
+        "2.1.attributes"
+      ],
+      "body": "A **threat** is anything that could exploit a weakness and cause harm. A **threat actor** is the *who* behind a deliberate or accidental threat: a person or group whose actions put your systems or data at risk. Security teams spend time on labelling actors because the label predicts behaviour. A teenager running a downloaded tool behaves very differently from a state intelligence service, and a criminal gang behaves differently again. If you can say who is likely to attack you and why, you can estimate how persistent, well equipped and patient they will be, and therefore how much defence is proportionate.\n\nThree words are easy to blur, so fix them now:\n\n| Term | Plain meaning | Example |\n|---|---|---|\n| Threat actor | Who might cause harm | A ransomware gang |\n| Threat vector | The path they use to reach you (objective 2.2) | A phishing email with a malicious attachment |\n| Vulnerability | The weakness they exploit (objective 2.3) | An unpatched VPN appliance |\n\nRisk is the combination of how likely the threat is to exploit the weakness and how bad the impact would be. Objective 2.1 is about the first column: recognising actors, describing their attributes and understanding their motivations.\n\n#### How the exam frames it\n\nThe objective verb is *compare and contrast*. Expect short scenarios that describe behaviour (patience, tools, demands, targets, insider knowledge) and ask you to name the actor, the attribute or the motivation. The skill is reading the clues, not memorising famous group names.\n\n> **Exam tip:** Look first for what the attacker *wants* (money, publicity, intelligence, revenge) and *what they can do* (custom tools, months of stealth, or only off-the-shelf scripts). Those two clues usually identify the actor on their own."
+    },
+    {
+      "heading": "The six threat actors in SY0-701",
+      "topics": [
+        "2.1.actors"
+      ],
+      "body": "#### Nation-state\n\nA **nation-state** actor works for, or is sponsored by, a government. Intelligence agencies, military cyber units and contractors acting on a state's behalf all fit here. They have the deepest resources of any actor: large budgets, specialist teams, the ability to develop or buy previously unknown (zero-day) exploits, and the patience to stay hidden inside a network for months. The term **advanced persistent threat (APT)** is closely associated with nation-states: *advanced* because of the tooling and tradecraft, *persistent* because they keep long-term access rather than smash and grab. Typical targets include government departments, defence suppliers, critical national infrastructure (energy, water, telecoms), research universities and companies holding valuable intellectual property.\n\n*Scenario:* An aerospace supplier discovers that an intruder has been inside its engineering network for eleven months, using custom malware that no antivirus product recognised, quietly copying design files. Nothing was encrypted and no ransom was demanded. Long dwell time, bespoke tools, intelligence-style targeting and no profit demand all point to a nation-state.\n\n#### Unskilled attacker\n\nAn **unskilled attacker** has little technical knowledge and relies on tools, scripts and exploit kits written by others. The supplied study guide uses the older name **script kiddie**; SY0-701 uses *unskilled attacker*, so recognise both but answer with the official term. Unskilled attackers are usually external, lightly resourced and opportunistic: they scan the internet for anything vulnerable rather than choosing a specific victim. They can still do real damage, because modern tools are powerful and easy to use, for example renting a DDoS service for a few pounds.\n\n#### Hacktivist\n\nA **hacktivist** attacks to promote a political, social or ideological cause. Website defacement, DDoS against an organisation they oppose, and leaking documents to embarrass a target are typical. Skill varies widely, from loose online collectives using simple tools to capable groups. The defining clue is the *cause*: the attacker publicises a message rather than quietly profiting.\n\n#### Insider threat\n\nAn **insider threat** is anyone with legitimate, authorised access who misuses it, deliberately or accidentally: employees, contractors, temporary staff, or partners with network accounts. Insiders are dangerous because they are already past the perimeter, know where valuable data lives and understand which controls are weak. Insider threats include:\n\n- **Malicious insiders**, for example a dismissed administrator who deletes backups (revenge) or a sales manager who copies the customer list before joining a competitor (financial gain).\n- **Negligent or unintentional insiders**, for example a member of staff who emails a spreadsheet of patient records to the wrong recipient.\n\n#### Organised crime\n\n**Organised crime** (the official objectives spell it *Organized crime*) means professional criminal groups motivated by money. They run like businesses, with specialists for initial access, malware development, negotiation and money laundering, and they reinvest profits. Ransomware, including *ransomware-as-a-service* where developers rent their malware to affiliates for a share of the ransom, is the signature activity, along with banking fraud, card theft and business email compromise. Sophistication and funding are high, though usually below a well-resourced nation-state.\n\n#### Shadow IT\n\n**Shadow IT** is technology used inside an organisation without the knowledge or approval of the IT or security team: a department paying for its own cloud file-sharing service on a company card, a developer spinning up an unmanaged cloud server, or staff installing an unapproved messaging app. The people involved are usually not malicious; they want to get work done faster. Shadow IT is a threat because unmanaged systems are not patched, monitored, backed up or covered by data protection controls, and sensitive data ends up in places the organisation cannot see or protect.\n\n> **Watch out:** Shadow IT is the odd one out because there is normally no intent to harm. On the exam it is still a threat actor: the clue is *unapproved technology adopted by staff*, not an attacker.\n\n> **Exam tip:** \"Insider\" and \"shadow IT\" are both internal. If the scenario is about someone misusing access they were given, choose insider threat. If it is about staff adopting tools the organisation never approved, choose shadow IT."
+    },
+    {
+      "heading": "Attributes of actors: internal or external, resources and sophistication",
+      "topics": [
+        "2.1.attributes",
+        "2.1.actors"
+      ],
+      "body": "SY0-701 uses three attributes to describe and compare actors.\n\n**Internal/external.** An internal actor already has some legitimate access: an employee, contractor or partner account, or the IT estate itself in the case of shadow IT. An external actor starts outside and must first gain access through a vector such as phishing or an exposed service. Internal actors bypass perimeter controls, so detecting them relies on monitoring behaviour, least privilege, separation of duties and data loss prevention rather than firewalls. Be careful with collusion: an external group may recruit or bribe an insider, in which case both labels apply to different people in the same incident.\n\n**Resources/funding.** How much money, staff, time and infrastructure the actor can bring. Funding buys custom malware, purchased zero-day exploits, rented botnets, and the patience to wait. A nation-state has public funding; organised crime funds itself from proceeds; an unskilled attacker typically has almost nothing.\n\n**Level of sophistication/capability.** How technically capable the actor is: can they write their own exploits, evade detection and adapt when blocked, or can they only run existing tools? Capability and funding usually rise together but not always: a skilled lone hacktivist may have high capability and little money.\n\n| Actor | Internal or external | Resources and funding | Sophistication and capability | Typical motivation |\n|---|---|---|---|---|\n| Nation-state | External | Very high (state budget) | Very high; custom tools, zero-days, APT tradecraft | Espionage, war, disruption of a rival, sometimes financial gain |\n| Organised crime | External | High (self-funded from profits) | High; professional, specialised roles | Financial gain, often via blackmail or extortion |\n| Hacktivist | Usually external | Low to moderate | Varies from low to high | Philosophical or political beliefs |\n| Unskilled attacker | External | Very low | Low; uses others' tools | Disruption or chaos, notoriety, curiosity |\n| Insider threat | Internal | Low (but has existing access) | Varies; knowledge of the organisation is the real advantage | Revenge, financial gain, or none if accidental |\n| Shadow IT | Internal | Low | Usually low; not trying to attack | None malicious; convenience |\n\n> **Exam tip:** When a question asks which attribute BEST separates two actors, compare them on all three. A nation-state and an unskilled attacker are both external, so internal/external does not separate them; resources and sophistication do.\n\n> **Analogy:** Think of attributes as a burglar's profile. Are they already inside the building (internal), how well equipped are they (resources), and how good are they at picking locks (capability)?"
+    },
+    {
+      "heading": "Motivations: why attackers attack",
+      "topics": [
+        "2.1.motivations"
+      ],
+      "body": "Motivation is the reason behind the attack. The objectives list ten. Several actors can share a motivation and one actor can have several, so read the scenario for the *main* goal.\n\n| Motivation | What the attacker wants | Typical sign in a scenario |\n|---|---|---|\n| Data exfiltration | To copy data out of the organisation | Large outbound transfers, stolen databases, data later sold or leaked |\n| Espionage | Secret information that gives strategic, political or competitive advantage | Stealthy, long-term access to designs, negotiations, research or government communications |\n| Service disruption | To make a specific service unavailable | DDoS against an online banking site, wiper malware against a booking system |\n| Blackmail | To force the victim to pay or act by threatening harm, usually exposure | \"Pay or we publish\", threats to release embarrassing or stolen data |\n| Financial gain | Money | Ransom demands, fraud, card theft, payment diversion |\n| Philosophical/political beliefs | To advance a cause or ideology | Defacement with a political message, leaks timed to a campaign |\n| Ethical | To improve security, with authorisation | Penetration testers, bug bounty researchers reporting flaws responsibly |\n| Revenge | To harm someone who wronged the attacker | A dismissed or passed-over employee sabotaging systems |\n| Disruption/chaos | Mayhem for its own sake, or notoriety | Random targets, no demands, bragging online |\n| War | Military or strategic advantage during conflict | Attacks on a rival nation's power grid, communications or logistics |\n\n#### Close pairs to separate\n\n**Data exfiltration and espionage.** Data exfiltration is the act of taking data out; it is listed as a motivation because sometimes the data itself is the prize (a criminal stealing a customer database to sell). Espionage is the broader goal of gaining secret intelligence, usually for a state or a competitor, and normally *uses* exfiltration to achieve it. If the scenario stresses intelligence value, stealth and a state or rival as beneficiary, choose espionage. If it stresses removal of data, especially to sell or leak, choose data exfiltration.\n\n**Service disruption and disruption/chaos.** Service disruption targets a particular service for a reason: to support a protest, extort payment (\"pay or the DDoS continues\"), or hurt a rival. Disruption/chaos is indiscriminate: the attacker wants to cause trouble or be noticed, which is typical of unskilled attackers.\n\n**Blackmail and financial gain.** Blackmail is a *method* of coercion through threat; financial gain is the *outcome* most blackmailers want. Choose blackmail when the scenario centres on the threat (\"we will publish your emails unless...\"), and financial gain when it centres on the money itself (card fraud, payment diversion, cryptocurrency theft). Modern \"double extortion\" ransomware combines both: encrypt the files, then threaten to leak copies.\n\n**Ethical.** This is the motivation of ethical hackers, sometimes called white-hat hackers. The defining feature is *authorisation*: a penetration tester working under a signed scope, or a researcher in a bug bounty programme following its rules. Someone who breaks in \"to help\" without permission may claim an ethical motive, but unauthorised access is still illegal in the UK under the Computer Misuse Act 1990 and in most other jurisdictions.\n\n**War.** Cyber operations conducted as part of armed conflict, normally by nation-states or groups acting for them, aiming at military or strategic advantage. Targets are typically critical infrastructure and government systems, and the effects can be destructive rather than covert.\n\n> **Watch out:** Do not assume every attack on a government is espionage. A DDoS against a ministry's website with a slogan on social media is hacktivism driven by political beliefs, not intelligence gathering."
+    },
+    {
+      "heading": "Reading a scenario: comparing the actors that are easiest to confuse",
+      "topics": [
+        "2.1.actors",
+        "2.1.attributes",
+        "2.1.motivations"
+      ],
+      "body": "Most wrong answers on this objective come from three pairs or trios. Use the clue columns below.\n\n| Clue in the scenario | Nation-state | Organised crime | Hacktivist |\n|---|---|---|---|\n| Demand | Usually none; quiet | Money (ransom, extortion) | Publicity for a cause |\n| Stealth | Very high; long dwell time | Moderate; noisy once ransomware runs | Low; wants to be seen |\n| Tooling | Custom malware, zero-days | Commercial-grade kits, ransomware-as-a-service | Mixed, often public tools and DDoS |\n| Targets | Government, defence, infrastructure, research | Anyone who can pay: hospitals, councils, retailers | Organisations linked to the cause they oppose |\n| Motivation | Espionage, war | Financial gain, blackmail | Philosophical/political beliefs |\n\n| Clue | Insider threat | Shadow IT | Unskilled attacker |\n|---|---|---|---|\n| Starting position | Inside, with authorised access | Inside, using unapproved technology | Outside |\n| Intent | Malicious or accidental | Not malicious; convenience | Opportunistic, often thrill-seeking |\n| Key giveaway | Misuse of legitimate access, knowledge of internal systems | \"Without IT approval\", personal cloud accounts, unmanaged devices | Downloaded tools, mass scanning, bragging |\n\n#### Worked examples\n\n1. *A regional water company's control systems are hit by destructive malware at the same time as a military incursion on its country's border.* Nation-state actor; motivation **war**.\n1. *A council's online parking payment site is knocked offline for a day; a group posts that it is punishing the council for a planning decision.* Hacktivist; motivation **philosophical/political beliefs**; the method is **service disruption**.\n1. *A logistics firm's servers are encrypted and the attackers threaten to publish stolen driver records unless paid in cryptocurrency.* Organised crime; motivation **financial gain** achieved through **blackmail**.\n1. *A university finds that a postgraduate researcher's laptop runs a personal cloud sync tool that has uploaded unpublished trial data to an unapproved account.* Shadow IT (internal, not malicious).\n1. *After being refused a promotion, a database administrator deletes the payroll tables on his last day.* Insider threat; motivation **revenge**.\n\n> **Exam tip:** If a question gives an attack and asks for the *motivation*, answer the motivation, not the actor. \"Hacktivist\" is never a motivation; \"philosophical/political beliefs\" is."
+    },
+    {
+      "heading": "Why actor profiling changes defence",
+      "topics": [
+        "2.1.actors",
+        "2.1.attributes"
+      ],
+      "body": "Knowing the likely actor helps prioritise. A small online retailer is unlikely to be a nation-state's target but is very likely to meet unskilled attackers and organised crime, so prompt patching, MFA, backups and phishing awareness give the best return. A defence contractor must assume a capable, patient, well-funded adversary and invest in threat hunting, network segmentation, strict supply chain checks and threat intelligence about known APT techniques. An organisation with many privileged staff and sensitive data must take insider threat seriously, using least privilege, separation of duties, logging of privileged activity and joiner, mover and leaver processes that remove access promptly.\n\nShadow IT is reduced by making approved tools easy to obtain, discovering unapproved cloud use (for example with a cloud access security broker, CASB, that analyses traffic to cloud services), and setting clear acceptable use policies.\n\nThreat intelligence sources such as government advisories and the MITRE ATT&CK knowledge base describe known groups and their techniques. You do not need group names for the exam, but you should recognise that this intelligence exists and is used to model likely attackers."
+    }
+  ],
+  "exam_relevance": "Objective 2.1 is tested through short scenarios: identify the actor from behaviour, identify the motivation from the attacker's goal, or choose the attribute that best distinguishes two actors. Strong clues are: ransom or extortion (organised crime), long dwell time and custom tools (nation-state), a public message or cause (hacktivist), downloaded tools and random targets (unskilled attacker, called *script kiddie* in older material), misuse of legitimate access (insider threat), and unapproved technology adopted by staff (shadow IT). Common confusions are espionage versus data exfiltration, service disruption versus disruption/chaos, blackmail versus financial gain, and insider threat versus shadow IT. Read whether the question wants the actor, the attribute or the motivation before choosing.",
+  "misconceptions": [
+    {
+      "misconception": "Insider threats are always malicious employees.",
+      "correction": "Insider threat covers anyone with authorised access, including contractors and partners, and includes careless or accidental misuse as well as deliberate harm."
+    },
+    {
+      "misconception": "Unskilled attackers are harmless.",
+      "correction": "Their capability is low, but readily available tools and rented services let them cause real outages and breaches, especially against unpatched systems."
+    },
+    {
+      "misconception": "Shadow IT is not a threat actor because nobody intends harm.",
+      "correction": "SY0-701 lists shadow IT as a threat actor: unapproved technology creates unmanaged, unmonitored risk regardless of intent."
+    },
+    {
+      "misconception": "Any attack on a government department is nation-state espionage.",
+      "correction": "Hacktivists and unskilled attackers also target governments. Look for stealth and intelligence goals (espionage) versus public messages or random disruption."
+    },
+    {
+      "misconception": "An ethical motivation excuses unauthorised access.",
+      "correction": "The ethical motivation in SY0-701 describes authorised activity such as penetration testing and bug bounty programmes. Hacking without permission remains illegal."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Threat actor",
+      "definition": "A person or group that causes, or could cause, harm to an organisation's systems or data, deliberately or accidentally."
+    },
+    {
+      "term": "Nation-state",
+      "definition": "A threat actor working for or sponsored by a government, with very high funding and capability, typically pursuing espionage or war aims."
+    },
+    {
+      "term": "Advanced persistent threat (APT)",
+      "definition": "A highly capable attacker, often a nation-state, that gains and keeps long-term covert access to a target network."
+    },
+    {
+      "term": "Unskilled attacker",
+      "definition": "An attacker with low capability who relies on tools and scripts written by others; called a script kiddie in older material."
+    },
+    {
+      "term": "Hacktivist",
+      "definition": "An attacker motivated by a political, social or ideological cause, often seeking publicity through defacement, DDoS or leaks."
+    },
+    {
+      "term": "Insider threat",
+      "definition": "A person with authorised access (employee, contractor, partner) who misuses it deliberately or accidentally."
+    },
+    {
+      "term": "Organized crime",
+      "definition": "Professional criminal groups that attack for financial gain, operating like businesses with specialist roles."
+    },
+    {
+      "term": "Shadow IT",
+      "definition": "Hardware, software or cloud services used within an organisation without the approval or knowledge of IT and security."
+    },
+    {
+      "term": "Internal/external",
+      "definition": "Whether the actor already has legitimate access inside the organisation or must gain access from outside."
+    },
+    {
+      "term": "Resources/funding",
+      "definition": "The money, people, time and infrastructure an actor can devote to an attack."
+    },
+    {
+      "term": "Level of sophistication/capability",
+      "definition": "How technically skilled an actor is, from running existing tools to developing custom exploits and evading detection."
+    },
+    {
+      "term": "Data exfiltration",
+      "definition": "Unauthorised copying or transfer of data out of an organisation; a motivation when the data itself is the goal."
+    },
+    {
+      "term": "Espionage",
+      "definition": "Covertly gathering secret information for strategic, political, military or competitive advantage."
+    },
+    {
+      "term": "Service disruption",
+      "definition": "Making a specific service unavailable, for example through DDoS or destructive malware."
+    },
+    {
+      "term": "Blackmail",
+      "definition": "Coercing a victim by threatening harm, usually exposure of information, unless they pay or comply."
+    },
+    {
+      "term": "Financial gain",
+      "definition": "Attacking for money, for example through ransom, fraud or theft of funds."
+    },
+    {
+      "term": "Philosophical/political beliefs",
+      "definition": "Attacking to advance a cause or ideology; the typical hacktivist motivation."
+    },
+    {
+      "term": "Ethical",
+      "definition": "Authorised hacking intended to improve security, such as penetration testing or bug bounty research."
+    },
+    {
+      "term": "Revenge",
+      "definition": "Attacking to harm a person or organisation the attacker feels has wronged them."
+    },
+    {
+      "term": "Disruption/chaos",
+      "definition": "Causing damage or disorder for its own sake or for notoriety, without a specific demand."
+    },
+    {
+      "term": "War",
+      "definition": "Cyber operations conducted as part of armed conflict to gain military or strategic advantage."
+    },
+    {
+      "term": "Ransomware-as-a-service (RaaS)",
+      "definition": "A criminal model in which ransomware developers rent their malware to affiliates in return for a share of ransoms."
+    },
+    {
+      "term": "CASB",
+      "definition": "Cloud access security broker: a control that gives visibility and policy enforcement over cloud service use, helping to discover shadow IT."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Nation-state",
+        "Organised crime"
+      ],
+      "distinction": "Both are highly capable external actors. Nation-states seek intelligence or strategic advantage and stay hidden; organised crime seeks money and usually reveals itself with a demand.",
+      "tags": [
+        "actor-nation-state",
+        "actor-organised-crime"
+      ]
+    },
+    {
+      "concepts": [
+        "Hacktivist",
+        "Nation-state"
+      ],
+      "distinction": "Hacktivists want publicity for a cause; nation-states want covert intelligence or strategic effect and rarely announce themselves.",
+      "tags": [
+        "actor-hacktivist",
+        "actor-nation-state"
+      ]
+    },
+    {
+      "concepts": [
+        "Insider threat",
+        "Shadow IT"
+      ],
+      "distinction": "Insider threat is misuse (deliberate or accidental) of authorised access; shadow IT is the use of unapproved technology, usually without malicious intent.",
+      "tags": [
+        "actor-insider-threat",
+        "actor-shadow-it"
+      ]
+    },
+    {
+      "concepts": [
+        "Espionage",
+        "Data exfiltration"
+      ],
+      "distinction": "Espionage is the strategic goal of gaining secret intelligence; data exfiltration is taking data out, which is a goal in itself when data is sold or leaked.",
+      "tags": [
+        "motivation-espionage",
+        "motivation-data-exfiltration"
+      ]
+    },
+    {
+      "concepts": [
+        "Service disruption",
+        "Disruption/chaos"
+      ],
+      "distinction": "Service disruption targets a specific service for a reason; disruption/chaos is indiscriminate mischief or notoriety.",
+      "tags": [
+        "motivation-service-disruption",
+        "motivation-disruption-chaos"
+      ]
+    },
+    {
+      "concepts": [
+        "Blackmail",
+        "Financial gain"
+      ],
+      "distinction": "Blackmail is coercion by threat; financial gain is the money outcome. Choose the one the scenario centres on.",
+      "tags": [
+        "motivation-blackmail",
+        "motivation-financial-gain"
+      ]
+    }
+  ],
+  "summary": "- A threat actor is the *who*; vectors (2.2) are the *how*; vulnerabilities (2.3) are the *weakness*.\n- Nation-states: very high funding and capability, stealthy and persistent, motivated by espionage or war.\n- Organised crime: professional and profit-driven; ransomware, fraud and extortion.\n- Hacktivists: driven by philosophical or political beliefs; want publicity; capability varies.\n- Unskilled attackers (older term: script kiddies): low capability, use others' tools, often seek chaos or notoriety.\n- Insider threats: authorised people misusing access, deliberately or accidentally; already past the perimeter.\n- Shadow IT: unapproved technology adopted by staff; usually not malicious but unmanaged and risky.\n- Describe actors with three attributes: internal/external, resources/funding, sophistication/capability.\n- Ten motivations: data exfiltration, espionage, service disruption, blackmail, financial gain, philosophical/political beliefs, ethical, revenge, disruption/chaos, war.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain how you would tell a nation-state intrusion from an organised crime intrusion using only the attacker's behaviour.",
+      "model_answer": "Organised crime wants money, so it usually reveals itself with a ransom or extortion demand and uses commercial-grade tools such as ransomware-as-a-service. A nation-state wants intelligence or strategic advantage, so it stays hidden for long periods, uses custom tools or zero-days, targets government, defence, infrastructure or research, and makes no demand."
+    },
+    {
+      "prompt": "In your own words, explain why shadow IT is treated as a threat actor even though the staff involved mean no harm.",
+      "model_answer": "Unapproved technology sits outside the organisation's patching, monitoring, backup and data protection controls, so sensitive data can be exposed or lost without anyone knowing. The threat comes from the unmanaged risk, not from intent."
+    },
+    {
+      "prompt": "Explain the difference between espionage and data exfiltration as motivations, with an example of each.",
+      "model_answer": "Espionage is gaining secret intelligence for advantage, such as a foreign state quietly reading a ministry's negotiation papers. Data exfiltration is taking data out as the goal itself, such as a criminal copying a retailer's customer database to sell. Espionage normally uses exfiltration, but the motivation is the intelligence value."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        13,
+        14
+      ],
+      "section": "2.1 Threat Actors and Threat Vectors",
+      "coverage": "partial",
+      "note": "Covers the six actor types briefly. Uses the older term 'script kiddies' (SY0-701: unskilled attacker). Attributes and the full list of ten motivations are covered only briefly; this lesson adds them."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments",
+      "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+      "used_for": "Threat source characteristics: capability, intent and targeting"
+    },
+    {
+      "title": "MITRE ATT&CK Groups",
+      "url": "https://attack.mitre.org/groups/",
+      "used_for": "How known threat groups and their techniques are documented"
+    },
+    {
+      "title": "CISA Insider Threat Mitigation",
+      "url": "https://www.cisa.gov/topics/physical-security/insider-threat-mitigation",
+      "used_for": "Definition and types of insider threat"
+    }
+  ]
+}

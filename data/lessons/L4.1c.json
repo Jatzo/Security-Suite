@@ -1,0 +1,233 @@
+{
+  "id": "L4.1c",
+  "objective_id": "4.1",
+  "title": "Application security, sandboxing and monitoring",
+  "order": 3,
+  "estimated_minutes": 35,
+  "topics": [
+    "4.1.appsec"
+  ],
+  "learning_objectives": [
+    "Apply input validation principles, including server-side checks and allow lists.",
+    "Explain the Secure, HttpOnly and SameSite cookie attributes and the threats each reduces.",
+    "Describe what static code analysis can and cannot find, and how it differs from dynamic analysis.",
+    "Explain what code signing proves and what it does not prove.",
+    "Recognise when sandboxing and application monitoring are the appropriate controls."
+  ],
+  "sections": [
+    {
+      "heading": "Input validation",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "body": "Most attacks on web applications work by sending the application something it did not expect: a SQL fragment in a surname field, a script in a comment box, 5,000 characters where 50 were expected, or `../../` in a file name. **Input validation** is the practice of checking every piece of data that enters an application against what is allowed *before* the application uses it.\n\n### Principles\n\n- **Validate on the server.** Client-side checks in JavaScript improve user experience, but an attacker can bypass the browser entirely with a proxy tool or script. Only server-side validation is a security control.\n- **Allow list over deny list.** Define what *is* acceptable (a UK postcode pattern, a date, an integer between 1 and 99, one of five country codes) and reject everything else. Deny lists that try to block \"bad\" characters are always incomplete because attackers find encodings and variations.\n- **Check type, length, range and format.** For example a quantity must be an integer, between 1 and 50, and no more than two digits long.\n- **Canonicalise before validating.** Decode input to its simplest standard form first, so that encoded tricks such as `%2e%2e%2f` (an encoded `../`) cannot slip past.\n- **Validate all sources of input**, not just form fields: URL parameters, HTTP headers, cookies, uploaded files, API payloads and data from other systems.\n- **Fail safely.** Reject bad input with a generic error message that does not reveal stack traces or database details.\n\nInput validation works best with complementary controls: **parameterised queries** (prepared statements) so that input can never change the structure of a SQL statement, and **output encoding** so that data displayed back in a web page is treated as text rather than executable script (the main defence against cross-site scripting).\n\n**Scenario.** An online retailer's checkout form uses JavaScript to ensure the quantity field contains a number from 1 to 10. A tester intercepts the request with a web proxy and changes the quantity to `-5`, producing a refund instead of a charge. The flaw is that validation existed only on the client. The fix is to repeat the validation on the server, using an allow list (integer, 1 to 10).\n\n> **Exam tip:** If a question describes injection, buffer overflow, path traversal or cross-site scripting being prevented \"at the point data enters the application\", the answer is **input validation**. If it stresses that the browser check was bypassed, the answer is **server-side** validation."
+    },
+    {
+      "heading": "Secure cookies",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "body": "Web applications use **cookies** to remember state, and the most valuable cookie is usually the **session cookie**: whoever presents it is treated as the logged-in user. Cookie attributes set by the server tell the browser how to protect it.\n\n| Attribute | What it does | Main threat it reduces |\n|---|---|---|\n| `Secure` | The browser sends the cookie only over HTTPS connections | Session cookie being captured in cleartext on an untrusted network |\n| `HttpOnly` | Client-side scripts cannot read the cookie through `document.cookie` | Session theft by cross-site scripting (XSS) |\n| `SameSite=Strict` | Cookie is not sent on any cross-site request | Cross-site request forgery (CSRF); strongest, but can disrupt users arriving from links on other sites |\n| `SameSite=Lax` | Sent on top-level navigation from other sites (following a link) but not on cross-site sub-requests or form posts | Most CSRF; a common browser default when no SameSite value is set |\n| `SameSite=None` | Sent on all cross-site requests; browsers require `Secure` as well | Used only when cross-site use is genuinely needed |\n| `Expires` / `Max-Age` | Limits how long the cookie lives | Long-lived stolen session tokens |\n| `Domain` / `Path` | Restricts which hosts and paths receive the cookie | Cookie being sent to unrelated subdomains or applications |\n\nA securely configured session cookie therefore looks something like this:\n\n```\nSet-Cookie: sessionid=8f3k2...; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=3600\n```\n\nBeyond attributes, sensitive data (passwords, card numbers, personal data) should not be stored in cookies at all; store a random, unpredictable session identifier and keep the data on the server. Session identifiers should be regenerated at login to prevent session fixation, and invalidated at logout.\n\n**Scenario.** A university portal suffers a stored XSS flaw in its forum. Attackers inject script that sends `document.cookie` to their server and then hijack staff sessions. Fixing the XSS through input validation and output encoding is the primary remedy, but if the session cookie had carried the **HttpOnly** attribute, the script could not have read it, limiting the damage.\n\n> **Watch out:** `Secure` does **not** encrypt the cookie's contents. It only stops the browser sending the cookie over unencrypted HTTP. Confidentiality in transit comes from TLS."
+    },
+    {
+      "heading": "Static code analysis and code signing",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "body": "### Static code analysis\n\n**Static code analysis** (often called static application security testing, SAST) examines source code, bytecode or binaries **without running the program**. Tools trace how data flows from inputs to sensitive functions and flag patterns such as string-built SQL queries, unsafe functions that allow buffer overflows, hard-coded passwords and API keys, weak cryptography and missing error handling.\n\nStrengths: it can run early, inside the developer's editor or the build pipeline, so flaws are fixed when they are cheapest to fix; it shows the exact file and line. Limitations: it produces **false positives** that need human triage, it cannot see runtime configuration or environment problems, and it may not understand frameworks or libraries it was not designed for. **Manual code review** by a second developer complements automated tools by catching logic flaws.\n\nFor comparison (dynamic analysis and package monitoring are covered in the vulnerability management lessons):\n\n| Technique | Runs the code? | Finds | Typical stage |\n|---|---|---|---|\n| Static analysis | No | Coding flaws in source (injection patterns, hard-coded secrets, unsafe functions) | During development and in the build pipeline |\n| Dynamic analysis (including fuzzing) | Yes | Runtime behaviour: injection that actually works, crashes, misconfiguration | Testing and staging, against a running application |\n| Package monitoring | Not applicable | Known vulnerabilities in third-party libraries and dependencies | Continuously, throughout the life of the software |\n\n### Code signing\n\n**Code signing** lets a publisher prove that software came from them and has not been altered since it was signed. The developer hashes the code and signs that hash with their **private key**, attaching the signature and their code signing certificate, which is issued by a certificate authority. When a user installs the software, the operating system recalculates the hash, verifies the signature with the publisher's **public key**, and checks the certificate chain.\n\nCode signing provides **integrity** (the code was not modified) and **authenticity** (who published it), supporting non-repudiation. It does **not** prove that the code is safe or free of vulnerabilities. Signed malware exists, either because attackers stole a vendor's signing key or because the vendor's build system itself was compromised before signing. Protect signing keys in a hardware security module (HSM), restrict who can sign, and timestamp signatures so they remain verifiable after the certificate expires.\n\nOperating systems and MDM tools can enforce code signing: for example, allowing only signed drivers, signed scripts or apps from approved publishers.\n\n**Scenario.** A manufacturer distributes firmware for its factory robots through its website. An attacker compromises the website and replaces the file. Because the robots verify a code signature before installing firmware, the tampered image fails verification and is rejected."
+    },
+    {
+      "heading": "Sandboxing",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "body": "A **sandbox** is a restricted, isolated environment in which code runs with tightly limited access to the rest of the system: limited file system access, no access to other applications' data, controlled network access and limited system calls. If code inside the sandbox is malicious or compromised, the damage is contained.\n\nSandboxing appears in several places:\n\n- **Web browsers** run each site or tab in a sandboxed process, so a malicious page that exploits the rendering engine still cannot freely read your files.\n- **Mobile operating systems** sandbox every app; an app can only reach other apps' data or device features through permissions the user grants. Jailbreaking or rooting breaks this model.\n- **Malware analysis sandboxes** \"detonate\" suspicious email attachments or downloads in an instrumented virtual machine and watch what they do (files created, registry changes, network connections). Many email security gateways do this automatically before delivering attachments.\n- **Development and testing:** running untested code or patches in an isolated environment that mirrors production but cannot harm it.\n- **Containers and virtual machines** provide related isolation for workloads.\n\nLimitations: some malware detects that it is in a sandbox (for example, by checking for virtual hardware or waiting before acting) and stays dormant, and sandbox escape vulnerabilities, while rare, do occur.\n\n**Scenario.** A law firm receives many emailed documents from unknown parties. Its email gateway opens each attachment in a cloud sandbox for a few minutes; one document launches PowerShell and contacts an unfamiliar domain, so the gateway blocks it and alerts the security team. The user never sees the malicious file.\n\n> **Exam tip:** \"Execute the suspicious file in an isolated environment to observe its behaviour\" means **sandboxing**. \"Verify that software has not been tampered with and comes from the stated publisher\" means **code signing**. Do not swap them."
+    },
+    {
+      "heading": "Monitoring applications and hardened resources",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "body": "Applying security techniques to computing resources is incomplete without **monitoring**: watching systems and applications so that you know when a control has failed, a configuration has drifted, or an attack is under way. Objective 4.4 covers monitoring tools in depth; here the focus is what to monitor as part of hardening a resource.\n\nFor applications, useful events to log and alert on include:\n\n- Authentication events: successes, failures, lockouts and password resets, especially many failures across many accounts (password spraying).\n- Input validation failures and rejected requests, which can reveal someone probing for injection flaws.\n- Access control failures, such as a user requesting another customer's record.\n- Changes to privileges, configuration or code, including deployments.\n- Errors and exceptions, and unusual spikes in traffic or resource use.\n\nLogs should include accurate timestamps (synchronised with NTP), the user or source, and the action, and they should be sent to a central location such as a SIEM so an attacker who compromises the server cannot simply delete the evidence. Avoid writing secrets or full card numbers into logs. A **web application firewall (WAF)** in front of an application both blocks and logs common attack patterns.\n\nFor hardened systems in general, monitor for **configuration drift** (compliance scans against the baseline), **file integrity** changes on critical files, endpoint protection alerts and resource usage that departs from normal.\n\n| Technique | Primary purpose | Example |\n|---|---|---|\n| Input validation | Prevent malicious or malformed data being processed | Server rejects a quantity of -5 |\n| Secure cookies | Protect session tokens in the browser and in transit | `Secure; HttpOnly; SameSite=Lax` |\n| Static code analysis | Find flaws in source code before release | Pipeline flags string-built SQL |\n| Code signing | Prove integrity and publisher of software | OS refuses an unsigned driver |\n| Sandboxing | Contain untrusted code | Attachment detonated in a virtual machine |\n| Monitoring | Detect attacks and control failures | Alert on 500 failed logins in five minutes |"
+    }
+  ],
+  "exam_relevance": "- **Input validation** is the answer whenever a scenario is about stopping malicious input at the application's entry point; \"bypassed the JavaScript check\" points specifically to server-side validation.\n- **Cookie attributes** are tested by threat: XSS stealing the cookie suggests HttpOnly; cookie sent over plain HTTP suggests Secure; CSRF suggests SameSite.\n- **Static vs dynamic:** \"without executing\", \"reviewing source code\" or \"in the build pipeline\" means static analysis; \"against the running application\" or \"fuzzing\" means dynamic.\n- **Code signing** proves integrity and origin, not safety. A distractor may claim it prevents vulnerabilities.\n- **Sandboxing** contains or observes untrusted code; it is the answer for detonating suspicious attachments and for app isolation on mobile platforms.\n- Monitoring questions in 4.1 tend to ask what should be logged or watched to detect failure of the other controls.",
+  "misconceptions": [
+    {
+      "misconception": "Client-side validation in the browser protects the server.",
+      "correction": "Attackers can bypass the browser with a proxy or script. Validation must be enforced on the server; client-side checks are only for usability."
+    },
+    {
+      "misconception": "The Secure cookie attribute encrypts the cookie.",
+      "correction": "Secure only restricts the cookie to HTTPS connections. Encryption in transit comes from TLS, and the cookie value itself is not encrypted by the attribute."
+    },
+    {
+      "misconception": "Signed code is safe code.",
+      "correction": "Code signing proves who published the code and that it was not changed after signing. It says nothing about whether the code is free of vulnerabilities or malicious intent, and stolen keys have been used to sign malware."
+    },
+    {
+      "misconception": "Static analysis tools find every vulnerability and their findings are always real.",
+      "correction": "Static analysis produces false positives that need triage and cannot see runtime or configuration issues; it complements dynamic testing and manual review."
+    },
+    {
+      "misconception": "A deny list of dangerous characters is the best way to validate input.",
+      "correction": "Deny lists are always incomplete. Allow lists that define exactly what valid input looks like are far more reliable."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Input validation",
+      "definition": "Checking all data entering an application against defined rules for type, length, range and format before it is used, rejecting anything else."
+    },
+    {
+      "term": "Allow list (input)",
+      "definition": "Validation that accepts only input matching an explicit definition of what is valid."
+    },
+    {
+      "term": "Canonicalisation",
+      "definition": "Converting input to a single standard form before validation so encoded variants cannot bypass checks."
+    },
+    {
+      "term": "Parameterised query",
+      "definition": "A database query in which user input is passed as data parameters and cannot alter the query structure."
+    },
+    {
+      "term": "Output encoding",
+      "definition": "Converting special characters in output so the browser treats data as text rather than markup or script."
+    },
+    {
+      "term": "Secure cookies",
+      "definition": "Cookies protected by attributes such as Secure, HttpOnly and SameSite, with limited lifetime and scope."
+    },
+    {
+      "term": "Secure (cookie attribute)",
+      "definition": "Instructs the browser to send the cookie only over HTTPS."
+    },
+    {
+      "term": "HttpOnly (cookie attribute)",
+      "definition": "Prevents client-side scripts from reading the cookie, limiting session theft through XSS."
+    },
+    {
+      "term": "SameSite (cookie attribute)",
+      "definition": "Controls whether a cookie is sent with cross-site requests (Strict, Lax or None), mainly reducing CSRF."
+    },
+    {
+      "term": "Static code analysis",
+      "definition": "Automated examination of source code or binaries for security flaws without executing the program (SAST)."
+    },
+    {
+      "term": "Dynamic analysis",
+      "definition": "Testing a running application, for example with DAST tools or fuzzing, to observe its actual behaviour."
+    },
+    {
+      "term": "Code signing",
+      "definition": "Digitally signing software with a publisher's private key so recipients can verify its integrity and origin using the publisher's certificate."
+    },
+    {
+      "term": "Sandboxing",
+      "definition": "Running code in an isolated, restricted environment so that any malicious behaviour is contained and can be observed."
+    },
+    {
+      "term": "Monitoring",
+      "definition": "Continuous collection and review of logs, events and metrics from systems and applications to detect attacks, failures and drift."
+    },
+    {
+      "term": "WAF",
+      "definition": "Web application firewall: filters and logs HTTP traffic to block common web attacks such as injection and XSS."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "HttpOnly",
+        "Secure",
+        "SameSite"
+      ],
+      "distinction": "HttpOnly stops scripts reading the cookie (XSS); Secure stops it being sent over HTTP; SameSite controls cross-site sending (CSRF).",
+      "tags": [
+        "cookie-httponly",
+        "cookie-secure",
+        "cookie-samesite"
+      ]
+    },
+    {
+      "concepts": [
+        "Static code analysis",
+        "Dynamic analysis"
+      ],
+      "distinction": "Static analysis reads code without running it, early in development; dynamic analysis tests the running application and sees runtime behaviour.",
+      "tags": [
+        "static-analysis",
+        "dynamic-analysis"
+      ]
+    },
+    {
+      "concepts": [
+        "Code signing",
+        "Sandboxing"
+      ],
+      "distinction": "Code signing verifies who published code and that it is unchanged; sandboxing contains code whose trustworthiness is unknown.",
+      "tags": [
+        "code-signing",
+        "sandboxing"
+      ]
+    },
+    {
+      "concepts": [
+        "Client-side validation",
+        "Server-side validation"
+      ],
+      "distinction": "Client-side validation is a usability aid that attackers can bypass; server-side validation is the actual security control.",
+      "tags": [
+        "input-validation",
+        "client-side-validation"
+      ]
+    }
+  ],
+  "summary": "- Input validation must happen on the server, use allow lists, check type, length, range and format, and cover every input source.\n- Parameterised queries and output encoding complement input validation against injection and XSS.\n- Secure sends cookies only over HTTPS; HttpOnly blocks script access (XSS); SameSite limits cross-site sending (CSRF).\n- Store only a random session ID in cookies; regenerate it at login and invalidate at logout.\n- Static code analysis inspects code without running it, early in development, but produces false positives and misses runtime issues.\n- Code signing provides integrity and authenticity, not a guarantee of safety; protect signing keys carefully.\n- Sandboxing isolates untrusted code, from browser tabs and mobile apps to malware detonation environments.\n- Monitoring of authentication, validation failures, privilege changes and drift shows when controls fail.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why an application that validates input in JavaScript can still be vulnerable to injection.",
+      "model_answer": "JavaScript runs in the user's browser, which the attacker controls. They can disable it or send requests directly with a proxy or script, so the server receives whatever they choose. Only validation performed on the server, ideally with allow lists, actually enforces the rules."
+    },
+    {
+      "prompt": "A colleague says that because the company's installer is code signed, customers know it contains no malware. Correct this statement.",
+      "model_answer": "Code signing only shows who signed the installer and that it has not changed since signing. If the build system was compromised before signing, or the signing key was stolen, malware can carry a valid signature. Signing must be combined with secure development, key protection and other checks."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [],
+      "section": "4.1 Security Administration on Computing Resources",
+      "coverage": "none",
+      "note": "The guide's 4.1 section does not cover input validation, secure cookies, static code analysis, code signing or sandboxing; this lesson is taught from supplementary sources."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "OWASP Input Validation Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+      "used_for": "Allow-list and server-side validation principles"
+    },
+    {
+      "title": "OWASP Session Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "used_for": "Secure, HttpOnly and SameSite cookie attributes and session handling"
+    },
+    {
+      "title": "RFC 6265, HTTP State Management Mechanism",
+      "url": "https://www.rfc-editor.org/rfc/rfc6265",
+      "used_for": "Cookie attribute definitions"
+    },
+    {
+      "title": "OWASP Source Code Analysis Tools",
+      "url": "https://owasp.org/www-community/Source_Code_Analysis_Tools",
+      "used_for": "Strengths and weaknesses of static analysis"
+    },
+    {
+      "title": "NIST CSRC publications: Security Considerations for Code Signing (Cybersecurity White Paper, 2018)",
+      "url": "https://csrc.nist.gov/publications",
+      "used_for": "Code signing trust model and key protection"
+    }
+  ]
+}

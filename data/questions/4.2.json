@@ -1,0 +1,581 @@
+{
+  "objective_id": "4.2",
+  "questions": [
+    {
+      "id": "4.2-001",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "secure-procurement",
+      "stem": "Before a retailer buys 200 IP cameras, the security team confirms that the manufacturer issues regular firmware updates, allows default credentials to be changed and will support the model for at least five years. A cheaper model with abandoned firmware is rejected. Which asset management activity is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enumeration",
+          "correct": false,
+          "rationale": "Enumeration discovers assets already present on the network; these cameras have not been bought yet.",
+          "misconception": "Thinks any information gathering about assets is enumeration.",
+          "concept": "asset-enumeration"
+        },
+        {
+          "key": "B",
+          "text": "Assignment/accounting of new assets",
+          "correct": false,
+          "rationale": "Assignment records who holds an asset after it is acquired.",
+          "misconception": "Confuses recording assets with selecting them.",
+          "concept": "asset-assignment"
+        },
+        {
+          "key": "C",
+          "text": "Acquisition/procurement process",
+          "correct": true,
+          "rationale": "Security requirements are being checked before purchase, which is part of a secure procurement process.",
+          "concept": "secure-procurement"
+        },
+        {
+          "key": "D",
+          "text": "Decommissioning",
+          "correct": false,
+          "rationale": "Decommissioning removes assets from service at end of life.",
+          "misconception": "Associates checking support lifetimes with end-of-life activities.",
+          "concept": "decommissioning"
+        }
+      ],
+      "explanation": "Security is cheapest to build in before purchase. A secure acquisition/procurement process assesses vendors and products for support lifetime, patching, secure configuration options and supply chain trustworthiness, and rejects products that would become unmanageable risks. Here the abandoned firmware line would have left the retailer with 200 unpatchable devices.",
+      "teaching_point": "Secure procurement evaluates vendor support, patching and security features before an asset is bought.",
+      "reinforcement_example": "A university's procurement policy requires all new SaaS tools to pass a security questionnaire and contract review before purchase, reducing shadow IT."
+    },
+    {
+      "id": "4.2-002",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "asset-ownership",
+      "stem": "A manufacturer's HR system holds salary and disciplinary records. The database administrators run backups and apply patches, and HR officers enter data daily. Who should BEST be recorded as the owner accountable for deciding the system's classification and approving access?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The HR director",
+          "correct": true,
+          "rationale": "The owner is the accountable business role who decides classification, approves access and accepts risk.",
+          "concept": "asset-ownership"
+        },
+        {
+          "key": "B",
+          "text": "The database administrators",
+          "correct": false,
+          "rationale": "They are custodians who operate controls on the owner's behalf.",
+          "misconception": "Confuses the custodian who administers a system with the owner who is accountable for it.",
+          "concept": "data-custodian"
+        },
+        {
+          "key": "C",
+          "text": "The HR officers who enter data",
+          "correct": false,
+          "rationale": "They are users of the system.",
+          "misconception": "Thinks the people who create data own it.",
+          "concept": "data-user"
+        },
+        {
+          "key": "D",
+          "text": "The IT service desk",
+          "correct": false,
+          "rationale": "The service desk carries out approved requests but does not decide who should have access.",
+          "misconception": "Confuses provisioning accounts with authorising access.",
+          "concept": "data-custodian"
+        }
+      ],
+      "explanation": "Ownership means accountability. The owner of a business system is normally a senior business manager who understands the value and sensitivity of its data, decides its classification, approves who may access it and accepts residual risk. IT teams act as custodians, implementing those decisions. Recording a technical team as owner leaves no business decision-maker accountable.",
+      "teaching_point": "The asset or data owner is the accountable business role; IT administrators are custodians.",
+      "reinforcement_example": "A council's planning system is owned by the head of planning, who approves access requests, while the infrastructure team as custodian patches the servers."
+    },
+    {
+      "id": "4.2-003",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "asset-classification",
+      "stem": "A logistics company decides that all laptops issued to its payroll team must have full-disk encryption, be tracked by MDM and be physically destroyed at end of life, while laptops in the warehouse office need only standard controls. Which asset management concept drives this difference?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enumeration",
+          "correct": false,
+          "rationale": "Enumeration discovers assets but does not set their controls.",
+          "misconception": "Thinks discovering assets also decides how to protect them.",
+          "concept": "asset-enumeration"
+        },
+        {
+          "key": "B",
+          "text": "Data retention",
+          "correct": false,
+          "rationale": "Retention sets how long data is kept, not which devices need encryption.",
+          "misconception": "Confuses keeping data with protecting the devices that hold it.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "C",
+          "text": "Certification of disposal",
+          "correct": false,
+          "rationale": "Certification documents sanitisation or destruction after the fact.",
+          "misconception": "Confuses proving disposal with deciding protection levels.",
+          "concept": "disposal-certification"
+        },
+        {
+          "key": "D",
+          "text": "Classification",
+          "correct": true,
+          "rationale": "Assets are classified by the sensitivity and criticality of the data they hold, and the classification determines their controls.",
+          "concept": "asset-classification"
+        }
+      ],
+      "explanation": "Asset classification labels assets by the sensitivity of their data and their importance to the business. Payroll laptops hold regulated financial and personal data, so their classification demands stronger protection throughout the lifecycle, including the disposal method. Classifying assets avoids applying the most expensive controls everywhere or the weakest controls to sensitive equipment.",
+      "teaching_point": "Asset classification determines the controls an asset needs from deployment through disposal.",
+      "reinforcement_example": "A hospital classifies medical imaging workstations as high sensitivity, so their drives are destroyed at end of life, while digital signage players are simply reset and recycled."
+    },
+    {
+      "id": "4.2-004",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment",
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "asset-assignment",
+      "stem": "When a sales manager leaves a recruitment firm, IT cannot tell which laptop, phone and USB security key she had, because the asset register shows the devices as in stock rather than issued to anyone. Two devices are never recovered. Which part of asset management failed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Acquisition/procurement process",
+          "correct": false,
+          "rationale": "The devices were bought correctly; the failure came after issue.",
+          "misconception": "Blames the start of the lifecycle for a later failure.",
+          "concept": "secure-procurement"
+        },
+        {
+          "key": "B",
+          "text": "Assignment/accounting",
+          "correct": true,
+          "rationale": "The register did not record which person each asset was issued to, so nothing could be reclaimed at leaving.",
+          "concept": "asset-assignment"
+        },
+        {
+          "key": "C",
+          "text": "Sanitization",
+          "correct": false,
+          "rationale": "Sanitisation removes data at disposal; the problem is not knowing who had the devices.",
+          "misconception": "Jumps to data removal instead of the record-keeping gap.",
+          "concept": "media-sanitisation"
+        },
+        {
+          "key": "D",
+          "text": "Platform diversity",
+          "correct": false,
+          "rationale": "The variety of device types is irrelevant to whether they were recorded against a person.",
+          "misconception": "Confuses asset variety with asset accountability.",
+          "concept": "platform-diversity"
+        }
+      ],
+      "explanation": "Assignment and accounting mean always knowing who holds each asset and where it is. When devices are issued without updating the register, leavers' processes cannot reclaim them, lost devices cannot be wiped promptly and the data on them is exposed. The fix is to record assignment at issue (asset tag, serial number, user, date) and to reconcile it during joiner, mover and leaver processes.",
+      "teaching_point": "Assignment/accounting ties every asset to a responsible person so it can be tracked and recovered.",
+      "reinforcement_example": "A school's loan laptop scheme records the pupil and date for every device issued, so missing devices are identified on the first day of the holidays and remotely locked."
+    },
+    {
+      "id": "4.2-005",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "asset-enumeration",
+      "stem": "During an audit at a county council, a network discovery scan finds 14 devices that do not appear in the CMDB, including two NAS boxes and an unauthorised wireless access point. Which activity identified these devices?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enumeration",
+          "correct": true,
+          "rationale": "Actively scanning the network to discover what is present is enumeration.",
+          "concept": "asset-enumeration"
+        },
+        {
+          "key": "B",
+          "text": "Inventory",
+          "correct": false,
+          "rationale": "The inventory (CMDB) is the record that was missing these devices; it could not have found them.",
+          "misconception": "Confuses the record with the discovery process.",
+          "concept": "asset-inventory"
+        },
+        {
+          "key": "C",
+          "text": "Classification",
+          "correct": false,
+          "rationale": "Classification labels known assets by sensitivity; it does not discover them.",
+          "misconception": "Thinks labelling assets also reveals unknown ones.",
+          "concept": "asset-classification"
+        },
+        {
+          "key": "D",
+          "text": "Certification",
+          "correct": false,
+          "rationale": "Certification documents disposal.",
+          "misconception": "Associates audit evidence with discovery.",
+          "concept": "disposal-certification"
+        }
+      ],
+      "explanation": "Inventory tells you what you believe you own; enumeration tells you what is actually there. Discovery scans, NAC logs, DHCP records and cloud API queries are forms of enumeration. Comparing the results with the inventory reveals unmanaged assets such as shadow IT and rogue access points, which are often unpatched and unmonitored.",
+      "teaching_point": "Enumeration actively discovers assets; comparing it with the inventory exposes unknown devices.",
+      "reinforcement_example": "A cloud team queries every subscription through the provider's API each night and flags virtual machines that are not recorded in the asset register."
+    },
+    {
+      "id": "4.2-006",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "asset-enumeration",
+      "stem": "A university performs a manual stocktake of asset tags once a year. Researchers regularly connect their own devices to the campus network, and the security team wants to detect unknown devices within days rather than months. Which approach is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Carry out the manual asset tag stocktake twice a year",
+          "correct": false,
+          "rationale": "A more frequent stocktake still only checks tagged, recorded assets and leaves gaps of months.",
+          "misconception": "Assumes checking the inventory more often finds things that were never in it.",
+          "concept": "asset-inventory"
+        },
+        {
+          "key": "B",
+          "text": "Require all purchases to go through central procurement",
+          "correct": false,
+          "rationale": "Procurement controls help, but devices researchers bring in are not purchased centrally and would still go unseen.",
+          "misconception": "Treats a preventive policy as a detective control.",
+          "concept": "secure-procurement"
+        },
+        {
+          "key": "C",
+          "text": "Automated enumeration reconciled with the inventory",
+          "correct": true,
+          "rationale": "Frequent automated discovery compared with the inventory spots new or unknown devices quickly.",
+          "concept": "asset-enumeration"
+        },
+        {
+          "key": "D",
+          "text": "Obtain certificates of destruction for retired devices",
+          "correct": false,
+          "rationale": "This proves disposal, not discovery of new devices.",
+          "misconception": "Confuses end-of-life evidence with asset tracking.",
+          "concept": "disposal-certification"
+        }
+      ],
+      "explanation": "The requirement is detection of devices that are not in any record, within days. Only active enumeration can find assets that were never recorded, and automating it (network access control, scheduled discovery scans, DHCP monitoring) gives the speed required. Reconciling the results with the inventory turns raw discovery into actionable findings. Procurement policy is a useful preventive layer but cannot see devices that bypass it.",
+      "teaching_point": "Automated, frequent enumeration compared with the inventory is the way to find unrecorded assets quickly.",
+      "reinforcement_example": "A bank's NAC system places any unknown device into a quarantine VLAN and raises a ticket to either register it or remove it."
+    },
+    {
+      "id": "4.2-007",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "cryptographic-erase",
+      "stem": "A law firm is returning 120 leased laptops. Each has a self-encrypting SSD that held confidential client files, and the drives must be returned in working order. Which sanitisation method is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Degaussing each drive with an approved degausser",
+          "correct": false,
+          "rationale": "Degaussing affects only magnetic media and has no effect on flash storage.",
+          "misconception": "Believes degaussing works on any storage device.",
+          "concept": "degaussing"
+        },
+        {
+          "key": "B",
+          "text": "Cryptographic erase of each drive",
+          "correct": true,
+          "rationale": "Destroying the media encryption key purges the SSDs quickly and leaves them reusable.",
+          "concept": "cryptographic-erase"
+        },
+        {
+          "key": "C",
+          "text": "A single overwrite pass with a disk-wiping tool",
+          "correct": false,
+          "rationale": "Wear levelling and over-provisioned blocks mean overwrites may not reach all data on an SSD; it is at best a clear.",
+          "misconception": "Applies a hard-disk technique to flash media.",
+          "concept": "media-clearing"
+        },
+        {
+          "key": "D",
+          "text": "Shredding the drives through an accredited contractor",
+          "correct": false,
+          "rationale": "Shredding destroys the media, which breaks the requirement to return working drives.",
+          "misconception": "Picks the strongest method without checking the reuse requirement.",
+          "concept": "media-destruction"
+        }
+      ],
+      "explanation": "Two constraints decide this: the media are SSDs and they must remain usable. Cryptographic erase destroys the key used by the self-encrypting drive, so the ciphertext left on the flash cannot be read; it is a purge-level method under NIST SP 800-88 and takes seconds. Degaussing does nothing to flash, overwriting is unreliable on SSDs, and shredding would destroy the leased equipment. A record or certificate should be kept for each serial number.",
+      "teaching_point": "For reusable SSDs, use cryptographic erase or the manufacturer's sanitise command, not overwriting or degaussing.",
+      "reinforcement_example": "A mobile operator refurbishes returned smartphones by performing a factory reset that triggers cryptographic erase of the device's always-on storage encryption."
+    },
+    {
+      "id": "4.2-008",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "media-clearing",
+      "stem": "A charity is passing old office PCs with magnetic hard drives to a local school. The drives held only internal newsletters and rotas, and the school needs them to work. Which method is MOST appropriate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Perform a quick format of each drive",
+          "correct": false,
+          "rationale": "A quick format rebuilds the file system and leaves the data recoverable.",
+          "misconception": "Thinks formatting erases data.",
+          "concept": "quick-format"
+        },
+        {
+          "key": "B",
+          "text": "Degauss the drives before donation",
+          "correct": false,
+          "rationale": "Degaussing would purge the data but usually renders modern hard drives unusable, defeating the donation.",
+          "misconception": "Overlooks that degaussing destroys drive servo information.",
+          "concept": "degaussing"
+        },
+        {
+          "key": "C",
+          "text": "Shred the drives and donate the PCs without them",
+          "correct": false,
+          "rationale": "Destruction is excessive for low-sensitivity data and leaves the school with no drives.",
+          "misconception": "Assumes the strongest method is always best.",
+          "concept": "media-destruction"
+        },
+        {
+          "key": "D",
+          "text": "Overwrite every user-addressable sector (clear)",
+          "correct": true,
+          "rationale": "Clearing protects against ordinary recovery of low-sensitivity data and leaves the drives usable.",
+          "concept": "media-clearing"
+        }
+      ],
+      "explanation": "Choose the sanitisation level from the data's sensitivity and whether the media will be reused. For low-sensitivity data on magnetic drives that must keep working, a clear (overwriting every user-addressable location, verified by the tool) is appropriate. NIST guidance does not require multiple passes. A quick format is not sanitisation at all, and degaussing or shredding would leave nothing to donate.",
+      "teaching_point": "Clear (overwrite) suits low-sensitivity data on magnetic drives that will be reused; formatting is not sanitisation.",
+      "reinforcement_example": "A primary school reuses classroom PCs between year groups after overwriting the hard drives, but sends drives from the office that held pupil safeguarding records for destruction."
+    },
+    {
+      "id": "4.2-009",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "disposal-certification",
+      "stem": "A bank uses a specialist contractor to shred its retired hard drives. Afterwards the contractor supplies a signed document listing each drive's serial number, the destruction method, the date and the operator. What is this document?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A certificate of destruction",
+          "correct": true,
+          "rationale": "It is the certification that provides evidence of what was destroyed, how, when and by whom.",
+          "concept": "disposal-certification"
+        },
+        {
+          "key": "B",
+          "text": "A data retention schedule",
+          "correct": false,
+          "rationale": "A retention schedule sets how long data is kept; it does not record destruction.",
+          "misconception": "Confuses retention policy with disposal evidence.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "C",
+          "text": "A chain of custody form for forensic evidence",
+          "correct": false,
+          "rationale": "Chain of custody records the handling of evidence; this document certifies completed destruction.",
+          "misconception": "Mixes up disposal records with evidence handling records.",
+          "concept": "chain-of-custody"
+        },
+        {
+          "key": "D",
+          "text": "An asset inventory",
+          "correct": false,
+          "rationale": "An inventory lists current assets rather than evidencing destruction.",
+          "misconception": "Thinks any list of serial numbers is an inventory.",
+          "concept": "asset-inventory"
+        }
+      ],
+      "explanation": "Certification provides proof that sanitisation or destruction actually happened. A certificate of destruction identifies each item by serial number or asset tag and records the method, date and responsible person. The bank should match it against its asset register so that every drive is accounted for, and keep it for audit and regulatory purposes.",
+      "teaching_point": "A certificate of destruction or sanitisation is the documented proof that media was disposed of correctly.",
+      "reinforcement_example": "A hospital trust files certificates from its disposal contractor for every batch of drives and checks each serial number off against the decommissioning list."
+    },
+    {
+      "id": "4.2-010",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "data-retention",
+      "stem": "An accountancy firm is decommissioning a file server that holds client tax records and documents relating to a client dispute expected to go to court. The disposal contractor arrives next week. What should the firm do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cryptographically erase the server's drives",
+          "correct": false,
+          "rationale": "Wiping before checking retention could destroy records the firm must keep and evidence under legal hold.",
+          "misconception": "Treats sanitisation as the first step of decommissioning.",
+          "concept": "cryptographic-erase"
+        },
+        {
+          "key": "B",
+          "text": "Confirm retention and legal hold requirements",
+          "correct": true,
+          "rationale": "Data may be legally required to be preserved; it must be secured before any media is wiped.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "C",
+          "text": "Obtain a certificate of destruction from the contractor",
+          "correct": false,
+          "rationale": "Certification follows destruction; nothing has been destroyed yet.",
+          "misconception": "Puts the final evidence step at the start.",
+          "concept": "disposal-certification"
+        },
+        {
+          "key": "D",
+          "text": "Remove the server from the asset inventory",
+          "correct": false,
+          "rationale": "Updating the inventory is one of the last steps, after disposal is complete and certified.",
+          "misconception": "Thinks administrative clean-up comes before data handling.",
+          "concept": "asset-inventory"
+        }
+      ],
+      "explanation": "Retention comes before sanitisation. Tax records are subject to statutory retention periods, and documents relating to an anticipated court case may be subject to a legal hold, which overrides normal deletion. The firm must identify what has to be kept, migrate or archive it to a protected location and verify it, and only then proceed to sanitisation or destruction, certification and updating the inventory.",
+      "teaching_point": "Always confirm data retention requirements and legal holds before sanitising or destroying media.",
+      "reinforcement_example": "Before retiring an old email server, a manufacturer exports mailboxes under a litigation hold to a protected archive and confirms they are searchable before the drives are shredded."
+    },
+    {
+      "id": "4.2-pbq01",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal",
+        "4.2.tracking"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "disposal-process-order",
+      "stem": "A healthcare trust is retiring a server that stored patient records. Place the decommissioning and disposal steps in the correct order.",
+      "steps": [
+        {
+          "text": "Confirm retention requirements and legal holds, then archive and verify any data that must be kept",
+          "rationale": "Data obligations must be met before anything is wiped."
+        },
+        {
+          "text": "Decommission the server: remove it from production and revoke its accounts, certificates and network access",
+          "rationale": "Taking it out of service stops further use and removes access paths."
+        },
+        {
+          "text": "Sanitise or destroy the drives using a method suited to the media type and data classification",
+          "rationale": "Data is made unrecoverable only once required records are safe."
+        },
+        {
+          "text": "Verify the sanitisation or destruction result",
+          "rationale": "Verification confirms the method actually worked."
+        },
+        {
+          "text": "Obtain and file the certificate of sanitisation or destruction",
+          "rationale": "Certification documents the completed and verified work."
+        },
+        {
+          "text": "Update the asset inventory to show the server as disposed",
+          "rationale": "The register is closed out last, matched to the certificate."
+        }
+      ],
+      "explanation": "A defensible disposal process moves from protecting obligations to removing data to proving it. First, retention and legal hold requirements are met by archiving required data. Second, the system is decommissioned so it is no longer used or reachable. Third, the media is sanitised or destroyed according to its type and classification. Fourth, the result is verified. Fifth, a certificate provides evidence. Finally, the inventory is updated so the asset record matches reality.",
+      "teaching_point": "Disposal order: retention first, then decommission, sanitise or destroy, verify, certify and update the inventory.",
+      "reinforcement_example": "A bank retiring a branch file server archives records under its seven-year policy, removes the server from the domain, has the drives shredded, receives a certificate and marks the asset disposed in its CMDB."
+    },
+    {
+      "id": "4.2-pbq02",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "sanitisation-method-selection",
+      "stem": "An IT asset disposal team must choose a method for each batch of media, following NIST SP 800-88. Match each batch to the MOST appropriate method.",
+      "categories": [
+        "Clear: overwrite",
+        "Purge: cryptographic erase",
+        "Purge: degaussing",
+        "Destroy: shred or disintegrate"
+      ],
+      "pairs": [
+        {
+          "item": "Self-encrypting SSDs in leased laptops that must be returned in working order",
+          "answer": "Purge: cryptographic erase",
+          "rationale": "Destroying the media key purges flash quickly and keeps the drives usable."
+        },
+        {
+          "item": "Magnetic backup tapes holding confidential data that must be purged in bulk without shredding the cartridges",
+          "answer": "Purge: degaussing",
+          "rationale": "Degaussing purges magnetic tape; the cartridges are left intact though usually unusable."
+        },
+        {
+          "item": "A failed SSD that will not power on, containing restricted data",
+          "answer": "Destroy: shred or disintegrate",
+          "rationale": "Without power no sanitise command can run, and degaussing does not affect flash."
+        },
+        {
+          "item": "Office hard drives with low-sensitivity data being reused within the organisation",
+          "answer": "Clear: overwrite",
+          "rationale": "Overwriting user-addressable storage is proportionate for low-risk internal reuse."
+        },
+        {
+          "item": "DVD-R discs containing archived payroll data",
+          "answer": "Destroy: shred or disintegrate",
+          "rationale": "Write-once optical media cannot be overwritten or degaussed."
+        },
+        {
+          "item": "Company smartphones with storage encryption enabled, being sold to a refurbisher",
+          "answer": "Purge: cryptographic erase",
+          "rationale": "A factory reset on an encrypted phone discards the keys, purging the data while keeping the device usable."
+        }
+      ],
+      "explanation": "The right method depends on the media type, the sensitivity of the data and whether the media will be reused. Overwriting suits magnetic drives with low-risk data. Cryptographic erase suits encrypted flash storage that must stay usable. Degaussing works only on magnetic media and normally leaves it unusable. Destruction is used when media has failed, cannot be sanitised by other means, such as optical discs, or holds data too sensitive to risk.",
+      "teaching_point": "Choose the sanitisation method from media type, data sensitivity and reuse: overwrite magnetic for low risk, crypto erase encrypted flash, degauss magnetic only, destroy when nothing else is reliable.",
+      "reinforcement_example": "A university destroys failed research SSDs, crypto-erases working ones for reuse, overwrites lab PC hard drives and shreds old CD-ROM archives."
+    }
+  ]
+}

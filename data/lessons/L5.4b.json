@@ -1,0 +1,235 @@
+{
+  "id": "L5.4b",
+  "objective_id": "5.4",
+  "title": "Privacy: legal implications, roles, data inventory, retention and the right to be forgotten",
+  "order": 2,
+  "estimated_minutes": 40,
+  "topics": [
+    "5.4.privacy"
+  ],
+  "learning_objectives": [
+    "Explain the legal implications of privacy at local/regional, national and global levels with accurate examples.",
+    "Define the data subject and distinguish controller from processor in a privacy scenario.",
+    "Explain data ownership in the privacy context.",
+    "Describe the purpose of a data inventory and of retention schedules.",
+    "Explain the right to be forgotten (right to erasure), including its limits."
+  ],
+  "sections": [
+    {
+      "heading": "Why privacy is a security concern",
+      "topics": [
+        "5.4.privacy"
+      ],
+      "body": "**Privacy** is about individuals' rights over information that relates to them and the obligations of organisations that use it. **Security** protects data from unauthorised access, change or loss. They overlap: you cannot respect someone's privacy if you cannot keep their data secure. But privacy goes further. An organisation can have perfect security and still breach privacy law by collecting data it does not need, using it for an unexpected purpose, keeping it too long or refusing a person's lawful request.\n\nMost modern privacy laws share the same core ideas, which the UK GDPR and EU GDPR express as principles: personal data must be processed **lawfully, fairly and transparently**; collected for **specified purposes**; limited to what is **necessary** (data minimisation); **accurate**; kept **no longer than necessary** (storage limitation); and processed **securely** (integrity and confidentiality). The controller must be able to **demonstrate** compliance (accountability).\n\n**Personal data** is any information relating to an identified or identifiable living individual: names, email addresses, ID numbers, location data, online identifiers such as IP addresses or cookie IDs in many contexts, and factors specific to someone's identity. **Special category data** (such as health, racial or ethnic origin, religious beliefs, biometric data used for identification, sexual orientation) needs extra protection."
+    },
+    {
+      "heading": "Legal implications: local/regional, national and global",
+      "topics": [
+        "5.4.privacy"
+      ],
+      "body": "Privacy obligations depend on where the organisation operates, where the individuals are, and where data is processed. SY0-701 frames this as local/regional, national and global legal implications.\n\n**Local/regional.** Laws that apply within part of a country or across a regional bloc. In the United States there is no single comprehensive federal privacy law; instead, states such as California (the CCPA as amended by the CPRA), Virginia and Colorado have their own consumer privacy laws, and every US state has a data breach notification law. In Europe, the EU GDPR applies across the EU member states (and the wider EEA).\n\n**National.** Laws that apply across a whole country. In the UK, the **UK GDPR** together with the **Data Protection Act 2018** forms the national regime, enforced by the ICO; the Privacy and Electronic Communications Regulations (PECR) add rules on electronic marketing and cookies. In the US, sector-specific federal laws apply nationally, such as HIPAA for health information held by covered entities and their business associates, and GLBA for financial institutions. Canada's PIPEDA is another national example.\n\n**Global.** Considerations that cross borders:\n\n- **Extraterritorial reach:** the EU GDPR applies to organisations outside the EU that offer goods or services to, or monitor the behaviour of, people in the EU. The UK GDPR has equivalent reach for people in the UK.\n- **International data transfers:** sending personal data from the UK or EU to another country is restricted unless the destination provides adequate protection or appropriate safeguards are used, such as an adequacy decision, the EU standard contractual clauses or the UK International Data Transfer Agreement (IDTA).\n- **Multiple overlapping regimes:** a multinational may be subject to dozens of privacy laws at once, so it often designs one global privacy programme to the highest common standard and adds local variations.\n\n| Level | Examples | Typical implication |\n|---|---|---|\n| Local/regional | California CCPA/CPRA; US state breach notification laws; EU GDPR across member states | Different rules for different states or blocs; notification requirements vary |\n| National | UK GDPR and DPA 2018; PECR; US HIPAA and GLBA; Canada's PIPEDA | Country-wide obligations enforced by a national authority |\n| Global | GDPR extraterritorial reach; cross-border transfer rules | Obligations follow the data and the individuals, not just the office location |\n\n> **Exam tip:** The exam may ask which level of legal implication applies. A US state law is local/regional; a single country's law is national; requirements triggered by processing data about people in other countries, or by transferring data across borders, are global.\n\n#### Scenario: a UK software company with US and EU customers\nA Leeds-based SaaS company processes personal data of UK users (UK GDPR and DPA 2018: national), offers its service to customers in Germany and Italy (EU GDPR: regional, with extraterritorial reach), and has users in California (CCPA/CPRA: US state level). It stores backups with a US cloud provider, so it must put lawful transfer safeguards in place for UK and EU data. Its privacy programme maps each obligation to the data it holds."
+    },
+    {
+      "heading": "Data subject, controller, processor and ownership",
+      "topics": [
+        "5.4.privacy"
+      ],
+      "body": "#### Data subject\nThe **data subject** is the identified or identifiable living individual to whom personal data relates: a customer, patient, employee, student or website visitor. Privacy law gives data subjects rights, including:\n\n- the right to be **informed** about how their data is used (privacy notices);\n- the right of **access** (a subject access request);\n- the right to **rectification** of inaccurate data;\n- the right to **erasure** (the right to be forgotten);\n- the right to **restrict** processing;\n- the right to **data portability**;\n- the right to **object**, including to direct marketing;\n- rights related to **automated decision-making**, including profiling.\n\n#### Controller versus processor\nThe **controller** determines the purposes and means of processing: it decides *why* personal data is processed and *how*. It is responsible for complying with the principles, answering data subject requests, reporting breaches and choosing trustworthy processors.\n\nThe **processor** processes personal data *on behalf of* the controller and only on its documented instructions. Under GDPR, a processor must have a written contract with the controller, keep the data secure, use sub-processors only with the controller's authorisation, assist the controller with data subject requests and breach notification, and delete or return data at the end of the service.\n\n| | Controller | Processor |\n|---|---|---|\n| Decides purposes and means? | Yes | No, follows instructions |\n| Primary accountability for compliance | Yes | For its own obligations (security, contract terms) |\n| Responds to data subject requests | Yes | Assists the controller |\n| Reports breaches to the regulator | Yes | Notifies the controller without undue delay |\n| Example | A gym chain collecting member details | The cloud membership platform the gym uses |\n\n> **Watch out:** A processor that starts using the data for its own purposes, for example a marketing agency using a client's customer list for its own campaigns, is acting outside its instructions and is treated as a controller for that processing, with all the obligations and liabilities that brings. Organisations can also be **joint controllers** when they decide purposes and means together.\n\n#### Ownership\nIn privacy discussions, \"ownership\" can mean several things, and it helps to separate them:\n\n- **Internal data ownership:** inside an organisation, a **data owner** (a senior business manager) is accountable for each data set, deciding classification, access and retention. This is a governance role, as in objective 5.1.\n- **Organisational responsibility:** the organisation acting as controller is legally responsible for the personal data it processes, wherever that data physically sits.\n- **Contractual ownership with vendors:** contracts with cloud and SaaS providers should state that the customer retains ownership of its data, that the provider may use it only to deliver the service, and that it will be returned or deleted at the end.\n- **The individual's position:** privacy law such as GDPR does not frame personal data as the individual's property, but it gives data subjects strong rights over it. In practice, organisations hold personal data as custodians with obligations, not as unrestricted owners.\n\n> **Exam tip:** If a question asks who is accountable for deciding how a data set is classified and protected inside the organisation, the answer is the data owner. If it asks who decides why personal data is processed in legal terms, the answer is the controller."
+    },
+    {
+      "heading": "Data inventory and retention",
+      "topics": [
+        "5.4.privacy"
+      ],
+      "body": "#### Data inventory\nYou cannot protect, minimise, retain properly or delete data you do not know you have. A **data inventory** (often produced by **data mapping**) is a record of what personal data the organisation holds, including:\n\n- what categories of data and data subjects are involved;\n- where the data is stored (systems, cloud services, file shares, paper archives);\n- why it is processed (purpose) and the lawful basis;\n- who has access, and which third parties and processors receive it;\n- whether it is transferred internationally;\n- how long it is kept and how it is disposed of;\n- the security measures protecting it.\n\nUnder UK GDPR and EU GDPR, most organisations must keep **records of processing activities** (Article 30), which is a formal type of data inventory. There is a limited exemption for organisations with fewer than 250 employees, but it does not apply if their processing is more than occasional, likely to result in a risk to individuals, or involves special category or criminal offence data, so in practice most organisations keep one. A good inventory makes it possible to answer subject access requests, apply retention rules, respond to breaches quickly (by knowing what data was affected) and demonstrate accountability.\n\n#### Retention\n**Data retention** governs how long data is kept. Privacy law requires that personal data is kept **no longer than necessary** for its purpose (storage limitation), while other laws set **minimum** periods for certain records, such as financial, tax, employment or health records. A **retention schedule** lists each type of record, the retention period, the reason (legal requirement or business need) and what happens at the end (secure deletion, anonymisation or archiving).\n\nKey points:\n\n- Keeping data \"just in case\" increases breach impact and breaches the storage limitation principle.\n- Retention must apply to **all copies**, including backups, archives and data held by processors. Where data in backups cannot be deleted immediately, it should be put beyond use until the backup expires.\n- A **legal hold** suspends normal deletion for data relevant to actual or anticipated litigation or investigation.\n- Disposal must be secure and verifiable, using appropriate sanitisation methods.\n\n#### Scenario: a recruitment agency\nA recruitment agency discovers, while building its data inventory, that it holds CVs of unsuccessful candidates going back twelve years across three systems and a shared drive. Its new retention schedule keeps unsuccessful candidates' data for six months (long enough to deal with any queries or claims) unless the candidate consents to longer retention for future vacancies. An automated job deletes expired records, and the agency asks its cloud CRM processor to confirm deletion from its systems too."
+    },
+    {
+      "heading": "The right to be forgotten (right to erasure)",
+      "topics": [
+        "5.4.privacy"
+      ],
+      "body": "The **right to be forgotten**, formally the **right to erasure** under Article 17 of the UK GDPR and EU GDPR, allows individuals to ask an organisation to delete their personal data. It applies in specific circumstances, including when:\n\n- the data is no longer necessary for the purpose it was collected for;\n- the individual withdraws consent and there is no other lawful basis;\n- the individual objects to processing and there is no overriding legitimate interest (and always for direct marketing);\n- the data was processed unlawfully;\n- erasure is needed to comply with a legal obligation;\n- the data was collected from a child in relation to online services.\n\n**It is not absolute.** An organisation can refuse, wholly or partly, where processing is necessary for, among other things:\n\n- exercising the right of freedom of expression and information;\n- complying with a legal obligation (for example, a bank keeping records required by anti-money-laundering law, or an employer keeping payroll records for tax purposes);\n- tasks in the public interest, including public health;\n- archiving, research or statistical purposes in certain conditions;\n- establishing, exercising or defending legal claims.\n\n**Handling a request.** The controller must respond without undue delay and within **one month**, which can be extended by up to two further months for complex or numerous requests (the individual must be told within the first month). It should verify the requester's identity, locate the data using its data inventory, erase it from all systems including those of its processors, and, where the data was disclosed to others, tell those recipients unless that is impossible or involves disproportionate effort. If it refuses, it must explain why and tell the individual of their right to complain to the regulator.\n\n| Situation | Likely outcome |\n|---|---|\n| Former customer of an online shop asks for deletion; no outstanding orders or legal requirements | Erase the data |\n| Customer asks a bank to delete records it must keep for anti-money-laundering purposes | Retain the records required by law; erase what is not required; explain the decision |\n| Individual withdraws consent for a marketing newsletter | Stop marketing and erase marketing data (a suppression record may be kept so they are not contacted again) |\n| Data relevant to an ongoing legal dispute | May be retained for the defence of legal claims |\n\n> **Watch out:** \"Right to be forgotten\" is the popular name; the legal term is **right to erasure**. Outside the UK and EU, similar rights exist in some laws, such as the right to delete under California's CCPA/CPRA, but their scope and exceptions differ.\n\n#### Scenario: a fitness app company\nA user of a fitness app emails asking for all their data to be deleted. The privacy team verifies the request through the account email, uses the data inventory to find the user's data in the production database, the analytics platform and the customer support system, and deletes it. Backups are allowed to expire on their normal 35-day cycle, with the data put beyond use until then. Invoices are retained for the period that tax law requires, and the team explains this in its reply, sent within two weeks of the request."
+    }
+  ],
+  "exam_relevance": "Privacy questions are usually scenario-based:\n\n- Identify the **data subject** (the person the data is about), the **controller** (decides why and how) and the **processor** (acts on instructions). A processor that uses data for its own purposes becomes a controller for that processing.\n- Recognise the **right to be forgotten** (right to erasure) and its limits: legal obligations to retain records override an erasure request for those records.\n- Recognise that a **data inventory** is the foundation for answering requests, applying retention and responding to breaches; a common FIRST step.\n- Recognise **retention** problems: keeping data longer than necessary breaches storage limitation, while some records must be kept for a legal minimum.\n- Classify legal implications as **local/regional**, **national** or **global**.\n\nAvoid overstated answers: HIPAA is a US health information law, not a general privacy law; PCI DSS protects card data under contract; the right to erasure is not absolute.",
+  "misconceptions": [
+    {
+      "misconception": "The right to be forgotten means an organisation must always delete everything about a person on request.",
+      "correction": "The right applies in specific circumstances and has exceptions, such as legal obligations to retain records, legal claims and freedom of expression."
+    },
+    {
+      "misconception": "Once data is handed to a cloud processor, the processor is responsible for privacy compliance.",
+      "correction": "The controller remains primarily accountable. The processor has its own obligations, but the controller must choose and oversee it and respond to data subjects."
+    },
+    {
+      "misconception": "Keeping data indefinitely is the safest approach in case it is needed later.",
+      "correction": "Privacy law requires data to be kept no longer than necessary. Excess data increases breach impact and breaches the storage limitation principle."
+    },
+    {
+      "misconception": "A data inventory is optional paperwork.",
+      "correction": "Most organisations must keep records of processing activities, and an inventory is essential for subject requests, retention, breach response and accountability."
+    },
+    {
+      "misconception": "Erasure requests only apply to the main production database.",
+      "correction": "Erasure covers all copies, including those held by processors; data in backups should be put beyond use until it expires."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Personal data",
+      "definition": "Any information relating to an identified or identifiable living individual."
+    },
+    {
+      "term": "Data subject",
+      "definition": "The identified or identifiable living individual to whom personal data relates."
+    },
+    {
+      "term": "Controller",
+      "definition": "The organisation or person that determines the purposes and means of processing personal data."
+    },
+    {
+      "term": "Processor",
+      "definition": "An organisation or person that processes personal data on behalf of, and on the documented instructions of, a controller."
+    },
+    {
+      "term": "Joint controllers",
+      "definition": "Two or more controllers that jointly determine the purposes and means of processing."
+    },
+    {
+      "term": "Ownership (privacy)",
+      "definition": "Accountability for data: internally the data owner role, legally the controller's responsibility, contractually the customer's retained rights over data held by vendors."
+    },
+    {
+      "term": "Data inventory",
+      "definition": "A record of what personal data is held, where, why, with whom it is shared, how long it is kept and how it is protected."
+    },
+    {
+      "term": "Records of processing activities (ROPA)",
+      "definition": "The GDPR Article 30 record of processing that most organisations must maintain; a formal data inventory."
+    },
+    {
+      "term": "Data retention",
+      "definition": "Rules governing how long data is kept and how it is disposed of, balancing legal minimums against the requirement to keep personal data no longer than necessary."
+    },
+    {
+      "term": "Retention schedule",
+      "definition": "A document listing record types, retention periods, reasons and end-of-life actions."
+    },
+    {
+      "term": "Storage limitation",
+      "definition": "The principle that personal data must be kept in identifiable form no longer than necessary for its purpose."
+    },
+    {
+      "term": "Right to be forgotten",
+      "definition": "Popular name for the right to erasure (GDPR Article 17), which lets individuals have personal data deleted in specified circumstances, subject to exceptions."
+    },
+    {
+      "term": "Subject access request (SAR)",
+      "definition": "A data subject's request to obtain a copy of their personal data and information about its processing."
+    },
+    {
+      "term": "Legal implications (local/regional, national, global)",
+      "definition": "Privacy obligations arising from state or bloc laws, national laws, and cross-border reach and transfer rules."
+    },
+    {
+      "term": "International transfer safeguards",
+      "definition": "Mechanisms such as adequacy decisions, standard contractual clauses and the UK IDTA that allow lawful transfer of personal data abroad."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Controller",
+        "Processor"
+      ],
+      "distinction": "The controller decides purposes and means and is primarily accountable; the processor acts only on the controller's documented instructions.",
+      "tags": [
+        "data-controller",
+        "data-processor"
+      ]
+    },
+    {
+      "concepts": [
+        "Data subject",
+        "Data owner"
+      ],
+      "distinction": "The data subject is the individual the data is about; the data owner is the senior manager accountable for the data set inside the organisation.",
+      "tags": [
+        "data-subject",
+        "data-owner"
+      ]
+    },
+    {
+      "concepts": [
+        "Retention minimum",
+        "Storage limitation"
+      ],
+      "distinction": "Some laws require records to be kept for a minimum period; privacy law requires personal data not be kept longer than necessary. A retention schedule reconciles the two.",
+      "tags": [
+        "data-retention"
+      ]
+    },
+    {
+      "concepts": [
+        "Right to erasure",
+        "Legal obligation to retain"
+      ],
+      "distinction": "An erasure request does not override a legal requirement to keep specific records; the organisation erases what it can and explains what it must keep.",
+      "tags": [
+        "right-to-be-forgotten"
+      ]
+    }
+  ],
+  "summary": "- Privacy concerns individuals' rights and organisations' obligations; security is necessary but not sufficient.\n- Legal implications: local/regional (US state laws, EU bloc), national (UK GDPR and DPA 2018, US HIPAA), global (extraterritorial reach and transfer rules).\n- The data subject is the person the data is about and has rights including access, rectification, erasure and objection.\n- Controllers decide why and how personal data is processed; processors act on their instructions; a processor using data for its own purposes becomes a controller.\n- Ownership: internal data owners are accountable; controllers are legally responsible; contracts should confirm the customer retains ownership of data held by vendors.\n- A data inventory (records of processing) underpins requests, retention and breach response.\n- Retain personal data no longer than necessary, but respect legal minimum retention periods and legal holds.\n- The right to be forgotten (right to erasure) has exceptions; respond within one month, extendable by two months for complex requests.",
+  "explain_prompts": [
+    {
+      "prompt": "A customer asks an insurance company to delete all their data, but the company must keep policy records for regulatory reasons. Explain how the company should respond.",
+      "model_answer": "It should verify the request, use its data inventory to find the customer's data, erase anything it no longer needs (for example marketing data), and retain only the records it is legally required to keep. It must reply within one month, explain which data it is keeping and why, and inform the customer of their right to complain to the regulator."
+    },
+    {
+      "prompt": "Why is a data inventory a prerequisite for applying a retention schedule?",
+      "model_answer": "Because retention rules can only be applied to data you know about. The inventory shows what personal data exists, where every copy is stored, why it is held and who holds it, so the organisation can apply the right retention period to each type and delete it everywhere when the period ends."
+    },
+    {
+      "prompt": "Explain why a marketing agency that uses a client's customer list for its own campaigns is no longer just a processor.",
+      "model_answer": "A processor acts only on the controller's instructions. By using the data for its own purposes, the agency is deciding the purposes and means of that processing, so it becomes a controller for it and takes on controller obligations and liability, while also breaching its contract with the client."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        41
+      ],
+      "section": "5.1 Security Governance (frameworks and regulations)",
+      "coverage": "partial",
+      "note": "Mentions GDPR and HIPAA briefly. The guide does not cover the privacy sub-topic of 5.4 (data subject, controller vs processor, ownership, data inventory and retention, right to be forgotten); this lesson teaches it from the official objectives and supplementary sources."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "GDPR Article 17: Right to erasure ('right to be forgotten')",
+      "url": "https://gdpr-info.eu/art-17-gdpr/",
+      "used_for": "Grounds and exceptions for erasure"
+    },
+    {
+      "title": "GDPR Article 30: Records of processing activities",
+      "url": "https://gdpr-info.eu/art-30-gdpr/",
+      "used_for": "Data inventory requirements"
+    },
+    {
+      "title": "GDPR Article 28: Processor",
+      "url": "https://gdpr-info.eu/art-28-gdpr/",
+      "used_for": "Processor obligations and processors acting outside instructions"
+    },
+    {
+      "title": "Information Commissioner's Office: guidance for organisations",
+      "url": "https://ico.org.uk/for-organisations/",
+      "used_for": "UK GDPR individual rights, retention and international transfers"
+    },
+    {
+      "title": "NIST Privacy Framework",
+      "url": "https://www.nist.gov/privacy-framework",
+      "used_for": "Data inventory and mapping concepts"
+    }
+  ]
+}

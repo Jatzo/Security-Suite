@@ -1,0 +1,1208 @@
+{
+  "objective_id": "3.1",
+  "questions": [
+    {
+      "id": "3.1-001",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.cloud"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "responsibility-matrix-iaas",
+      "stem": "A logistics company runs its route-planning application on virtual machines it built in a public cloud IaaS offering. Attackers exploit an operating system vulnerability that was patched by the OS vendor eight months earlier. The company's manager says the cloud provider should have applied the patch. Who was responsible for patching the guest operating system?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The cloud provider, because it owns the physical hosts and hypervisor",
+          "correct": false,
+          "rationale": "The provider secures the hardware and hypervisor, but in IaaS the guest OS inside each VM belongs to the customer.",
+          "misconception": "Assumes owning the underlying hardware means owning everything that runs on it.",
+          "concept": "responsibility-matrix-iaas"
+        },
+        {
+          "key": "B",
+          "text": "The logistics company, because the guest OS is the customer's layer in IaaS",
+          "correct": true,
+          "rationale": "Correct. In IaaS the customer manages the guest operating system, applications and data.",
+          "concept": "responsibility-matrix-iaas"
+        },
+        {
+          "key": "C",
+          "text": "Both parties equally, because IaaS responsibilities are shared at every layer",
+          "correct": false,
+          "rationale": "Responsibility is divided by layer, not shared equally at each layer; the guest OS sits wholly with the customer.",
+          "misconception": "Reads 'shared responsibility' as joint responsibility for every task.",
+          "concept": "shared-responsibility"
+        },
+        {
+          "key": "D",
+          "text": "The operating system vendor, because it released the vulnerable software",
+          "correct": false,
+          "rationale": "The vendor released a patch; applying it to deployed systems is the operator's job.",
+          "misconception": "Confuses producing a patch with deploying it.",
+          "concept": "vendor-responsibility"
+        }
+      ],
+      "explanation": "In the responsibility matrix, IaaS hands the customer everything from the guest operating system upwards: OS patches, middleware, applications, data and access. The provider looks after the physical data centre, hardware, host network and hypervisor. Because the company built and runs these VMs, keeping their operating systems patched was its job. Under PaaS the answer would change for the OS, but never for the company's own code or data.",
+      "teaching_point": "In IaaS the customer patches the guest operating system; the provider secures the hardware and hypervisor beneath it.",
+      "reinforcement_example": "A university hosts a research database on cloud VMs it configured itself; when the database engine needs a security update, the university's own team must apply it, not the cloud provider.",
+      "refs": [
+        "official:3.1",
+        "guide:p22"
+      ]
+    },
+    {
+      "id": "3.1-002",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.cloud"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "hybrid-identity",
+      "stem": "A county council has moved its email and file sharing to a SaaS suite while keeping HR and finance systems on-premises. Staff have one account in the on-premises directory and a separate account in the SaaS tenant. An audit finds 40 leavers who were disabled on-premises but can still sign in to the SaaS suite. Which action BEST addresses this hybrid architecture risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Move HR and finance to the same SaaS provider so that everything is in the cloud",
+          "correct": false,
+          "rationale": "Relocating systems does not by itself link the identity stores or fix the leaver process.",
+          "misconception": "Thinks the problem is having two environments rather than two unconnected identity stores.",
+          "concept": "cloud-migration"
+        },
+        {
+          "key": "B",
+          "text": "Purchase cyber insurance to cover breaches caused by former employees",
+          "correct": false,
+          "rationale": "Insurance transfers some financial loss but leaves the active accounts open.",
+          "misconception": "Treats risk transference as a fix for a control gap.",
+          "concept": "risk-transference"
+        },
+        {
+          "key": "C",
+          "text": "Increase the password length required for SaaS accounts",
+          "correct": false,
+          "rationale": "Stronger passwords do not stop a leaver who already knows their own valid password.",
+          "misconception": "Applies a generic authentication control to an account lifecycle problem.",
+          "concept": "password-policy"
+        },
+        {
+          "key": "D",
+          "text": "Make the on-premises directory the single identity source for the SaaS tenant",
+          "correct": true,
+          "rationale": "Correct. Disabling the account once in the authoritative directory then removes access in both environments.",
+          "concept": "hybrid-identity"
+        }
+      ],
+      "explanation": "Hybrid environments commonly fail at identity: two account stores drift apart, and leavers or role changes are applied in only one. Making the on-premises directory the single authoritative source, with federation (single sign-on) or synchronisation to the SaaS tenant, means one disable action removes access everywhere. Insurance, password rules and further migration do not address the root cause.",
+      "teaching_point": "In a hybrid architecture, integrate identity so one authoritative directory controls access to both on-premises and cloud resources.",
+      "reinforcement_example": "A manufacturer with on-premises Active Directory and a cloud CRM federates sign-in so that when a sales rep is removed from the directory group, their CRM access ends at the same moment.",
+      "refs": [
+        "official:3.1"
+      ]
+    },
+    {
+      "id": "3.1-003",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.cloud"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "third-party-vendor-risk",
+      "stem": "A SaaS start-up has hired a managed service provider (MSP) to administer its cloud tenant overnight. The MSP has asked for the tenant's global administrator username and password so that any of its engineers can log in. Which approach BEST manages this third-party vendor risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Give each MSP engineer a named, least-privilege account with MFA and logging",
+          "correct": true,
+          "rationale": "Correct. Individual accountability, limited rights, strong authentication and monitoring control vendor access.",
+          "concept": "third-party-vendor-risk"
+        },
+        {
+          "key": "B",
+          "text": "Share the global administrator credentials but change the password every month",
+          "correct": false,
+          "rationale": "Shared credentials remove accountability and grant far more privilege than needed; rotation does not fix that.",
+          "misconception": "Believes frequent password changes compensate for shared, over-privileged access.",
+          "concept": "shared-credentials"
+        },
+        {
+          "key": "C",
+          "text": "Rely on the MSP's contract, since signing it transfers the security risk to the MSP",
+          "correct": false,
+          "rationale": "Contracts allocate duties but the start-up remains accountable for its tenant and data.",
+          "misconception": "Confuses contractual allocation of tasks with transfer of accountability.",
+          "concept": "risk-transference"
+        },
+        {
+          "key": "D",
+          "text": "Allow access only after reviewing the MSP's independent assurance report once",
+          "correct": false,
+          "rationale": "Due diligence is useful but a one-off review does not control or monitor the access itself.",
+          "misconception": "Treats a single due-diligence check as an ongoing access control.",
+          "concept": "vendor-due-diligence"
+        }
+      ],
+      "explanation": "Third-party vendors with administrative access are part of the supply chain and a common route for attackers. The effective controls are least privilege, individual named accounts (so actions can be attributed), MFA, time-bound access where possible and logging of what the vendor does. Due diligence and contracts (including a right-to-audit clause) support this but do not replace technical access control.",
+      "teaching_point": "Give third-party vendors individual, least-privilege, MFA-protected and monitored access, never shared administrator credentials.",
+      "reinforcement_example": "A hospital's imaging vendor receives a dedicated remote support account that is enabled only during agreed maintenance windows and whose sessions are recorded.",
+      "refs": [
+        "official:3.1"
+      ]
+    },
+    {
+      "id": "3.1-004",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.iac-serverless-microservices"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "iac-misconfiguration-scale",
+      "stem": "A retailer deploys its cloud environments from Terraform templates. A template that marked a storage bucket as publicly readable was used to build environments in 40 regions before anyone noticed. Which control would BEST prevent a similar flaw from reaching production again?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Have administrators inspect every deployed bucket by hand each month",
+          "correct": false,
+          "rationale": "Manual monthly checks are slow and detective; exposure could last weeks.",
+          "misconception": "Prefers detecting after deployment over preventing before deployment.",
+          "concept": "manual-review"
+        },
+        {
+          "key": "B",
+          "text": "Stop using templates and have engineers configure each environment manually through the console",
+          "correct": false,
+          "rationale": "Manual configuration reintroduces inconsistency and drift and removes review and versioning.",
+          "misconception": "Blames the IaC approach rather than the missing check in the pipeline.",
+          "concept": "configuration-drift"
+        },
+        {
+          "key": "C",
+          "text": "Scan templates for misconfigurations in the pipeline before deployment",
+          "correct": true,
+          "rationale": "Correct. Policy-as-code checks catch the flaw once, before it is replicated.",
+          "concept": "iac-misconfiguration-scale"
+        },
+        {
+          "key": "D",
+          "text": "Enable provider-managed encryption on all storage buckets",
+          "correct": false,
+          "rationale": "Encryption at rest is transparent to authorised readers; a public bucket still serves the data to anyone.",
+          "misconception": "Assumes encryption at rest stops access granted by permissions.",
+          "concept": "encryption-at-rest"
+        }
+      ],
+      "explanation": "The strength of infrastructure as code is that one definition produces identical environments; the matching risk is that one mistake is reproduced everywhere. The best fix is a preventive check where the mistake enters: automated template scanning (policy as code) and peer review in the CI/CD pipeline. Abandoning IaC would bring back drift; encryption at rest does not change who is allowed to read the bucket.",
+      "teaching_point": "IaC replicates whatever is in the template, so scan and review templates before deployment.",
+      "reinforcement_example": "A bank's pipeline rejects any CloudFormation change that opens a security group to 0.0.0.0/0 on database ports, stopping the change before it reaches any account.",
+      "refs": [
+        "official:3.1",
+        "guide:p22"
+      ]
+    },
+    {
+      "id": "3.1-005",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.iac-serverless-microservices",
+        "3.1.cloud"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "serverless-responsibility",
+      "stem": "A university uses a cloud provider's serverless functions to process coursework uploads. Each upload triggers a function that extracts text and stores it in a database. Which of the following remains the university's responsibility?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The function code, its libraries and the function's permissions",
+          "correct": true,
+          "rationale": "Correct. In serverless the customer owns its code, dependencies, function roles and input validation.",
+          "concept": "serverless-responsibility"
+        },
+        {
+          "key": "B",
+          "text": "Patching the operating system of the servers that run the functions",
+          "correct": false,
+          "rationale": "The provider runs and patches the underlying servers in a serverless model.",
+          "misconception": "Carries IaaS responsibilities over to serverless.",
+          "concept": "responsibility-matrix-iaas"
+        },
+        {
+          "key": "C",
+          "text": "Adding server capacity before the coursework deadline",
+          "correct": false,
+          "rationale": "Serverless platforms scale automatically; capacity planning of servers is the provider's task.",
+          "misconception": "Assumes serverless still needs manual server scaling.",
+          "concept": "scalability"
+        },
+        {
+          "key": "D",
+          "text": "Physical security of the provider's data centres",
+          "correct": false,
+          "rationale": "Physical security is always the provider's responsibility in public cloud.",
+          "misconception": "Thinks customers share physical security duties in the cloud.",
+          "concept": "physical-security"
+        }
+      ],
+      "explanation": "Serverless still runs on servers, but the provider manages them: operating systems, runtime patching, scaling and physical security. The customer keeps everything it writes and configures: the function code and its third-party libraries, the permissions (role) the function runs with, validation of event input, secrets handling and logging configuration.",
+      "teaching_point": "In serverless, the provider runs the servers; the customer secures its code, dependencies and function permissions.",
+      "reinforcement_example": "An e-commerce firm using functions to resize product images must still remove a vulnerable image library from its function package, even though it never touches a server.",
+      "refs": [
+        "official:3.1",
+        "guide:p22"
+      ]
+    },
+    {
+      "id": "3.1-006",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.iac-serverless-microservices"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "microservices-vs-serverless",
+      "stem": "During a design review, a developer says: \"We are moving to serverless, which means we are adopting a microservices architecture.\" Which statement MOST accurately corrects this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Serverless is the security term for microservices, so the statement is correct",
+          "correct": false,
+          "rationale": "They are different concepts that are often combined but are not synonyms.",
+          "misconception": "Treats two frequently combined terms as the same thing.",
+          "concept": "microservices-vs-serverless"
+        },
+        {
+          "key": "B",
+          "text": "Microservices require serverless hosting, but serverless does not require microservices",
+          "correct": false,
+          "rationale": "Microservices commonly run in containers or VMs; serverless hosting is optional.",
+          "misconception": "Assumes microservices can only be hosted as functions.",
+          "concept": "microservices-vs-serverless"
+        },
+        {
+          "key": "C",
+          "text": "Microservices is how the app is divided; serverless is how code is hosted",
+          "correct": true,
+          "rationale": "Correct. One is an application architecture, the other an execution model.",
+          "concept": "microservices-vs-serverless"
+        },
+        {
+          "key": "D",
+          "text": "Serverless means the application has no servers, so it cannot be divided into services",
+          "correct": false,
+          "rationale": "Serverless still uses provider-managed servers, and functions are often part of a services design.",
+          "misconception": "Takes the name 'serverless' literally.",
+          "concept": "serverless-misunderstanding"
+        }
+      ],
+      "explanation": "Microservices is an application architecture: breaking a system into small, independently deployable services that communicate through APIs. Serverless is a hosting and execution model: event-triggered code on provider-managed infrastructure. A microservices application may run in containers on Kubernetes with no serverless at all, and a serverless function can belong to an otherwise monolithic system. The security focus differs too: service-to-service authentication and API security for microservices, function permissions and event input validation for serverless.",
+      "teaching_point": "Microservices is how an application is decomposed; serverless is how code is run; they are independent choices.",
+      "reinforcement_example": "A travel company runs its booking microservices as containers in its own data centre, while a separate monolithic HR system uses one serverless function to send payslip notifications.",
+      "refs": [
+        "official:3.1"
+      ]
+    },
+    {
+      "id": "3.1-007",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.iac-serverless-microservices"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "microservices-east-west",
+      "stem": "A bank has split its monolithic payments application into 30 microservices that call each other over internal APIs. The security architect is concerned that an attacker who compromises the public-facing currency-conversion service could call the ledger service directly. Which control BEST addresses this concern?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Add a second perimeter firewall at the internet edge",
+          "correct": false,
+          "rationale": "Service-to-service calls are internal east-west traffic that the perimeter never sees.",
+          "misconception": "Assumes perimeter controls protect internal service-to-service traffic.",
+          "concept": "perimeter-firewall"
+        },
+        {
+          "key": "B",
+          "text": "Mutual TLS between services, with each allowed only the calls it needs",
+          "correct": true,
+          "rationale": "Correct. Each service proves its identity and is limited to the APIs its role requires.",
+          "concept": "microservices-east-west"
+        },
+        {
+          "key": "C",
+          "text": "Merge the services back into one container to reduce the number of APIs",
+          "correct": false,
+          "rationale": "This abandons the architecture rather than securing it and leaves the whole application in one blast radius.",
+          "misconception": "Treats removing the architecture as the only way to secure it.",
+          "concept": "monolith"
+        },
+        {
+          "key": "D",
+          "text": "Extend log retention for all services from 30 to 365 days",
+          "correct": false,
+          "rationale": "Longer retention helps investigations but does not prevent unauthorised calls.",
+          "misconception": "Confuses a detective, after-the-fact measure with a preventive one.",
+          "concept": "log-retention"
+        }
+      ],
+      "explanation": "Microservices create a large internal attack surface of APIs. Without service identity and authorisation, any compromised service can call any other. Mutual TLS (often enforced by a service mesh) authenticates both ends of every call, and per-service authorisation applies least privilege so the currency-conversion service cannot reach the ledger API. This limits blast radius, one of the potential security benefits of microservices.",
+      "teaching_point": "Secure microservices with service-to-service authentication and least-privilege authorisation for east-west API calls.",
+      "reinforcement_example": "An online learning platform's grading service is issued a certificate and policy allowing it to read submissions but not to call the payments service.",
+      "refs": [
+        "official:3.1"
+      ]
+    },
+    {
+      "id": "3.1-008",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.onprem-centralisation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 1,
+      "concept": "on-premises-control",
+      "stem": "A defence engineering firm must keep certain design files under its own direct control. The contract requires the firm to control physical access to the hardware, choose when patches are applied and personally witness disposal of storage media. Which architecture model BEST meets these requirements?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Public cloud IaaS",
+          "correct": false,
+          "rationale": "The provider controls the physical data centre, hardware and media disposal.",
+          "misconception": "Believes IaaS gives control of the physical layer because the customer controls the VMs.",
+          "concept": "responsibility-matrix-iaas"
+        },
+        {
+          "key": "B",
+          "text": "SaaS document management",
+          "correct": false,
+          "rationale": "SaaS gives the customer the least control of any model.",
+          "misconception": "Equates a familiar, convenient service with suitability for strict control requirements.",
+          "concept": "responsibility-matrix-saas"
+        },
+        {
+          "key": "C",
+          "text": "Serverless functions with encrypted storage",
+          "correct": false,
+          "rationale": "Encryption helps confidentiality but the provider still controls hardware, patch timing and disposal.",
+          "misconception": "Thinks encryption alone satisfies requirements about physical control.",
+          "concept": "serverless-responsibility"
+        },
+        {
+          "key": "D",
+          "text": "On-premises in its own facility",
+          "correct": true,
+          "rationale": "Correct. On-premises gives full control of physical access, patch timing and disposal.",
+          "concept": "on-premises-control"
+        }
+      ],
+      "explanation": "On-premises infrastructure gives the organisation complete control over every layer: physical access, hardware, patch scheduling, configuration and disposal of media. The price is that it carries every responsibility and cost itself. Cloud models trade some of that control for scalability and reduced operational burden; none lets the customer witness the provider's media disposal.",
+      "teaching_point": "Choose on-premises when requirements demand direct control of physical hardware, patch timing and disposal.",
+      "reinforcement_example": "A national laboratory keeps its export-controlled research data on servers in its own secured building because its licence conditions require it to control physical access.",
+      "refs": [
+        "official:3.1",
+        "guide:p21"
+      ]
+    },
+    {
+      "id": "3.1-009",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.onprem-centralisation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "centralised-vs-decentralised",
+      "stem": "A supermarket chain lets the manager at each of its 300 stores configure the store's own firewall. An audit finds 300 different rule sets, several allowing remote administration from the internet. Head office proposes managing all firewall policy from one central console while each store keeps its own firewall. Which statement BEST describes the effect of this change?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Policy becomes consistent and auditable, but the console becomes a high-value target",
+          "correct": true,
+          "rationale": "Correct. Centralised management improves consistency and visibility and concentrates risk in the console.",
+          "concept": "centralised-vs-decentralised"
+        },
+        {
+          "key": "B",
+          "text": "Each store loses the ability to keep trading whenever the head office network goes offline",
+          "correct": false,
+          "rationale": "Stores keep their own firewalls, so local operation continues; only policy management is centralised.",
+          "misconception": "Confuses centralising management with centralising the traffic path.",
+          "concept": "single-point-of-failure"
+        },
+        {
+          "key": "C",
+          "text": "The attack surface increases because more devices now exist",
+          "correct": false,
+          "rationale": "No devices are added; exposure falls as unsafe rules are removed.",
+          "misconception": "Assumes centralisation always adds components.",
+          "concept": "attack-surface"
+        },
+        {
+          "key": "D",
+          "text": "Security is unchanged because the same firewalls remain in place",
+          "correct": false,
+          "rationale": "The same hardware with consistent, reviewed policy is materially more secure.",
+          "misconception": "Thinks security depends on hardware rather than its configuration and management.",
+          "concept": "control-placement"
+        }
+      ],
+      "explanation": "This is centralised management with decentralised operation. Central policy brings consistency, easier auditing and better visibility, fixing the main weakness of decentralised administration. The trade-off is that the management console now controls every store's firewall, so it becomes a high-value target needing strong authentication, restricted access and redundancy. Because each store still has its own firewall, a head-office outage does not stop stores trading.",
+      "teaching_point": "Centralising control improves consistency and visibility but creates a high-value central target.",
+      "reinforcement_example": "A university moves 60 departmental web servers' logging to one central SIEM: investigations get faster, and the SIEM itself becomes a critical asset to protect.",
+      "refs": [
+        "official:3.1",
+        "guide:p22"
+      ]
+    },
+    {
+      "id": "3.1-010",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.virtualisation-containers"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 1,
+      "concept": "container-shared-kernel",
+      "stem": "Which statement BEST describes the key isolation difference between containers and virtual machines?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Containers each run their own kernel, while VMs share the host kernel",
+          "correct": false,
+          "rationale": "This reverses the two models.",
+          "misconception": "Mixes up which technology shares the kernel.",
+          "concept": "container-shared-kernel"
+        },
+        {
+          "key": "B",
+          "text": "Containers share the host kernel; each VM runs its own kernel",
+          "correct": true,
+          "rationale": "Correct. Shared kernel means lighter containers but weaker isolation.",
+          "concept": "container-shared-kernel"
+        },
+        {
+          "key": "C",
+          "text": "Containers and VMs provide identical isolation because both use a hypervisor",
+          "correct": false,
+          "rationale": "Containers do not use a hypervisor; they rely on kernel features such as namespaces and control groups.",
+          "misconception": "Assumes all virtualisation-style technology uses a hypervisor.",
+          "concept": "hypervisor"
+        },
+        {
+          "key": "D",
+          "text": "VMs cannot be isolated from each other, so containers were invented to add isolation",
+          "correct": false,
+          "rationale": "VMs are strongly isolated by the hypervisor; containers were designed for lightness and portability.",
+          "misconception": "Misunderstands why containers became popular.",
+          "concept": "vm-isolation"
+        }
+      ],
+      "explanation": "A virtual machine contains a full guest operating system with its own kernel, and the hypervisor separates VMs from each other. Containers are isolated processes that share the host's kernel, using namespaces and control groups for separation. That makes containers smaller and faster to start, but a kernel or container runtime vulnerability can affect every container on the host.",
+      "teaching_point": "VMs each have their own kernel behind a hypervisor; containers share the host kernel.",
+      "reinforcement_example": "A hosting company places customers who do not trust each other in separate VMs, but runs one customer's 20 microservices as containers on a shared host.",
+      "refs": [
+        "official:3.1",
+        "guide:p22"
+      ]
+    },
+    {
+      "id": "3.1-011",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.virtualisation-containers"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "container-image-security",
+      "stem": "Developers at a SaaS start-up pull images from a public registry and run them as root. A vulnerability in one image let an attacker execute code inside a container. Which change would BEST reduce this risk while keeping the benefits of containers?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Move every workload to virtual machines and stop using containers altogether",
+          "correct": false,
+          "rationale": "This loses the benefits of containers when the specific weaknesses can be fixed.",
+          "misconception": "Assumes the technology is the problem rather than how it is used.",
+          "concept": "vm-vs-container"
+        },
+        {
+          "key": "B",
+          "text": "Enable full-disk encryption on the container hosts",
+          "correct": false,
+          "rationale": "Disk encryption protects data at rest on stolen disks, not running containers.",
+          "misconception": "Applies a data-at-rest control to a runtime threat.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "C",
+          "text": "Use scanned, signed images from a private registry and run as non-root",
+          "correct": true,
+          "rationale": "Correct. This addresses both the untrusted image and the excessive privilege.",
+          "concept": "container-image-security"
+        },
+        {
+          "key": "D",
+          "text": "Give each container more CPU and memory so it cannot be overwhelmed",
+          "correct": false,
+          "rationale": "Resource allocation affects performance and denial of service, not image vulnerabilities or privilege.",
+          "misconception": "Confuses availability tuning with addressing a code-execution risk.",
+          "concept": "resource-limits"
+        }
+      ],
+      "explanation": "Container risk concentrates in the image and the privileges at runtime. Pulling unvetted public images imports vulnerabilities; running as root makes any compromise far more damaging, especially if the attacker can escape to the shared kernel. Trusted private registries, image scanning and signing, minimal base images and non-root, non-privileged containers address both problems.",
+      "teaching_point": "Secure containers through trusted, scanned and signed images and least-privilege (non-root) runtime settings.",
+      "reinforcement_example": "A council's development team blocks deployment of any image that has not passed a vulnerability scan and been signed by its build pipeline.",
+      "refs": [
+        "official:3.1",
+        "guide:p22"
+      ]
+    },
+    {
+      "id": "3.1-012",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.virtualisation-containers"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "vm-escape",
+      "stem": "A managed hosting company runs virtual machines for several clients on the same Type 1 hypervisor cluster. One client is a payment processor; another hosts experimental software uploaded by members of the public. The risk team is worried about an attacker breaking out of a guest VM. Which measure BEST reduces this risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Install anti-malware software inside every guest VM",
+          "correct": false,
+          "rationale": "Guest anti-malware does not stop exploitation of a hypervisor flaw from within a guest.",
+          "misconception": "Assumes protection inside the guest also protects the hypervisor.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "B",
+          "text": "Take snapshots of all VMs every hour",
+          "correct": false,
+          "rationale": "Snapshots aid recovery; they do not prevent an escape.",
+          "misconception": "Confuses recovery with prevention.",
+          "concept": "snapshots"
+        },
+        {
+          "key": "C",
+          "text": "Convert all VMs to containers on a shared host to reduce hypervisor overhead",
+          "correct": false,
+          "rationale": "Containers share a kernel and give weaker isolation, increasing the risk.",
+          "misconception": "Thinks lighter isolation is safer isolation.",
+          "concept": "container-shared-kernel"
+        },
+        {
+          "key": "D",
+          "text": "Patch the hypervisor and keep the payment processor off shared hosts",
+          "correct": true,
+          "rationale": "Correct. This reduces both the chance of escape and its impact on high-value workloads.",
+          "concept": "vm-escape"
+        }
+      ],
+      "explanation": "VM escape exploits a flaw in the hypervisor to move from a guest to the host or to other guests. The defences are to keep the hypervisor patched and reduce its exposed features, and to avoid placing workloads of very different trust levels on the same host so that, if an escape happens, sensitive workloads are not next door. Guest anti-malware and snapshots do not address the hypervisor boundary; containers would weaken it.",
+      "teaching_point": "Mitigate VM escape by patching hypervisors and separating workloads of different trust levels onto different hosts.",
+      "reinforcement_example": "A cloud provider offers dedicated hosts so that a bank's VMs never share physical hardware with other tenants.",
+      "refs": [
+        "official:3.1",
+        "guide:p22"
+      ]
+    },
+    {
+      "id": "3.1-013",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.network-infrastructure"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "air-gap-removable-media",
+      "stem": "A power station's safety instrumented system runs on an air-gapped network with no wired or wireless connection to any other network. Engineers update its configuration twice a year using files copied from the corporate network. What is the MOST likely route for malware to reach this system?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Removable media or maintenance laptops used to carry the update files",
+          "correct": true,
+          "rationale": "Correct. Data crossing the gap on media is the main vector into an air-gapped network.",
+          "concept": "air-gap-removable-media"
+        },
+        {
+          "key": "B",
+          "text": "A remote exploit sent across the internet directly to the system's IP address",
+          "correct": false,
+          "rationale": "An air-gapped network has no internet path to reach.",
+          "misconception": "Ignores the defining property of an air gap.",
+          "concept": "remote-exploit"
+        },
+        {
+          "key": "C",
+          "text": "VLAN hopping from the corporate network's switches",
+          "correct": false,
+          "rationale": "VLAN hopping needs shared switching; an air gap means no shared infrastructure.",
+          "misconception": "Confuses physical isolation with logical segmentation.",
+          "concept": "vlan-hopping"
+        },
+        {
+          "key": "D",
+          "text": "Compromise of the corporate SDN controller",
+          "correct": false,
+          "rationale": "The air-gapped network is not controlled by corporate SDN.",
+          "misconception": "Assumes all networks in an organisation share one control plane.",
+          "concept": "sdn-controller"
+        }
+      ],
+      "explanation": "An air gap removes every network path, so remote attacks cannot reach the system directly. But data still has to cross: updates, logs and configuration files travel on removable media or maintenance laptops, and those become the attack vector. Controls include dedicated, scanned and encrypted media, scanning kiosks, strict procedures for who may connect what, and physical security.",
+      "teaching_point": "Air-gapped systems are most exposed through removable media and devices that cross the gap.",
+      "reinforcement_example": "An offline root certificate authority is kept in a safe; the main threat is the USB drive used to carry certificate signing requests to it, so drives are dedicated and scanned.",
+      "refs": [
+        "official:3.1"
+      ]
+    },
+    {
+      "id": "3.1-014",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.network-infrastructure"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "sdn-controller",
+      "stem": "A university is replacing its campus network with a software-defined network in which a central controller programs all the switches through APIs. Which component becomes the MOST critical asset to protect?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Each individual access switch in the lecture buildings",
+          "correct": false,
+          "rationale": "Switches only forward traffic as instructed; losing one affects only that switch.",
+          "misconception": "Assumes forwarding devices still make decisions in SDN.",
+          "concept": "data-plane"
+        },
+        {
+          "key": "B",
+          "text": "The student Wi-Fi access points",
+          "correct": false,
+          "rationale": "Access points are endpoints of the data plane, not the control point.",
+          "misconception": "Focuses on the most exposed device rather than the most powerful one.",
+          "concept": "wireless"
+        },
+        {
+          "key": "C",
+          "text": "The SDN controller and its management APIs",
+          "correct": true,
+          "rationale": "Correct. Whoever controls the controller controls the forwarding behaviour of the whole network.",
+          "concept": "sdn-controller"
+        },
+        {
+          "key": "D",
+          "text": "The DHCP server",
+          "correct": false,
+          "rationale": "DHCP is important but does not control forwarding policy across the network.",
+          "misconception": "Picks a familiar network service instead of the SDN control plane.",
+          "concept": "dhcp"
+        }
+      ],
+      "explanation": "SDN separates the control plane (deciding where traffic goes) from the data plane (forwarding it) and centralises control in a controller. That gives consistent, programmable policy and micro-segmentation, but it concentrates power: compromising the controller or its APIs lets an attacker redirect, block or expose traffic everywhere. Protect it with strong authentication, encrypted and authenticated APIs, restricted management access, redundancy and logging.",
+      "teaching_point": "In SDN the centralised controller is the high-value target because it controls the entire data plane.",
+      "reinforcement_example": "A cloud data centre places its SDN controllers on a dedicated management network reachable only through MFA-protected jump servers.",
+      "refs": [
+        "official:3.1"
+      ]
+    },
+    {
+      "id": "3.1-015",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.specialised-systems",
+        "3.1.network-infrastructure"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "ics-segmentation",
+      "stem": "A water utility's SCADA human-machine interface sits on the same flat network as office PCs. The PLCs communicate using Modbus, which has no authentication. Which action BEST reduces the risk to the control system?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Install the corporate endpoint agent and run weekly vulnerability scans on the PLCs",
+          "correct": false,
+          "rationale": "PLCs often cannot run agents, and active scans can disrupt industrial processes.",
+          "misconception": "Applies standard office IT practice to fragile control equipment.",
+          "concept": "ics-active-scanning"
+        },
+        {
+          "key": "B",
+          "text": "Segment the control network from corporate IT, allowing only required flows",
+          "correct": true,
+          "rationale": "Correct. Segmentation limits who can send Modbus commands at all.",
+          "concept": "ics-segmentation"
+        },
+        {
+          "key": "C",
+          "text": "Replace Modbus with HTTPS on all PLCs this month",
+          "correct": false,
+          "rationale": "Most PLCs cannot simply switch protocol; this is not practical in the time frame.",
+          "misconception": "Assumes industrial protocols can be swapped like office software.",
+          "concept": "protocol-replacement"
+        },
+        {
+          "key": "D",
+          "text": "Require office users to change their passwords every 30 days",
+          "correct": false,
+          "rationale": "Password rotation does nothing to stop unauthenticated Modbus commands from the flat network.",
+          "misconception": "Applies an unrelated generic control.",
+          "concept": "password-policy"
+        }
+      ],
+      "explanation": "ICS and SCADA systems prioritise safety and availability, often use legacy protocols without authentication, and cannot be patched or scanned like office systems. The most effective first measure is segmentation: separate the control network from corporate IT, place shared services in an industrial DMZ, and allow only specific, required flows. Passive monitoring and controlled remote access build on that foundation.",
+      "teaching_point": "Protect ICS/SCADA primarily by segmenting the control network from corporate IT and allowing only required flows.",
+      "reinforcement_example": "A car factory places its paint-shop PLCs behind a firewall that accepts commands only from the engineering workstation, with production data copied out to a historian in an industrial DMZ.",
+      "refs": [
+        "official:3.1",
+        "guide:p23"
+      ]
+    },
+    {
+      "id": "3.1-016",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.specialised-systems"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "iot-segmentation",
+      "stem": "A hotel group finds that its in-room smart TVs, smart thermostats and lobby IP cameras share a network with its card payment terminals. Most of the IoT devices still use the manufacturers' default passwords. Which TWO actions should the security team take? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Move the IoT devices to a separate network segment with access only to the services they need",
+          "correct": true,
+          "rationale": "Correct. Segmentation keeps a compromised IoT device away from payment systems.",
+          "concept": "iot-segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Install the corporate endpoint protection agent on every IoT device",
+          "correct": false,
+          "rationale": "Most IoT devices cannot run third-party agents because of limited compute and closed firmware.",
+          "misconception": "Assumes IoT devices are general-purpose computers.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "C",
+          "text": "Change all default credentials to unique, strong passwords",
+          "correct": true,
+          "rationale": "Correct. Default credentials are among the most common ways IoT devices are compromised.",
+          "concept": "default-credentials"
+        },
+        {
+          "key": "D",
+          "text": "Enable MAC filtering on the shared network to block unknown devices",
+          "correct": false,
+          "rationale": "MAC addresses are easily spoofed and this leaves IoT and payment systems on one network.",
+          "misconception": "Overestimates MAC filtering as a security control.",
+          "concept": "mac-filtering"
+        },
+        {
+          "key": "E",
+          "text": "Disable logging on the IoT devices to reduce network traffic",
+          "correct": false,
+          "rationale": "Removing logs reduces visibility without reducing risk.",
+          "misconception": "Treats bandwidth savings as a security improvement.",
+          "concept": "logging"
+        }
+      ],
+      "explanation": "IoT devices commonly ship with default credentials, weak update mechanisms and limited compute. The two highest-value actions are to segment them away from sensitive systems (payment terminals in particular) and to replace default credentials. Agents usually cannot be installed, and MAC filtering is easily bypassed.",
+      "teaching_point": "Secure IoT by isolating devices on their own segment and replacing default credentials.",
+      "reinforcement_example": "A school puts its smart whiteboards and door controllers on a dedicated VLAN with internet access only to the vendors' update servers, and sets unique admin passwords during installation.",
+      "refs": [
+        "official:3.1",
+        "guide:p23"
+      ]
+    },
+    {
+      "id": "3.1-017",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.specialised-systems",
+        "3.1.considerations"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "inability-to-patch-compensating",
+      "stem": "An NHS-style hospital trust uses infusion pumps with an embedded operating system. The manufacturer no longer releases updates, and modifying the devices would invalidate their medical certification. Replacement is budgeted for two years' time. Which approach BEST manages the risk in the meantime?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Apply unofficial patches from a community project",
+          "correct": false,
+          "rationale": "Unvetted patches could break the device and would void its certification.",
+          "misconception": "Thinks any patch is better than none, ignoring certification and safety.",
+          "concept": "unofficial-patching"
+        },
+        {
+          "key": "B",
+          "text": "Accept the risk without further action because the devices are medical",
+          "correct": false,
+          "rationale": "Acceptance without compensating controls leaves a known exposure on a clinical network.",
+          "misconception": "Treats inability to patch as a reason to do nothing.",
+          "concept": "risk-acceptance"
+        },
+        {
+          "key": "C",
+          "text": "Disconnect the pumps from all networks immediately",
+          "correct": false,
+          "rationale": "This may stop dose-library updates and clinical integration, harming patient care.",
+          "misconception": "Ignores the availability and safety needs of the devices.",
+          "concept": "availability-impact"
+        },
+        {
+          "key": "D",
+          "text": "Isolate the pumps, restrict their connections and monitor them",
+          "correct": true,
+          "rationale": "Correct. Compensating controls reduce exposure while keeping the devices in service.",
+          "concept": "inability-to-patch-compensating"
+        }
+      ],
+      "explanation": "This is the 'inability to patch' consideration combined with an embedded system. When a device cannot be updated and cannot yet be replaced, the expected response is compensating controls: put it on its own segment, permit only the specific connections it needs (for example to the dose-library server), block internet access, and monitor for anomalies. Disconnection may be unsafe; doing nothing is not acceptable risk management.",
+      "teaching_point": "When a device cannot be patched, isolate it, restrict its communications and monitor it as compensating controls.",
+      "reinforcement_example": "A manufacturer keeps a legacy CNC machine controller that runs an unsupported OS on its own VLAN, reachable only from one engineering workstation.",
+      "refs": [
+        "official:3.1",
+        "guide:p23"
+      ]
+    },
+    {
+      "id": "3.1-018",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.high-availability",
+        "3.1.considerations"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "availability-nines",
+      "stem": "A SaaS provider's contract promises 99.999% availability for its service. Approximately how much unplanned downtime per year does this allow?",
+      "options": [
+        {
+          "key": "A",
+          "text": "About 5 minutes",
+          "correct": true,
+          "rationale": "Correct. Five nines allows roughly 5.3 minutes per year.",
+          "concept": "availability-nines"
+        },
+        {
+          "key": "B",
+          "text": "About 53 minutes",
+          "correct": false,
+          "rationale": "That is four nines (99.99%).",
+          "misconception": "Miscounts the number of nines.",
+          "concept": "availability-nines"
+        },
+        {
+          "key": "C",
+          "text": "About 8.8 hours",
+          "correct": false,
+          "rationale": "That is three nines (99.9%).",
+          "misconception": "Confuses three nines with five nines.",
+          "concept": "availability-nines"
+        },
+        {
+          "key": "D",
+          "text": "About 3.65 days",
+          "correct": false,
+          "rationale": "That is two nines (99%).",
+          "misconception": "Treats 99.999% as roughly the same as 99%.",
+          "concept": "availability-nines"
+        }
+      ],
+      "explanation": "Availability is expressed as a percentage of time in service. Each additional nine cuts permitted downtime by a factor of ten: 99% is about 3.65 days a year, 99.9% about 8.8 hours, 99.99% about 53 minutes and 99.999% about 5.3 minutes. Each extra nine requires more redundancy and costs more.",
+      "teaching_point": "Five nines (99.999%) availability allows about five minutes of downtime per year.",
+      "reinforcement_example": "An emergency services dispatch system targets four nines, accepting around 53 minutes of downtime a year, and pays for redundant sites to achieve it.",
+      "refs": [
+        "official:3.1"
+      ]
+    },
+    {
+      "id": "3.1-019",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.high-availability"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "high-availability-spof",
+      "stem": "An online ticketing company runs its website on one web server connected to one database server. A hardware fault on the web server caused a four-hour outage during a major concert sale. Which change BEST improves the site's availability?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Take database backups every hour instead of every night",
+          "correct": false,
+          "rationale": "Backups support recovery after failure; they do not keep the site running.",
+          "misconception": "Confuses recovery with availability.",
+          "concept": "backup-vs-availability"
+        },
+        {
+          "key": "B",
+          "text": "Replace the web server with a single, much more powerful server",
+          "correct": false,
+          "rationale": "A bigger single server is still a single point of failure.",
+          "misconception": "Treats performance capacity as redundancy.",
+          "concept": "vertical-scaling"
+        },
+        {
+          "key": "C",
+          "text": "Load-balance several web servers and cluster the database",
+          "correct": true,
+          "rationale": "Correct. Removing single points of failure keeps the service up when one component fails.",
+          "concept": "high-availability-spof"
+        },
+        {
+          "key": "D",
+          "text": "Deploy an IDS to detect attacks against the web server",
+          "correct": false,
+          "rationale": "An IDS improves detection, not resilience to hardware failure.",
+          "misconception": "Addresses a different risk from the one in the scenario.",
+          "concept": "ids"
+        }
+      ],
+      "explanation": "High availability comes from eliminating single points of failure. A load balancer with health checks distributes traffic across several web servers and stops sending requests to a failed one; a database cluster with failover keeps data services running if one node fails. Backups help restore after an outage but do not prevent it; a bigger server is still one server.",
+      "teaching_point": "Achieve high availability by removing single points of failure with redundancy, load balancing and clustering.",
+      "reinforcement_example": "A council's payment portal runs in two cloud availability zones so that losing one data centre does not take the service offline.",
+      "refs": [
+        "official:3.1"
+      ]
+    },
+    {
+      "id": "3.1-020",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.considerations",
+        "3.1.cloud"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "risk-transference",
+      "stem": "A finance director says: \"Now that payroll has moved to a SaaS provider, we have transferred the risk, so a breach of employee data would no longer be our responsibility.\" Which response BEST corrects this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "This is correct, because SaaS providers assume full legal liability for all customer data they hold",
+          "correct": false,
+          "rationale": "Liability terms vary and regulators still hold the organisation accountable for its data.",
+          "misconception": "Believes outsourcing a service outsources accountability.",
+          "concept": "risk-transference"
+        },
+        {
+          "key": "B",
+          "text": "Some risk has transferred, but accountability for the data remains with the organisation",
+          "correct": true,
+          "rationale": "Correct. Risk transference moves tasks and some consequences, not accountability.",
+          "concept": "risk-transference"
+        },
+        {
+          "key": "C",
+          "text": "No risk has been transferred at all, because SaaS is the same as on-premises",
+          "correct": false,
+          "rationale": "The provider does take on infrastructure and application risks in SaaS.",
+          "misconception": "Overcorrects by denying any transfer.",
+          "concept": "responsibility-matrix-saas"
+        },
+        {
+          "key": "D",
+          "text": "The risk has been avoided, because the data is no longer stored on company premises",
+          "correct": false,
+          "rationale": "Avoidance means stopping the activity; the company still processes payroll data.",
+          "misconception": "Confuses relocation with avoidance.",
+          "concept": "risk-avoidance"
+        }
+      ],
+      "explanation": "Moving to a provider transfers some risks, such as hardware failure, facility security and application patching, and contracts or insurance can transfer some financial consequences. The organisation still decides what data to collect, who can access it and which provider to trust, and it remains accountable to regulators and employees for the data. Risk transference is a consideration, not an exemption.",
+      "teaching_point": "Risk transference shifts some consequences to a third party, but accountability for data remains with the organisation.",
+      "reinforcement_example": "A charity buys cyber insurance to cover incident response costs, but must still report a donor data breach to the regulator and answer for its security.",
+      "refs": [
+        "official:3.1"
+      ]
+    },
+    {
+      "id": "3.1-pbq01",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.cloud",
+        "3.1.iac-serverless-microservices",
+        "3.1.onprem-centralisation",
+        "3.1.virtualisation-containers",
+        "3.1.network-infrastructure",
+        "3.1.specialised-systems"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "architecture-security-implications",
+      "stem": "A logistics group runs a mix of architectures across its business. For each security implication below, select the architecture model it MOST directly describes.",
+      "categories": [
+        "On-premises",
+        "IaaS",
+        "SaaS",
+        "Serverless",
+        "Containers",
+        "Air-gapped network",
+        "SDN",
+        "ICS/SCADA",
+        "RTOS"
+      ],
+      "pairs": [
+        {
+          "item": "The organisation is responsible for every layer, from building access and power to application patching.",
+          "answer": "On-premises",
+          "rationale": "On-premises means the organisation owns and secures everything itself."
+        },
+        {
+          "item": "The customer must patch the guest operating system of each virtual machine it builds.",
+          "answer": "IaaS",
+          "rationale": "In IaaS the guest OS and above belong to the customer."
+        },
+        {
+          "item": "The customer cannot patch the application but must manage user accounts, MFA and data-sharing settings.",
+          "answer": "SaaS",
+          "rationale": "SaaS providers run the application; customers keep data, identities and configuration."
+        },
+        {
+          "item": "Each event trigger is an entry point, and over-permissive function roles are a common route to wider compromise.",
+          "answer": "Serverless",
+          "rationale": "Serverless security centres on function code, triggers and permissions."
+        },
+        {
+          "item": "A kernel vulnerability on the host could affect every workload running on it.",
+          "answer": "Containers",
+          "rationale": "Containers share the host kernel."
+        },
+        {
+          "item": "Malware is most likely to arrive on USB drives used to carry update files.",
+          "answer": "Air-gapped network",
+          "rationale": "With no network path, removable media is the main vector."
+        },
+        {
+          "item": "Compromise of the central controller would let an attacker change forwarding across the whole network.",
+          "answer": "SDN",
+          "rationale": "SDN centralises the control plane in the controller."
+        },
+        {
+          "item": "Legacy protocols such as Modbus lack authentication, and safety requires changes to be tested before deployment.",
+          "answer": "ICS/SCADA",
+          "rationale": "Industrial control systems prioritise safety and often use unauthenticated legacy protocols."
+        },
+        {
+          "item": "Security features must not delay responses beyond guaranteed deadlines in a vehicle braking controller.",
+          "answer": "RTOS",
+          "rationale": "A real-time OS guarantees deterministic response times, which security controls must respect."
+        }
+      ],
+      "explanation": "Each architecture moves responsibility and attack surface in a characteristic way. On-premises keeps every layer in-house. IaaS gives the customer the guest OS upwards; SaaS leaves only data, identities and settings. Serverless turns triggers and function roles into the key attack surface. Containers share the host kernel. Air gaps are crossed on removable media. SDN concentrates control in the controller. ICS/SCADA combine safety priorities with legacy, unauthenticated protocols, and RTOS devices must keep deterministic timing.",
+      "teaching_point": "Comparing architectures means identifying who controls each layer and where each model concentrates its attack surface.",
+      "reinforcement_example": "A council comparing hosting options lists, for each model, which layer it must patch, what single component would be most damaging to lose, and how malware would most likely arrive.",
+      "refs": [
+        "official:3.1",
+        "guide:p21",
+        "guide:p22",
+        "guide:p23"
+      ]
+    },
+    {
+      "id": "3.1-pbq02",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.considerations",
+        "3.1.high-availability"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "architecture-considerations",
+      "stem": "An architecture board at a regional bank is reviewing design proposals. For each statement made at the meeting, select the architecture consideration it is MAINLY about.",
+      "categories": [
+        "Availability",
+        "Resilience",
+        "Cost",
+        "Responsiveness",
+        "Scalability",
+        "Ease of deployment",
+        "Risk transference",
+        "Ease of recovery",
+        "Patch availability",
+        "Inability to patch",
+        "Power",
+        "Compute"
+      ],
+      "pairs": [
+        {
+          "item": "The mobile banking API must add capacity automatically when salary payments arrive at the end of each month.",
+          "answer": "Scalability",
+          "rationale": "Growing and shrinking capacity with demand is scalability."
+        },
+        {
+          "item": "The vendor of our branch queue-management system stopped releasing security updates last year.",
+          "answer": "Patch availability",
+          "rationale": "Whether the vendor still supplies fixes is patch availability."
+        },
+        {
+          "item": "The ATM controller firmware has updates, but installing them would require recertification we cannot complete this year.",
+          "answer": "Inability to patch",
+          "rationale": "Fixes exist but cannot be applied, so compensating controls are needed."
+        },
+        {
+          "item": "If ransomware hits, we must be able to rebuild the whole environment from templates within four hours.",
+          "answer": "Ease of recovery",
+          "rationale": "How quickly the service can be restored is ease of recovery."
+        },
+        {
+          "item": "The payment switch must stay online with no more than five minutes of downtime per year.",
+          "answer": "Availability",
+          "rationale": "A target percentage of uptime is availability."
+        },
+        {
+          "item": "Battery-powered sensors in the vault can only run lightweight encryption.",
+          "answer": "Power",
+          "rationale": "Battery constraints limit what security functions can run, so this is power."
+        },
+        {
+          "item": "Moving card processing to a provider shifts hardware and facility failures to them, though we stay accountable for the data.",
+          "answer": "Risk transference",
+          "rationale": "Shifting some risk consequences to a third party is risk transference."
+        },
+        {
+          "item": "Adding TLS inspection on the trading link must not increase latency beyond two milliseconds.",
+          "answer": "Responsiveness",
+          "rationale": "Latency and speed of response is responsiveness."
+        }
+      ],
+      "explanation": "The official considerations are lenses for comparing architectures. Scalability is matching capacity to demand; availability is the uptime target; ease of recovery is how fast you restore; patch availability asks whether fixes exist, while inability to patch means they cannot be applied; power and compute are resource constraints (battery-powered devices are a power issue, devices too weak for heavy processing are a compute issue); risk transference shifts consequences to a third party without shifting accountability; responsiveness is latency and performance.",
+      "teaching_point": "Match each design statement to the consideration it addresses by asking what is being measured or constrained.",
+      "reinforcement_example": "A university choosing a new learning platform rates each option for scalability at exam time, ease of recovery after an outage, the vendor's patch record and the latency students experience.",
+      "refs": [
+        "official:3.1"
+      ]
+    }
+  ]
+}

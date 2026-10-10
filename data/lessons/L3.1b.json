@@ -1,0 +1,265 @@
+{
+  "id": "L3.1b",
+  "objective_id": "3.1",
+  "title": "Network infrastructure models, specialised systems, high availability and design considerations",
+  "order": 2,
+  "estimated_minutes": 45,
+  "topics": [
+    "3.1.network-infrastructure",
+    "3.1.specialised-systems",
+    "3.1.high-availability",
+    "3.1.considerations"
+  ],
+  "learning_objectives": [
+    "Compare air-gapped physical isolation, logical segmentation and SDN, including the main weakness of each.",
+    "Explain the security constraints of IoT, ICS/SCADA, RTOS and embedded systems and choose suitable compensating controls.",
+    "Describe high availability and the design techniques that remove single points of failure.",
+    "Apply each official architecture consideration (availability through compute) to a design decision."
+  ],
+  "sections": [
+    {
+      "heading": "Network infrastructure: air gaps, logical segmentation and SDN",
+      "topics": [
+        "3.1.network-infrastructure"
+      ],
+      "body": "Network infrastructure models answer one question: **how separate are the parts of the network, and what enforces that separation?** The official objectives name three approaches, which sit on a spectrum from strongest and least flexible to most flexible.\n\n### Physical isolation and air-gapped networks\n\n**Physical isolation** means two networks share no cabling, switches, wireless links or routing. An **air-gapped** network is the extreme case: it has no connection of any kind to other networks, including the internet. Typical uses are safety instrumented systems in power stations, classified government networks, offline certificate authority root servers and some payment HSM management networks.\n\nThe strength is obvious: no network path means no remote attack. The weaknesses are less obvious and are exactly what exam questions probe:\n\n- **Data still has to move.** Updates, logs and files cross the gap on removable media or maintenance laptops. That media becomes the attack vector; well-known industrial malware has crossed air gaps on USB drives.\n- **Gaps erode.** A contractor adds a 4G modem for remote support, or someone bridges a laptop to both networks. Periodic verification is needed.\n- **Operations are harder.** Patching, central monitoring and remote support are slow and manual.\n\nControls that go with an air gap: strict removable-media policy (scanning kiosks, approved encrypted devices only), physical access control, disabling unused ports, and in some designs a **unidirectional gateway (data diode)** that lets data flow out for monitoring but physically cannot carry anything back in.\n\n### Logical segmentation\n\n**Logical segmentation** separates traffic on *shared* physical infrastructure using configuration: VLANs on switches, separate IP subnets, routing rules, access control lists and firewalls between segments. Cloud equivalents are virtual networks and security groups.\n\n- **Strengths:** cheap, flexible, still allows controlled communication (for example letting a monitoring server collect logs from a lab segment while blocking everything else).\n- **Weaknesses:** separation is only as good as the configuration. A misconfigured trunk port, an over-broad ACL or VLAN hopping can join what was meant to be separate. Segmentation without filtering between segments (VLANs with unrestricted routing) gives little security.\n\n### Software-defined networking (SDN)\n\nTraditional network devices each make their own forwarding decisions. **SDN** separates the network into planes:\n\n- **Data plane:** forwards packets (the switches and routers doing the work).\n- **Control plane:** decides where traffic should go. In SDN this moves to a central **controller**.\n- **Management plane:** how administrators configure and monitor the system.\n\nThe controller programs devices through southbound APIs and is itself driven by applications and orchestration through northbound APIs. Security benefits include centrally defined, consistent policy, fast automated responses (quarantining an infected host in seconds) and fine-grained **micro-segmentation** that would be impractical by hand. The big new risk is the **controller**: whoever controls it controls the network. Protect it with strong authentication, encrypted and authenticated API traffic, restricted management access, redundancy and logging.\n\n| Model | How separation is enforced | Main strength | Main weakness | Typical scenario |\n|---|---|---|---|---|\n| Air-gapped (physical isolation) | No physical or wireless connection | No remote network path at all | Removable media risk, hard to patch and monitor | Nuclear safety system, offline root CA |\n| Logical segmentation | VLANs, subnets, ACLs, firewalls on shared hardware | Cheap, allows controlled flows | Misconfiguration can merge segments | Separate HR, finance and guest networks |\n| SDN | Central controller programs the data plane | Consistent, automated, micro-segmentation | Controller is a high-value single target | Large campus or data centre needing dynamic policy |\n\n> **Exam tip:** If the requirement is \"no connection at all\", choose air-gapped. If it needs controlled communication on existing equipment, choose logical segmentation. If it stresses central programmability, automation or separating the control plane, choose SDN.\n\n> **Watch out:** An air gap does not make a system immune to malware. Questions often ask for the most likely infection route into an air-gapped network; the answer is removable media or a connected maintenance device, not a remote internet attack."
+    },
+    {
+      "heading": "IoT, ICS/SCADA, RTOS and embedded systems",
+      "topics": [
+        "3.1.specialised-systems"
+      ],
+      "body": "Some systems are not general-purpose computers, and their constraints change which controls are possible. The common thread: **long lifetimes, limited resources, difficult patching and physical consequences.**\n\n### Internet of Things (IoT)\n\n**IoT** devices are network-connected sensors and appliances: smart TVs and thermostats, IP cameras, door entry systems, wearables, building management sensors. Typical weaknesses (NISTIR 8259 sets out the baseline capabilities manufacturers should provide):\n\n- Default or hardcoded credentials, and weak or no update mechanisms.\n- Limited processing power and memory, so strong encryption or security agents may not fit.\n- Dependence on vendor cloud services and mobile apps, which are additional attack surface.\n- Often bought by facilities or marketing teams, outside IT's asset inventory.\n\nControls: change default credentials, keep an inventory, put IoT on its own segment with only the flows it needs, disable unused services, choose vendors that provide updates, and monitor for unusual traffic.\n\n### Industrial control systems (ICS) and SCADA\n\nAn **industrial control system (ICS)** controls physical processes such as manufacturing lines, valves, pumps and turbines. **Supervisory control and data acquisition (SCADA)** is a type of ICS that monitors and controls equipment spread across large areas: pipelines, water distribution, electricity grids, railways. Components you should recognise:\n\n- **PLC (programmable logic controller):** a rugged computer that runs the control logic for machinery.\n- **RTU (remote terminal unit):** a field device that collects data and relays commands at remote sites.\n- **HMI (human-machine interface):** the operator's screen for viewing and controlling the process.\n- **Historian:** a database recording process data over time.\n\nSecurity implications (NIST SP 800-82 is the key reference):\n\n- **Safety and availability come first.** A forced reboot or aggressive scan can stop a process or endanger people, so normal IT practices must be adapted.\n- **Legacy protocols** such as Modbus and DNP3 were designed for closed networks and often lack authentication or encryption.\n- **Long lifecycles and inability to patch:** equipment runs for decades, vendors may certify only specific software versions, and downtime windows are rare.\n- **Attractive to capable adversaries** because impact is physical.\n\nControls: strict segmentation between corporate IT and the control network (often with an industrial DMZ between them), unidirectional gateways where data only needs to flow out, tightly controlled remote access through a jump server with MFA, passive network monitoring that does not disturb traffic, and compensating controls for unpatched systems.\n\n```\n Corporate IT network\n        |\n   [Firewall]\n        |\n Industrial DMZ  (historian replica, patch server, jump server)\n        |\n   [Firewall]\n        |\n Control network (HMI, engineering workstation)\n        |\n Field devices (PLCs, RTUs, sensors, actuators)\n```\n\n### Real-time operating systems (RTOS)\n\nAn **RTOS** is an operating system designed to respond to events within a *guaranteed* time (deterministic behaviour). Speed is not the point; predictability is. RTOSs run anti-lock braking systems, airbag controllers, infusion pumps, industrial controllers, avionics and many network devices.\n\nSecurity implications: security features that add unpredictable delays (heavy encryption, scanning) may be unacceptable; the code base is small and specialised, so vulnerabilities in a shared RTOS network stack can affect many products from many vendors at once; and updates usually require vendor firmware releases and recertification.\n\n### Embedded systems\n\nAn **embedded system** is a computer built into a larger device to perform a dedicated function: a printer's controller, a smart meter, a medical device, a car's engine control unit, a payment terminal. It may use a system on a chip (SoC), a microcontroller or an FPGA, and often runs firmware or an RTOS.\n\nSecurity implications: firmware may be updated rarely or never, hardware may be too constrained for modern cryptography, devices may sit in physically exposed places, and vendor support often ends long before the device is retired.\n\n| System | Defining feature | Biggest security constraint | Characteristic control |\n|---|---|---|---|\n| IoT | Consumer or commercial device connected to networks and cloud services | Default credentials, weak updates | Segment, change defaults, inventory |\n| ICS/SCADA | Controls physical industrial processes, SCADA across wide areas | Safety and availability, legacy protocols | Segmentation, industrial DMZ, data diodes, passive monitoring |\n| RTOS | Guaranteed response time | Security cannot break timing | Vendor-certified updates, network isolation |\n| Embedded | Dedicated computer inside a larger device | Limited resources, long life, rare patches | Compensating controls, firmware integrity, physical protection |\n\n> **Exam tip:** When a scenario says a device \"cannot be patched\" or \"the vendor no longer supports it\", the expected answer is almost always a **compensating control**: isolate it on its own segment, restrict which systems can talk to it, and monitor it. Replacing it is ideal but is rarely the immediate answer when the scenario says replacement is not possible."
+    },
+    {
+      "heading": "High availability and the architecture considerations",
+      "topics": [
+        "3.1.high-availability",
+        "3.1.considerations"
+      ],
+      "body": "### High availability\n\n**High availability (HA)** is a design goal: the system keeps working with minimal downtime even when components fail. It is expressed as a percentage of uptime over a year.\n\n| Availability | Approximate downtime per year |\n|---|---|\n| 99% (\"two nines\") | About 3.65 days |\n| 99.9% (\"three nines\") | About 8.8 hours |\n| 99.99% (\"four nines\") | About 53 minutes |\n| 99.999% (\"five nines\") | About 5.3 minutes |\n\nHA is achieved by **removing single points of failure**:\n\n- **Redundant components:** dual power supplies, RAID, multiple network links and ISPs.\n- **Clustering:** several servers acting as one. *Active-active* clusters share the load all the time; *active-passive* clusters keep a standby node ready to take over (failover).\n- **Load balancing:** spreading requests across several servers and removing failed ones using health checks.\n- **Geographic dispersion:** sites or cloud regions far enough apart that one disaster does not take out both.\n\nEvery extra nine costs more, and HA designs add complexity that must itself be secured: replication links, cluster heartbeats and failover logic can all be attacked or misconfigured.\n\n> **Watch out:** Backups support *recovery*, not *availability*. Restoring from last night's backup after a failure still means downtime. A question asking how to keep a service running during a server failure wants redundancy, clustering or load balancing.\n\n### The official considerations list\n\nObjective 3.1 lists considerations you weigh when comparing architectures. Learn each as a question you would ask in a design meeting.\n\n| Consideration | Question it answers | Example |\n|---|---|---|\n| **Availability** | Is the service there when needed? | Cloud regions and load balancers raise availability compared with one on-premises server. |\n| **Resilience** | Can it withstand and recover from disruption, including attacks? | Microservices let one failing service degrade gracefully instead of crashing the whole app. |\n| **Cost** | What are the capital and operating costs, including security? | On-premises needs capital outlay; cloud costs are ongoing and can spike. |\n| **Responsiveness** | How quickly does it respond (latency, performance)? | Edge or decentralised processing keeps responses fast for remote users; heavy inline inspection may slow them. |\n| **Scalability** | Can it grow (or shrink) with demand? | Cloud and containers scale out quickly; on-premises needs new hardware. Elasticity is scaling automatically both ways. |\n| **Ease of deployment** | How quickly and reliably can it be stood up or changed? | IaC and containers make deployment repeatable; ICS changes need long testing. |\n| **Risk transference** | Which risks shift to someone else? | Cloud providers take on hardware and facility risk; cyber insurance transfers some financial loss. Accountability for data stays with you. |\n| **Ease of recovery** | How fast can you restore after failure or compromise? | IaC templates and immutable container images allow fast rebuilds; snapshots help VMs. |\n| **Patch availability** | Does the vendor still release fixes, and how quickly? | SaaS is patched by the provider; an end-of-life embedded device gets nothing. |\n| **Inability to patch** | What if patches exist but cannot be applied? | Certified medical devices, ICS controllers and RTOS devices often cannot be patched without recertification, so compensating controls are needed. |\n| **Power** | What power is needed and what if it fails? | Data centres need UPS and generators; battery-powered sensors cannot run power-hungry cryptography. |\n| **Compute** | How much processing is available? | Constrained IoT devices cannot run endpoint agents or strong encryption; lightweight cryptography may be required. |\n\n**Scenario.** A council is choosing between hosting a new citizen portal on-premises or on a public cloud PaaS. Availability and scalability favour the cloud (multiple zones, automatic scaling during council tax season). Cost shifts from capital to operating expenditure. Patch availability improves because the provider patches the platform. Risk transference applies to the hardware and facility, but the council remains accountable for residents' data. Ease of recovery improves if the deployment is defined as code. Every consideration is a trade-off, and the exam rewards picking the one the scenario emphasises.\n\n> **Exam tip:** Distinguish *patch availability* (does a fix exist?) from *inability to patch* (a fix exists but you cannot apply it, or the device cannot accept it). Distinguish *availability* (up now) from *resilience* (keeps working or bounces back under stress) and *ease of recovery* (how quickly you restore)."
+    }
+  ],
+  "exam_relevance": "Expect scenarios that describe a constrained or critical system and ask for the BEST protective approach, or that describe a design choice and ask which consideration it addresses.\n\n- **Air gap scenarios:** the likely attack route is removable media or a bridged device.\n- **Segmentation scenarios:** the clue is \"on existing switches\" or \"must still allow some traffic\"; the answer is VLANs plus filtering between them.\n- **SDN scenarios:** the controller is the asset to protect; control plane and data plane are separated.\n- **ICS/SCADA, embedded, RTOS:** safety and availability come first; legacy protocols lack authentication; when patching is impossible, use segmentation, restricted access and monitoring as compensating controls.\n- **High availability:** look for redundancy, clustering, load balancing and geographic dispersion, not backups.\n- **Considerations:** match the scenario's wording to the term: \"grow with demand\" is scalability, \"shift risk to the provider\" is risk transference, \"the vendor stopped releasing fixes\" is patch availability, \"cannot be updated without recertification\" is inability to patch, \"battery-powered\" is power, \"too little processing for encryption\" is compute.",
+  "misconceptions": [
+    {
+      "misconception": "An air-gapped network cannot be infected by malware.",
+      "correction": "Malware can cross an air gap on removable media or maintenance devices; strict media controls and physical security are still required."
+    },
+    {
+      "misconception": "Putting systems on different VLANs is enough to secure them.",
+      "correction": "VLANs only separate broadcast domains; traffic between them must be filtered by ACLs or firewalls, and switch configuration must prevent VLAN hopping."
+    },
+    {
+      "misconception": "SDN removes the need to protect network management.",
+      "correction": "SDN concentrates control in the controller, making it a high-value target that needs strong authentication, encrypted APIs and redundancy."
+    },
+    {
+      "misconception": "ICS networks should be scanned and patched exactly like office IT.",
+      "correction": "Active scanning and unplanned reboots can disrupt physical processes; ICS needs adapted practices, passive monitoring and carefully scheduled, vendor-approved changes."
+    },
+    {
+      "misconception": "Daily backups make a system highly available.",
+      "correction": "Backups aid recovery after an outage; high availability needs redundancy, clustering or load balancing to avoid the outage."
+    },
+    {
+      "misconception": "A real-time operating system is simply a fast operating system.",
+      "correction": "An RTOS guarantees predictable (deterministic) response times; it need not be fast in general."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Physical isolation",
+      "definition": "Separating networks so they share no physical or wireless connection."
+    },
+    {
+      "term": "Air-gapped",
+      "definition": "A network or system with no connection at all to other networks, including the internet."
+    },
+    {
+      "term": "Unidirectional gateway (data diode)",
+      "definition": "A device that physically allows data to flow in only one direction, often used to send data out of a control network."
+    },
+    {
+      "term": "Logical segmentation",
+      "definition": "Separating traffic on shared hardware using VLANs, subnets, ACLs and firewalls."
+    },
+    {
+      "term": "Software-defined networking (SDN)",
+      "definition": "An architecture that separates the control plane into a central, programmable controller that directs the data plane devices."
+    },
+    {
+      "term": "Control plane / data plane",
+      "definition": "The control plane decides how traffic should be handled; the data plane forwards the traffic."
+    },
+    {
+      "term": "IoT",
+      "definition": "Internet of Things: network-connected sensors, appliances and devices, often with limited security features."
+    },
+    {
+      "term": "Industrial control systems (ICS)",
+      "definition": "Systems that monitor and control physical industrial processes."
+    },
+    {
+      "term": "Supervisory control and data acquisition (SCADA)",
+      "definition": "A type of ICS that supervises and controls equipment distributed across large geographic areas."
+    },
+    {
+      "term": "PLC, RTU, HMI",
+      "definition": "Programmable logic controller (runs control logic), remote terminal unit (field data and commands), human-machine interface (operator display and control)."
+    },
+    {
+      "term": "Real-time operating system (RTOS)",
+      "definition": "An operating system that guarantees deterministic response times to events."
+    },
+    {
+      "term": "Embedded systems",
+      "definition": "Computers built into larger devices to perform a dedicated function, often with constrained resources and firmware updates."
+    },
+    {
+      "term": "High availability",
+      "definition": "Designing systems to keep operating with minimal downtime, usually by removing single points of failure."
+    },
+    {
+      "term": "Availability",
+      "definition": "The proportion of time a system is operational and accessible."
+    },
+    {
+      "term": "Resilience",
+      "definition": "The ability to withstand disruption and recover from it."
+    },
+    {
+      "term": "Cost",
+      "definition": "The capital and operating expense of an architecture, including its security controls."
+    },
+    {
+      "term": "Responsiveness",
+      "definition": "How quickly a system responds to requests; affected by latency and processing overhead."
+    },
+    {
+      "term": "Scalability",
+      "definition": "The ability to increase or decrease capacity to match demand."
+    },
+    {
+      "term": "Ease of deployment",
+      "definition": "How quickly and reliably an architecture can be built or changed."
+    },
+    {
+      "term": "Risk transference",
+      "definition": "Shifting some consequences of a risk to another party such as a cloud provider or insurer; accountability for data remains."
+    },
+    {
+      "term": "Ease of recovery",
+      "definition": "How quickly and reliably a system can be restored after failure or compromise."
+    },
+    {
+      "term": "Patch availability",
+      "definition": "Whether, and how promptly, the vendor provides security fixes."
+    },
+    {
+      "term": "Inability to patch",
+      "definition": "A situation where fixes cannot be applied, for example certified medical or industrial devices, requiring compensating controls."
+    },
+    {
+      "term": "Power",
+      "definition": "The electrical needs and constraints of an architecture, from data centre UPS to battery-powered devices."
+    },
+    {
+      "term": "Compute",
+      "definition": "The processing capacity available, which limits whether encryption, agents or inspection can run."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Air-gapped",
+        "Logical segmentation",
+        "SDN"
+      ],
+      "distinction": "Air gap: no connection at all. Logical segmentation: configured separation on shared hardware. SDN: central controller programs separation dynamically.",
+      "tags": [
+        "air-gap-removable-media",
+        "logical-segmentation",
+        "sdn-controller"
+      ]
+    },
+    {
+      "concepts": [
+        "Patch availability",
+        "Inability to patch"
+      ],
+      "distinction": "Patch availability asks whether a fix exists; inability to patch means a fix cannot be applied, so compensating controls are needed.",
+      "tags": [
+        "inability-to-patch-compensating"
+      ]
+    },
+    {
+      "concepts": [
+        "High availability",
+        "Ease of recovery"
+      ],
+      "distinction": "High availability keeps the service running through a failure; ease of recovery is how quickly you restore it after an outage.",
+      "tags": [
+        "high-availability-spof"
+      ]
+    },
+    {
+      "concepts": [
+        "ICS",
+        "SCADA"
+      ],
+      "distinction": "ICS is the umbrella term for systems controlling physical processes; SCADA is the type that supervises geographically dispersed sites.",
+      "tags": [
+        "ics-segmentation"
+      ]
+    }
+  ],
+  "summary": "- Air-gapped networks have no connection at all; removable media and bridged devices are the main threat.\n- Logical segmentation uses VLANs, subnets, ACLs and firewalls; it is only as strong as its configuration and filtering.\n- SDN separates the control plane into a central controller, enabling automation and micro-segmentation; protect the controller.\n- IoT: default credentials and weak updates; segment and change defaults.\n- ICS/SCADA: safety and availability first, legacy protocols, segment with an industrial DMZ, monitor passively.\n- RTOS guarantees response times; embedded systems are constrained, long-lived and hard to patch.\n- When a device cannot be patched, use compensating controls: isolate, restrict, monitor.\n- High availability removes single points of failure with redundancy, clustering, load balancing and geographic dispersion; backups are for recovery.\n- Learn the considerations list: availability, resilience, cost, responsiveness, scalability, ease of deployment, risk transference, ease of recovery, patch availability, inability to patch, power, compute.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why an SDN controller deserves more protection than any single switch in a traditional network.",
+      "model_answer": "In SDN the controller makes the forwarding decisions for every device, so compromising it lets an attacker redirect, block or expose traffic across the whole network, whereas compromising one traditional switch affects only that switch."
+    },
+    {
+      "prompt": "A hospital's MRI scanner runs an embedded OS that the manufacturer will not let the hospital patch. Describe how you would reduce the risk.",
+      "model_answer": "Treat it as unpatchable and apply compensating controls: put it on its own network segment, allow only the specific connections it needs (for example to the imaging archive), block internet access, control physical and remote vendor access, and monitor its traffic for anomalies."
+    },
+    {
+      "prompt": "In your own words, explain the difference between high availability and ease of recovery.",
+      "model_answer": "High availability means the service keeps running when a component fails, because something redundant takes over. Ease of recovery is about how fast you can restore the service once it has gone down, for example from backups or templates."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        22,
+        23
+      ],
+      "section": "3.1 Architecture Models and Concepts",
+      "coverage": "partial",
+      "note": "Covers serverless, embedded/IoT and ICS/SCADA briefly. Omits air-gapped and logical segmentation models, SDN, RTOS, high availability as a design concept and the official considerations list."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+      "used_for": "ICS/SCADA components, constraints and segmentation"
+    },
+    {
+      "title": "NISTIR 8259, Foundational Cybersecurity Activities for IoT Device Manufacturers",
+      "url": "https://csrc.nist.gov/pubs/ir/8259/final",
+      "used_for": "IoT device security capabilities"
+    },
+    {
+      "title": "NIST SP 800-160 Vol. 2 Rev. 1, Developing Cyber-Resilient Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final",
+      "used_for": "Resilience and availability design"
+    },
+    {
+      "title": "NIST SP 800-215, Guide to a Secure Enterprise Network Landscape",
+      "url": "https://csrc.nist.gov/pubs/sp/800/215/final",
+      "used_for": "Segmentation and software-defined networking"
+    }
+  ]
+}

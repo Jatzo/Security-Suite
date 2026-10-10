@@ -1,0 +1,291 @@
+{
+  "id": "L4.4",
+  "objective_id": "4.4",
+  "title": "Security alerting and monitoring: concepts and tools",
+  "order": 1,
+  "estimated_minutes": 45,
+  "topics": [
+    "4.4.activities",
+    "4.4.tools"
+  ],
+  "learning_objectives": [
+    "Describe what to monitor on systems, applications and infrastructure, and why a baseline of normal behaviour matters.",
+    "Explain log aggregation, alerting, scanning, reporting and archiving.",
+    "Explain alert response activities, including quarantine and alert tuning, and the risks of alert fatigue and over-tuning.",
+    "Describe SIEM, SCAP, benchmarks, agent-based and agentless monitoring, antivirus, DLP, SNMP traps, NetFlow and vulnerability scanners.",
+    "Select the most appropriate monitoring tool for a given requirement."
+  ],
+  "sections": [
+    {
+      "heading": "Monitoring computing resources",
+      "topics": [
+        "4.4.activities"
+      ],
+      "body": "Preventive controls eventually fail: a phishing email gets through, a configuration drifts, a new vulnerability is published. **Security monitoring** is how you find out quickly. The official objectives group the things you monitor into three kinds of computing resource.\n\n| Resource | What to monitor | Typical data sources |\n|---|---|---|\n| **Systems** (servers, workstations, mobile devices) | Logons and failures, privilege use, new accounts, process launches, service and configuration changes, file integrity, CPU, memory and disk anomalies, endpoint protection alerts | Windows event logs, Linux syslog and audit logs, EDR and antivirus telemetry, file integrity monitoring |\n| **Applications** | Authentication events, access control failures, input validation errors, transactions, application errors and exceptions, administrative actions | Application and web server logs, database audit logs, WAF logs, cloud SaaS audit logs |\n| **Infrastructure** (network, virtualisation, cloud and supporting services) | Traffic volumes and flows, device health, configuration changes, firewall allows and denies, VPN sessions, hypervisor and cloud control-plane activity, environmental sensors | Firewall, router and switch logs, NetFlow/IPFIX, SNMP, IDS/IPS alerts, VPN concentrator logs, cloud audit trails |\n\nTo spot what is *abnormal*, you need to know what is *normal*. Establishing a **baseline of normal behaviour** (typical traffic levels, usual logon times, expected processes) lets monitoring tools flag deviations, such as a file server uploading 40 GB to an unfamiliar host at 3 a.m.\n\n**Scenario.** An online grocer monitors its systems (EDR on servers), applications (checkout logs and WAF) and infrastructure (firewall logs and NetFlow). An attacker using stolen credentials logs in to an admin portal from an unusual country (application log), launches a remote management tool on a database server (system telemetry), and starts copying data out (NetFlow shows a large outbound flow). No single source is conclusive; together they tell a clear story. That is why monitoring covers all three resource types and why correlation matters."
+    },
+    {
+      "heading": "Monitoring activities and alert response",
+      "topics": [
+        "4.4.activities"
+      ],
+      "body": "The official objectives list the **activities** that turn raw data into security outcomes.\n\n### Log aggregation\n\n**Log aggregation** collects logs from many sources into one central place, usually a SIEM or log management platform. Aggregation involves forwarding (using agents or protocols such as syslog), **parsing and normalising** different formats into common fields (time, source, user, action), and time synchronisation with **NTP** so events from different systems can be put in the right order. Central storage also protects evidence: an attacker who wipes logs on a compromised server cannot erase the copies already forwarded.\n\n### Alerting\n\n**Alerting** notifies analysts when something needs attention. Alerts come from rules (five failed logons then a success), thresholds (outbound traffic above a set volume), correlation across sources (a VPN logon from abroad while the same user's badge is used in the office), signatures, and behavioural or anomaly detection. Each alert should carry enough context (asset, user, severity) to support fast triage.\n\n### Scanning\n\n**Scanning** in a monitoring context means regular, often automated, checking: vulnerability scans, configuration compliance scans against benchmarks, and discovery scans to find new or unauthorised devices. Scan results feed into the SIEM and dashboards so that monitoring includes the *state* of systems, not just events.\n\n### Reporting\n\n**Reporting** summarises monitoring output for different audiences: dashboards for the security operations centre, trend reports for management (alert volumes, mean time to detect and respond, top threats), and compliance reports showing that required logs are collected and reviewed.\n\n### Archiving\n\n**Archiving** moves older logs and records from fast, expensive \"hot\" storage into cheaper long-term storage, while keeping them retrievable and intact. It supports:\n\n- **Retention requirements** from law, regulation, contracts and policy (for example, card-payment standards and many sector regulators set minimum log retention periods).\n- **Investigations** of incidents discovered long after they began, and legal holds.\n- **Integrity**, using write-once (immutable) storage, hashing and restricted access so archived logs remain trustworthy as evidence.\n\nArchiving is balanced against data minimisation: keep what is required for as long as required, then dispose of it securely.\n\n### Alert response and remediation/validation\n\nWhen an alert fires, analysts **triage** it: is it a true positive? If so, respond. Two official items sit here:\n\n- **Quarantine** isolates something suspicious so it cannot cause further harm while it is investigated. Antivirus moves a malicious file into a protected quarantine folder where it cannot run (and can be restored if it proves benign). EDR tools can **network-isolate** an infected host so it talks only to the management console. Network access control can move a non-compliant device to a quarantine VLAN until it is remediated. Email gateways quarantine suspicious messages.\n- **Alert tuning** adjusts detection rules so alerts are accurate and actionable: raising or lowering thresholds, excluding known benign activity (for example a vulnerability scanner that triggers port-scan alerts every night), adding asset criticality so important systems get higher severity, and retiring rules that never fire usefully. Tuning reduces **alert fatigue**, the state in which analysts are so swamped with false positives that they miss real attacks.\n\n> **Watch out:** Over-tuning is dangerous. Suppressing a whole class of alerts to reduce noise can create **false negatives**. Tune narrowly (a specific source, account or signature), document why, and review exclusions regularly.\n\n**Scenario.** A university SOC receives 9,000 \"possible brute force\" alerts a week, almost all from students mistyping passwords on the Wi-Fi portal. The team raises the threshold for the Wi-Fi portal, adds a separate rule for failures across many *different* accounts from one source (password spraying), and exempts the authorised vulnerability scanner by its fixed IP address. Weekly alerts fall to 60, and the first password-spraying attempt the following month is spotted within minutes. Validation follows: after remediation of any incident, analysts confirm the threat is gone (for example a clean rescan or no further beaconing) before closing the alert."
+    },
+    {
+      "heading": "Core tools: SIEM, SCAP and benchmarks, agents, antivirus and DLP",
+      "topics": [
+        "4.4.tools"
+      ],
+      "body": "### SIEM\n\nA **security information and event management (SIEM)** system is the central monitoring platform. It:\n\n- Aggregates logs and events from systems, applications and infrastructure.\n- Normalises them into common fields.\n- **Correlates** events across sources to detect patterns no single log shows.\n- Generates alerts, provides dashboards and searchable history for investigations.\n- Retains data according to policy and produces compliance reports.\n\nA SIEM is only as good as its data sources, time synchronisation and tuned rules. **SOAR** (security orchestration, automation and response) platforms complement a SIEM by running automated **playbooks** in response to alerts, for example enriching an alert with threat intelligence, disabling an account or isolating a host. In short: the SIEM detects and correlates; SOAR automates the response.\n\n### SCAP and benchmarks\n\n**Benchmarks** are consensus, best-practice secure configuration guides for specific products, such as the **CIS Benchmarks** and the US Defense Information Systems Agency's **Security Technical Implementation Guides (STIGs)**. They describe settings such as \"minimum password length is 14\" or \"SMBv1 is disabled\", and are the usual starting point for secure baselines.\n\n**SCAP (Security Content Automation Protocol)** is a NIST-maintained suite of open specifications that lets tools express, check and report on security configuration and vulnerabilities in a standard, machine-readable way. Key components include:\n\n| SCAP component | Purpose |\n|---|---|\n| XCCDF (Extensible Configuration Checklist Description Format) | Describes checklists and benchmarks, and reports results |\n| OVAL (Open Vulnerability and Assessment Language) | Describes how to test a system's actual state |\n| CPE (Common Platform Enumeration) | Standard names for products and platforms |\n| CCE (Common Configuration Enumeration) | Identifiers for configuration settings |\n| CVE | Identifiers for vulnerabilities |\n| CVSS | Severity scoring for vulnerabilities |\n\nBecause benchmarks can be published as SCAP content, a SCAP-compliant scanner can automatically check thousands of systems against a CIS Benchmark or STIG and report every deviation from the baseline. This is how configuration drift is detected at scale.\n\n> **Exam tip:** \"Automate checking of systems against a standard configuration benchmark using a common, machine-readable format\" is **SCAP**. The benchmark itself (the list of recommended settings) is the **benchmark**, such as CIS.\n\n### Agents and agentless\n\n| | Agent-based | Agentless |\n|---|---|---|\n| How it works | Software installed on each endpoint collects data and reports to a central server | The central tool connects remotely (for example over SSH, WMI, APIs or SNMP), or analyses network traffic |\n| Strengths | Rich, real-time data; works for laptops off the corporate network; can act locally (for example quarantine) | Nothing to install or maintain on endpoints; suits devices that cannot run agents (network appliances, IoT, ICS, some cloud services) |\n| Weaknesses | Deployment and update overhead; uses endpoint resources; only covers devices with the agent; agent itself can be a target | Needs network reachability and credentials; data is periodic rather than continuous; less depth; cannot act locally |\n| Example | EDR on every laptop | Credentialed vulnerability scan over the network; querying a cloud provider's API |\n\n### Antivirus\n\n**Antivirus** detects and removes malware on endpoints using signatures (known malicious patterns), heuristics (suspicious characteristics) and behavioural analysis (suspicious actions at runtime). Modern products (next-generation antivirus and EDR) lean on behaviour and machine learning and add investigation and response features. Antivirus alerts and quarantine actions are an important monitoring feed into the SIEM. Signature updates must be monitored; an endpoint with out-of-date definitions is a monitoring finding in its own right.\n\n### Data loss prevention (DLP)\n\n**DLP** tools discover, monitor and control sensitive data to stop it leaving the organisation inappropriately. They inspect content using pattern matching (for example card numbers or National Insurance numbers), keywords, document fingerprints and classification labels.\n\n- **Endpoint DLP** watches data in use on devices: copying to USB, printing, uploading through a browser.\n- **Network DLP** inspects data in motion: email, web uploads, file transfers.\n- **Cloud DLP** applies policies to SaaS and cloud storage.\n\nActions include logging, alerting, blocking, encrypting or quarantining the message or file. DLP alerts are a key monitoring source for insider threats and exfiltration."
+    },
+    {
+      "heading": "Network monitoring tools: SNMP traps, NetFlow and vulnerability scanners",
+      "topics": [
+        "4.4.tools"
+      ],
+      "body": "### SNMP traps\n\n**SNMP (Simple Network Management Protocol)** lets a central **manager** (network management system) monitor and configure network devices that run an SNMP **agent**. Information is organised in a **MIB** (management information base) and each value has an object identifier (OID).\n\nSNMP works in two directions:\n\n- **Polling:** the manager asks agents for values (interface counters, CPU) on a schedule. Agents listen on **UDP port 161**.\n- **Traps:** the agent sends an **unsolicited** notification to the manager as soon as a significant event happens: an interface goes down, a power supply fails, a temperature threshold is crossed, an authentication failure occurs. Managers receive traps on **UDP port 162**. (An *inform* is an acknowledged version of a trap.)\n\nTraps give near-real-time alerting without waiting for the next poll. For security, use **SNMPv3**, which adds user-based authentication and encryption; SNMPv1 and v2c rely on plaintext community strings.\n\n### NetFlow\n\n**NetFlow** (originally developed by Cisco; **IPFIX** is the IETF-standard equivalent based on NetFlow version 9) records **metadata about network conversations**, called flows. Routers, switches and firewalls (exporters) send flow records to a **collector** for analysis. A flow record typically includes source and destination IP addresses, source and destination ports, protocol, byte and packet counts, and start and end times. It does **not** include packet payloads.\n\nNetFlow answers \"who talked to whom, when, for how long and how much?\" That makes it ideal for spotting data exfiltration, unusual connections, beaconing to command and control servers, scanning, and bandwidth anomalies, with far less storage than full packet capture.\n\n| | SNMP traps | NetFlow | Full packet capture |\n|---|---|---|---|\n| What it reports | Device events and status (interface down, high CPU, failures) | Traffic metadata: who talked to whom, how much, when | Complete packets including payload |\n| Direction | Device pushes to manager on an event | Device exports flow records to collector | Sensor copies all traffic |\n| Best for | Device health and availability alerts | Traffic patterns, exfiltration, anomalies, capacity | Deep forensic detail of exactly what was sent |\n| Storage needs | Very low | Moderate | Very high |\n\n### Vulnerability scanners as monitoring tools\n\n**Vulnerability scanners** (covered in objective 4.3) also belong in the monitoring toolset because regular, scheduled or continuous scans monitor the security *state* of the environment: new vulnerabilities, newly appeared hosts, configuration drift against SCAP benchmarks. Their results feed dashboards and the SIEM so that an alert about an attack can be correlated with whether the targeted system was actually vulnerable.\n\n### Choosing the right tool\n\n| Need | Tool |\n|---|---|\n| Correlate events from hundreds of sources and alert on patterns | SIEM |\n| Check systems automatically against a standard configuration guide | SCAP-compliant scanner using a benchmark (CIS, STIG) |\n| Collect detailed telemetry from laptops that are rarely on the office network | Agent-based monitoring |\n| Monitor a switch or a smart building controller that cannot run software | Agentless (SNMP, flow data, API, network sensors) |\n| Be told immediately when a router's power supply fails | SNMP trap |\n| Identify which internal host sent 30 GB to an unfamiliar external IP | NetFlow |\n| Stop a spreadsheet of customer card numbers being emailed externally | DLP |\n| Detect and quarantine a known malware file on a workstation | Antivirus |\n| Find hosts missing critical patches | Vulnerability scanner |"
+    }
+  ],
+  "exam_relevance": "Questions in this objective usually describe a monitoring need or problem and ask for the best tool or activity.\n\n- **SIEM** for aggregation and correlation across many sources; **SOAR** only when the scenario asks for automated response playbooks.\n- **SCAP** for automated, standardised compliance checking; **benchmarks** (CIS, STIGs) for the recommended settings themselves.\n- **Agent vs agentless:** roaming laptops and deep real-time telemetry suggest agents; devices that cannot host software suggest agentless.\n- **SNMP traps** for device events pushed to a manager; **NetFlow** for traffic metadata such as who talked to whom and how much.\n- **DLP** for sensitive data leaving; **antivirus** for malware on endpoints.\n- **Alert tuning** is the answer to too many false positives or alert fatigue; **quarantine** is the answer to containing a suspicious file or host; **archiving** is the answer to long-term retention requirements.",
+  "misconceptions": [
+    {
+      "misconception": "NetFlow captures the contents of network traffic.",
+      "correction": "NetFlow records metadata (addresses, ports, protocol, byte counts, times) without payload. Full packet capture is needed to see contents."
+    },
+    {
+      "misconception": "SNMP traps are requests sent by the management station to devices.",
+      "correction": "Polling is manager to agent (UDP 161). Traps are unsolicited notifications from the device agent to the manager (UDP 162) when an event occurs."
+    },
+    {
+      "misconception": "SCAP is a benchmark of recommended settings.",
+      "correction": "SCAP is a suite of specifications for expressing and automatically checking security content. Benchmarks such as CIS or STIGs contain the recommended settings and can be expressed in SCAP formats."
+    },
+    {
+      "misconception": "Alert tuning means switching off noisy alerts.",
+      "correction": "Tuning adjusts rules narrowly (thresholds, specific exclusions, added context) to keep true detections while reducing false positives. Broad suppression creates false negatives."
+    },
+    {
+      "misconception": "Archived logs can be stored anywhere cheaply without controls.",
+      "correction": "Archives must remain retrievable and trustworthy: protect integrity with immutable storage and hashing, restrict access, and follow retention requirements."
+    },
+    {
+      "misconception": "Agentless monitoring is always inferior to agent-based monitoring.",
+      "correction": "Agentless suits devices that cannot run agents and avoids deployment overhead. Each approach fits different needs, and many organisations use both."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Systems (monitoring)",
+      "definition": "Monitoring servers, workstations and mobile devices for logons, privilege use, process, configuration and performance anomalies."
+    },
+    {
+      "term": "Applications (monitoring)",
+      "definition": "Monitoring application events such as authentication, access control failures, input errors, transactions and administrative actions."
+    },
+    {
+      "term": "Infrastructure (monitoring)",
+      "definition": "Monitoring network devices, virtualisation, cloud control planes and supporting services for traffic, health and configuration changes."
+    },
+    {
+      "term": "Log aggregation",
+      "definition": "Collecting logs from many sources into a central platform, normalising and time-aligning them."
+    },
+    {
+      "term": "Alerting",
+      "definition": "Notifying analysts of events that need attention, based on rules, thresholds, correlation or anomaly detection."
+    },
+    {
+      "term": "Scanning (monitoring)",
+      "definition": "Regular vulnerability, configuration compliance and discovery scans that monitor the security state of systems."
+    },
+    {
+      "term": "Reporting (monitoring)",
+      "definition": "Summarising monitoring results for analysts, management and compliance purposes."
+    },
+    {
+      "term": "Archiving",
+      "definition": "Moving older logs to long-term, integrity-protected storage to meet retention and investigation needs."
+    },
+    {
+      "term": "Quarantine",
+      "definition": "Isolating a suspicious file, message, device or host so it cannot cause harm while it is investigated."
+    },
+    {
+      "term": "Alert tuning",
+      "definition": "Adjusting detection rules, thresholds and exclusions to reduce false positives while preserving true detections."
+    },
+    {
+      "term": "Alert fatigue",
+      "definition": "Desensitisation of analysts caused by excessive, mostly false, alerts, leading to missed real incidents."
+    },
+    {
+      "term": "SIEM",
+      "definition": "Security information and event management: a platform that aggregates, normalises, correlates, alerts on and retains security events."
+    },
+    {
+      "term": "SOAR",
+      "definition": "Security orchestration, automation and response: a platform that runs automated playbooks in response to alerts."
+    },
+    {
+      "term": "SCAP",
+      "definition": "Security Content Automation Protocol: a NIST suite of specifications (such as XCCDF, OVAL, CPE, CCE, CVE and CVSS) for automated configuration and vulnerability checking."
+    },
+    {
+      "term": "Benchmarks",
+      "definition": "Consensus best-practice secure configuration guides for specific products, such as CIS Benchmarks and DISA STIGs."
+    },
+    {
+      "term": "Agents/agentless",
+      "definition": "Monitoring either through software installed on each endpoint (agent) or by remote connection and network observation without installed software (agentless)."
+    },
+    {
+      "term": "Antivirus",
+      "definition": "Endpoint software that detects, blocks and quarantines malware using signatures, heuristics and behavioural analysis."
+    },
+    {
+      "term": "DLP",
+      "definition": "Data loss prevention: tools that discover, monitor and control sensitive data on endpoints, networks and cloud services to prevent unauthorised disclosure."
+    },
+    {
+      "term": "SNMP traps",
+      "definition": "Unsolicited event notifications sent by an SNMP agent on a device to the management station, by default on UDP port 162."
+    },
+    {
+      "term": "NetFlow",
+      "definition": "A protocol for exporting network flow metadata (addresses, ports, protocol, volumes, times) to a collector for analysis; IPFIX is the IETF standard equivalent."
+    },
+    {
+      "term": "Vulnerability scanners",
+      "definition": "Tools that regularly check systems for known vulnerabilities and misconfigurations, feeding monitoring and reporting."
+    },
+    {
+      "term": "MIB",
+      "definition": "Management information base: the structured set of values an SNMP agent exposes."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "SNMP traps",
+        "NetFlow"
+      ],
+      "distinction": "SNMP traps push device events and status alerts to a manager; NetFlow exports metadata about traffic conversations for analysis.",
+      "tags": [
+        "snmp-traps",
+        "netflow"
+      ]
+    },
+    {
+      "concepts": [
+        "SCAP",
+        "Benchmark"
+      ],
+      "distinction": "A benchmark lists recommended secure settings; SCAP is the standard machine-readable way to express and automatically check them.",
+      "tags": [
+        "scap",
+        "benchmark"
+      ]
+    },
+    {
+      "concepts": [
+        "Agent-based",
+        "Agentless"
+      ],
+      "distinction": "Agents give rich, continuous data and work off-network but must be deployed; agentless needs no installation and suits appliances and IoT but gives less depth.",
+      "tags": [
+        "agent-based",
+        "agentless"
+      ]
+    },
+    {
+      "concepts": [
+        "SIEM",
+        "SOAR"
+      ],
+      "distinction": "A SIEM aggregates and correlates to detect; SOAR automates and orchestrates the response through playbooks.",
+      "tags": [
+        "siem",
+        "soar"
+      ]
+    },
+    {
+      "concepts": [
+        "Alert tuning",
+        "Quarantine"
+      ],
+      "distinction": "Tuning improves detection quality; quarantine contains a specific suspicious item or host after detection.",
+      "tags": [
+        "alert-tuning",
+        "quarantine"
+      ]
+    },
+    {
+      "concepts": [
+        "Archiving",
+        "Log aggregation"
+      ],
+      "distinction": "Aggregation centralises current logs for analysis; archiving moves older logs to long-term, protected storage for retention and investigations.",
+      "tags": [
+        "archiving",
+        "log-aggregation"
+      ]
+    }
+  ],
+  "summary": "- Monitor systems, applications and infrastructure, and baseline normal behaviour to spot anomalies.\n- Log aggregation centralises and normalises logs (with NTP time sync); alerting flags what needs attention; scanning monitors security state; reporting informs each audience; archiving meets retention and investigation needs with integrity protection.\n- Quarantine isolates suspicious files, messages or hosts; alert tuning reduces false positives without creating false negatives.\n- A SIEM aggregates, correlates, alerts and retains; SOAR automates response.\n- Benchmarks (CIS, STIGs) define secure settings; SCAP (XCCDF, OVAL, CPE, CCE, CVE, CVSS) automates checking against them.\n- Agent-based monitoring gives depth and off-network coverage; agentless suits devices that cannot run agents.\n- Antivirus finds and quarantines malware; DLP stops sensitive data leaving.\n- SNMP traps (UDP 162) push device events; NetFlow exports traffic metadata without payload; vulnerability scanners monitor exposure.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the difference between SNMP traps and NetFlow, giving a situation where each is the better choice.",
+      "model_answer": "SNMP traps are event notifications pushed from a device's agent to the management station, for example when an interface goes down or a fan fails, so they suit device health alerts. NetFlow exports metadata about traffic flows (who talked to whom, ports, volumes, times), so it suits spotting a host sending unusually large volumes of data to an unfamiliar external address."
+    },
+    {
+      "prompt": "A SOC is overwhelmed by thousands of low-value alerts each day. What should it do, and what must it avoid?",
+      "model_answer": "It should tune alerts: adjust thresholds, add narrowly scoped exclusions for known benign sources such as authorised scanners, add asset context to severity, and retire useless rules. It must avoid broad suppression that hides real attacks (false negatives), and should document and periodically review every exclusion."
+    },
+    {
+      "prompt": "What is the relationship between SCAP and a CIS Benchmark?",
+      "model_answer": "The CIS Benchmark is the set of recommended secure configuration settings for a product. SCAP is a set of standard, machine-readable formats and protocols that allow a tool to express those settings and automatically check systems against them, reporting deviations."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        33,
+        34
+      ],
+      "section": "4.4 Security Monitoring, Alerting, and Analysis",
+      "coverage": "partial",
+      "note": "Covers SIEM aggregation and correlation, common log sources, DLP and performance baselining. Omits SCAP, benchmarks, agent versus agentless, SNMP traps, NetFlow, alert tuning, quarantine and archiving; this lesson adds them."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-92, Guide to Computer Security Log Management",
+      "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+      "used_for": "Log aggregation, retention and archiving"
+    },
+    {
+      "title": "NIST SP 800-137, Information Security Continuous Monitoring",
+      "url": "https://csrc.nist.gov/pubs/sp/800/137/final",
+      "used_for": "Monitoring programme concepts"
+    },
+    {
+      "title": "NIST Security Content Automation Protocol (SCAP)",
+      "url": "https://csrc.nist.gov/projects/security-content-automation-protocol",
+      "used_for": "SCAP components and validated tools"
+    },
+    {
+      "title": "RFC 7011, Specification of the IP Flow Information Export (IPFIX) Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc7011",
+      "used_for": "Flow record export and contents"
+    },
+    {
+      "title": "RFC 3411, An Architecture for Describing SNMP Management Frameworks",
+      "url": "https://www.rfc-editor.org/rfc/rfc3411",
+      "used_for": "SNMP managers, agents and notifications"
+    },
+    {
+      "title": "CIS Benchmarks",
+      "url": "https://www.cisecurity.org/cis-benchmarks",
+      "used_for": "Configuration benchmarks"
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "id": "L5.2a",
+  "objective_id": "5.2",
+  "title": "Risk identification, assessment and analysis (including SLE, ARO and ALE)",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "5.2.identification-assessment",
+    "5.2.analysis"
+  ],
+  "learning_objectives": [
+    "Describe the risk management process and the ways organisations identify risks.",
+    "Distinguish ad hoc, recurring, one-time and continuous risk assessments from scenario clues.",
+    "Compare qualitative and quantitative risk analysis, including likelihood, probability, impact and exposure factor.",
+    "Calculate single loss expectancy, annualised rate of occurrence and annualised loss expectancy, and use them to judge whether a control is cost-effective."
+  ],
+  "sections": [
+    {
+      "heading": "The risk management process in plain English",
+      "topics": [
+        "5.2.identification-assessment",
+        "5.2.analysis"
+      ],
+      "body": "**Risk** is the possibility that something bad will happen and the harm it would cause. In security terms, a risk exists when a **threat** (something that could cause harm, such as a ransomware group, a flood or a careless employee) could exploit a **vulnerability** (a weakness, such as an unpatched server or a missing backup) and damage an **asset** (anything of value: data, systems, people, reputation).\n\nOrganisations cannot remove every risk, and they cannot afford to treat every risk equally. Risk management is the structured way of deciding which risks matter most and what to do about them. Most frameworks, including ISO 31000 and NIST SP 800-30 and SP 800-37, describe a similar cycle:\n\n1. **Identify** risks: what could go wrong, to which assets, through which vulnerabilities?\n2. **Assess and analyse** them: how likely is each one, and how bad would it be?\n3. **Evaluate and prioritise** them against the organisation's risk appetite.\n4. **Treat** them: mitigate, transfer, avoid or accept.\n5. **Monitor, review and report**, because risks and controls change.\n\nThis lesson covers identification, the different types (frequencies) of assessment, and analysis. The next lesson covers the risk register, appetite and tolerance, treatment strategies, reporting and business impact analysis.\n\n> **Analogy:** A household thinks about risk all the time without calling it that. Identification is noticing the boiler is 20 years old. Analysis is judging how likely it is to fail this winter and what that would cost. Treatment is choosing to replace it (mitigate), take out boiler cover (transfer), or live with it for one more year (accept)."
+    },
+    {
+      "heading": "Risk identification",
+      "topics": [
+        "5.2.identification-assessment"
+      ],
+      "body": "**Risk identification** is the process of finding and describing risks before they cause harm. You cannot manage a risk nobody has noticed. Good identification starts from what the organisation needs to protect and works outwards.\n\nCommon sources and techniques:\n\n- **Asset inventory:** you cannot identify risks to assets you do not know you have. Hardware, software, data stores, cloud services and key people all belong in the inventory.\n- **Threat intelligence:** information about active attackers, their techniques and the sectors they target, for example national cyber security agency advisories.\n- **Vulnerability scans and penetration tests:** technical discovery of weaknesses.\n- **Workshops and interviews** with business process owners, who know what would hurt their operations.\n- **Audit findings, incident history and near misses:** what has gone wrong before, here or in similar organisations.\n- **Changes:** new systems, suppliers, regulations, office moves or acquisitions all introduce new risks.\n\nA well-written risk statement links cause, event and consequence, for example: \"Because the customer portal runs an unsupported web framework (vulnerability), an attacker could exploit a public vulnerability (threat event), leading to theft of customer data, regulatory penalties and reputational harm (impact).\" This structure makes the risk easier to analyse and assign to an owner.\n\n#### Scenario: a garden centre chain\nA garden centre chain launches online click-and-collect. In a one-hour workshop, the IT manager, the e-commerce lead and a store manager identify risks: card data exposure through the new web store, the payment provider being unavailable at peak weekend times, staff handing orders to the wrong customer, and the small IT team being unable to patch the new platform quickly. Each risk is written up with a cause, event and consequence and passed on for assessment."
+    },
+    {
+      "heading": "Types of risk assessment: ad hoc, recurring, one-time and continuous",
+      "topics": [
+        "5.2.identification-assessment"
+      ],
+      "body": "A **risk assessment** is the process of identifying, analysing and evaluating risks for a defined scope. SY0-701 names four types, which describe *when and how often* the assessment happens.\n\n| Type | Meaning | Typical trigger or schedule | Example |\n|---|---|---|---|\n| Ad hoc | Unscheduled assessment carried out when a specific need arises | An unexpected event: new critical vulnerability, incident, sudden threat, urgent business request | Assessing exposure on the day a critical flaw in the company's VPN appliance is published |\n| Recurring | Repeated at regular, planned intervals | Calendar or policy cycle: quarterly, annually | Annual enterprise risk assessment presented to the board each March |\n| One-time | Performed once for a specific project, system, decision or event, not intended to be repeated | A defined, one-off initiative | Assessing the risks of a single data centre migration or a merger before it goes ahead |\n| Continuous | Ongoing, near real-time assessment, usually supported by automation | Always running | Continuous vulnerability scanning and configuration compliance dashboards that update risk scores daily |\n\nThe distinctions that most often cause confusion:\n\n- **Ad hoc versus one-time.** Both are unscheduled in the sense that they are not on an annual calendar, but they differ in *why* they happen. Ad hoc assessments react to something unexpected that has arisen; one-time assessments are planned for a specific, bounded initiative such as a project, a procurement or an acquisition, and are not repeated.\n- **Recurring versus continuous.** Recurring assessments happen at intervals (each quarter, each year). Continuous assessment never stops; tools and data feeds update the picture constantly.\n\n> **Exam tip:** Look for the clue words. \"Every quarter\", \"annually\", \"each year\" suggest **recurring**. \"Real time\", \"ongoing\", \"automated dashboard\", \"constantly\" suggest **continuous**. \"In response to\", \"unexpected\", \"newly announced\" suggest **ad hoc**. \"For this project\", \"before the merger\", \"single migration\" suggest **one-time**.\n\nMost mature organisations use all four: an annual recurring assessment for the overall picture, continuous monitoring of technical risk, ad hoc assessments when something new emerges, and one-time assessments for major projects.\n\n#### Scenario: a regional hospital trust\nA hospital trust performs its information risk assessment each year for its board (recurring). Its security operations centre runs a vulnerability management platform that recalculates risk scores for every server daily (continuous). When a medical device manufacturer announces a critical flaw in infusion pumps, the trust convenes an urgent assessment that afternoon (ad hoc). Before moving its patient records system to a new supplier, it runs a dedicated assessment of that migration (one-time)."
+    },
+    {
+      "heading": "Risk analysis: qualitative and quantitative",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "body": "**Risk analysis** estimates how likely a risk is and how much harm it would cause, so that risks can be compared and prioritised. There are two broad approaches.\n\n#### Key ingredients\n- **Likelihood** is how probable it is that the risk event will happen, usually expressed qualitatively: rare, unlikely, possible, likely, almost certain.\n- **Probability** is the same idea expressed numerically: a value from 0 to 1 (or 0% to 100%), often based on statistics or historical data. For example, a probability of 0.2 that a given event will occur in a year.\n- **Impact** is the magnitude of harm if the event occurs: financial loss, operational disruption, legal or regulatory consequences, reputational damage, and harm to people's safety or wellbeing.\n- **Exposure factor (EF)** is the percentage of an asset's value that would be lost in a single occurrence of the event, from 0% (no loss) to 100% (total loss).\n\n#### Qualitative analysis\nQualitative analysis uses descriptive ratings rather than money. Each risk is rated for likelihood and impact on a scale (for example, 1 to 5), and the combination gives a risk level, often displayed on a **heat map** (risk matrix).\n\n| Likelihood (rows) / Impact (columns) | 1 Minimal | 2 Minor | 3 Moderate | 4 Major | 5 Severe |\n|---|---|---|---|---|---|\n| 5 Almost certain | 5 | 10 | 15 | 20 | 25 |\n| 4 Likely | 4 | 8 | 12 | 16 | 20 |\n| 3 Possible | 3 | 6 | 9 | 12 | 15 |\n| 2 Unlikely | 2 | 4 | 6 | 8 | 10 |\n| 1 Rare | 1 | 2 | 3 | 4 | 5 |\n\nMany organisations multiply the two ratings, as in the table, and then colour bands (for example, 1 to 4 low, 5 to 9 medium, 10 to 16 high, 20 to 25 critical). Using numbers to score ratings in this way is sometimes called semi-quantitative, but it is still essentially qualitative because the numbers represent judgements rather than measured values.\n\nStrengths: quick, cheap, works when there is no reliable financial data, and easy for non-specialists to understand. Weaknesses: subjective, and different assessors may score the same risk differently. It cannot directly tell you how much to spend.\n\n#### Quantitative analysis\nQuantitative analysis assigns monetary values and numeric frequencies, producing figures such as \"this risk is expected to cost us £40,000 a year\". Strengths: objective-looking results, supports cost-benefit decisions and budgeting. Weaknesses: needs reliable data that is often unavailable (how often will a novel attack succeed?), takes more effort, and can give false precision if the inputs are guesses.\n\n| Aspect | Qualitative | Quantitative |\n|---|---|---|\n| Output | Ratings such as high, medium, low; heat maps | Monetary values such as SLE and ALE |\n| Inputs | Expert judgement, workshops | Asset values, exposure factors, historical frequency data |\n| Speed and cost | Fast and inexpensive | Slower, data-intensive |\n| Best for | Prioritising many risks quickly; intangible impacts such as reputation | Cost-benefit analysis of controls; insurance decisions; budgeting |\n| Main weakness | Subjective and inconsistent | Depends on data that may be unreliable |\n\n> **Watch out:** Exam questions often use likelihood and probability loosely. As a rule of thumb, **likelihood** is the qualitative judgement and **probability** is the numeric measure. If a scenario talks about ratings and heat maps, it is qualitative; if it talks about pounds, dollars and occurrences per year, it is quantitative."
+    },
+    {
+      "heading": "Quantitative formulae: SLE, ARO and ALE with worked examples",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "body": "Three formulae appear repeatedly on the exam. Learn them until you can apply them without thinking.\n\n```\nSLE = Asset value (AV) x Exposure factor (EF)\nARO = expected number of occurrences per year\nALE = SLE x ARO\n```\n\n- **Single loss expectancy (SLE)** is the expected monetary loss from *one* occurrence of the risk event.\n- **Annualised rate of occurrence (ARO)** is how many times the event is expected to happen in a year. It can be less than 1 (rare events) or greater than 1 (frequent events).\n- **Annualised loss expectancy (ALE)** is the expected loss *per year* from that risk. CompTIA spells these \"annualized\" in the objectives.\n\n#### Converting frequencies to ARO\n| Description | ARO |\n|---|---|\n| Once a year | 1 |\n| Three times a year | 3 |\n| Once every 4 years | 1 / 4 = 0.25 |\n| Once every 10 years | 0.1 |\n| Once every 20 years | 0.05 |\n| Once every 50 years | 0.02 |\n| Twice a month | 24 |\n\n#### Worked example 1: flood damage to a comms room\nA comms room contains equipment worth £80,000. A flood is expected to damage 25% of its value. Floods of this kind are expected once every 10 years.\n\n- SLE = £80,000 x 0.25 = **£20,000**\n- ARO = 1 / 10 = **0.1**\n- ALE = £20,000 x 0.1 = **£2,000 per year**\n\n#### Worked example 2: laptop theft (ARO greater than 1)\nA sales team loses laptops worth £1,500 each. A stolen laptop is a total loss (EF 100%), and the company expects 12 thefts a year.\n\n- SLE = £1,500 x 1.0 = **£1,500**\n- ARO = **12**\n- ALE = £1,500 x 12 = **£18,000 per year**\n\n#### Worked example 3: is a control worth buying?\nA customer database is valued at £2,000,000 (including the cost of breach response, regulatory exposure and lost business). A successful breach is estimated to lose 40% of that value. Without new controls, a breach is expected once every 20 years.\n\n- SLE = £2,000,000 x 0.40 = **£800,000**\n- ARO (before) = 1 / 20 = 0.05\n- ALE (before) = £800,000 x 0.05 = **£40,000**\n\nA data loss prevention and database encryption package costing **£15,000 a year** is expected to reduce the ARO to 0.02 (once in 50 years). The SLE is assumed unchanged.\n\n- ALE (after) = £800,000 x 0.02 = **£16,000**\n- Annual risk reduction = £40,000 - £16,000 = **£24,000**\n- Net annual benefit = £24,000 - £15,000 = **£9,000**, so the control is cost-effective.\n\nThe general rule: **a control is financially justified when its annual cost is less than the reduction in ALE it achieves**. Controls can reduce ARO (making the event less frequent), EF (making each event less damaging), or both.\n\n> **Exam tip:** Work in this order every time: SLE first (AV x EF), then convert the frequency to an ARO, then ALE (SLE x ARO). Check whether the question asks for the SLE, the ALE, or the *difference* in ALE. Many wrong answers come from stopping one step early.\n\n> **Watch out:** Do not multiply by the number of years. \"Once every 5 years\" means ARO = 0.2, not 5. And if the question gives you the SLE directly, do not multiply by the exposure factor again.\n\n#### Scenario: a university research lab\nA university lab hosts a high-performance computing cluster worth £400,000. Power surges historically damage about 5% of the cluster's value each time and happen about twice a year. SLE = £400,000 x 0.05 = £20,000; ARO = 2; ALE = £40,000. A surge protection and UPS upgrade costing £12,000 a year would cut the EF to 1%, giving SLE £4,000 and ALE £8,000. The reduction of £32,000 a year comfortably exceeds the £12,000 cost."
+    }
+  ],
+  "exam_relevance": "Expect at least one calculation: given an asset value, exposure factor and frequency, find the SLE or ALE, or decide whether a control is worth its cost. Convert \"once every N years\" to 1/N. Remember ARO can exceed 1.\n\nYou may also be asked to choose between qualitative and quantitative analysis from a description (heat maps and high/medium/low ratings are qualitative; monetary figures are quantitative), or to identify which term is being described: exposure factor (percentage of value lost per event), impact (magnitude of harm), likelihood (qualitative chance) or probability (numeric chance).\n\nAssessment-type questions give a timing clue: scheduled intervals point to recurring, real-time automation to continuous, a reaction to an unexpected event to ad hoc, and a single project or deal to one-time.",
+  "misconceptions": [
+    {
+      "misconception": "ARO must be a whole number of at least 1.",
+      "correction": "ARO is a rate. Rare events have fractional AROs (once every 10 years is 0.1); frequent events can exceed 1 (twelve thefts a year is 12)."
+    },
+    {
+      "misconception": "ALE is the total loss over the asset's lifetime.",
+      "correction": "ALE is the expected loss per year: SLE multiplied by ARO."
+    },
+    {
+      "misconception": "Quantitative analysis is always better because it uses numbers.",
+      "correction": "Quantitative results are only as good as the data. Where reliable data is unavailable, qualitative analysis may be more honest and practical; many organisations combine both."
+    },
+    {
+      "misconception": "Exposure factor is the likelihood of the event.",
+      "correction": "Exposure factor is the percentage of the asset's value lost in one occurrence. Likelihood or probability describes how often or how probably the event happens."
+    },
+    {
+      "misconception": "A one-time assessment and an ad hoc assessment are the same thing.",
+      "correction": "An ad hoc assessment reacts to an unexpected event or need; a one-time assessment is planned for a specific, bounded project or decision and is not repeated."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Risk",
+      "definition": "The combination of the likelihood that a threat will exploit a vulnerability and the impact if it does."
+    },
+    {
+      "term": "Risk identification",
+      "definition": "Finding and describing risks to assets, using inventories, threat intelligence, testing, workshops, audits and incident history."
+    },
+    {
+      "term": "Risk assessment",
+      "definition": "The overall process of identifying, analysing and evaluating risks for a defined scope."
+    },
+    {
+      "term": "Ad hoc assessment",
+      "definition": "An unscheduled assessment performed in response to a specific, often unexpected, need or event."
+    },
+    {
+      "term": "Recurring assessment",
+      "definition": "An assessment repeated at planned regular intervals, such as quarterly or annually."
+    },
+    {
+      "term": "One-time assessment",
+      "definition": "An assessment performed once for a specific project, system, decision or event and not intended to be repeated."
+    },
+    {
+      "term": "Continuous assessment",
+      "definition": "Ongoing, usually automated assessment that updates the risk picture in near real time."
+    },
+    {
+      "term": "Qualitative risk analysis",
+      "definition": "Analysis using descriptive ratings of likelihood and impact, often shown on a heat map."
+    },
+    {
+      "term": "Quantitative risk analysis",
+      "definition": "Analysis using monetary values and numeric frequencies, such as SLE, ARO and ALE."
+    },
+    {
+      "term": "Likelihood",
+      "definition": "A qualitative judgement of how probable a risk event is, such as rare, possible or likely."
+    },
+    {
+      "term": "Probability",
+      "definition": "A numeric measure (0 to 1 or 0% to 100%) of how probable a risk event is."
+    },
+    {
+      "term": "Impact",
+      "definition": "The magnitude of harm if a risk event occurs: financial, operational, legal, reputational or safety."
+    },
+    {
+      "term": "Exposure factor (EF)",
+      "definition": "The percentage of an asset's value lost in a single occurrence of a risk event."
+    },
+    {
+      "term": "Single loss expectancy (SLE)",
+      "definition": "Expected monetary loss from one occurrence: asset value x exposure factor."
+    },
+    {
+      "term": "Annualized rate of occurrence (ARO)",
+      "definition": "Expected number of occurrences of a risk event per year."
+    },
+    {
+      "term": "Annualized loss expectancy (ALE)",
+      "definition": "Expected monetary loss per year from a risk: SLE x ARO."
+    },
+    {
+      "term": "Heat map (risk matrix)",
+      "definition": "A grid that plots likelihood against impact to show and compare risk levels."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Qualitative analysis",
+        "Quantitative analysis"
+      ],
+      "distinction": "Qualitative uses ratings and judgement; quantitative uses monetary values and numeric frequencies.",
+      "tags": [
+        "qualitative-analysis",
+        "quantitative-analysis"
+      ]
+    },
+    {
+      "concepts": [
+        "SLE",
+        "ALE"
+      ],
+      "distinction": "SLE is the loss from one event (AV x EF); ALE is the expected loss per year (SLE x ARO).",
+      "tags": [
+        "sle-calculation",
+        "ale-calculation"
+      ]
+    },
+    {
+      "concepts": [
+        "Exposure factor",
+        "Probability"
+      ],
+      "distinction": "Exposure factor is how much of the asset's value one event destroys; probability is how likely the event is.",
+      "tags": [
+        "exposure-factor",
+        "probability-likelihood"
+      ]
+    },
+    {
+      "concepts": [
+        "Ad hoc",
+        "One-time"
+      ],
+      "distinction": "Ad hoc reacts to an unexpected need; one-time is planned for a single bounded initiative.",
+      "tags": [
+        "ad-hoc-assessment",
+        "one-time-assessment"
+      ]
+    },
+    {
+      "concepts": [
+        "Recurring",
+        "Continuous"
+      ],
+      "distinction": "Recurring repeats at intervals; continuous runs all the time, usually automated.",
+      "tags": [
+        "recurring-assessment",
+        "continuous-assessment"
+      ]
+    }
+  ],
+  "summary": "- Risk combines likelihood and impact; it arises when a threat can exploit a vulnerability affecting an asset.\n- Identify risks from asset inventories, threat intelligence, testing, workshops, audits, incidents and changes.\n- Assessment types: ad hoc (reacting to an unexpected need), recurring (scheduled intervals), one-time (single project or decision), continuous (ongoing and automated).\n- Qualitative analysis uses ratings and heat maps; quantitative uses money and frequencies.\n- Likelihood is a qualitative judgement; probability is numeric; impact is the magnitude of harm; exposure factor is the percentage of value lost per event.\n- SLE = AV x EF; ARO = occurrences per year (once every N years = 1/N); ALE = SLE x ARO.\n- A control is cost-effective when its annual cost is less than the ALE reduction it delivers.",
+  "explain_prompts": [
+    {
+      "prompt": "A warehouse worth £1,200,000 would lose 30% of its value in a fire, and such fires are expected once every 25 years. Calculate the SLE, ARO and ALE, showing each step.",
+      "model_answer": "SLE = £1,200,000 x 0.30 = £360,000. ARO = 1 / 25 = 0.04. ALE = £360,000 x 0.04 = £14,400 per year."
+    },
+    {
+      "prompt": "Explain when an organisation might prefer qualitative analysis over quantitative analysis.",
+      "model_answer": "When reliable financial and frequency data is not available, when there are many risks to prioritise quickly, or when impacts such as reputation are hard to express in money. Qualitative ratings are faster and easier to understand, though more subjective."
+    },
+    {
+      "prompt": "Describe the difference between an ad hoc and a continuous risk assessment, with an example of each.",
+      "model_answer": "An ad hoc assessment is performed when an unexpected need arises, for example assessing exposure on the day a critical vulnerability in the firewall is announced. A continuous assessment runs all the time, usually through automation, for example a vulnerability management platform that recalculates risk scores daily."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        42,
+        43
+      ],
+      "section": "5.2 Risk Management",
+      "coverage": "partial",
+      "note": "Covers risk concepts, qualitative vs quantitative and the SLE, ARO and ALE formulae with an example. Does not cover risk identification techniques, the four assessment types, or the distinction between likelihood, probability and impact; these are taught here."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments",
+      "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+      "used_for": "Risk assessment process, likelihood and impact"
+    },
+    {
+      "title": "NIST SP 800-37 Rev. 2, Risk Management Framework",
+      "url": "https://csrc.nist.gov/pubs/sp/800/37/r2/final",
+      "used_for": "Risk management lifecycle and continuous monitoring"
+    },
+    {
+      "title": "NIST SP 800-137, Information Security Continuous Monitoring",
+      "url": "https://csrc.nist.gov/pubs/sp/800/137/final",
+      "used_for": "Continuous assessment"
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "id": "L2.4b",
+  "objective_id": "2.4",
+  "title": "Network attacks: DDoS, DNS, wireless, on-path, credential replay and malicious code",
+  "order": 2,
+  "estimated_minutes": 45,
+  "topics": [
+    "2.4.network"
+  ],
+  "learning_objectives": [
+    "Explain how reflected and amplified DDoS attacks work and recognise them in flow records.",
+    "Distinguish DNS cache poisoning, DNS hijacking and DNS tunnelling from their symptoms.",
+    "Identify wireless attacks including rogue access points, evil twins, deauthentication and jamming.",
+    "Recognise on-path techniques such as ARP poisoning, and explain how replay and credential replay differ from them.",
+    "Identify malicious code delivered over the network from proxy and endpoint evidence."
+  ],
+  "sections": [
+    {
+      "heading": "Distributed denial of service: reflected and amplified",
+      "topics": [
+        "2.4.network"
+      ],
+      "body": "A denial-of-service (DoS) attack tries to make a system or service unavailable to the people who should be able to use it. A **distributed denial-of-service (DDoS)** attack does the same from many sources at once, typically a botnet of compromised computers, home routers, cameras and other Internet of Things devices. Many sources make the attack harder to block, because there is no single address to filter, and give it far more combined bandwidth than one attacker could muster.\n\nDDoS attacks are often grouped by what they exhaust:\n\n- **Volumetric**: fill the victim's Internet connection with traffic, measured in bits per second.\n- **Protocol**: exhaust the state tables of firewalls, load balancers or servers, for example a SYN flood that leaves thousands of half-open TCP connections.\n- **Application layer**: send expensive but legitimate-looking requests, such as repeated searches or logins, to exhaust web servers or databases.\n\n### Reflected attacks\n\nIn a **reflected** attack the attacker does not send traffic to the victim directly. Instead, they send requests to third-party servers (reflectors) with the *source IP address forged to be the victim's*. The reflectors reply, as they are designed to, and the replies go to the victim. This hides the attacker and spreads the attack across many legitimate servers. It works best over UDP, because UDP has no handshake that would confirm the source address is genuine.\n\n### Amplified attacks\n\nIn an **amplified** attack each small request triggers a much larger response. A DNS query of a few dozen bytes asking for a large record set can produce a response of several thousand bytes, and some older services, such as the legacy `monlist` command in NTP or memcached servers exposed to the Internet, have produced far larger ratios. The ratio of response size to request size is the **amplification factor**. In practice the two techniques are combined: the attacker sends small spoofed requests to many open reflectors, and the victim receives a flood of large responses. This is a reflected amplification attack.\n\n| Feature | Reflected | Amplified |\n|---|---|---|\n| Core idea | Bounce traffic off third parties by spoofing the victim's address | Make each request produce a much larger response |\n| What the victim sees | Traffic from many legitimate servers it never contacted | Far more bytes arriving than the attacker had to send |\n| Feature abused | Connectionless UDP that does not verify source addresses | Services that return large responses to small queries (DNS, NTP, memcached, CLDAP, SSDP) |\n| Key defences | Ingress filtering of spoofed source addresses by networks and ISPs (BCP 38) | Closing open resolvers, disabling amplifying features, upstream scrubbing |\n\nA flow record extract during an attack on a retailer's web front end:\n\n```\ntime      src_ip          src_port  dst_ip        dst_port  proto  bytes\n10:41:02  198.51.100.17   53        203.0.113.10  41822     UDP    3,912\n10:41:02  192.0.2.201     53        203.0.113.10  60113     UDP    3,904\n10:41:02  198.51.100.88   53        203.0.113.10  33790     UDP    3,918\n...       14,200 distinct sources in 60 seconds, all UDP source port 53\n          no outbound DNS queries from 203.0.113.10 in the same period\n```\n\nThe retailer's server (203.0.113.10) is receiving thousands of large DNS *responses* (source port 53) from servers it never queried. Responses without matching requests point to reflection; each response being far larger than a normal query points to amplification. Together they identify a reflected, amplified DNS attack.\n\n> **Exam tip:** \"Responses the victim never asked for\" means reflection. \"Small requests, large responses\" means amplification. When both clues are present, the answer that mentions both is the best fit.\n\nMitigations include upstream DDoS scrubbing services and content delivery networks that absorb volume, rate limiting and remotely triggered blackholing with the ISP, anti-spoofing filters, and making sure your own DNS, NTP and other UDP services cannot be abused as reflectors by outsiders."
+    },
+    {
+      "heading": "DNS attacks: poisoning, hijacking and tunnelling",
+      "topics": [
+        "2.4.network"
+      ],
+      "body": "DNS translates names into IP addresses. Nearly every connection begins with a DNS lookup, so an attacker who controls the answers controls where users go.\n\n### DNS cache poisoning\n\nRecursive resolvers cache answers to save time. In **DNS cache poisoning** (often called DNS spoofing), the attacker gets a forged record into a resolver's cache, for example by racing the genuine answer with forged responses that guess the query's transaction ID and source port. Every client that uses that resolver receives the false address until the record expires. The authoritative records for the domain are untouched, so users of other resolvers are unaffected.\n\n### DNS hijacking\n\nIn **DNS hijacking** the attacker changes the authoritative or configured DNS information itself. Common routes are:\n\n- Compromising the domain's account at the registrar and changing its name server (NS) records, so the attacker's servers answer for the whole domain. This is often called domain hijacking.\n- Compromising the DNS hosting provider and editing the zone records directly.\n- Changing the DNS server setting on a home router or endpoint so that it uses a resolver the attacker controls.\n\nBecause the source of truth is altered, everyone who relies on it is affected, wherever they are.\n\nA related local technique is editing the `hosts` file on an endpoint, which most systems consult before DNS. Malware uses it to redirect banking sites or to stop the machine reaching security update sites.\n\n### DNS tunnelling\n\nDNS can also be abused as a covert channel. Malware encodes data in the labels of queries for a domain the attacker controls, and the attacker's authoritative name server receives and decodes them:\n\n```\n10.4.2.19  query TXT  4a6f62735f6c6973742e637376.x7.cdn-sync-files.example\n10.4.2.19  query TXT  7365637265745f706c616e732e.x8.cdn-sync-files.example\n10.4.2.19  query TXT  646f63785f7061727432.x9.cdn-sync-files.example\n...        2,300 unique subdomains of cdn-sync-files.example in 30 minutes\n```\n\nIndicators are long, random-looking subdomains, unusual record types such as TXT, a very high number of unique queries for one domain, and large total DNS volume from a single host. DNS is often allowed out of networks with little inspection, which is why attackers use it for command and control and for exfiltration.\n\n| Attack | What is altered | Who is affected | Distinguishing clue |\n|---|---|---|---|\n| DNS cache poisoning | One resolver's cached answer | Users of that resolver only | Authoritative records correct; one resolver returns a wrong address |\n| DNS hijacking | Registrar, NS or zone records, or a device's resolver setting | Everyone resolving the domain (or everyone using that device) | Records changed at the source; registrar or DNS hosting account compromised |\n| Hosts file modification | A single machine's local lookup table | That machine only | DNS answers are correct, but one host is redirected |\n| DNS tunnelling | Nothing; DNS is used as a transport | The organisation losing data | Long random subdomains and high query volume to one domain |\n\nMitigations: **DNSSEC** lets resolvers verify that records were signed by the zone owner, which defeats forged answers (it provides integrity and origin authentication, not confidentiality). Registrar lock and multifactor authentication on registrar and DNS hosting accounts defend against hijacking. Resolvers that randomise source ports and transaction IDs make poisoning much harder. DNS filtering and analysis of resolver logs detect tunnelling.\n\n> **Exam tip:** One resolver or one office affected suggests poisoning; everyone on the Internet affected after a registrar change suggests hijacking."
+    },
+    {
+      "heading": "Wireless attacks",
+      "topics": [
+        "2.4.network"
+      ],
+      "body": "Wireless networks broadcast through walls, so an attacker does not need to be inside the building.\n\n- **Rogue access point**: an unauthorised access point connected to the organisation's network, often plugged in by an employee for convenience, which creates a back door around network access controls.\n- **Evil twin**: a malicious access point that imitates a legitimate one, using the same network name (SSID) and often a stronger signal, so that devices connect to it. Once connected, the attacker is on-path for the victim's traffic and may show a fake captive portal to harvest credentials.\n- **Deauthentication attack**: forged 802.11 deauthentication frames disconnect clients. It is used for disruption, to push devices towards an evil twin, or to force a reconnection so the attacker can capture a WPA2 four-way handshake for offline password guessing. Protected Management Frames (IEEE 802.11w), which WPA3 requires, authenticate these frames and defeat the attack.\n- **Jamming**: radio interference that drowns out legitimate signals, a physical-layer denial of service.\n- **WPS attacks**: the eight-digit Wi-Fi Protected Setup PIN can be brute-forced quickly on vulnerable devices, so WPS should be disabled.\n- **Bluetooth attacks**: *bluejacking* sends unsolicited messages to nearby devices; *bluesnarfing* steals data, such as contacts or files, from a vulnerable device.\n\nScenario: patients in an NHS trust's outpatient waiting area complain that the guest Wi-Fi keeps dropping. A wireless survey finds two networks called `Trust-Guest`, one of them broadcast from a laptop in the café rather than from the trust's managed access points. The repeated drops are deauthentication frames that push clients towards the stronger fake network, which then asks users to \"sign in with your NHS email\". This is an evil twin supported by a deauthentication attack. A wireless intrusion prevention system (WIPS) would flag both the unknown access point advertising the trust's SSID and the flood of deauthentication frames.\n\n| Attack | Key clue |\n|---|---|\n| Rogue access point | Unauthorised access point physically connected to the internal network |\n| Evil twin | A second network with the same SSID that the organisation does not own |\n| Deauthentication | Clients repeatedly disconnected; many deauthentication frames |\n| Jamming | The whole band unusable; high noise, no particular frames |\n| Bluesnarfing | Data taken from a device over Bluetooth without consent |"
+    },
+    {
+      "heading": "On-path attacks, replay and credential replay",
+      "topics": [
+        "2.4.network"
+      ],
+      "body": "In an **on-path attack** (the term that replaced *man-in-the-middle*), the attacker positions themselves between two parties so that traffic passes through them. From there they can read it, alter it or relay it, while both sides believe they are talking directly to each other.\n\nWays to get on-path include:\n\n- **ARP poisoning (ARP spoofing)**: on a local network, the attacker sends forged ARP replies claiming that the default gateway's IP address belongs to the attacker's MAC address. Victims send their traffic to the attacker, who forwards it on.\n- **DNS poisoning or hijacking**: victims resolve a name to the attacker's address.\n- **Rogue access points and evil twins**: the attacker *is* the network.\n- **SSL stripping**: the attacker keeps an HTTPS connection to the server but serves the victim plain HTTP, removing encryption on the victim's side. HTTP Strict Transport Security (HSTS) defeats it.\n- **On-path browser attacks** (formerly *man-in-the-browser*): malware inside the victim's browser modifies pages and transactions.\n\nAn ARP table from a finance workstation:\n\n```\nC:\\> arp -a\nInterface: 10.10.5.23 --- 0x7\n  Internet Address      Physical Address      Type\n  10.10.5.1             3c-52-82-1a-9f-04     dynamic\n  10.10.5.40            3c-52-82-1a-9f-04     dynamic\n  10.10.5.41            d4-be-d9-07-11-6a     dynamic\n```\n\nThe default gateway (10.10.5.1) and a workstation (10.10.5.40) share one MAC address. A router and a workstation cannot legitimately have the same hardware address, so the workstation at 10.10.5.40 is answering for the gateway: ARP poisoning to get on-path. Dynamic ARP Inspection on switches, 802.1X port authentication, and encryption end to end (TLS, IPsec, SSH) are the main defences. Encryption matters most: even an on-path attacker then sees only ciphertext.\n\n### Replay and credential replay\n\nA **replay attack** captures a valid message and sends it again later to repeat its effect. **Credential replay** is the case where the captured item is authentication material: a password hash, a Kerberos ticket, a session cookie or an access token. The attacker does not need to know the password; presenting the captured credential is enough.\n\n- **Pass-the-hash**: with Windows NTLM authentication, possession of the password hash is enough to prove identity, so a stolen hash can be used to log on to other systems without cracking it.\n- **Session or token replay**: a stolen session cookie or token is presented from the attacker's browser, bypassing the password and even the multifactor prompt that happened at the original login.\n\n| Attack | What the attacker does | Must be in the traffic path at the time? | Example |\n|---|---|---|---|\n| On-path | Sits between parties to read or alter live traffic | Yes | ARP poisoning on an office LAN |\n| Replay | Resends a captured valid message to repeat an action | No, it was captured earlier | Resubmitting a captured payment instruction |\n| Credential replay | Reuses captured authentication material to log in as the victim | No | Pass-the-hash; reusing a stolen session cookie |\n\nDefences against replay include nonces and timestamps that make each message valid once (Kerberos uses timestamps), short-lived tokens, binding sessions to a device, encryption so that authentication material cannot be sniffed, and, for pass-the-hash, restricting where privileged accounts may log on and disabling NTLM where possible.\n\n> **Exam tip:** If the attacker logged in \"without knowing or cracking the password\" by using something they captured, think credential replay. If traffic between two parties was intercepted and changed in transit, think on-path."
+    },
+    {
+      "heading": "Malicious code on the network, and a summary of clues",
+      "topics": [
+        "2.4.network"
+      ],
+      "body": "**Malicious code** in the network attacks list covers harmful code delivered or spread over the network to compromise systems: exploit code sent to a vulnerable service, worms moving between hosts, scripts injected into compromised websites (drive-by downloads), malicious macros and scripts in email attachments, and payloads fetched by a first-stage downloader.\n\nNetwork indicators include intrusion detection signatures that match exploit traffic, hosts downloading executables or scripts from newly registered domains, and unusual command lines that fetch remote content:\n\n```\nproxy  10:14:07  10.8.3.55  GET https://news-portal.example/article/2231   200\nproxy  10:14:08  10.8.3.55  GET https://cdn-update.example/jq.min.js       200\nproxy  10:14:09  10.8.3.55  GET https://cdn-update.example/inv_6612.hta    200\nedr    10:14:11  10.8.3.55  mshta.exe -> powershell.exe -nop -w hidden -enc SQBFAFgA...\n```\n\nA user at a logistics company read a legitimate but compromised news page. A script loaded from an unrelated domain fetched an HTML application file, which launched PowerShell with a hidden window and an encoded command. That chain is malicious code delivered through the web. Defences include patching browsers and plug-ins, web filtering, restricting scripting hosts such as `mshta.exe`, application allow listing, and EDR rules that alert on suspicious parent and child process chains.\n\n### Putting the network attacks together\n\n| Clue in the scenario | Attack |\n|---|---|\n| Huge volume of unrequested responses from many servers | Reflected (and usually amplified) DDoS |\n| One resolver returns a wrong address; the authoritative zone is correct | DNS cache poisoning |\n| Registrar account changed; the whole domain redirected | DNS hijacking |\n| Long random subdomains and high query volume to one domain | DNS tunnelling |\n| Duplicate SSID and repeated disconnections | Evil twin with deauthentication |\n| Gateway IP mapped to a workstation's MAC address | On-path attack using ARP poisoning |\n| Login with a stolen hash or cookie, password never known | Credential replay |\n| Script from a compromised site launches hidden PowerShell | Malicious code |\n\n> **Watch out:** On-path is about *position*; replay is about *timing*. An attacker may use an on-path position to capture a credential and then replay it later from somewhere else. When a scenario describes both steps, the question usually asks about one of them, so read the final sentence carefully."
+    }
+  ],
+  "exam_relevance": "Network attack questions are usually built around one piece of evidence: a flow record, an ARP table, a list of DNS queries, a wireless survey or a proxy log. Practise naming the attack from the evidence alone.\n\n- **Spoofed source, unrequested responses** means reflected DDoS; **small request, large response** means amplified.\n- **One resolver wrong** means poisoning; **registrar or zone changed** means hijacking; **long random subdomains** means tunnelling.\n- **Same SSID from an unknown device** means evil twin; **repeated disconnects** means deauthentication.\n- **Duplicate MAC for the gateway** means ARP poisoning and an on-path position.\n- **Logged in with a captured hash, ticket or cookie** means credential replay.\n\nCommonly confused pairs: reflected and amplified, DNS poisoning and DNS hijacking, rogue access point and evil twin, on-path and replay, replay and credential replay.",
+  "misconceptions": [
+    {
+      "misconception": "Reflected and amplified DDoS are two names for the same thing.",
+      "correction": "Reflection is about spoofing the victim's address so third parties send it traffic; amplification is about responses being much larger than requests. Attacks usually combine both, but they are different properties."
+    },
+    {
+      "misconception": "DNS poisoning and DNS hijacking are interchangeable.",
+      "correction": "Poisoning corrupts a resolver's cache and affects that resolver's users; hijacking changes the authoritative records or the registrar or device settings, affecting everyone who relies on them."
+    },
+    {
+      "misconception": "DNSSEC encrypts DNS traffic.",
+      "correction": "DNSSEC signs records to provide integrity and origin authentication. It does not provide confidentiality; DNS over HTTPS or TLS addresses that."
+    },
+    {
+      "misconception": "Multifactor authentication stops all credential replay.",
+      "correction": "MFA protects the login step, but a stolen session cookie or token issued after MFA can be replayed. Short token lifetimes and device binding help."
+    },
+    {
+      "misconception": "A rogue access point and an evil twin are the same.",
+      "correction": "A rogue access point is an unauthorised device connected to the internal network; an evil twin imitates a legitimate network to lure clients and need not touch the internal network at all."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Distributed denial-of-service (DDoS)",
+      "definition": "An attack from many sources at once that makes a service unavailable by exhausting bandwidth, state tables or application resources."
+    },
+    {
+      "term": "Reflected attack",
+      "definition": "A DDoS technique in which requests carrying the victim's spoofed source address are sent to third-party servers, whose responses flood the victim."
+    },
+    {
+      "term": "Amplified attack",
+      "definition": "A DDoS technique that uses services whose responses are much larger than the requests that trigger them, multiplying the attacker's bandwidth."
+    },
+    {
+      "term": "Amplification factor",
+      "definition": "The ratio of response size to request size for an abused service."
+    },
+    {
+      "term": "Domain Name System (DNS) attacks",
+      "definition": "Attacks that corrupt or abuse name resolution, including cache poisoning, hijacking, hosts file modification, tunnelling and DNS amplification."
+    },
+    {
+      "term": "DNS cache poisoning",
+      "definition": "Inserting forged records into a resolver's cache so that its clients receive false addresses."
+    },
+    {
+      "term": "DNS hijacking",
+      "definition": "Changing authoritative DNS data, registrar settings or a device's resolver configuration so that names resolve to attacker-controlled addresses."
+    },
+    {
+      "term": "DNS tunnelling",
+      "definition": "Encoding data inside DNS queries and responses to create a covert channel for command and control or exfiltration."
+    },
+    {
+      "term": "DNSSEC",
+      "definition": "DNS Security Extensions: digital signatures on DNS records that let resolvers verify integrity and origin."
+    },
+    {
+      "term": "Wireless attacks",
+      "definition": "Attacks against Wi-Fi, Bluetooth and similar radio networks, such as rogue access points, evil twins, deauthentication, jamming and bluesnarfing."
+    },
+    {
+      "term": "Evil twin",
+      "definition": "A malicious access point imitating a legitimate network's SSID to lure clients."
+    },
+    {
+      "term": "Deauthentication attack",
+      "definition": "Sending forged 802.11 management frames to disconnect clients from an access point; defeated by Protected Management Frames (802.11w)."
+    },
+    {
+      "term": "On-path attack",
+      "definition": "An attack in which the adversary positions themselves between two communicating parties to intercept, modify or relay traffic; formerly called man-in-the-middle."
+    },
+    {
+      "term": "ARP poisoning",
+      "definition": "Sending forged ARP replies so that an IP address, often the default gateway, is mapped to the attacker's MAC address."
+    },
+    {
+      "term": "SSL stripping",
+      "definition": "An on-path technique that downgrades a victim's HTTPS connection to HTTP; countered by HSTS."
+    },
+    {
+      "term": "Credential replay",
+      "definition": "Reusing captured authentication material, such as a hash, ticket, cookie or token, to authenticate as the victim without knowing the password."
+    },
+    {
+      "term": "Pass-the-hash",
+      "definition": "A credential replay technique in which a stolen NTLM password hash is used to authenticate to other systems."
+    },
+    {
+      "term": "Malicious code",
+      "definition": "Harmful code delivered or spread over a network, such as exploit code, worms, drive-by download scripts and malicious macros."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Reflected DDoS",
+        "Amplified DDoS"
+      ],
+      "distinction": "Reflected uses spoofed source addresses to bounce traffic off third parties; amplified uses services whose responses are much larger than the requests.",
+      "tags": [
+        "amplified-vs-reflected-ddos",
+        "reflected-ddos",
+        "amplified-ddos"
+      ]
+    },
+    {
+      "concepts": [
+        "DNS cache poisoning",
+        "DNS hijacking"
+      ],
+      "distinction": "Poisoning corrupts one resolver's cache; hijacking alters the authoritative records, registrar or resolver settings.",
+      "tags": [
+        "dns-cache-poisoning",
+        "dns-hijacking"
+      ]
+    },
+    {
+      "concepts": [
+        "On-path",
+        "Replay",
+        "Credential replay"
+      ],
+      "distinction": "On-path intercepts live traffic from a position between the parties; replay resends a captured message later; credential replay reuses captured authentication material to log in.",
+      "tags": [
+        "arp-poisoning-on-path",
+        "application-replay",
+        "credential-replay"
+      ]
+    },
+    {
+      "concepts": [
+        "Rogue access point",
+        "Evil twin"
+      ],
+      "distinction": "A rogue access point is an unauthorised device on the internal network; an evil twin impersonates a legitimate SSID to lure clients.",
+      "tags": [
+        "rogue-access-point",
+        "evil-twin-deauthentication"
+      ]
+    }
+  ],
+  "summary": "- DDoS uses many sources; reflection spoofs the victim's address so third parties reply to it; amplification makes each reply much larger than the request.\n- Reflected amplification abuses UDP services such as DNS, NTP and memcached; defend with upstream scrubbing, anti-spoofing filters and by closing open reflectors.\n- DNS cache poisoning corrupts one resolver; DNS hijacking changes the source records or settings; DNS tunnelling hides data in queries. DNSSEC protects integrity, not confidentiality.\n- Wireless attacks include rogue access points, evil twins, deauthentication (defeated by 802.11w, required in WPA3), jamming, WPS PIN attacks and Bluetooth attacks.\n- On-path attackers sit between parties, for example through ARP poisoning; encryption and Dynamic ARP Inspection are key defences.\n- Replay resends a captured message; credential replay reuses captured hashes, tickets, cookies or tokens. Nonces, timestamps and short-lived tokens defend against it.\n- Malicious code arrives over the network as exploits, worms, drive-by scripts and malicious attachments; watch proxy and process-chain evidence.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why a reflected amplification attack lets an attacker with modest bandwidth overwhelm a victim with far more.",
+      "model_answer": "The attacker sends small requests with the victim's address forged as the source to many open servers. Each server sends its large response to the victim, so the victim receives the attacker's traffic multiplied by the amplification factor and spread across thousands of legitimate sources."
+    },
+    {
+      "prompt": "A user's session cookie was stolen and used to access their webmail, even though the account has MFA. Explain why MFA did not stop this, and name two defences.",
+      "model_answer": "MFA protected the login, but the cookie represents a session that was already authenticated, so replaying it skips the login entirely. Defences include short session lifetimes with re-authentication for sensitive actions, binding sessions to the device or client, and protecting the cookie (TLS, HttpOnly and Secure flags, endpoint protection against infostealers)."
+    },
+    {
+      "prompt": "In your own words, explain how you would tell DNS cache poisoning from DNS hijacking during an incident.",
+      "model_answer": "Check the authoritative records and the registrar. If they are correct but one resolver returns a wrong answer, the resolver's cache was poisoned. If the registrar's NS records or the zone itself were changed, so everyone gets the wrong answer, the domain was hijacked."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        18
+      ],
+      "section": "2.4 Indicators of Malicious Activity, malware and attack techniques",
+      "coverage": "partial",
+      "note": "Mentions DDoS, DNS poisoning and ARP poisoning in one line each. Amplified and reflected DDoS, DNS hijacking, wireless attacks, on-path detail, credential replay and malicious code are taught here from supplementary sources."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "CISA Alert: UDP-Based Amplification Attacks",
+      "url": "https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks",
+      "used_for": "Reflection and amplification protocols and mitigations"
+    },
+    {
+      "title": "RFC 2827 (BCP 38), Network Ingress Filtering",
+      "url": "https://www.rfc-editor.org/rfc/rfc2827",
+      "used_for": "Anti-spoofing filtering against reflected attacks"
+    },
+    {
+      "title": "RFC 4033, DNS Security Introduction and Requirements",
+      "url": "https://www.rfc-editor.org/rfc/rfc4033",
+      "used_for": "What DNSSEC does and does not provide"
+    },
+    {
+      "title": "MITRE ATT&CK technique T1557, Adversary-in-the-Middle",
+      "url": "https://attack.mitre.org/techniques/T1557/",
+      "used_for": "ARP poisoning and other on-path techniques"
+    },
+    {
+      "title": "MITRE ATT&CK technique T1550, Use Alternate Authentication Material",
+      "url": "https://attack.mitre.org/techniques/T1550/",
+      "used_for": "Pass-the-hash and session cookie replay"
+    },
+    {
+      "title": "NIST SP 800-153, Guidelines for Securing Wireless Local Area Networks",
+      "url": "https://csrc.nist.gov/pubs/sp/800/153/final",
+      "used_for": "Wireless threats and monitoring"
+    }
+  ]
+}

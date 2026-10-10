@@ -1,0 +1,1189 @@
+{
+  "objective_id": "1.2",
+  "questions": [
+    {
+      "id": "1.2-001",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.cia"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "cia-integrity",
+      "stem": "An engineer at a water utility downloads a firmware update for a pump controller. The SHA-256 hash of the downloaded file does not match the hash published on the vendor's website. Which security principle is at risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Confidentiality",
+          "correct": false,
+          "rationale": "Nothing suggests the file was read by an unauthorised party; firmware is often public anyway.",
+          "misconception": "Assumes any cryptographic check relates to secrecy.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "B",
+          "text": "Availability",
+          "correct": false,
+          "rationale": "The file was downloaded successfully; the problem is its accuracy, not access to it.",
+          "misconception": "Equates any problem with a download to availability.",
+          "concept": "cia-availability"
+        },
+        {
+          "key": "C",
+          "text": "Integrity",
+          "correct": true,
+          "rationale": "A hash mismatch shows the file is not identical to the original, so it may have been altered or corrupted.",
+          "concept": "cia-integrity"
+        },
+        {
+          "key": "D",
+          "text": "Non-repudiation",
+          "correct": false,
+          "rationale": "A plain hash cannot prove who created the file; non-repudiation needs a digital signature.",
+          "misconception": "Believes hashing proves origin.",
+          "concept": "non-repudiation"
+        }
+      ],
+      "explanation": "Hashes are integrity checks. If the computed hash of the downloaded file differs from the published value, the file is not the same as the original: it might be corrupted or deliberately tampered with (for example malicious firmware). The engineer should not install it. Confidentiality concerns unauthorised reading, and availability concerns access; neither is the issue here.",
+      "teaching_point": "A hash mismatch indicates a loss of integrity: the data is not identical to the original.",
+      "reinforcement_example": "A database administrator compares nightly checksums of an audit table and finds one that differs from the stored value, showing that log records were altered.",
+      "refs": [
+        "official:1.2",
+        "guide:p5"
+      ]
+    },
+    {
+      "id": "1.2-002",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.cia"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "cia-availability",
+      "stem": "Ransomware encrypts the electronic patient record servers at a hospital trust. Clinicians cannot view records for 14 hours until systems are restored from backup. Forensic analysis confirms that no data left the network. Which principle was PRIMARILY affected?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Availability",
+          "correct": true,
+          "rationale": "Authorised clinicians could not access the records they needed, which is a loss of availability.",
+          "concept": "cia-availability"
+        },
+        {
+          "key": "B",
+          "text": "Confidentiality",
+          "correct": false,
+          "rationale": "Forensics confirmed no data was exfiltrated, so no unauthorised party read the records.",
+          "misconception": "Assumes ransomware always means a data breach.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "C",
+          "text": "Integrity",
+          "correct": false,
+          "rationale": "The data was restored intact from backup; the main harm was being unable to use it.",
+          "misconception": "Treats encryption by an attacker as tampering with record contents.",
+          "concept": "cia-integrity"
+        },
+        {
+          "key": "D",
+          "text": "Non-repudiation",
+          "correct": false,
+          "rationale": "No one is denying an action; the issue is access to systems.",
+          "misconception": "Confuses incident attribution with a CIA property.",
+          "concept": "non-repudiation"
+        }
+      ],
+      "explanation": "Ransomware that encrypts data **denies access** to it, so its primary impact is on **availability**. Many modern ransomware groups also steal data first (double extortion), which would add a confidentiality breach, but the scenario explicitly rules that out. Read for the clue that eliminates a distractor.",
+      "teaching_point": "Encrypting a victim's data so it cannot be used is primarily an attack on availability.",
+      "reinforcement_example": "A distributed denial-of-service attack that makes a council's online parking permit site unreachable for a day is an availability incident.",
+      "refs": [
+        "official:1.2",
+        "guide:p5"
+      ]
+    },
+    {
+      "id": "1.2-003",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.cia",
+        "1.2.non-repudiation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "cia-integrity",
+      "stem": "A supermarket chain sends daily price files from head office to 400 stores. Prices are public, so secrecy is not required, but stores must be able to confirm that each file is unaltered and genuinely came from head office. Which control BEST meets this requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Encrypt each file with AES-256 before sending",
+          "correct": false,
+          "rationale": "Symmetric encryption provides confidentiality, which is not required, and does not by itself prove who sent the file or that it is unaltered.",
+          "misconception": "Assumes encryption automatically guarantees integrity and origin.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "B",
+          "text": "Publish the SHA-256 hash of each file in the same email as the file",
+          "correct": false,
+          "rationale": "An attacker who can alter the file can also replace the hash in the same message, so it proves nothing about origin.",
+          "misconception": "Believes a hash alone proves where data came from.",
+          "concept": "hashing"
+        },
+        {
+          "key": "C",
+          "text": "Send the files over two redundant WAN links",
+          "correct": false,
+          "rationale": "Redundancy improves availability but does not detect alteration.",
+          "misconception": "Confuses delivery reliability with data integrity.",
+          "concept": "cia-availability"
+        },
+        {
+          "key": "D",
+          "text": "Digitally sign each file with head office's private key",
+          "correct": true,
+          "rationale": "Stores verify the signature with head office's public key, which proves the file is unchanged and came from the holder of that private key.",
+          "concept": "digital-signature"
+        }
+      ],
+      "explanation": "The requirement is **integrity plus authentication of origin**, with no need for confidentiality. A **digital signature** delivers exactly that: the store recomputes the hash and checks it against the signature using head office's public key. A hash sent alongside the file is weak because anyone able to modify the file in transit can recompute and replace the hash. Encryption addresses the wrong property.",
+      "teaching_point": "When data must be proven unaltered and from a specific sender, use a digital signature rather than encryption or a bare hash.",
+      "reinforcement_example": "A software vendor code-signs its installers so customers' operating systems can confirm the installer is unaltered and genuinely from that vendor.",
+      "refs": [
+        "official:1.2",
+        "guide:p6"
+      ]
+    },
+    {
+      "id": "1.2-004",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.non-repudiation"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "non-repudiation",
+      "stem": "A construction firm's managers approve purchase orders in an online portal. After a dispute, a manager claimed he never approved a £48,000 order. The firm wants future approvals to be undeniable. Which measure provides this BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Store a SHA-256 hash of each approved order in the database",
+          "correct": false,
+          "rationale": "Anyone with access could compute the hash, so it does not prove who approved.",
+          "misconception": "Believes hashing ties data to a person.",
+          "concept": "hashing"
+        },
+        {
+          "key": "B",
+          "text": "Digitally sign approvals with a smart-card private key",
+          "correct": true,
+          "rationale": "Only the manager's private key could produce the signature, and the signature also proves the approval was not altered afterwards.",
+          "concept": "non-repudiation"
+        },
+        {
+          "key": "C",
+          "text": "Encrypt the purchase order database at rest",
+          "correct": false,
+          "rationale": "Encryption at rest protects confidentiality of stored data, not proof of who approved.",
+          "misconception": "Equates encryption with proof of action.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "D",
+          "text": "Email managers a copy of every order they approve",
+          "correct": false,
+          "rationale": "A notification can be ignored, forged or claimed not to have been read; it proves nothing about who performed the approval.",
+          "misconception": "Treats notification as proof of action.",
+          "concept": "aaa-accounting"
+        }
+      ],
+      "explanation": "**Non-repudiation** requires evidence that ties an action to one person and shows it has not changed. A digital signature created with a private key held only by the manager (ideally on a smart card that never exports the key) does both. Hashes, encryption and notifications each address different needs.",
+      "teaching_point": "Digital signatures made with a private key held by one person provide non-repudiation.",
+      "reinforcement_example": "A solicitor signs a contract using a qualified electronic signature backed by a certificate on a hardware token, so the client cannot later claim the solicitor did not sign it.",
+      "refs": [
+        "official:1.2",
+        "guide:p6"
+      ]
+    },
+    {
+      "id": "1.2-005",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.non-repudiation"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "non-repudiation",
+      "stem": "Two banks exchange payment instructions protected with HMAC-SHA256 using a secret key they both hold. Bank A later denies sending one instruction. Why can Bank B NOT use the HMAC to prove that Bank A sent it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Both banks hold the key, so Bank B could have created the HMAC",
+          "correct": true,
+          "rationale": "A shared-key MAC proves the message came from a key holder, but either party could have produced it, so it cannot prove which one did.",
+          "concept": "non-repudiation"
+        },
+        {
+          "key": "B",
+          "text": "HMAC-SHA256 cannot detect changes to the message",
+          "correct": false,
+          "rationale": "HMAC does detect modification; integrity is not the weakness here.",
+          "misconception": "Underestimates what an HMAC proves.",
+          "concept": "cia-integrity"
+        },
+        {
+          "key": "C",
+          "text": "HMAC encrypts the message, so its contents cannot be shown to a third party",
+          "correct": false,
+          "rationale": "HMAC does not encrypt the message at all; it produces a tag alongside it.",
+          "misconception": "Confuses a message authentication code with encryption.",
+          "concept": "symmetric-encryption"
+        },
+        {
+          "key": "D",
+          "text": "SHA-256 has been deprecated, so the HMAC is not legally valid",
+          "correct": false,
+          "rationale": "SHA-256 is a current, approved hash function.",
+          "misconception": "Mixes up SHA-256 with deprecated algorithms such as MD5 and SHA-1.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "An HMAC provides **integrity** and **authentication to anyone holding the shared key**. Because both banks hold that key, the tag cannot show which bank created it, so it provides **no non-repudiation**. Non-repudiation requires an **asymmetric** digital signature, where only the sender holds the private signing key.",
+      "teaching_point": "Shared-secret mechanisms such as HMAC cannot provide non-repudiation because more than one party holds the key.",
+      "reinforcement_example": "Two business partners share one password to a joint account; if a payment is made, neither can prove the other made it, which is the same weakness as a shared HMAC key.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-006",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.non-repudiation",
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "non-repudiation",
+      "stem": "Warehouse staff at a logistics firm all use one shared login, \"stores01\", for the stock control system. Stock adjustments worth several thousand pounds were made overnight, and nobody admits making them. Which security principle has the shared account MOST undermined?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Availability",
+          "correct": false,
+          "rationale": "The system was available and used; the issue is attributing actions.",
+          "misconception": "Confuses a shared account with a resource problem.",
+          "concept": "cia-availability"
+        },
+        {
+          "key": "B",
+          "text": "Confidentiality",
+          "correct": false,
+          "rationale": "The scenario concerns who changed stock records, not who could read them.",
+          "misconception": "Assumes every account weakness is about data disclosure.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "C",
+          "text": "Non-repudiation",
+          "correct": true,
+          "rationale": "Because everyone uses the same login, no individual can be tied to an action, so anyone can deny it.",
+          "concept": "non-repudiation"
+        },
+        {
+          "key": "D",
+          "text": "Authorisation",
+          "correct": false,
+          "rationale": "The account was permitted to make adjustments; the problem is that the person behind it cannot be identified.",
+          "misconception": "Confuses what is allowed with who did it.",
+          "concept": "aaa-authorisation"
+        }
+      ],
+      "explanation": "Shared accounts destroy **non-repudiation** and weaken **accounting**: the logs say \"stores01 did it\" but not which person. Individual accounts with strong authentication are the fix. Authorisation is about permissions, which the shared account had; the problem is attribution.",
+      "teaching_point": "Individual, uniquely authenticated accounts are a prerequisite for non-repudiation and meaningful accounting.",
+      "reinforcement_example": "If a pharmacy's controlled drugs register is signed with initials anyone could write, a missing dose cannot be attributed; requiring each pharmacist's own login fixes this.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-007",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "aaa-accounting",
+      "stem": "A company's RADIUS server records each VPN user's connection start time, session duration and amount of data transferred. Which element of AAA does this represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Authentication",
+          "correct": false,
+          "rationale": "Authentication proves identity at login; it does not track session activity.",
+          "misconception": "Thinks all RADIUS functions are authentication.",
+          "concept": "aaa-authentication"
+        },
+        {
+          "key": "B",
+          "text": "Authorisation",
+          "correct": false,
+          "rationale": "Authorisation decides what the user is allowed to access, not what they did.",
+          "misconception": "Confuses permission with record-keeping.",
+          "concept": "aaa-authorisation"
+        },
+        {
+          "key": "C",
+          "text": "Availability",
+          "correct": false,
+          "rationale": "Availability is part of the CIA triad, not AAA.",
+          "misconception": "Mixes up the CIA triad with AAA.",
+          "concept": "cia-availability"
+        },
+        {
+          "key": "D",
+          "text": "Accounting",
+          "correct": true,
+          "rationale": "Recording what a user did and for how long is accounting.",
+          "concept": "aaa-accounting"
+        }
+      ],
+      "explanation": "AAA stands for authentication (who are you?), authorisation (what may you do?) and **accounting** (what did you do?). Session start and stop times and data volumes are classic accounting records, used for auditing, billing, capacity planning and investigations.",
+      "teaching_point": "Accounting records user activity such as session times, commands and data transferred.",
+      "reinforcement_example": "A TACACS+ server logging every command a network engineer types on a core router is performing accounting.",
+      "refs": [
+        "official:1.2",
+        "guide:p7"
+      ]
+    },
+    {
+      "id": "1.2-008",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "authenticating-systems",
+      "stem": "A university wants to ensure that only university-owned laptops, not personal devices, can connect to wired ports in its finance office, even if a staff member enters valid credentials on a personal device. Which approach BEST achieves this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "802.1X with university-issued device certificates",
+          "correct": true,
+          "rationale": "The switch only grants access to devices that present a valid certificate from the university's CA, which personal devices do not have.",
+          "concept": "authenticating-systems"
+        },
+        {
+          "key": "B",
+          "text": "Requiring longer, more complex user passwords on all accounts",
+          "correct": false,
+          "rationale": "Passwords authenticate the person, not the device, so a personal laptop with valid credentials would still connect.",
+          "misconception": "Confuses authenticating people with authenticating systems.",
+          "concept": "aaa-authentication"
+        },
+        {
+          "key": "C",
+          "text": "Enabling accounting on the RADIUS server",
+          "correct": false,
+          "rationale": "Accounting records activity but does not stop a personal device connecting.",
+          "misconception": "Treats logging as an access control.",
+          "concept": "aaa-accounting"
+        },
+        {
+          "key": "D",
+          "text": "Displaying a warning banner on the login page",
+          "correct": false,
+          "rationale": "A banner may deter but cannot distinguish devices.",
+          "misconception": "Relies on a deterrent instead of authentication.",
+          "concept": "deterrent-control"
+        }
+      ],
+      "explanation": "The requirement is to authenticate the **system**, not just the user. Device certificates issued by the organisation's CA, checked by **802.1X** (typically with EAP-TLS) before the switch port opens, prove that the device is a managed university laptop. User passwords only prove who the person is.",
+      "teaching_point": "To restrict access to specific devices, authenticate the system itself, typically with device certificates and 802.1X.",
+      "reinforcement_example": "Microservices in a bank's payment platform use mutual TLS, so each service proves its identity to the others with its own certificate before exchanging data.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-009",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "aaa-authorisation",
+      "stem": "A finance assistant at a housing association logs in with her password and authenticator app code. The finance system then checks her group membership and blocks her from approving invoices over £10,000. Which AAA function blocked the approval?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Authentication",
+          "correct": false,
+          "rationale": "Authentication already succeeded when she proved her identity with password and app code.",
+          "misconception": "Thinks any access denial is an authentication failure.",
+          "concept": "aaa-authentication"
+        },
+        {
+          "key": "B",
+          "text": "Authorisation",
+          "correct": true,
+          "rationale": "Determining what an authenticated user is permitted to do, based on group membership, is authorisation.",
+          "concept": "aaa-authorisation"
+        },
+        {
+          "key": "C",
+          "text": "Accounting",
+          "correct": false,
+          "rationale": "Accounting would log the attempt, but it does not decide whether to allow it.",
+          "misconception": "Confuses recording an action with permitting it.",
+          "concept": "aaa-accounting"
+        },
+        {
+          "key": "D",
+          "text": "Non-repudiation",
+          "correct": false,
+          "rationale": "Non-repudiation concerns proving who performed an action, not whether it is allowed.",
+          "misconception": "Mixes up attribution with permission.",
+          "concept": "non-repudiation"
+        }
+      ],
+      "explanation": "She **authenticated** successfully (password plus authenticator code). The decision to block the high-value approval is based on her permissions, which is **authorisation**. A separate log entry recording the blocked attempt would be accounting.",
+      "teaching_point": "Authorisation decides what an authenticated identity may do; it comes after authentication.",
+      "reinforcement_example": "A hospital porter's badge opens the main entrance (authenticated) but not the pharmacy store door (not authorised).",
+      "refs": [
+        "official:1.2",
+        "guide:p7"
+      ]
+    },
+    {
+      "id": "1.2-010",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.gap-analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "gap-analysis",
+      "stem": "A charity's IT manager compares its existing security controls, requirement by requirement, against the NIST Cybersecurity Framework and produces a list of areas where it falls short. What is this activity called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Penetration test",
+          "correct": false,
+          "rationale": "A penetration test attempts to exploit weaknesses; it does not compare controls against a framework.",
+          "misconception": "Assumes any security assessment is a penetration test.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "B",
+          "text": "Vulnerability scan",
+          "correct": false,
+          "rationale": "A scan finds technical weaknesses on systems, not gaps against a framework's requirements.",
+          "misconception": "Confuses a technical tool with a posture comparison.",
+          "concept": "vulnerability-scan"
+        },
+        {
+          "key": "C",
+          "text": "Gap analysis",
+          "correct": true,
+          "rationale": "Comparing the current state against a target framework to identify shortfalls is a gap analysis.",
+          "concept": "gap-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Business impact analysis",
+          "correct": false,
+          "rationale": "A BIA identifies critical processes and the impact of their disruption.",
+          "misconception": "Mixes up continuity planning with control assessment.",
+          "concept": "business-impact-analysis"
+        }
+      ],
+      "explanation": "A **gap analysis** measures the **current state** against a **desired state** defined by a framework or requirement, and records the differences. Its output is a list of gaps, normally prioritised, with a remediation plan.",
+      "teaching_point": "Gap analysis compares current controls with a target framework to find what is missing.",
+      "reinforcement_example": "Before applying for Cyber Essentials, a small accountancy practice checks each of the scheme's requirements against its own setup and lists what it must fix.",
+      "refs": [
+        "official:1.2",
+        "guide:p7"
+      ]
+    },
+    {
+      "id": "1.2-011",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.gap-analysis"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "gap-analysis",
+      "stem": "A newly appointed security lead at a manufacturing company has been asked by the board to achieve ISO/IEC 27001 certification within 18 months. No assessment has been carried out. What should she do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Perform a gap analysis against ISO/IEC 27001",
+          "correct": true,
+          "rationale": "Until the current state has been compared with the standard, she cannot know what needs to be done or prioritise it.",
+          "concept": "gap-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Purchase a SIEM platform to meet monitoring requirements",
+          "correct": false,
+          "rationale": "Buying tools before knowing the gaps may waste budget on the wrong priorities.",
+          "misconception": "Jumps to a technical solution before assessing need.",
+          "concept": "technical-control"
+        },
+        {
+          "key": "C",
+          "text": "Book the external certification audit",
+          "correct": false,
+          "rationale": "An audit before any assessment or remediation is very likely to fail.",
+          "misconception": "Confuses the end goal with the starting point.",
+          "concept": "audit"
+        },
+        {
+          "key": "D",
+          "text": "Commission a penetration test of the external network",
+          "correct": false,
+          "rationale": "A penetration test examines exploitable weaknesses, not overall conformity with the standard's requirements.",
+          "misconception": "Treats a technical test as a full posture assessment.",
+          "concept": "penetration-test"
+        }
+      ],
+      "explanation": "When the target is defined (ISO/IEC 27001) but the current state is unknown, the logical FIRST step is a **gap analysis**. It shows which requirements are met, partly met or missing, and lets the security lead prioritise and budget a roadmap. Tools, tests and the external audit all come later.",
+      "teaching_point": "Start a compliance or improvement programme with a gap analysis so that work is prioritised against a known baseline.",
+      "reinforcement_example": "A logistics firm that must comply with a customer's supplier security standard first maps its current practices against each clause before spending money on fixes.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-012",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.gap-analysis"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "gap-analysis",
+      "select": 2,
+      "stem": "A law firm's board receives a gap analysis report. Which TWO of the following would you expect it to contain? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "A comparison of current controls with each requirement of the chosen framework",
+          "correct": true,
+          "rationale": "This is the core of a gap analysis: current state against target state.",
+          "concept": "gap-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Screenshots proving a tester gained domain administrator rights",
+          "correct": false,
+          "rationale": "That is penetration test evidence of exploitation.",
+          "misconception": "Confuses a gap analysis with a penetration test.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "C",
+          "text": "A list of CVE identifiers found on each server",
+          "correct": false,
+          "rationale": "That is the output of a vulnerability scan.",
+          "misconception": "Assumes gap analysis is a technical scan.",
+          "concept": "vulnerability-scan"
+        },
+        {
+          "key": "D",
+          "text": "A prioritised remediation roadmap with owners and timelines",
+          "correct": true,
+          "rationale": "Gap analysis results lead to a plan for closing the gaps, ranked by risk and effort.",
+          "concept": "gap-analysis"
+        },
+        {
+          "key": "E",
+          "text": "An independent auditor's formal certification opinion",
+          "correct": false,
+          "rationale": "Formal attestation comes from an external audit, not a gap analysis.",
+          "misconception": "Confuses internal readiness assessment with external audit.",
+          "concept": "audit"
+        }
+      ],
+      "explanation": "A gap analysis report shows **where the organisation stands against a defined target** and **what to do about it**: the comparison and a prioritised remediation plan. Exploitation evidence comes from penetration testing, CVE lists come from vulnerability scanning, and certification opinions come from external audits. A gap analysis may draw on these as inputs but is distinct from them.",
+      "teaching_point": "A gap analysis produces a current-versus-target comparison and a prioritised plan to close the gaps.",
+      "reinforcement_example": "A university preparing for a data protection review lists each requirement, marks its current status, and produces an action plan ranked by risk: a gap analysis.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-013",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "zt-policy-engine",
+      "stem": "In a Zero Trust architecture, an EDR platform reports that a sales manager's laptop has become infected while she is connected to the CRM application. Which component evaluates this new information against policy and DECIDES to revoke her access?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Policy Administrator",
+          "correct": false,
+          "rationale": "The Policy Administrator carries out the decision by instructing enforcement points to end the session; it does not make the decision.",
+          "misconception": "Confuses executing a decision with making it.",
+          "concept": "zt-policy-administrator"
+        },
+        {
+          "key": "B",
+          "text": "Policy Engine",
+          "correct": true,
+          "rationale": "The Policy Engine makes the grant, deny or revoke decision using policy and inputs such as device posture and threat intelligence.",
+          "concept": "zt-policy-engine"
+        },
+        {
+          "key": "C",
+          "text": "Policy Enforcement Point",
+          "correct": false,
+          "rationale": "The PEP sits in the data path and terminates the connection when instructed, but does not evaluate policy.",
+          "misconception": "Assumes the gatekeeper decides who passes.",
+          "concept": "zt-policy-enforcement-point"
+        },
+        {
+          "key": "D",
+          "text": "Implicit trust zone",
+          "correct": false,
+          "rationale": "An implicit trust zone is an area behind a PEP, not a decision-making component.",
+          "misconception": "Treats a network zone as an active component.",
+          "concept": "zt-implicit-trust-zone"
+        }
+      ],
+      "explanation": "In NIST SP 800-207 terminology, the **Policy Engine** is the brain: it takes inputs (identity, device health from EDR, threat feeds, logs) and decides to grant, deny or **revoke** access. The **Policy Administrator** then acts on the decision, instructing the **Policy Enforcement Point** to tear down the session. Together, the PE and PA form the Policy Decision Point.",
+      "teaching_point": "The Policy Engine decides; the Policy Administrator executes; the Policy Enforcement Point enforces in the data path.",
+      "reinforcement_example": "At a stadium, the security control room decides that a ticket is fraudulent (Policy Engine), radios the steward supervisor to act (Policy Administrator), and the turnstile steward stops the person entering (Policy Enforcement Point).",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-014",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "zt-adaptive-identity",
+      "stem": "A SaaS company's employees normally sign in from managed laptops in London. When an employee's account signs in from an unmanaged device in another country, the system requires phishing-resistant MFA and grants read-only access. Which Zero Trust concept does this BEST illustrate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Implicit trust zone",
+          "correct": false,
+          "rationale": "An implicit trust zone is an area where entities are trusted equally behind a PEP; this scenario is about dynamic verification.",
+          "misconception": "Confuses a trusted network area with risk-based authentication.",
+          "concept": "zt-implicit-trust-zone"
+        },
+        {
+          "key": "B",
+          "text": "Threat scope reduction",
+          "correct": false,
+          "rationale": "Threat scope reduction limits what a subject can reach overall; the key feature here is the change driven by context.",
+          "misconception": "Picks a related control plane concept without noticing the contextual trigger.",
+          "concept": "zt-threat-scope-reduction"
+        },
+        {
+          "key": "C",
+          "text": "Policy Enforcement Point",
+          "correct": false,
+          "rationale": "The PEP enforces the decision, but the concept being illustrated is how the decision adapts to context.",
+          "misconception": "Focuses on the component rather than the principle.",
+          "concept": "zt-policy-enforcement-point"
+        },
+        {
+          "key": "D",
+          "text": "Adaptive identity",
+          "correct": true,
+          "rationale": "Authentication and access are adjusted in real time based on risk signals such as device and location.",
+          "concept": "zt-adaptive-identity"
+        }
+      ],
+      "explanation": "**Adaptive identity** means verification and access respond to context and risk: device health, location, time, behaviour and threat intelligence. Stepping up to stronger MFA and restricting access to read-only when the context is unusual is a textbook example.",
+      "teaching_point": "Adaptive identity adjusts authentication strength and access level to real-time risk signals.",
+      "reinforcement_example": "A bank's online banking service asks for an extra confirmation in the app when a customer sets up a new payee from a device it has never seen before.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-015",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "zt-threat-scope-reduction",
+      "stem": "Previously, contractors connecting to a manufacturer's VPN could reach every server on the internal network. The company now uses microsegmentation and per-application access so that each contractor can reach only the two applications they support. Which Zero Trust concept does this change BEST represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Adaptive identity",
+          "correct": false,
+          "rationale": "Nothing in the scenario changes authentication based on context or risk.",
+          "misconception": "Assumes any Zero Trust change concerns identity verification.",
+          "concept": "zt-adaptive-identity"
+        },
+        {
+          "key": "B",
+          "text": "Expanding the implicit trust zone",
+          "correct": false,
+          "rationale": "The change does the opposite: it shrinks the area of implicit trust.",
+          "misconception": "Misreads microsegmentation as creating larger trusted areas.",
+          "concept": "zt-implicit-trust-zone"
+        },
+        {
+          "key": "C",
+          "text": "Threat scope reduction",
+          "correct": true,
+          "rationale": "Limiting each subject to only what it needs shrinks the blast radius if a contractor account is compromised.",
+          "concept": "zt-threat-scope-reduction"
+        },
+        {
+          "key": "D",
+          "text": "Policy Administrator",
+          "correct": false,
+          "rationale": "The PA is a component that executes decisions; the scenario describes a design principle.",
+          "misconception": "Answers with a component when the question asks for a concept.",
+          "concept": "zt-policy-administrator"
+        }
+      ],
+      "explanation": "**Threat scope reduction** limits the potential damage of a compromise by restricting each subject to the minimum set of resources, using least privilege and microsegmentation. Moving from \"the VPN reaches everything\" to \"each contractor reaches two applications\" is exactly that, and it also **shrinks implicit trust zones**.",
+      "teaching_point": "Threat scope reduction uses least privilege and segmentation to limit the blast radius of any compromised identity or device.",
+      "reinforcement_example": "A university gives its catering till system network access only to the payment processor, so malware on a till cannot reach student records.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-016",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "access-control-vestibule",
+      "stem": "A colocation data centre has found that visitors sometimes enter the secure hall by walking in closely behind authorised engineers who have badged through the door. Which control would BEST prevent this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An access control vestibule with badge readers",
+          "correct": true,
+          "rationale": "Only one person can pass through at a time, and the inner door does not open until the outer door has closed and the person has authenticated.",
+          "concept": "access-control-vestibule"
+        },
+        {
+          "key": "B",
+          "text": "Additional CCTV cameras pointing at the door",
+          "correct": false,
+          "rationale": "Cameras detect and record tailgating but do not stop it.",
+          "misconception": "Confuses a detective control with a preventive one.",
+          "concept": "video-surveillance"
+        },
+        {
+          "key": "C",
+          "text": "A sign reading 'Do not allow others to follow you through this door'",
+          "correct": false,
+          "rationale": "A sign is a directive control that relies on compliance.",
+          "misconception": "Assumes instructions physically enforce behaviour.",
+          "concept": "directive-control"
+        },
+        {
+          "key": "D",
+          "text": "Brighter lighting in the corridor outside the hall",
+          "correct": false,
+          "rationale": "Lighting deters and helps cameras but does not control entry.",
+          "misconception": "Overestimates the preventive effect of a deterrent.",
+          "concept": "lighting"
+        }
+      ],
+      "explanation": "Following someone through a door is **tailgating**. An **access control vestibule** (older term: mantrap) physically enforces one-person-at-a-time entry through two interlocking doors, so it **prevents** the problem rather than detecting or discouraging it.",
+      "teaching_point": "Access control vestibules prevent tailgating by allowing only one authenticated person through at a time.",
+      "reinforcement_example": "A bank's cash processing centre uses a vestibule with a weight sensor in the floor so that the inner door will not open if two people are inside.",
+      "refs": [
+        "official:1.2",
+        "guide:p8"
+      ]
+    },
+    {
+      "id": "1.2-017",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "microwave-sensor",
+      "stem": "A museum installs motion sensors in a gallery with large glass walls. Overnight, the alarm repeatedly triggers when security staff walk along the corridor outside the glass, even though nobody enters the gallery. The sensors are not affected by temperature changes. Which sensor type is MOST likely installed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Passive infrared",
+          "correct": false,
+          "rationale": "PIR detects heat changes and cannot see through glass; it is also sensitive to temperature, which the scenario rules out.",
+          "misconception": "Assumes all motion sensors behave the same.",
+          "concept": "infrared-sensor"
+        },
+        {
+          "key": "B",
+          "text": "Ultrasonic",
+          "correct": false,
+          "rationale": "Sound waves do not pass through glass walls in a way that would detect people outside.",
+          "misconception": "Confuses ultrasonic with microwave because both are active.",
+          "concept": "ultrasonic-sensor"
+        },
+        {
+          "key": "C",
+          "text": "Pressure",
+          "correct": false,
+          "rationale": "Pressure sensors only detect weight on the surface where they are installed.",
+          "misconception": "Thinks pressure sensors detect motion at a distance.",
+          "concept": "pressure-sensor"
+        },
+        {
+          "key": "D",
+          "text": "Microwave",
+          "correct": true,
+          "rationale": "Microwave sensors emit radio signals that can pass through glass and thin non-metallic walls, so they can detect movement outside the intended area.",
+          "concept": "microwave-sensor"
+        }
+      ],
+      "explanation": "**Microwave** sensors are active: they emit microwaves and detect movement from changes in the reflections. Microwaves penetrate glass and some thin walls, so poorly positioned sensors detect movement beyond the protected area. PIR cannot see through glass and is temperature-sensitive; ultrasonic waves are blocked by solid surfaces; pressure sensors only respond to contact.",
+      "teaching_point": "Microwave sensors cover large areas but can detect motion through glass or thin walls, causing false alarms if badly placed.",
+      "reinforcement_example": "A warehouse avoids false alarms from passing lorries by replacing a microwave sensor near a thin cladding wall with a dual-technology PIR and microwave sensor that only alarms when both detect movement.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-018",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.deception"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "honeynet",
+      "stem": "A university's cyber research group builds an isolated network of decoy servers, workstations and a fake domain controller so it can observe how attackers move between systems over several weeks. What has it built?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A honeynet",
+          "correct": true,
+          "rationale": "A network of decoy systems used to observe attacker behaviour is a honeynet.",
+          "concept": "honeynet"
+        },
+        {
+          "key": "B",
+          "text": "A honeyfile",
+          "correct": false,
+          "rationale": "A honeyfile is a single decoy file, not a network of systems.",
+          "misconception": "Confuses decoy files with decoy networks.",
+          "concept": "honeyfile"
+        },
+        {
+          "key": "C",
+          "text": "A honeytoken",
+          "correct": false,
+          "rationale": "A honeytoken is a fake data item such as a credential or record.",
+          "misconception": "Treats any deception technology as a honeytoken.",
+          "concept": "honeytoken"
+        },
+        {
+          "key": "D",
+          "text": "A screened subnet",
+          "correct": false,
+          "rationale": "A screened subnet (DMZ) hosts real public-facing services, not decoys.",
+          "misconception": "Confuses an isolated network segment with a deception environment.",
+          "concept": "screened-subnet"
+        }
+      ],
+      "explanation": "A **honeypot** is one decoy system; a **honeynet** is a **network of honeypots** that simulates a real environment so that defenders can observe lateral movement, tools and techniques. It must be isolated so an attacker cannot use it to reach production systems.",
+      "teaching_point": "A honeynet is a network of decoy systems used to observe attacker behaviour across an environment.",
+      "reinforcement_example": "A security vendor deploys a fake factory network with decoy PLCs and engineering workstations to study attacks on industrial control systems.",
+      "refs": [
+        "official:1.2",
+        "guide:p9"
+      ]
+    },
+    {
+      "id": "1.2-019",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.deception"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "honeyfile",
+      "stem": "A local council places a spreadsheet named \"Councillor_expenses_UNREDACTED.xlsx\" on a shared drive. Nobody has a business reason to open it, and file auditing raises an alert whenever it is opened or copied. Which deception technique is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Honeypot",
+          "correct": false,
+          "rationale": "A honeypot is a whole decoy system or service, not a single file on a real share.",
+          "misconception": "Uses honeypot as a catch-all term for any decoy.",
+          "concept": "honeypot"
+        },
+        {
+          "key": "B",
+          "text": "Honeytoken",
+          "correct": false,
+          "rationale": "A honeytoken is a fake data item tracked when it is used or appears elsewhere; this alert is on access to the file itself.",
+          "misconception": "Does not separate a decoy file from a decoy data item.",
+          "concept": "honeytoken"
+        },
+        {
+          "key": "C",
+          "text": "Honeyfile",
+          "correct": true,
+          "rationale": "A decoy file with an enticing name whose access triggers an alert is a honeyfile.",
+          "concept": "honeyfile"
+        },
+        {
+          "key": "D",
+          "text": "Data masking",
+          "correct": false,
+          "rationale": "Data masking hides parts of real data; it is not a decoy.",
+          "misconception": "Confuses obfuscation with deception.",
+          "concept": "data-masking"
+        }
+      ],
+      "explanation": "A **honeyfile** is a decoy file designed to attract snoopers or attackers. Because legitimate users have no reason to open it, any access is a high-confidence indicator of curiosity, insider misuse or a compromised account. If the spreadsheet contained a fake credential that was tracked when used, that credential would be a honeytoken.",
+      "teaching_point": "A honeyfile is a decoy file whose access is monitored; any access is suspicious.",
+      "reinforcement_example": "An engineering firm places 'CAD_master_passwords.docx' in a project folder and audits every open, detecting a contractor browsing beyond their remit.",
+      "refs": [
+        "official:1.2",
+        "guide:p9"
+      ]
+    },
+    {
+      "id": "1.2-020",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.deception"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "honeytoken",
+      "stem": "An online retailer inserts a fabricated customer record, with a unique name and email address that exist nowhere else, into its customer database. It monitors for that email address receiving messages or appearing in leaked data sets. Which term BEST describes the fabricated record?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Honeyfile",
+          "correct": false,
+          "rationale": "No decoy file is involved; the decoy is a record inside a real database.",
+          "misconception": "Treats any fake data as a honeyfile.",
+          "concept": "honeyfile"
+        },
+        {
+          "key": "B",
+          "text": "Honeytoken",
+          "correct": true,
+          "rationale": "A fake data item whose use or appearance anywhere signals that the data set has been accessed or leaked is a honeytoken.",
+          "concept": "honeytoken"
+        },
+        {
+          "key": "C",
+          "text": "Honeypot",
+          "correct": false,
+          "rationale": "The database is a real production system, not a decoy system.",
+          "misconception": "Confuses planting fake data in a real system with building a fake system.",
+          "concept": "honeypot"
+        },
+        {
+          "key": "D",
+          "text": "Tokenisation",
+          "correct": false,
+          "rationale": "Tokenisation replaces real sensitive values with surrogate tokens for protection, not detection.",
+          "misconception": "Confuses the word 'token' in tokenisation with honeytoken.",
+          "concept": "tokenisation"
+        }
+      ],
+      "explanation": "A **honeytoken** is a piece of fake data, such as a credential, API key, record or email address. Monitoring is on its **use or appearance**, which can happen far outside the organisation's network. If spam arrives at that unique address, the retailer knows the customer database was copied, and roughly when. This is different from a **honeyfile**, where the alert is on access to a decoy file.",
+      "teaching_point": "A honeytoken is a fake data item that reveals a breach when it is used or appears anywhere.",
+      "reinforcement_example": "A DevOps team plants a dummy cloud access key in an internal wiki; an attempted API call with that key reveals that the wiki was accessed by an attacker.",
+      "refs": [
+        "official:1.2",
+        "guide:p34"
+      ]
+    },
+    {
+      "id": "1.2-pbq01",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "zero-trust-components",
+      "stem": "A logistics company is implementing Zero Trust network access. Match each description to the Zero Trust component or concept it describes.",
+      "categories": [
+        "Policy Engine",
+        "Policy Administrator",
+        "Policy Enforcement Point",
+        "Subject/system",
+        "Implicit trust zone",
+        "Adaptive identity",
+        "Threat scope reduction",
+        "Policy-driven access control"
+      ],
+      "pairs": [
+        {
+          "item": "Evaluates each request using identity, device posture and threat data, then decides to grant, deny or revoke",
+          "answer": "Policy Engine",
+          "rationale": "Making the access decision is the Policy Engine's role."
+        },
+        {
+          "item": "Instructs the gateway to open a session for an approved request and issues a short-lived session token",
+          "answer": "Policy Administrator",
+          "rationale": "Executing the decision and setting up the communication path is the Policy Administrator's role."
+        },
+        {
+          "item": "ZTNA gateway in the traffic path that allows, monitors and terminates connections",
+          "answer": "Policy Enforcement Point",
+          "rationale": "The PEP enforces decisions in the data plane."
+        },
+        {
+          "item": "A driver-scheduling clerk's laptop requesting access to the route-planning application",
+          "answer": "Subject/system",
+          "rationale": "The requester in a Zero Trust transaction is the subject or system."
+        },
+        {
+          "item": "The segment behind the gateway where the route-planning servers trust each other equally",
+          "answer": "Implicit trust zone",
+          "rationale": "Entities behind a PEP sharing the same trust level form an implicit trust zone, which should be kept small."
+        },
+        {
+          "item": "Requiring stronger MFA when a login comes from an unfamiliar device or country",
+          "answer": "Adaptive identity",
+          "rationale": "Authentication that adapts to risk signals is adaptive identity."
+        },
+        {
+          "item": "Giving each contractor access to only the two applications they support",
+          "answer": "Threat scope reduction",
+          "rationale": "Restricting reach limits the blast radius of a compromise."
+        },
+        {
+          "item": "Access rules defined centrally, such as 'finance staff on compliant devices may use the payroll app during working hours'",
+          "answer": "Policy-driven access control",
+          "rationale": "Decisions are driven by defined policy, not network location."
+        }
+      ],
+      "explanation": "The **control plane** decides and manages: the Policy Engine decides, the Policy Administrator executes, and the concepts of adaptive identity, threat scope reduction and policy-driven access control shape those decisions. The **data plane** carries traffic: the subject/system makes requests, the Policy Enforcement Point enforces, and the implicit trust zone is whatever sits behind the PEP.",
+      "teaching_point": "Control plane components decide and manage access; data plane components carry traffic and enforce decisions.",
+      "reinforcement_example": "In a hospital's Zero Trust design, the identity platform's risk engine decides (PE), the orchestration service pushes rules (PA), and the identity-aware proxy in front of the clinical portal enforces them (PEP).",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-pbq02",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "physical-control-selection",
+      "stem": "A pharmaceutical distribution centre is upgrading site security. Select the control that BEST meets each requirement.",
+      "categories": [
+        "Bollards",
+        "Fencing",
+        "Access control vestibule",
+        "Security guard",
+        "Access badge",
+        "Lighting",
+        "Video surveillance",
+        "Infrared sensor",
+        "Pressure sensor",
+        "Ultrasonic sensor"
+      ],
+      "pairs": [
+        {
+          "item": "Stop vehicles being driven into the front entrance while allowing pedestrians through",
+          "answer": "Bollards",
+          "rationale": "Bollards block vehicles but leave space for people."
+        },
+        {
+          "item": "Mark the site boundary and delay anyone trying to enter away from the main gate",
+          "answer": "Fencing",
+          "rationale": "Fencing defines and protects the perimeter and channels people to controlled entrances."
+        },
+        {
+          "item": "Ensure only one authenticated person at a time can enter the controlled drugs vault area",
+          "answer": "Access control vestibule",
+          "rationale": "Interlocking doors prevent tailgating and piggybacking."
+        },
+        {
+          "item": "Check delivery drivers' identity documents and use judgement about unexpected visitors",
+          "answer": "Security guard",
+          "rationale": "Human judgement and identity checks need a guard."
+        },
+        {
+          "item": "Record which employee opened each internal door and when",
+          "answer": "Access badge",
+          "rationale": "Badge systems authenticate and log every door use."
+        },
+        {
+          "item": "Discourage intruders in the dark lorry park and help cameras capture clear images at night",
+          "answer": "Lighting",
+          "rationale": "Lighting deters and supports surveillance."
+        },
+        {
+          "item": "Detect someone lifting a high-value parcel from a weighing platform after hours",
+          "answer": "Pressure sensor",
+          "rationale": "A change in weight on a surface is detected by a pressure sensor."
+        },
+        {
+          "item": "Detect body heat moving through the empty office corridor at night",
+          "answer": "Infrared sensor",
+          "rationale": "Passive infrared detects changes in heat from a moving person."
+        }
+      ],
+      "explanation": "Choose each control by matching **what the requirement needs to stop, detect or record**. Vehicles: bollards. Perimeter: fencing. One person at a time: vestibule. Judgement: guard. Per-door records: badges. Night-time deterrence and camera support: lighting. Weight change: pressure. Body heat: infrared. Video surveillance and ultrasonic sensors are unused: recorded footage was not the requirement anywhere, and no requirement involved reflected sound in an enclosed space.",
+      "teaching_point": "Select physical controls by matching each one's mechanism to the specific threat or requirement.",
+      "reinforcement_example": "A school installs bollards at the gate, badge readers on staff doors, motion-activated lighting in the car park and a PIR sensor in the IT cupboard, each addressing a different requirement.",
+      "refs": [
+        "official:1.2",
+        "guide:p8"
+      ]
+    }
+  ]
+}

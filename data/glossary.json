@@ -1,0 +1,33 @@
+{
+  "source": "Well-known port assignments per the IANA Service Name and Transport Protocol Port Number Registry (https://www.iana.org/assignments/service-names-port-numbers). Replaces the misaligned table extracted from page 53 of the supplied guide.",
+  "terms": [
+    {"term": "FTP", "port": "20 (data), 21 (control) TCP", "definition": "File Transfer Protocol. Cleartext credentials and data; replace with SFTP or FTPS.", "category": "port", "origin": "IANA registry"},
+    {"term": "SSH / SFTP / SCP", "port": "22 TCP", "definition": "Secure Shell for encrypted remote administration; SFTP and SCP transfer files over SSH.", "category": "port", "origin": "IANA registry"},
+    {"term": "Telnet", "port": "23 TCP", "definition": "Unencrypted remote terminal. Replace with SSH.", "category": "port", "origin": "IANA registry"},
+    {"term": "SMTP", "port": "25 TCP", "definition": "Mail transfer between servers. Client submission normally uses 587 with STARTTLS.", "category": "port", "origin": "IANA registry"},
+    {"term": "DNS", "port": "53 UDP and TCP", "definition": "Name resolution. TCP is used for zone transfers and large responses.", "category": "port", "origin": "IANA registry"},
+    {"term": "DHCP", "port": "67 (server), 68 (client) UDP", "definition": "Dynamic IP address assignment.", "category": "port", "origin": "IANA registry"},
+    {"term": "TFTP", "port": "69 UDP", "definition": "Trivial File Transfer Protocol. No authentication or encryption.", "category": "port", "origin": "IANA registry"},
+    {"term": "HTTP", "port": "80 TCP", "definition": "Unencrypted web traffic. Replace with HTTPS.", "category": "port", "origin": "IANA registry"},
+    {"term": "Kerberos", "port": "88 TCP and UDP", "definition": "Ticket-based network authentication used by Active Directory.", "category": "port", "origin": "IANA registry"},
+    {"term": "POP3", "port": "110 TCP", "definition": "Unencrypted mailbox retrieval. Secure version POP3S uses 995.", "category": "port", "origin": "IANA registry"},
+    {"term": "NTP", "port": "123 UDP", "definition": "Network time synchronisation, essential for accurate log timelines.", "category": "port", "origin": "IANA registry"},
+    {"term": "NetBIOS", "port": "137-139", "definition": "Legacy Windows naming and session services.", "category": "port", "origin": "IANA registry"},
+    {"term": "IMAP", "port": "143 TCP", "definition": "Unencrypted mailbox access. Secure version IMAPS uses 993.", "category": "port", "origin": "IANA registry"},
+    {"term": "SNMP", "port": "161 UDP (agent), 162 UDP (traps)", "definition": "Network device monitoring. Use SNMPv3 for authentication and encryption.", "category": "port", "origin": "IANA registry"},
+    {"term": "LDAP", "port": "389 TCP", "definition": "Directory queries without encryption. Use LDAPS on 636 or StartTLS.", "category": "port", "origin": "IANA registry"},
+    {"term": "HTTPS", "port": "443 TCP", "definition": "HTTP over TLS. Also used by many TLS VPNs.", "category": "port", "origin": "IANA registry"},
+    {"term": "SMB", "port": "445 TCP", "definition": "Windows file sharing. Should never be exposed to the internet.", "category": "port", "origin": "IANA registry"},
+    {"term": "Syslog", "port": "514 UDP (6514 TCP for syslog over TLS)", "definition": "Log forwarding to collectors and SIEMs.", "category": "port", "origin": "IANA registry"},
+    {"term": "SMTPS / submission", "port": "465 TCP (implicit TLS), 587 TCP (STARTTLS)", "definition": "Encrypted mail submission from clients.", "category": "port", "origin": "IANA registry"},
+    {"term": "LDAPS", "port": "636 TCP", "definition": "LDAP over TLS.", "category": "port", "origin": "IANA registry"},
+    {"term": "FTPS", "port": "989 (data), 990 (control) TCP", "definition": "FTP secured with TLS (implicit mode).", "category": "port", "origin": "IANA registry"},
+    {"term": "IMAPS", "port": "993 TCP", "definition": "IMAP over TLS.", "category": "port", "origin": "IANA registry"},
+    {"term": "POP3S", "port": "995 TCP", "definition": "POP3 over TLS.", "category": "port", "origin": "IANA registry"},
+    {"term": "Microsoft SQL Server", "port": "1433 TCP", "definition": "Database service; restrict to application servers only.", "category": "port", "origin": "IANA registry"},
+    {"term": "RADIUS", "port": "1812 (authentication), 1813 (accounting) UDP", "definition": "AAA protocol used with 802.1X and VPNs.", "category": "port", "origin": "IANA registry"},
+    {"term": "RDP", "port": "3389 TCP", "definition": "Remote Desktop Protocol. Place behind a VPN or jump server, never directly on the internet.", "category": "port", "origin": "IANA registry"},
+    {"term": "IPSec IKE", "port": "500 UDP, 4500 UDP (NAT traversal)", "definition": "Key exchange for IPSec VPNs. ESP itself is IP protocol 50 and AH is IP protocol 51, not ports.", "category": "port", "origin": "IANA registry"},
+    {"term": "TACACS+", "port": "49 TCP", "definition": "AAA protocol for device administration that encrypts the whole payload.", "category": "port", "origin": "IANA registry"}
+  ]
+}

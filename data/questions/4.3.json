@@ -1,0 +1,871 @@
+{
+  "objective_id": "4.3",
+  "questions": [
+    {
+      "id": "4.3-001",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "credentialed-scan",
+      "stem": "A building society's monthly vulnerability scans of branch servers return few findings, yet a recent incident exploited a missing operating system patch on one of them. The security manager wants scan results that accurately reflect installed software and patch levels. Which change would BEST achieve this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Run credentialed scans with a protected service account",
+          "correct": true,
+          "rationale": "Credentialed scans log in and read installed packages and patch levels directly, giving far more accurate and complete results.",
+          "concept": "credentialed-scan"
+        },
+        {
+          "key": "B",
+          "text": "Run the existing scans from outside the firewall",
+          "correct": false,
+          "rationale": "An external scan shows less, not more, of each host's internal patch state.",
+          "misconception": "Assumes the attacker's viewpoint is always the most accurate.",
+          "concept": "non-credentialed-scan"
+        },
+        {
+          "key": "C",
+          "text": "Switch to intrusive scanning mode",
+          "correct": false,
+          "rationale": "Intrusive checks may test some flaws more aggressively but add stability risk and still lack visibility of installed patches without credentials.",
+          "misconception": "Equates more aggressive scanning with more accurate scanning.",
+          "concept": "intrusive-scan"
+        },
+        {
+          "key": "D",
+          "text": "Commission an annual penetration test instead of monthly scans",
+          "correct": false,
+          "rationale": "A penetration test is periodic and focused on exploitation; it does not replace frequent, comprehensive patch-level visibility.",
+          "misconception": "Treats penetration testing as a replacement for routine scanning.",
+          "concept": "penetration-test"
+        }
+      ],
+      "explanation": "Non-credentialed scans see only what services expose over the network, so they miss many local issues such as missing OS patches and vulnerable installed software (false negatives). Credentialed scans authenticate to each host and inspect its configuration directly. The scanning account must be protected and limited because it has broad access.",
+      "teaching_point": "Credentialed scans give the most accurate picture of installed software and patches and reduce both false negatives and false positives.",
+      "reinforcement_example": "A university's non-credentialed scan of lab PCs reports nothing, but a credentialed scan reveals an outdated PDF reader with a critical flaw on every machine.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-002",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "penetration-test",
+      "stem": "Which activity involves authorised testers actively exploiting vulnerabilities, within agreed rules of engagement, to demonstrate what an attacker could actually achieve?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vulnerability scan",
+          "correct": false,
+          "rationale": "A scan identifies and lists known weaknesses but does not normally exploit them.",
+          "misconception": "Believes scanners prove impact by exploiting findings.",
+          "concept": "vulnerability-scan"
+        },
+        {
+          "key": "B",
+          "text": "System audit",
+          "correct": false,
+          "rationale": "An audit compares configurations and processes against standards; it does not exploit vulnerabilities.",
+          "misconception": "Confuses compliance review with attack simulation.",
+          "concept": "system-audit"
+        },
+        {
+          "key": "C",
+          "text": "Penetration test",
+          "correct": true,
+          "rationale": "A penetration test exploits weaknesses, often chaining them, to show real impact, under written authorisation and rules of engagement.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "D",
+          "text": "Static analysis",
+          "correct": false,
+          "rationale": "Static analysis reads code without running it and exploits nothing.",
+          "misconception": "Treats any security testing as exploitation.",
+          "concept": "static-analysis"
+        }
+      ],
+      "explanation": "Penetration testing goes beyond identification: testers attempt to exploit vulnerabilities and chain them to demonstrate business impact. It requires written authorisation and rules of engagement covering scope, timing and methods. Scans, audits and static analysis identify weaknesses without exploiting them.",
+      "teaching_point": "A penetration test exploits vulnerabilities to prove impact; a vulnerability scan only identifies and lists them.",
+      "reinforcement_example": "A retailer's penetration testers use a phishing email, a weak service account password and an unpatched server to reach the card data environment, showing how three medium findings combine into a critical risk.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-003",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "package-monitoring",
+      "stem": "A critical flaw is announced in a popular open-source logging library. A payroll software company needs to know immediately which of its 40 applications include the vulnerable version, including copies pulled in indirectly by other libraries. Which capability provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dynamic analysis of each running application",
+          "correct": false,
+          "rationale": "Dynamic testing might eventually trigger the flaw in some apps, but it does not inventory dependencies quickly or completely.",
+          "misconception": "Expects runtime testing to act as a component inventory.",
+          "concept": "dynamic-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Package monitoring backed by an SBOM",
+          "correct": true,
+          "rationale": "Package monitoring tracks every direct and transitive dependency and alerts when an advisory affects a version in use.",
+          "concept": "package-monitoring"
+        },
+        {
+          "key": "C",
+          "text": "Static analysis of the company's own source code",
+          "correct": false,
+          "rationale": "Static analysis focuses on the company's own code and may not identify vulnerable third-party library versions.",
+          "misconception": "Assumes reviewing first-party code covers third-party components.",
+          "concept": "static-analysis"
+        },
+        {
+          "key": "D",
+          "text": "A non-credentialed network vulnerability scan",
+          "correct": false,
+          "rationale": "A network scan sees exposed services, not the libraries compiled into applications.",
+          "misconception": "Believes network scans reveal internal software composition.",
+          "concept": "non-credentialed-scan"
+        }
+      ],
+      "explanation": "Package monitoring (often via software composition analysis tools) maintains an inventory of third-party components and versions, ideally as an SBOM, and continuously compares it with vulnerability advisories. It finds transitive dependencies that developers may not know they use, and also helps detect malicious or abandoned packages.",
+      "teaching_point": "Package monitoring identifies known vulnerabilities and supply chain risks in third-party dependencies, including indirect ones.",
+      "reinforcement_example": "A health app developer receives an automated alert that the image-processing library inside its mobile app has a new remote code execution advisory, and the SBOM shows exactly which app versions are affected.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-004",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "isac",
+      "stem": "A regional electricity distributor wants early, trusted warnings about vulnerabilities and attacks currently affecting other energy companies, and is willing to share its own observations in return. Which threat intelligence source BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Open-source intelligence from public security blogs",
+          "correct": false,
+          "rationale": "OSINT is useful but public and broad, not a trusted exchange among sector peers.",
+          "misconception": "Assumes public sources give sector-specific, peer-shared intelligence.",
+          "concept": "osint-feed"
+        },
+        {
+          "key": "B",
+          "text": "A proprietary threat feed bundled with the firewall",
+          "correct": false,
+          "rationale": "Vendor feeds are curated but are not a reciprocal community of sector peers.",
+          "misconception": "Confuses paid vendor intelligence with peer sharing.",
+          "concept": "proprietary-feed"
+        },
+        {
+          "key": "C",
+          "text": "Dark web monitoring for leaked credentials",
+          "correct": false,
+          "rationale": "Dark web monitoring finds the organisation's data or access for sale; it is not peer-sourced warnings about sector-wide attacks.",
+          "misconception": "Treats any early-warning source as equivalent.",
+          "concept": "dark-web-monitoring"
+        },
+        {
+          "key": "D",
+          "text": "Membership of the sector's ISAC",
+          "correct": true,
+          "rationale": "An ISAC is an information-sharing organisation where sector members exchange timely, relevant intelligence under agreed handling rules.",
+          "concept": "isac"
+        }
+      ],
+      "explanation": "Information-sharing organisations such as sector ISACs exist so that peers facing the same threats share what they see, often faster and with more relevance than general sources. Membership usually involves reciprocal sharing and handling rules such as the Traffic Light Protocol.",
+      "teaching_point": "ISACs and similar information-sharing organisations provide trusted, sector-specific intelligence exchanged among peers.",
+      "reinforcement_example": "A UK building society learns through a financial sector sharing group that a particular remote access product is being exploited against members, and patches it the same day.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-005",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "responsible-disclosure",
+      "stem": "A local council wants external researchers who stumble on flaws in its websites to report them privately, with clear rules on permitted testing and a promise not to take legal action against good-faith reporters. It has no budget for payments. Which approach fits BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A public bug bounty programme",
+          "correct": false,
+          "rationale": "A bug bounty pays rewards, which the council cannot fund.",
+          "misconception": "Assumes any researcher programme must involve payment.",
+          "concept": "bug-bounty"
+        },
+        {
+          "key": "B",
+          "text": "An annual penetration test",
+          "correct": false,
+          "rationale": "A penetration test uses contracted testers on a schedule; it does not give outside researchers a reporting route.",
+          "misconception": "Confuses commissioned testing with external reporting channels.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "C",
+          "text": "A responsible disclosure programme",
+          "correct": true,
+          "rationale": "A responsible disclosure programme defines how to report, what testing is allowed and safe-harbour terms, without requiring payment.",
+          "concept": "responsible-disclosure"
+        },
+        {
+          "key": "D",
+          "text": "Subscription to a proprietary threat feed",
+          "correct": false,
+          "rationale": "Threat feeds bring intelligence in; they do not provide a channel for researchers to report flaws in the council's sites.",
+          "misconception": "Confuses inbound intelligence with vulnerability reporting.",
+          "concept": "proprietary-feed"
+        }
+      ],
+      "explanation": "Responsible (coordinated) disclosure gives researchers a safe, private reporting route with agreed rules and timelines before public disclosure. A bug bounty is a type of disclosure programme that adds rewards; the scenario's lack of budget rules it out. A security.txt file can publish the reporting contact.",
+      "teaching_point": "Responsible disclosure programmes provide a safe reporting route; bug bounties add payment for valid findings.",
+      "reinforcement_example": "A small software vendor publishes a security.txt file and a disclosure policy promising acknowledgement within five working days and public credit, but no cash rewards.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-006",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "false-positive",
+      "stem": "A non-credentialed scan flags 12 high-severity OpenSSH vulnerabilities on a university's Linux servers based on the version banner. The administrator shows that the distribution vendor backported fixes for all of them into the installed package. How should these findings be classified?",
+      "options": [
+        {
+          "key": "A",
+          "text": "False positives",
+          "correct": true,
+          "rationale": "The scanner reported vulnerabilities that are not actually present because the fixes were backported without changing the version string.",
+          "concept": "false-positive"
+        },
+        {
+          "key": "B",
+          "text": "False negatives",
+          "correct": false,
+          "rationale": "A false negative is a real vulnerability the tool missed; here the tool reported something that is not there.",
+          "misconception": "Mixes up which error type means reported-but-absent.",
+          "concept": "false-negative"
+        },
+        {
+          "key": "C",
+          "text": "True positives",
+          "correct": false,
+          "rationale": "True positives are real vulnerabilities correctly reported; the evidence shows these are fixed.",
+          "misconception": "Trusts the scanner over verified package evidence.",
+          "concept": "true-positive"
+        },
+        {
+          "key": "D",
+          "text": "Accepted risks",
+          "correct": false,
+          "rationale": "Risk acceptance applies to real vulnerabilities that the organisation decides not to fix; these are not real.",
+          "misconception": "Confuses confirming a finding with deciding a response.",
+          "concept": "risk-acceptance"
+        }
+      ],
+      "explanation": "Banner-based detection is a classic source of false positives on systems that receive backported security fixes. The analyst confirms using package evidence or a credentialed scan, documents the result, and suppresses the findings with a reason and review date so they do not reappear every month.",
+      "teaching_point": "A false positive is a reported vulnerability that is not actually present; confirm it with evidence before suppressing it.",
+      "reinforcement_example": "A web scanner reports SQL injection on a search page, but manual testing shows the page uses parameterised queries and the 'error' was a generic 404 page. The finding is a false positive.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-007",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "cve",
+      "stem": "A patch ticket, a vendor advisory and a threat feed all need to refer unambiguously to the same publicly known vulnerability. What provides this unique reference?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A CVSS Base score",
+          "correct": false,
+          "rationale": "CVSS rates severity; many different vulnerabilities share the same score.",
+          "misconception": "Confuses severity rating with identification.",
+          "concept": "cvss"
+        },
+        {
+          "key": "B",
+          "text": "A CVE identifier",
+          "correct": true,
+          "rationale": "A CVE ID such as CVE-2024-12345 uniquely identifies a publicly known vulnerability across tools and sources.",
+          "concept": "cve"
+        },
+        {
+          "key": "C",
+          "text": "A CWE category",
+          "correct": false,
+          "rationale": "CWE classifies types of weakness, such as injection; many vulnerabilities share one category.",
+          "misconception": "Confuses weakness type with a specific vulnerability.",
+          "concept": "cwe"
+        },
+        {
+          "key": "D",
+          "text": "An SBOM entry",
+          "correct": false,
+          "rationale": "An SBOM lists software components, not vulnerability identifiers.",
+          "misconception": "Confuses a component inventory with vulnerability naming.",
+          "concept": "sbom"
+        }
+      ],
+      "explanation": "The CVE Program assigns unique identifiers to publicly known vulnerabilities through CVE Numbering Authorities. CVSS then rates their severity, CWE classifies weakness types, and the NVD enriches CVE records with scores. The objectives list CVE as Common Vulnerability Enumeration; the programme's own name is Common Vulnerabilities and Exposures.",
+      "teaching_point": "CVE identifies which vulnerability; CVSS rates how severe it is.",
+      "reinforcement_example": "A SIEM correlation rule matches IDS alerts tagged with a CVE ID against vulnerability scan results tagged with the same ID to see whether the targeted host is actually vulnerable.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-008",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "vulnerability-prioritisation",
+      "stem": "A payment processor has capacity to remediate one finding this week. Which should it prioritise FIRST?\n\n| Finding | CVSS Base | Asset | Context |\n|---|---|---|---|\n| W | 9.8 | Isolated lab server | No sensitive data; not reachable from production or internet |\n| X | 6.5 | Internal wiki | Authenticated users only |\n| Y | 8.1 | HR laptop fleet | Requires user to open a crafted file |\n| Z | 7.5 | Internet-facing payment API | Listed as actively exploited; handles cardholder data |",
+      "options": [
+        {
+          "key": "A",
+          "text": "Finding W, because it has the highest CVSS Base score",
+          "correct": false,
+          "rationale": "The Base score ignores this environment; the server is isolated and holds no sensitive data.",
+          "misconception": "Prioritises solely on the published Base score.",
+          "concept": "cvss"
+        },
+        {
+          "key": "B",
+          "text": "Finding X, because internal systems are easier to patch quickly",
+          "correct": false,
+          "rationale": "Ease of patching does not determine risk; this finding is lower severity on a low-exposure asset.",
+          "misconception": "Prioritises by convenience rather than risk.",
+          "concept": "vulnerability-prioritisation"
+        },
+        {
+          "key": "C",
+          "text": "Finding Y, because laptops are the most common entry point",
+          "correct": false,
+          "rationale": "It is a real risk, but it needs user interaction and is not known to be exploited, unlike Z.",
+          "misconception": "Applies a general rule of thumb over the specific context given.",
+          "concept": "vulnerability-prioritisation"
+        },
+        {
+          "key": "D",
+          "text": "Finding Z, given its exposure, data and active exploitation",
+          "correct": true,
+          "rationale": "Environmental variables (internet-facing), industry impact (cardholder data, payment regulation) and threat intelligence (active exploitation) make Z the highest real risk.",
+          "concept": "vulnerability-prioritisation"
+        }
+      ],
+      "explanation": "CVSS Base scores describe a vulnerability in general. Prioritisation must also consider environmental variables such as exposure and compensating controls, industry and organisational impact, the asset's value and the exposure factor, threat intelligence about active exploitation, and the organisation's risk tolerance. Z combines all of the aggravating factors.",
+      "teaching_point": "Prioritise by real-world risk in context, not by the published CVSS Base score alone.",
+      "reinforcement_example": "A hospital fixes a 7.2 flaw in its internet-facing patient portal, which is being exploited elsewhere, before a 9.0 flaw in a test system with no patient data.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-009",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "multi",
+      "select": 2,
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "cvss",
+      "stem": "An analyst at a logistics company reviews this CVSS v3.1 vector for a vulnerability in a warehouse scanner:\n\n```\nCVSS:3.1/AV:A/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N\n```\n\nWhich TWO statements are correct interpretations of this vector? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "The attacker must have access to the same local network segment as the device",
+          "correct": true,
+          "rationale": "AV:A means Adjacent: exploitation requires access to the same physical or logical local network.",
+          "concept": "cvss"
+        },
+        {
+          "key": "B",
+          "text": "A user must perform some action, such as opening a file or link, for exploitation to succeed",
+          "correct": true,
+          "rationale": "UI:R means user interaction is required.",
+          "concept": "cvss"
+        },
+        {
+          "key": "C",
+          "text": "The attacker needs high privileges on the device before exploiting it",
+          "correct": false,
+          "rationale": "PR:N means no privileges are required.",
+          "misconception": "Misreads the Privileges Required metric.",
+          "concept": "cvss"
+        },
+        {
+          "key": "D",
+          "text": "Successful exploitation would make the device unavailable",
+          "correct": false,
+          "rationale": "A:N means no impact on availability; the impact is on confidentiality (C:H).",
+          "misconception": "Assumes every vulnerability affects availability.",
+          "concept": "cvss"
+        },
+        {
+          "key": "E",
+          "text": "The vector uniquely identifies this vulnerability among all published vulnerabilities",
+          "correct": false,
+          "rationale": "Many vulnerabilities share the same vector; unique identification is the role of a CVE ID.",
+          "misconception": "Confuses CVSS with CVE.",
+          "concept": "cve"
+        }
+      ],
+      "explanation": "Read a CVSS vector metric by metric: AV (Attack Vector) A means Adjacent network; AC:L low complexity; PR:N no privileges; UI:R user interaction required; S:U scope unchanged; C:H high confidentiality impact; I:N and A:N no integrity or availability impact. Vectors describe severity characteristics, not identity.",
+      "teaching_point": "A CVSS vector string encodes the base metrics; reading it reveals how the vulnerability is exploited and what it affects.",
+      "reinforcement_example": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H describes a flaw exploitable over the network with no privileges or user interaction and high impact on all three of confidentiality, integrity and availability, scoring 9.8 (Critical).",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-010",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "compensating-control",
+      "stem": "A retailer's e-commerce platform has a confirmed SQL injection vulnerability, but the vendor's fix will not be available for three weeks. While waiting, the security team deploys a web application firewall rule that blocks the specific attack pattern. What is the WAF rule an example of?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A compensating control",
+          "correct": true,
+          "rationale": "The WAF rule (virtual patching) reduces the risk while the primary remediation, the vendor patch, is not available.",
+          "concept": "compensating-control"
+        },
+        {
+          "key": "B",
+          "text": "Risk transference to a third party",
+          "correct": false,
+          "rationale": "Transference shifts financial impact to another party, such as an insurer; the WAF reduces likelihood directly.",
+          "misconception": "Confuses reducing risk with transferring it.",
+          "concept": "cyber-insurance"
+        },
+        {
+          "key": "C",
+          "text": "An exemption",
+          "correct": false,
+          "rationale": "An exemption formally releases an asset from a requirement; the team is actively reducing the risk.",
+          "misconception": "Treats any temporary measure as an exemption.",
+          "concept": "exemption"
+        },
+        {
+          "key": "D",
+          "text": "Segmentation",
+          "correct": false,
+          "rationale": "Segmentation isolates systems on the network; an internet-facing store must stay reachable, and this control filters traffic content.",
+          "misconception": "Treats any network-based control as segmentation.",
+          "concept": "segmentation"
+        }
+      ],
+      "explanation": "When the primary remediation (patching) is not yet possible, compensating controls provide comparable risk reduction. A WAF rule or IPS signature that blocks exploitation is often called virtual patching. It should be documented, monitored and removed once the patch is applied and verified.",
+      "teaching_point": "Compensating controls reduce risk when the primary fix cannot yet be applied, for example virtual patching with a WAF or IPS.",
+      "reinforcement_example": "A manufacturer cannot patch a vulnerable file transfer server until a planned outage, so it disables the vulnerable feature, restricts access to two partner IP addresses and increases monitoring in the meantime.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-011",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "exception",
+      "stem": "A food manufacturer's packaging line PLC has a high-severity vulnerability. The vendor-approved firmware can only be installed during the plant's annual shutdown in five months. Which approach BEST handles this situation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mark the finding as a false positive so that it no longer appears in monthly reports",
+          "correct": false,
+          "rationale": "The vulnerability is real; suppressing it as a false positive hides the risk and corrupts reporting.",
+          "misconception": "Uses suppression to make reports look clean.",
+          "concept": "false-positive"
+        },
+        {
+          "key": "B",
+          "text": "Install the firmware immediately during production",
+          "correct": false,
+          "rationale": "Unplanned changes risk stopping production and may breach vendor support conditions.",
+          "misconception": "Ignores the availability and safety priorities of ICS.",
+          "concept": "patching"
+        },
+        {
+          "key": "C",
+          "text": "Purchase cyber insurance and close the finding",
+          "correct": false,
+          "rationale": "Insurance transfers some financial impact but does not reduce the technical risk or replace a documented decision.",
+          "misconception": "Believes insurance remediates vulnerabilities.",
+          "concept": "cyber-insurance"
+        },
+        {
+          "key": "D",
+          "text": "Approve a documented, time-limited exception with segmentation and monitoring",
+          "correct": true,
+          "rationale": "A formal exception records the accepted risk, owner and expiry, while compensating controls reduce the risk until patching is possible.",
+          "concept": "exception"
+        }
+      ],
+      "explanation": "When remediation cannot happen within policy timescales, the organisation needs a formal exception: documented justification, risk owner approval, compensating controls such as segmentation and monitoring, and an expiry date tied to the shutdown. After patching, the fix is validated and the exception closed.",
+      "teaching_point": "Exceptions are formal, documented, time-bound risk acceptances, usually paired with compensating controls.",
+      "reinforcement_example": "A law firm's document management system needs a database upgrade before a security patch will install; the CIO approves a 60-day exception with extra access restrictions while the upgrade is scheduled.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-012",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "cyber-insurance",
+      "stem": "A hospital trust cannot patch the operating system on an MRI scanner. Which of the following responses would NOT reduce the likelihood that the vulnerability is exploited?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Placing the scanner on an isolated VLAN that only the imaging server can reach",
+          "correct": false,
+          "rationale": "Segmentation reduces who can reach the device, lowering likelihood.",
+          "misconception": "Underestimates how segmentation limits reachability.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Purchasing cyber insurance that covers losses from medical device incidents",
+          "correct": true,
+          "rationale": "Insurance transfers part of the financial impact after an incident; it does nothing to make exploitation less likely.",
+          "concept": "cyber-insurance"
+        },
+        {
+          "key": "C",
+          "text": "Adding IPS signatures for known exploits against the scanner's operating system",
+          "correct": false,
+          "rationale": "IPS signatures can block exploit attempts, lowering likelihood as a compensating control.",
+          "misconception": "Overlooks network-based compensating controls.",
+          "concept": "compensating-control"
+        },
+        {
+          "key": "D",
+          "text": "Disabling unused network services on the scanner with the manufacturer's approval",
+          "correct": false,
+          "rationale": "Reducing the attack surface lowers the chance of exploitation.",
+          "misconception": "Assumes unpatchable systems cannot be hardened at all.",
+          "concept": "attack-surface-reduction"
+        }
+      ],
+      "explanation": "Segmentation, IPS signatures and disabling unused services all reduce the likelihood of exploitation. Insurance is a risk transfer mechanism: it can soften the financial impact but leaves the vulnerability and its likelihood unchanged.",
+      "teaching_point": "Insurance transfers financial impact; it does not reduce the likelihood of exploitation.",
+      "reinforcement_example": "A logistics company buys cyber insurance for ransomware losses, but its insurer still requires multifactor authentication and offline backups, because insurance alone does not prevent attacks.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-013",
+      "topics": [
+        "4.3.validation-reporting"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "rescanning",
+      "stem": "After a weekend patch window, a bank's operations team marks 40 vulnerability tickets as resolved. The security team runs the same vulnerability scan against those servers and finds two still vulnerable because the service was not restarted. Which validation activity did the security team perform?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Audit",
+          "correct": false,
+          "rationale": "An audit is an independent, systematic review of evidence and compliance; this was a repeat of the automated scan.",
+          "misconception": "Treats any check after remediation as an audit.",
+          "concept": "remediation-audit"
+        },
+        {
+          "key": "B",
+          "text": "Penetration testing",
+          "correct": false,
+          "rationale": "No exploitation took place; the team re-ran the scan.",
+          "misconception": "Equates verifying a fix with exploiting it.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "C",
+          "text": "Rescanning",
+          "correct": true,
+          "rationale": "Running the same scan again to confirm findings no longer appear is rescanning.",
+          "concept": "rescanning"
+        },
+        {
+          "key": "D",
+          "text": "Reporting",
+          "correct": false,
+          "rationale": "Reporting communicates results; it does not test whether the fix worked.",
+          "misconception": "Confuses communicating status with validating it.",
+          "concept": "vulnerability-reporting"
+        }
+      ],
+      "explanation": "Rescanning repeats the original automated check after remediation. It catches failures such as patches installed but not active until a restart, missed hosts, or failed installations. Tickets should be closed only after validation.",
+      "teaching_point": "Rescanning validates remediation by repeating the original scan to confirm the findings are gone.",
+      "reinforcement_example": "A SaaS provider rescans its container images after rebuilding them with an updated base image and confirms that the critical library vulnerability has disappeared from all of them.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-014",
+      "topics": [
+        "4.3.validation-reporting"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "remediation-audit",
+      "stem": "An insurer's internal audit team selects 25 closed critical vulnerabilities and checks for evidence that each was approved through change management, fixed within the 7-day policy target, and confirmed by a rescan. Which validation activity is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Verification",
+          "correct": false,
+          "rationale": "Verification directly confirms the fix works on the system; this team is reviewing evidence and policy compliance.",
+          "misconception": "Confuses checking the system with checking the process and records.",
+          "concept": "remediation-verification"
+        },
+        {
+          "key": "B",
+          "text": "Rescanning",
+          "correct": false,
+          "rationale": "The auditors are not running scans; they are examining records of the work.",
+          "misconception": "Assumes all validation means running tools.",
+          "concept": "rescanning"
+        },
+        {
+          "key": "C",
+          "text": "Exception review",
+          "correct": false,
+          "rationale": "Exceptions concern unremediated risks; these findings were closed.",
+          "misconception": "Confuses validating fixes with reviewing accepted risks.",
+          "concept": "exception"
+        },
+        {
+          "key": "D",
+          "text": "Audit",
+          "correct": true,
+          "rationale": "An independent, systematic review of remediation evidence against policy and requirements is an audit.",
+          "concept": "remediation-audit"
+        }
+      ],
+      "explanation": "Audits examine evidence and compliance, often by people independent of those who did the work: was the change approved, was the deadline met, was remediation validated? Rescanning repeats the scan, and verification directly confirms the fix works.",
+      "teaching_point": "Audit validates remediation by independently reviewing evidence and compliance with policy.",
+      "reinforcement_example": "An external assessor reviewing a retailer's card data environment samples patch records and rescan reports to confirm critical vulnerabilities were fixed within the required timescale.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-015",
+      "topics": [
+        "4.3.validation-reporting"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 1,
+      "concept": "vulnerability-reporting",
+      "stem": "The board of a housing association asks for a quarterly update on the vulnerability management programme. Which content would BEST suit this audience?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The full scanner export listing every finding, affected host and plugin identifier",
+          "correct": false,
+          "rationale": "This detail suits technical teams, not a board needing risk and trends.",
+          "misconception": "Assumes more detail always means better reporting.",
+          "concept": "vulnerability-reporting"
+        },
+        {
+          "key": "B",
+          "text": "Trends, remediation times against targets, and accepted exceptions",
+          "correct": true,
+          "rationale": "Executives need trends, performance against risk tolerance and decisions they own, such as accepted exceptions.",
+          "concept": "vulnerability-reporting"
+        },
+        {
+          "key": "C",
+          "text": "Step-by-step patch instructions for each affected system",
+          "correct": false,
+          "rationale": "Remediation steps are for engineers carrying out the work.",
+          "misconception": "Confuses operational guidance with governance reporting.",
+          "concept": "patching"
+        },
+        {
+          "key": "D",
+          "text": "Raw firewall and IDS logs for the quarter",
+          "correct": false,
+          "rationale": "Raw logs are not a summary of vulnerability status and are unusable for a board.",
+          "misconception": "Confuses monitoring data with programme reporting.",
+          "concept": "log-aggregation"
+        }
+      ],
+      "explanation": "Reporting should match the audience. Boards need trend metrics, performance against agreed remediation timescales (which reflect risk tolerance), and the risks they have accepted, so they can make decisions. Technical teams need host-level detail and remediation steps.",
+      "teaching_point": "Vulnerability reporting is tailored to its audience: trends and accepted risk for leaders, specific findings and fixes for technical staff.",
+      "reinforcement_example": "A university's IT director receives a dashboard showing that 92% of high-severity findings were fixed within 30 days this term, while system owners receive lists of their overdue findings.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-pbq01",
+      "topics": [
+        "4.3.analysis",
+        "4.3.response"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "scan-report-triage",
+      "stem": "You are triaging this month's vulnerability scan report for an online retailer (CVE identifiers in the report are illustrative). For each finding, choose the MOST appropriate next action.",
+      "categories": [
+        "Emergency remediation now",
+        "Remediate in the normal patch cycle",
+        "Confirm: likely false positive",
+        "Formal exception with compensating controls"
+      ],
+      "pairs": [
+        {
+          "item": "Internet-facing VPN gateway, CVSS 9.8, on a known-exploited vulnerabilities list, vendor patch available",
+          "answer": "Emergency remediation now",
+          "rationale": "Critical, internet-facing and actively exploited: highest real risk, and a fix exists."
+        },
+        {
+          "item": "Internal HR file server, CVSS 5.3, patch available, no known exploitation",
+          "answer": "Remediate in the normal patch cycle",
+          "rationale": "Medium severity on an internal asset with no exploitation evidence fits the standard schedule."
+        },
+        {
+          "item": "Ubuntu web server flagged by a non-credentialed scan from its OpenSSH version banner; package changelog shows the fix was backported",
+          "answer": "Confirm: likely false positive",
+          "rationale": "Banner-based detection on a backported package is a classic false positive; confirm with a credentialed scan and document it."
+        },
+        {
+          "item": "Card-payment API, CVSS 7.5, exploit code circulating and attacks reported by the sector ISAC, patch available",
+          "answer": "Emergency remediation now",
+          "rationale": "Cardholder data, internet exposure and active exploitation outweigh the lower Base score."
+        },
+        {
+          "item": "Warehouse PLC, CVSS 7.2, vendor firmware installable only at the annual shutdown in five months",
+          "answer": "Formal exception with compensating controls",
+          "rationale": "Patching is not currently possible, so document a time-bound exception and apply segmentation and monitoring."
+        },
+        {
+          "item": "Isolated test server, CVSS 9.1, no production data, unreachable from production and the internet",
+          "answer": "Remediate in the normal patch cycle",
+          "rationale": "Environmental variables (isolation, no sensitive data) lower real risk; fix it within the standard timescale."
+        },
+        {
+          "item": "Store printer reported vulnerable to a Telnet flaw; manual check shows Telnet disabled and port 23 closed",
+          "answer": "Confirm: likely false positive",
+          "rationale": "The vulnerable service is not running; confirm and record the evidence before suppressing the finding."
+        },
+        {
+          "item": "Legacy stock control server on an unsupported OS, CVSS 8.6, replacement scheduled in three months",
+          "answer": "Formal exception with compensating controls",
+          "rationale": "No patch exists; a documented exception with isolation and monitoring covers the period until replacement."
+        }
+      ],
+      "explanation": "Good triage combines CVSS with context. First confirm findings that look doubtful (banner-based results, services that are not running). Then prioritise real findings by exposure, data sensitivity, active exploitation and business impact. Where no patch can be applied, record a formal exception with compensating controls rather than ignoring the finding.",
+      "teaching_point": "Scan report triage means confirming findings, prioritising by real risk in context, and formally managing what cannot be patched.",
+      "reinforcement_example": "A council's weekly triage meeting moves an exploited flaw in its public website to an emergency change, schedules routine internal patches, rescans two doubtful findings with credentials, and approves one exception for a legacy planning system.",
+      "objective_id": "4.3"
+    },
+    {
+      "id": "4.3-pbq02",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "identification-method",
+      "stem": "A SaaS company is building its vulnerability identification programme. Match each need to the identification method that BEST meets it.",
+      "categories": [
+        "Vulnerability scan",
+        "Penetration test",
+        "Static analysis",
+        "Dynamic analysis",
+        "Package monitoring",
+        "OSINT feed",
+        "Proprietary threat feed",
+        "Dark web monitoring",
+        "Bug bounty program",
+        "System/process audit"
+      ],
+      "pairs": [
+        {
+          "item": "Weekly automated check of every server for missing patches and weak configurations",
+          "answer": "Vulnerability scan",
+          "rationale": "Broad, frequent, automated identification of known weaknesses."
+        },
+        {
+          "item": "Review source code for injection flaws on every pull request, without running the application",
+          "answer": "Static analysis",
+          "rationale": "Examining code without executing it is static analysis."
+        },
+        {
+          "item": "Send malformed input to the running API to find crashes and exploitable behaviour",
+          "answer": "Dynamic analysis",
+          "rationale": "Testing the running application, including fuzzing, is dynamic analysis."
+        },
+        {
+          "item": "Be alerted when a new advisory affects any open-source library the product uses",
+          "answer": "Package monitoring",
+          "rationale": "Tracking third-party dependencies against advisories is package monitoring."
+        },
+        {
+          "item": "Pay external researchers for valid vulnerabilities they find in the platform",
+          "answer": "Bug bounty program",
+          "rationale": "Rewarding researchers for in-scope findings is a bug bounty."
+        },
+        {
+          "item": "Find out whether staff credentials are being sold on criminal forums",
+          "answer": "Dark web monitoring",
+          "rationale": "Monitoring hidden marketplaces and forums is dark web intelligence."
+        },
+        {
+          "item": "Demonstrate whether an attacker could chain weaknesses to reach customer data",
+          "answer": "Penetration test",
+          "rationale": "Exploiting and chaining weaknesses to prove impact is a penetration test."
+        },
+        {
+          "item": "Check that leavers' accounts are disabled within 24 hours as the policy requires",
+          "answer": "System/process audit",
+          "rationale": "Reviewing whether a process is followed is a process audit."
+        },
+        {
+          "item": "Use free public vendor advisories and government known-exploited lists",
+          "answer": "OSINT feed",
+          "rationale": "Freely available public sources are OSINT."
+        }
+      ],
+      "explanation": "Each identification method sees a different part of the picture: scanners for known technical weaknesses, static and dynamic analysis for application flaws, package monitoring for dependencies, threat feeds for what attackers are doing, penetration tests for real impact, bug bounties for outside expertise, and audits for process failures. A paid vendor feed (proprietary) is unused here.",
+      "teaching_point": "Match the identification method to what needs to be found: code, running app, dependencies, infrastructure, process, or external intelligence.",
+      "reinforcement_example": "A hospital trust combines monthly credentialed scans, an annual penetration test, ISAC membership and quarterly access-review audits, because no single method finds every type of weakness.",
+      "objective_id": "4.3"
+    }
+  ]
+}

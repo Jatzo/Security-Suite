@@ -1,0 +1,276 @@
+{
+  "id": "L4.3a",
+  "objective_id": "4.3",
+  "title": "Vulnerability management: identification methods",
+  "order": 1,
+  "estimated_minutes": 40,
+  "topics": [
+    "4.3.identification"
+  ],
+  "learning_objectives": [
+    "Describe the vulnerability management cycle and where identification fits.",
+    "Compare credentialed and non-credentialed, intrusive and non-intrusive, and internal and external vulnerability scans.",
+    "Distinguish static analysis, dynamic analysis and package monitoring for applications.",
+    "Compare OSINT, proprietary, information-sharing and dark web threat feeds.",
+    "Distinguish vulnerability scanning, penetration testing, responsible disclosure and bug bounty programmes, and system and process audits."
+  ],
+  "sections": [
+    {
+      "heading": "The vulnerability management cycle",
+      "topics": [
+        "4.3.identification"
+      ],
+      "body": "A **vulnerability** is a weakness that a threat could exploit: a missing patch, a default password, an exposed management port, a coding flaw, an unsafe process. **Vulnerability management** is the continuous programme of finding those weaknesses, deciding which matter most, fixing or otherwise treating them, proving the fix worked, and reporting progress. It is a cycle, not a project, because new vulnerabilities are published every day and your environment keeps changing.\n\n| Stage | Key question | Official SY0-701 items |\n|---|---|---|\n| Identify | What weaknesses do we have? | Vulnerability scan, static and dynamic analysis, package monitoring, threat feeds, penetration testing, responsible disclosure and bug bounty programmes, system and process audit |\n| Analyse | Are they real, and which matter most? | Confirmation (false positives and negatives), prioritisation, CVSS, CVE, classification, exposure factor, environmental variables, industry and organisational impact, risk tolerance |\n| Respond | What do we do about each one? | Patching, insurance, segmentation, compensating controls, exceptions and exemptions |\n| Validate | Did the fix work? | Rescanning, audit, verification |\n| Report | Who needs to know, and how are we doing? | Reporting |\n\nThis lesson covers **identification**; the next lesson covers analysis, response, validation and reporting. Identification draws on several sources because no single method sees everything: a scanner finds missing patches but not a flawed approval process; an auditor finds the process failure but not the buffer overflow.\n\n**Analogy:** think of a building inspection. A vulnerability scan is the inspector with a checklist walking every room; a penetration test is someone hired to actually try to break in; threat feeds are the neighbourhood watch telling you which locks burglars are currently picking; an audit checks whether staff actually lock up as the policy says."
+    },
+    {
+      "heading": "Vulnerability scanning",
+      "topics": [
+        "4.3.identification"
+      ],
+      "body": "A **vulnerability scanner** is an automated tool that discovers hosts and services and compares what it finds against a large database of known vulnerabilities and misconfigurations (often called plugins or checks, updated constantly). It reports missing patches, outdated software versions, weak protocols and ciphers, default credentials and insecure settings, usually with a severity rating and a CVE reference. Scanners do not normally try to fully exploit what they find; that distinguishes them from penetration testing.\n\n### Types of scan\n\n| Scan choice | Option 1 | Option 2 |\n|---|---|---|\n| Access level | **Non-credentialed** (unauthenticated): sees only what is exposed over the network, like an outside attacker. Faster to set up, but relies on banners and responses, so it misses much and produces more false positives. | **Credentialed** (authenticated): logs in to each host with an account and reads installed software, patch levels and configuration directly. Far more accurate and complete; requires carefully protected scanning accounts. |\n| Impact | **Non-intrusive**: only observes and queries. Safe for production. | **Intrusive**: may attempt actions that could affect stability (for example testing whether a denial-of-service flaw is present). Use with care and approval, ideally in maintenance windows or against test systems. |\n| Vantage point | **External**: from the internet, showing the attack surface outsiders see. | **Internal**: from inside the network, showing what an attacker or insider who has a foothold could reach. |\n| Collection method | **Agentless**: the scanner connects over the network. | **Agent-based**: a small agent on each host reports findings, useful for laptops that are rarely on the office network. |\n\nScanners also specialise: **network/host scanners** (operating systems and services), **web application scanners** (injection, XSS, misconfigurations in running web apps, which is a form of dynamic analysis), **database scanners**, **container image and cloud configuration scanners**.\n\n**Scenario.** A building society runs a monthly non-credentialed scan of its branch servers and gets a clean report. A new analyst switches to a credentialed scan and finds 63 missing operating system patches, a vulnerable Java runtime and local admin accounts with non-expiring passwords. The difference is visibility: the non-credentialed scan only saw the network-facing services.\n\n> **Exam tip:** \"Most accurate results\", \"fewest false positives\" or \"see installed patch levels\" point to a **credentialed** scan. \"See what an external attacker sees\" points to a **non-credentialed, external** scan.\n\n> **Watch out:** Scanning must be **authorised and scoped**. Scanning systems you do not own (including some cloud provider infrastructure, depending on the provider's policy) can breach contracts or law, and intrusive scans can disrupt fragile systems such as ICS controllers."
+    },
+    {
+      "heading": "Application security: static analysis, dynamic analysis and package monitoring",
+      "topics": [
+        "4.3.identification"
+      ],
+      "body": "Applications need their own identification methods because scanners that look for missing operating system patches will not find a flaw in code your developers wrote last week.\n\n### Static analysis\n\n**Static analysis** (SAST) examines source code, bytecode or binaries **without executing them**, finding issues such as injection-prone query building, unsafe memory functions, hard-coded secrets and weak cryptographic calls. It runs early, in the developer's editor or the build pipeline, points to the exact line, but produces false positives and cannot see runtime configuration.\n\n### Dynamic analysis\n\n**Dynamic analysis** tests the application **while it is running**. Dynamic application security testing (DAST) tools crawl a web application and send crafted requests to see whether injection, XSS, authentication or session flaws can actually be triggered. **Fuzzing** is a dynamic technique that feeds large volumes of malformed, random or unexpected input to a program and watches for crashes, hangs or memory errors, which often reveal exploitable bugs. Dynamic analysis sees real behaviour and configuration, but needs a running environment, cannot point to a line of code, and only tests the paths it manages to reach.\n\n### Package monitoring\n\nModern applications are mostly made of third-party **packages** (open-source libraries and frameworks). **Package monitoring** (often delivered through software composition analysis, SCA, tools) keeps an inventory of every dependency and version, ideally recorded in a **software bill of materials (SBOM)**, and continuously checks it against vulnerability databases and advisories. When a new vulnerability is published in a library you use, you are alerted even though your own code has not changed. Package monitoring also helps detect **supply chain threats**: malicious or compromised packages, typosquatted package names, abandoned projects, and licence problems.\n\n| Method | Executes the code? | Best at finding | Limitation |\n|---|---|---|---|\n| Static analysis | No | Coding flaws in your own source code, early | False positives; misses runtime and configuration issues |\n| Dynamic analysis | Yes | Exploitable behaviour in a running application; crashes found by fuzzing | Needs a running instance; limited code-path coverage |\n| Package monitoring | Not applicable | Known vulnerabilities and risks in third-party dependencies | Only as good as the dependency inventory and advisory data |\n\n**Scenario.** When a critical remote code execution flaw is announced in a widely used logging library, a payroll software company's SCA tool immediately lists the 14 internal applications that include the vulnerable version, including two where it is pulled in indirectly by another library. Without package monitoring, the team would be searching code repositories by hand."
+    },
+    {
+      "heading": "Threat feeds",
+      "topics": [
+        "4.3.identification"
+      ],
+      "body": "A **threat feed** is a stream of threat intelligence: indicators of compromise (malicious IP addresses, domains, file hashes), newly exploited vulnerabilities, attacker techniques and campaign reports. In vulnerability management, feeds tell you which vulnerabilities attackers are *actually exploiting*, which is vital for prioritisation. Feeds are often exchanged in standard formats, such as **STIX** (the structure of the intelligence) carried over **TAXII** (the transport), so that tools can ingest them automatically.\n\n| Source | What it is | Examples | Strengths | Weaknesses |\n|---|---|---|---|---|\n| **OSINT** (open-source intelligence) | Freely and publicly available information | Vendor security advisories, national vulnerability databases, government advisories and known-exploited vulnerability catalogues (such as CISA's KEV catalogue), security researcher blogs, public social media | Free, broad, often early | Variable quality; high volume; little context for your organisation; needs analyst effort |\n| **Proprietary / third-party** | Commercial intelligence sold by security vendors, often curated and enriched | Paid threat intelligence platforms; feeds bundled with firewalls, EDR or SIEM products | Curated, correlated, contextualised, supported; may include analyst reports | Cost; quality varies by vendor; can be a \"black box\" |\n| **Information-sharing organisation** | Trusted communities in which members share intelligence, often within one sector | Information Sharing and Analysis Centers (ISACs) such as those for financial services or healthcare; government-run sharing partnerships | Sector-specific relevance; trusted peers share what they are seeing now | Requires membership and willingness to share; agreements on handling (for example the Traffic Light Protocol) |\n| **Dark web** | Monitoring of hidden forums and marketplaces reachable through anonymising networks such as Tor | Specialist services that watch for leaked credentials, stolen data, exploit sales or discussion of your organisation | Early warning that your data or access is being traded | Risky and legally sensitive to do yourself; usually bought as a service; hard to verify |\n\n**Scenario.** A regional water company is a member of its sector's ISAC. A member reports that attackers are exploiting a remote access appliance used by several utilities. Within hours the water company checks its own appliances, applies the vendor's mitigation, and adds the reported indicators to its SIEM. The company's commercial feed adds the attacker infrastructure the next day, and a dark web monitoring service later finds a forum post offering access to \"a UK utility\", which prompts a credential reset.\n\n> **Exam tip:** Clues: \"free and public\" is OSINT; \"paid subscription\" or \"vendor-supplied\" is proprietary/third-party; \"sector peers share\" or \"ISAC\" is an information-sharing organisation; \"stolen credentials found for sale\" is dark web monitoring."
+    },
+    {
+      "heading": "Penetration testing, disclosure programmes and audits",
+      "topics": [
+        "4.3.identification"
+      ],
+      "body": "### Penetration testing\n\nA **penetration test** is an authorised, simulated attack in which testers actively **exploit** vulnerabilities to prove what an attacker could achieve: can they chain a phishing email, a misconfigured server and a weak service account into domain administrator access? Penetration tests require written authorisation and **rules of engagement** defining scope, timing, methods, contacts and how sensitive data is handled. Tests may be performed with full knowledge of the environment (known environment), partial knowledge, or none (unknown environment).\n\n| | Vulnerability scan | Penetration test |\n|---|---|---|\n| Goal | Find and list known weaknesses broadly | Prove real-world impact by exploiting weaknesses |\n| Method | Mostly automated | Largely manual and creative, supported by tools |\n| Exploitation | No (or only safe checks) | Yes, within agreed rules of engagement |\n| Frequency | Frequent: weekly, monthly or continuous | Periodic: often annually or after major changes |\n| Output | Long list of findings with severities | Narrative of attack paths, impact and prioritised recommendations |\n| Risk to systems | Low (higher for intrusive scans) | Higher; needs careful planning |\n\n### Responsible disclosure and bug bounty programmes\n\nOutside researchers sometimes find vulnerabilities in your products or websites. A **responsible disclosure programme** (also called coordinated vulnerability disclosure, set out in a vulnerability disclosure policy) tells them how to report safely: a contact point (often published in a `security.txt` file on the website), what testing is permitted, a commitment not to pursue legal action against good-faith researchers who follow the rules, and an agreed timeline before public disclosure so that a fix can be released first.\n\nA **bug bounty programme** is a responsible disclosure programme that also pays **rewards** for valid, in-scope findings, usually scaled by severity. Bounties may be public or invitation-only and are often run through specialist platforms that triage submissions.\n\n| | Responsible disclosure programme | Bug bounty programme |\n|---|---|---|\n| Purpose | Provide a safe, agreed route for reporting vulnerabilities | Actively incentivise researchers to look for vulnerabilities |\n| Payment | Usually none; perhaps public thanks | Monetary rewards by severity |\n| Scope and rules | Defined in the policy | Defined precisely, with eligibility rules |\n| Relationship | Bug bounty is a type of responsible disclosure programme | |\n\n### System and process audit\n\nA **system audit** compares how systems are actually configured with policy, baselines and standards: are firewall rules reviewed, are admin accounts justified, does the server match its CIS-based baseline? A **process audit** examines whether procedures are followed: are leavers' accounts disabled on time, are changes approved, are backups tested? Audits find weaknesses that technical tools cannot see, such as a joiner-mover-leaver process that leaves accounts active for months. Audits may be internal or carried out by independent external auditors, often for regulatory compliance.\n\n**Scenario.** A university's annual internal audit finds that 210 accounts belonging to students who left more than a year ago are still enabled. No scanner reported this because nothing is technically \"vulnerable\" about an enabled account; the vulnerability is in the offboarding process."
+    }
+  ],
+  "exam_relevance": "Identification questions usually describe a need and ask which method fits, or describe a method and ask what it is.\n\n- **Scan vs penetration test:** listing known weaknesses is a scan; exploiting them to prove impact is a penetration test.\n- **Credentialed vs non-credentialed:** accuracy and patch-level detail point to credentialed; an outsider's view points to non-credentialed.\n- **Static vs dynamic vs package monitoring:** source code without running it; running application or fuzzing; third-party libraries and SBOMs.\n- **Threat feeds:** free and public (OSINT), paid vendor (proprietary), sector peers (ISAC), leaked data for sale (dark web).\n- **Responsible disclosure vs bug bounty:** both give researchers a reporting route; only a bug bounty pays.\n- **Audit:** process failures and policy compliance that tools cannot see.",
+  "misconceptions": [
+    {
+      "misconception": "A vulnerability scan and a penetration test are the same thing.",
+      "correction": "A scan identifies and lists known weaknesses, mostly automatically and without exploitation. A penetration test actively exploits weaknesses, within rules of engagement, to demonstrate real impact."
+    },
+    {
+      "misconception": "A non-credentialed scan is more realistic and therefore more accurate.",
+      "correction": "A non-credentialed scan shows an outsider's view but relies on banners and responses, so it misses many issues and produces more false positives. Credentialed scans are more accurate and complete."
+    },
+    {
+      "misconception": "If our own code passes static analysis, the application has no known vulnerabilities.",
+      "correction": "Most applications rely on third-party packages. Package monitoring is needed to identify vulnerabilities in dependencies, and dynamic testing is needed to find runtime issues."
+    },
+    {
+      "misconception": "A bug bounty and a responsible disclosure programme are completely different things.",
+      "correction": "A bug bounty is a type of responsible disclosure programme that adds financial rewards for valid findings."
+    },
+    {
+      "misconception": "Dark web monitoring means staff should browse criminal forums themselves.",
+      "correction": "Dark web intelligence is usually obtained from specialist providers because direct monitoring carries legal, safety and operational risks."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Vulnerability scan",
+      "definition": "An automated check of systems against a database of known vulnerabilities and misconfigurations, reporting findings without exploiting them."
+    },
+    {
+      "term": "Credentialed scan",
+      "definition": "A scan that logs in to targets to inspect installed software, patches and configuration directly; more accurate than a non-credentialed scan."
+    },
+    {
+      "term": "Non-credentialed scan",
+      "definition": "A scan without login access that sees only network-exposed services, similar to an outside attacker's view."
+    },
+    {
+      "term": "Intrusive scan",
+      "definition": "A scan that performs actions that may affect system stability, used with caution and approval."
+    },
+    {
+      "term": "Static analysis",
+      "definition": "Examining code without executing it to find security flaws (SAST)."
+    },
+    {
+      "term": "Dynamic analysis",
+      "definition": "Testing a running application, including DAST and fuzzing, to observe real behaviour."
+    },
+    {
+      "term": "Fuzzing",
+      "definition": "Supplying large volumes of malformed or unexpected input to a program to trigger crashes and errors that reveal vulnerabilities."
+    },
+    {
+      "term": "Package monitoring",
+      "definition": "Continuously tracking third-party libraries and their versions against vulnerability advisories and supply chain risks, often through SCA tools and SBOMs."
+    },
+    {
+      "term": "SBOM",
+      "definition": "Software bill of materials: an inventory of the components and dependencies that make up a piece of software."
+    },
+    {
+      "term": "Threat feed",
+      "definition": "A stream of threat intelligence such as indicators of compromise and exploited vulnerabilities, often exchanged using STIX and TAXII."
+    },
+    {
+      "term": "OSINT",
+      "definition": "Open-source intelligence: information gathered from freely and publicly available sources."
+    },
+    {
+      "term": "Proprietary/third-party feed",
+      "definition": "Commercial threat intelligence supplied by a vendor, usually curated and enriched, for a fee."
+    },
+    {
+      "term": "Information-sharing organization",
+      "definition": "A trusted community, such as a sector ISAC, in which members share threat and vulnerability intelligence."
+    },
+    {
+      "term": "ISAC",
+      "definition": "Information Sharing and Analysis Center: a sector-based organisation for sharing threat intelligence among members."
+    },
+    {
+      "term": "Dark web",
+      "definition": "Hidden sites reachable only through anonymising networks; monitored for leaked credentials, stolen data and exploit sales."
+    },
+    {
+      "term": "Penetration testing",
+      "definition": "Authorised simulated attack that exploits vulnerabilities to demonstrate impact, governed by rules of engagement."
+    },
+    {
+      "term": "Responsible disclosure program",
+      "definition": "A published process for external researchers to report vulnerabilities privately so they can be fixed before public disclosure."
+    },
+    {
+      "term": "Bug bounty program",
+      "definition": "A responsible disclosure programme that pays rewards for valid, in-scope vulnerability reports."
+    },
+    {
+      "term": "System/process audit",
+      "definition": "A review of system configurations and operational processes against policies, baselines and standards."
+    },
+    {
+      "term": "STIX / TAXII",
+      "definition": "Structured Threat Information eXpression (a format for threat intelligence) and Trusted Automated eXchange of Intelligence Information (a protocol for exchanging it)."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Vulnerability scan",
+        "Penetration test"
+      ],
+      "distinction": "A scan finds and lists known weaknesses without exploiting them; a penetration test exploits weaknesses to prove impact.",
+      "tags": [
+        "vulnerability-scan",
+        "penetration-test"
+      ]
+    },
+    {
+      "concepts": [
+        "Credentialed scan",
+        "Non-credentialed scan"
+      ],
+      "distinction": "Credentialed scans log in and see patches and configuration accurately; non-credentialed scans see only exposed services and generate more false positives.",
+      "tags": [
+        "credentialed-scan",
+        "non-credentialed-scan"
+      ]
+    },
+    {
+      "concepts": [
+        "Static analysis",
+        "Dynamic analysis",
+        "Package monitoring"
+      ],
+      "distinction": "Static reads code without running it; dynamic tests the running application; package monitoring tracks third-party dependencies for known vulnerabilities.",
+      "tags": [
+        "static-analysis",
+        "dynamic-analysis",
+        "package-monitoring"
+      ]
+    },
+    {
+      "concepts": [
+        "OSINT",
+        "Proprietary feed",
+        "ISAC",
+        "Dark web"
+      ],
+      "distinction": "OSINT is free and public; proprietary feeds are paid and curated; ISACs are trusted sector communities; dark web monitoring looks for your data or access being traded.",
+      "tags": [
+        "osint-feed",
+        "proprietary-feed",
+        "isac",
+        "dark-web-monitoring"
+      ]
+    },
+    {
+      "concepts": [
+        "Responsible disclosure",
+        "Bug bounty"
+      ],
+      "distinction": "Both provide a safe reporting route; a bug bounty adds financial rewards.",
+      "tags": [
+        "responsible-disclosure",
+        "bug-bounty"
+      ]
+    }
+  ],
+  "summary": "- Vulnerability management is a continuous cycle: identify, analyse, respond, validate and report.\n- Vulnerability scanners compare systems against known vulnerabilities; credentialed scans are more accurate, non-credentialed scans show the outsider's view.\n- Intrusive scans can disrupt systems; external and internal scans give different perspectives; agents help with roaming devices.\n- Static analysis reads code, dynamic analysis tests the running application (including fuzzing), package monitoring tracks third-party dependencies and SBOMs.\n- Threat feeds: OSINT (free, public), proprietary (paid, curated), information-sharing organisations such as ISACs (sector peers), dark web (leaked data and access for sale).\n- Penetration tests exploit vulnerabilities under rules of engagement to show real impact.\n- Responsible disclosure programmes give researchers a safe reporting route; bug bounties add rewards.\n- System and process audits find policy and procedural weaknesses that tools cannot detect.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why an organisation that already runs weekly vulnerability scans might still commission a penetration test.",
+      "model_answer": "Scans list known weaknesses but do not show how they combine or what an attacker could actually achieve. A penetration test exploits and chains weaknesses, including logic and process flaws that scanners miss, to demonstrate real business impact and validate whether controls work."
+    },
+    {
+      "prompt": "Describe the difference between static analysis, dynamic analysis and package monitoring, using a web application as the example.",
+      "model_answer": "Static analysis reads the web application's source code without running it and flags things like string-built SQL queries. Dynamic analysis attacks the running application, for example a DAST tool trying injection on its forms or fuzzing its API. Package monitoring tracks the open-source libraries the application uses and alerts when a vulnerability is published in one of them."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        32,
+        33
+      ],
+      "section": "4.3 Vulnerability Management",
+      "coverage": "partial",
+      "note": "Covers scanning (authenticated and unauthenticated) and penetration testing versus scanning. Omits application security analysis, package monitoring, threat feeds, bug bounties and responsible disclosure, and audits; this lesson adds them."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-115, Technical Guide to Information Security Testing and Assessment",
+      "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+      "used_for": "Vulnerability scanning and penetration testing methods"
+    },
+    {
+      "title": "NIST SP 800-40 Rev. 4, Guide to Enterprise Patch Management Planning",
+      "url": "https://csrc.nist.gov/pubs/sp/800/40/r4/final",
+      "used_for": "Vulnerability management as a continuous programme"
+    },
+    {
+      "title": "CISA Known Exploited Vulnerabilities Catalog",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "used_for": "Example of an OSINT source of actively exploited vulnerabilities"
+    },
+    {
+      "title": "CISA Coordinated Vulnerability Disclosure Process",
+      "url": "https://www.cisa.gov/resources-tools/programs/coordinated-vulnerability-disclosure-cvd-program",
+      "used_for": "Responsible (coordinated) disclosure"
+    },
+    {
+      "title": "OWASP Vulnerability Disclosure Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerability_Disclosure_Cheat_Sheet.html",
+      "used_for": "Disclosure policies and bug bounty programmes"
+    },
+    {
+      "title": "RFC 9116, A File Format to Aid in Security Vulnerability Disclosure (security.txt)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9116",
+      "used_for": "Publishing a disclosure contact"
+    }
+  ]
+}

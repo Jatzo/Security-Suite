@@ -1,0 +1,311 @@
+{
+  "id": "L5.2b",
+  "objective_id": "5.2",
+  "title": "Risk register, appetite, treatment strategies, reporting and business impact analysis",
+  "order": 2,
+  "estimated_minutes": 50,
+  "topics": [
+    "5.2.register-appetite",
+    "5.2.strategies",
+    "5.2.bia"
+  ],
+  "learning_objectives": [
+    "Describe the contents and purpose of a risk register, including risk owners and key risk indicators.",
+    "Distinguish risk appetite, risk tolerance and risk threshold, and recognise expansionary, conservative and neutral appetites.",
+    "Choose the correct risk treatment (transfer, accept, avoid, mitigate) for a scenario, and distinguish an exemption from an exception.",
+    "Explain the purpose of risk reporting and who it is for.",
+    "Explain business impact analysis and distinguish RTO, RPO, MTTR and MTBF."
+  ],
+  "sections": [
+    {
+      "heading": "The risk register, risk owners and key risk indicators",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "body": "Once risks have been identified and analysed, they need a home. A **risk register** is the central record of an organisation's risks and how each one is being managed. It may be a spreadsheet in a small firm or a governance, risk and compliance (GRC) platform in a large one. The register turns risk management from a one-off exercise into an ongoing, trackable process.\n\nA typical register entry contains:\n\n| Field | Example |\n|---|---|\n| Risk ID and title | R-017: Ransomware on file servers |\n| Description (cause, event, consequence) | Phishing could deliver ransomware that encrypts shared drives, stopping operations |\n| Category | Cyber, operational |\n| Risk owner | Chief operating officer |\n| Inherent risk (before controls) | Likelihood 4, impact 5, score 20 (critical) |\n| Existing controls | Email filtering, EDR, daily backups |\n| Residual risk (after controls) | Likelihood 2, impact 4, score 8 (medium) |\n| Treatment and actions | Mitigate: immutable offline backups by Q3; owner of action: IT manager |\n| Key risk indicators | % of endpoints without current EDR; phishing simulation click rate |\n| Status and review date | Open; next review 30 June |\n\n**Inherent risk** is the level of risk before controls are considered; **residual risk** is what remains after controls are applied. Residual risk is what management must compare with its appetite.\n\n#### Risk owners\nA **risk owner** is the person accountable for managing a particular risk. They must have the authority and budget to decide on and fund the treatment, which is why risk owners are usually senior business managers rather than the technical staff who implement controls. In the example, the chief operating officer owns the ransomware risk because operations would stop; the IT manager owns the *action* of implementing immutable backups. Every risk in the register should have exactly one named owner; risks owned by \"IT\" or by a committee tend not to be managed.\n\n#### Key risk indicators (KRIs)\nA **key risk indicator** is a metric that gives early warning that a risk is increasing, ideally before it materialises. KRIs are measurable and have defined thresholds. Examples:\n\n- percentage of critical patches not applied within 14 days;\n- number of privileged accounts without MFA;\n- phishing simulation click rate;\n- number of unsupported operating systems in production;\n- days since the last successful restore test.\n\nKRIs differ from **key performance indicators (KPIs)**, which measure how well something is performing against a goal (for example, \"service desk resolved 95% of tickets within SLA\"). A KPI looks at performance; a KRI looks at rising exposure.\n\n> **Exam tip:** If a scenario describes a metric used to spot that risk is *rising*, the answer is a key risk indicator. If it asks who is accountable for deciding how a risk is treated, the answer is the risk owner, not the person who configures the control."
+    },
+    {
+      "heading": "Risk appetite, tolerance and threshold",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "body": "These three terms describe how much risk is acceptable, at different levels of detail. Frameworks define them slightly differently, so learn the core idea of each.\n\n**Risk appetite** is the overall amount and type of risk an organisation is willing to pursue or retain in order to achieve its objectives. It is strategic, set by the board, and often expressed in statements such as \"We have a low appetite for risks that could compromise customer data, and a moderate appetite for risks associated with adopting new technology to grow the business.\"\n\n**Risk tolerance** is the acceptable level of variation around that appetite for a specific risk, objective or metric. It is more granular and measurable. For example: \"Critical systems may be unavailable for no more than 4 hours a quarter\" or \"We tolerate up to 2% of endpoints missing the latest patch at any time.\"\n\n**Risk threshold** is the specific boundary or trigger value at which a risk requires action, such as escalation, extra controls or a decision by a more senior person. For example: \"Any risk with a residual score of 15 or higher must be escalated to the risk committee\", or a KRI threshold such as \"If more than 5% of servers are missing critical patches for over 14 days, alert the CISO.\"\n\n| Term | Level | Question it answers | Example |\n|---|---|---|---|\n| Risk appetite | Strategic, organisation-wide | How much risk are we willing to take overall to achieve our goals? | Low appetite for data protection risk |\n| Risk tolerance | Specific risk or objective | How much deviation is acceptable for this particular risk or measure? | Up to 4 hours of downtime per quarter for the booking system |\n| Risk threshold | Operational trigger | At what point must we act or escalate? | Residual score of 15 or more is escalated to the board risk committee |\n\n> **Analogy:** A family's appetite is \"we are comfortable with a little financial risk to save for a house\". Their tolerance is \"we can cope with the current account dipping up to £300 below our target balance\". The threshold is \"if it drops below £0, the bank texts us and we move money immediately\".\n\n#### Appetite types: expansionary, conservative and neutral\nSY0-701 names three postures that describe an organisation's appetite.\n\n| Appetite | Attitude | Typical behaviour | Example organisation |\n|---|---|---|---|\n| Expansionary | Willing to accept higher risk in pursuit of growth, innovation or competitive advantage | Early adoption of new technology, rapid launches, accepting more residual risk | A venture-funded fintech start-up racing to launch features |\n| Conservative | Low willingness to accept risk; prioritises stability, safety and compliance | Strict controls, slow change, avoids unproven technology | A nuclear operator, a central bank, a hospital's clinical systems |\n| Neutral | Balanced; accepts risk where the expected benefit justifies it | Weighs risk and reward case by case | An established mid-sized manufacturer |\n\nAn organisation can hold different appetites for different risk categories: conservative for regulatory compliance and safety, expansionary for product innovation."
+    },
+    {
+      "heading": "Risk management strategies: transfer, accept, avoid, mitigate",
+      "topics": [
+        "5.2.strategies"
+      ],
+      "body": "Once a risk has been analysed and compared with appetite, the risk owner chooses how to treat it. There are four strategies.\n\n**Mitigate (reduce).** Implement controls that reduce the likelihood or impact of the risk until residual risk falls within appetite. Examples: patching, MFA, network segmentation, backups, staff training. This is the most common strategy.\n\n**Transfer (share).** Shift some or all of the *financial* consequences to a third party, typically by buying cyber insurance or by outsourcing an activity under a contract that allocates liability. Transfer does not remove the risk event itself, and it does not remove accountability. If a payroll processor suffers a breach of your employees' data, regulators will still expect you, as controller, to have chosen and overseen the processor properly.\n\n**Avoid.** Eliminate the risk by not doing, or by stopping, the activity that creates it. Examples: deciding not to launch a product in a high-risk market, decommissioning a legacy internet-facing service, or choosing not to store card numbers at all. Avoidance is effective but gives up whatever benefit the activity offered.\n\n**Accept.** Make an informed, documented decision to retain the risk without further action, usually because it already falls within appetite or because the cost of treatment exceeds the benefit. Acceptance should be formally approved by someone with the authority to do so (normally the risk owner) and reviewed periodically. Ignoring a risk nobody has analysed is not acceptance; it is negligence.\n\n| Strategy | What changes | Typical clue in a scenario |\n|---|---|---|\n| Mitigate | Likelihood or impact reduced by controls | \"Implement\", \"deploy\", \"add a control\", \"patch\" |\n| Transfer | Financial consequences shifted to a third party | \"Insurance\", \"outsource with liability clauses\", \"indemnity\" |\n| Avoid | Activity that causes the risk is stopped or never started | \"Discontinue\", \"decide not to\", \"withdraw\", \"decommission\" |\n| Accept | Nothing further done; decision documented | \"Cost of control exceeds loss\", \"within appetite\", \"sign off the risk\" |\n\n#### Exemption and exception: two forms of acceptance\nSY0-701 lists **exemption** and **exception** under acceptance. Both are formal, documented approvals to depart from a requirement, so both involve accepting the resulting risk. The difference is whether the requirement still applies.\n\n- An **exception** is an approved, documented deviation from a policy or standard that *still applies*, for a specific system, person or situation, normally for a limited period and often with compensating controls. Example: a production line controller cannot run the standard endpoint agent until the vendor's next release, so the security team approves a six-month exception on condition that the device is isolated on its own network segment and its traffic is monitored.\n- An **exemption** formally releases a system, unit or activity from having to meet a requirement at all, usually because the requirement is not appropriate for it or because the body that owns the requirement grants relief. It tends to be broader and longer lasting. Example: a standalone, air-gapped laboratory instrument that never connects to any network is exempted from the requirement to receive monthly patches from the central patch management system.\n\n| Aspect | Exception | Exemption |\n|---|---|---|\n| Does the requirement still apply? | Yes; a specific, approved deviation is allowed | No; the subject is released from the requirement |\n| Duration | Usually temporary, with an expiry and review date | Often longer term, though still reviewed |\n| Compensating controls | Commonly required | May not be required if the requirement does not fit the case |\n| Typical wording | \"Until the upgrade in March\", \"temporary\", \"with compensating controls\" | \"Not applicable to\", \"released from\", \"waived\" |\n\n> **Watch out:** Organisations use these words inconsistently in real life. On the exam, focus on the clues: a time-limited departure from a rule that still applies is an **exception**; a formal release from the rule itself is an **exemption**. Both must be documented, approved by the right authority and reviewed.\n\n#### Scenario: a regional airport\nThe airport's risk register shows four risks. The risk of a payment terminal compromise is **transferred** in part through cyber insurance and a contract with the payment provider. A proposal to offer public Wi-Fi on the airside operational network is **avoided** by deciding not to do it. Phishing risk is **mitigated** with filtering, training and MFA. The small risk that the visitor car park's number-plate camera system is briefly offline is **accepted**, because the cost of redundancy exceeds the expected loss. A legacy baggage system that cannot run modern encryption until its replacement next spring has a documented **exception** with compensating network isolation."
+    },
+    {
+      "heading": "Risk reporting",
+      "topics": [
+        "5.2.strategies"
+      ],
+      "body": "**Risk reporting** communicates the organisation's risk position to the people who need to make decisions. It closes the loop between analysis and action. Without reporting, the board cannot know whether risk is within appetite, and risk owners cannot be held to account.\n\nGood risk reporting is tailored to its audience:\n\n- **Board and executives:** short summaries of the top risks, trends over time, risks outside appetite, and decisions required. Heat maps and trend arrows work well.\n- **Risk owners and managers:** the status of treatment actions, KRIs approaching thresholds, overdue actions, and exceptions due for review.\n- **Technical teams:** detailed findings, such as vulnerabilities by severity and systems missing controls.\n- **External parties**, where required: regulators, auditors, insurers and customers may receive specific reports, often as part of compliance obligations.\n\nReports should be regular (for example, a quarterly board report) and also triggered when a threshold is breached or a significant new risk emerges. They should be honest about residual risk; a report that shows everything as green is often a sign that the measures are wrong.\n\n#### Scenario: a mid-sized law firm\nThe firm's risk manager produces a one-page quarterly report for the partners: the five highest residual risks, whether each is within appetite, the trend since last quarter, and two decisions needed (approve budget for a backup upgrade, and renew an expiring exception for a legacy case management module). A more detailed monthly report goes to the IT and operations managers who own the actions."
+    },
+    {
+      "heading": "Business impact analysis: RTO, RPO, MTTR and MTBF",
+      "topics": [
+        "5.2.bia"
+      ],
+      "body": "A **business impact analysis (BIA)** identifies an organisation's critical business functions, the systems and resources they depend on, and the impact over time if they are disrupted. It answers: \"What hurts most, how quickly, and how much downtime and data loss can we survive?\" The BIA does not focus on *how* a disruption happens (that is the risk assessment); it focuses on the consequences, so it applies whether the cause is ransomware, a fire or a supplier failure.\n\nA BIA typically:\n\n1. Identifies critical business processes and their owners.\n2. Maps dependencies: applications, data, infrastructure, people, suppliers and sites.\n3. Assesses impacts over time (financial, operational, legal, reputational, safety): what happens after 1 hour, 1 day, 1 week?\n4. Determines the **maximum tolerable downtime** (also called maximum tolerable period of disruption), and sets recovery objectives.\n5. Prioritises recovery, feeding business continuity and disaster recovery plans.\n\n#### The four metrics\n**Recovery time objective (RTO)** is the maximum target time to restore a process or system after a disruption. It must be shorter than the maximum tolerable downtime. If the RTO for online banking is 2 hours, the recovery design must get it working within 2 hours.\n\n**Recovery point objective (RPO)** is the maximum acceptable amount of data loss, measured as time. It tells you how far back you can afford to go when restoring. An RPO of 15 minutes means backups or replication must capture data at least every 15 minutes; an RPO of 24 hours could be met by nightly backups.\n\n**Mean time to repair (MTTR)** is the average time taken to repair or restore a failed component or system and return it to service. A lower MTTR means faster recovery. If a component's MTTR is longer than the RTO, you need redundancy or a faster recovery method.\n\n**Mean time between failures (MTBF)** is the average operating time between failures of a repairable component or system. It measures reliability: a higher MTBF means failures are less frequent. (For non-repairable items, mean time to failure, MTTF, is used.)\n\n| Metric | Measures | Looks | Drives | Example |\n|---|---|---|---|---|\n| RTO | How quickly service must be restored | Forward from the disruption | Recovery strategy, standby systems, staffing | Restore the ordering system within 4 hours |\n| RPO | How much data loss is acceptable | Backward from the disruption | Backup and replication frequency | Lose no more than 15 minutes of transactions |\n| MTTR | Average time to fix a failed item | Average repair duration | Spares, support contracts, skills | Storage controller replaced in 3 hours on average |\n| MTBF | Average time between failures | Average reliability | Hardware choice, redundancy, maintenance | Drives fail on average every 1.2 million hours of operation |\n\n> **Exam tip:** **RPO is about data, RTO is about time to recover.** If the scenario talks about how much data can be lost or how often to back up, the answer is RPO. If it talks about how long the service can be down, it is RTO. If it talks about reliability or how often something breaks, it is MTBF; how long repairs take on average is MTTR.\n\n#### Scenario: an online grocery retailer\nThe BIA shows that the order-taking platform generates most of the retailer's revenue and that an outage longer than 6 hours would cause severe losses and regulatory complaints about missed deliveries. Leadership sets an RTO of 2 hours and an RPO of 5 minutes for the platform. The database therefore needs near-continuous replication (to meet the RPO) and a warm standby environment (to meet the RTO). The payroll system, by contrast, can tolerate 3 days of downtime and a 24-hour RPO, so nightly backups and restore from cloud storage are sufficient. Hardware with a higher MTBF is chosen for the order platform's storage, and the support contract guarantees replacement parts within 4 hours to keep MTTR low."
+    }
+  ],
+  "exam_relevance": "Scenario questions commonly ask you to pick the correct risk strategy: insurance or outsourcing liability is transfer; stopping an activity is avoid; deploying a control is mitigate; documenting a decision to live with a risk is accept. Watch for exemption (formally released from a requirement) versus exception (temporary, approved deviation from a requirement that still applies, often with compensating controls).\n\nExpect definitional discrimination between appetite (strategic willingness), tolerance (acceptable variation for a specific risk) and threshold (trigger for action), and recognition of expansionary, conservative and neutral appetites from an organisation's behaviour.\n\nBIA questions usually hinge on one word: data loss or backup frequency means RPO; restoration time means RTO; reliability means MTBF; average repair time means MTTR. Register questions test what a KRI is and who the risk owner should be.",
+  "misconceptions": [
+    {
+      "misconception": "Buying cyber insurance transfers all responsibility for a breach to the insurer.",
+      "correction": "Insurance transfers some financial consequences. The organisation remains accountable to regulators, customers and courts, and must still meet any security conditions in the policy."
+    },
+    {
+      "misconception": "Accepting a risk means doing nothing and not recording it.",
+      "correction": "Acceptance is a deliberate, documented decision by someone with authority, recorded in the register and reviewed periodically."
+    },
+    {
+      "misconception": "RPO is the time it takes to restore a system.",
+      "correction": "That is the RTO. RPO is the maximum acceptable data loss measured in time, which drives backup frequency."
+    },
+    {
+      "misconception": "A higher MTBF is bad because the number is bigger.",
+      "correction": "MTBF is time between failures, so a higher MTBF means more reliable equipment. For MTTR, lower is better."
+    },
+    {
+      "misconception": "Risk appetite and risk tolerance are the same thing.",
+      "correction": "Appetite is the overall, strategic willingness to take risk; tolerance is the acceptable variation for a specific risk or objective. Thresholds are the trigger points for action."
+    },
+    {
+      "misconception": "The IT administrator who configures a control should own the risk.",
+      "correction": "The risk owner should be the manager with authority and budget to decide on treatment, usually on the business side; technical staff often own the actions."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Risk register",
+      "definition": "Central record of identified risks with descriptions, owners, ratings, controls, treatments, KRIs and status."
+    },
+    {
+      "term": "Inherent risk",
+      "definition": "The level of risk before controls are taken into account."
+    },
+    {
+      "term": "Residual risk",
+      "definition": "The level of risk remaining after controls are applied."
+    },
+    {
+      "term": "Risk owner",
+      "definition": "The person accountable for managing a specific risk, with authority to decide and fund its treatment."
+    },
+    {
+      "term": "Key risk indicator (KRI)",
+      "definition": "A measurable metric with thresholds that gives early warning that a risk is increasing."
+    },
+    {
+      "term": "Risk appetite",
+      "definition": "The overall amount and type of risk an organisation is willing to pursue or retain to achieve its objectives."
+    },
+    {
+      "term": "Risk tolerance",
+      "definition": "The acceptable level of variation around the appetite for a specific risk, objective or metric."
+    },
+    {
+      "term": "Risk threshold",
+      "definition": "A defined boundary or trigger value at which a risk requires action or escalation."
+    },
+    {
+      "term": "Expansionary appetite",
+      "definition": "A posture willing to accept higher risk in pursuit of growth or innovation."
+    },
+    {
+      "term": "Conservative appetite",
+      "definition": "A posture with low willingness to accept risk, prioritising stability, safety and compliance."
+    },
+    {
+      "term": "Neutral appetite",
+      "definition": "A balanced posture that accepts risk where the expected benefit justifies it."
+    },
+    {
+      "term": "Mitigate",
+      "definition": "Risk strategy that reduces likelihood or impact by implementing controls."
+    },
+    {
+      "term": "Transfer",
+      "definition": "Risk strategy that shifts financial consequences to a third party, for example through insurance or contracts."
+    },
+    {
+      "term": "Avoid",
+      "definition": "Risk strategy that eliminates a risk by not starting, or by stopping, the activity that causes it."
+    },
+    {
+      "term": "Accept",
+      "definition": "Risk strategy of making a documented, approved decision to retain a risk without further treatment."
+    },
+    {
+      "term": "Exception",
+      "definition": "An approved, documented, usually temporary deviation from a requirement that still applies, often with compensating controls."
+    },
+    {
+      "term": "Exemption",
+      "definition": "A formal release of a system, unit or activity from having to meet a requirement at all."
+    },
+    {
+      "term": "Risk reporting",
+      "definition": "Communicating risk status, trends and required decisions to stakeholders, tailored to each audience."
+    },
+    {
+      "term": "Business impact analysis (BIA)",
+      "definition": "Analysis that identifies critical functions, their dependencies and the impact of disruption over time, and sets recovery objectives."
+    },
+    {
+      "term": "Maximum tolerable downtime (MTD)",
+      "definition": "The longest a business function can be unavailable before the organisation suffers unacceptable harm."
+    },
+    {
+      "term": "Recovery time objective (RTO)",
+      "definition": "The maximum target time to restore a system or process after disruption."
+    },
+    {
+      "term": "Recovery point objective (RPO)",
+      "definition": "The maximum acceptable data loss measured in time; drives backup frequency."
+    },
+    {
+      "term": "Mean time to repair (MTTR)",
+      "definition": "The average time to repair a failed component and return it to service."
+    },
+    {
+      "term": "Mean time between failures (MTBF)",
+      "definition": "The average operating time between failures of a repairable component; a reliability measure."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Risk appetite",
+        "Risk tolerance",
+        "Risk threshold"
+      ],
+      "distinction": "Appetite is the strategic willingness to take risk; tolerance is acceptable variation for a specific risk; threshold is the trigger point for action.",
+      "tags": [
+        "risk-appetite",
+        "risk-tolerance",
+        "risk-threshold"
+      ]
+    },
+    {
+      "concepts": [
+        "Exemption",
+        "Exception"
+      ],
+      "distinction": "An exemption releases the subject from the requirement; an exception is an approved, usually temporary deviation from a requirement that still applies.",
+      "tags": [
+        "risk-exemption",
+        "risk-exception"
+      ]
+    },
+    {
+      "concepts": [
+        "Transfer",
+        "Mitigate"
+      ],
+      "distinction": "Transfer shifts financial consequences to a third party; mitigate reduces likelihood or impact with controls.",
+      "tags": [
+        "risk-transfer",
+        "risk-mitigate"
+      ]
+    },
+    {
+      "concepts": [
+        "Avoid",
+        "Accept"
+      ],
+      "distinction": "Avoid stops the activity so the risk no longer exists; accept keeps the activity and retains the risk knowingly.",
+      "tags": [
+        "risk-avoid",
+        "risk-accept"
+      ]
+    },
+    {
+      "concepts": [
+        "RTO",
+        "RPO"
+      ],
+      "distinction": "RTO is how quickly service must be restored; RPO is how much data loss, in time, is acceptable.",
+      "tags": [
+        "rto",
+        "rpo"
+      ]
+    },
+    {
+      "concepts": [
+        "MTTR",
+        "MTBF"
+      ],
+      "distinction": "MTTR is average repair time (lower is better); MTBF is average time between failures (higher is better).",
+      "tags": [
+        "mttr",
+        "mtbf"
+      ]
+    },
+    {
+      "concepts": [
+        "KRI",
+        "KPI"
+      ],
+      "distinction": "A KRI warns that risk is rising; a KPI measures performance against a goal.",
+      "tags": [
+        "key-risk-indicator"
+      ]
+    }
+  ],
+  "summary": "- The risk register records each risk, its owner, inherent and residual ratings, controls, treatment, KRIs and status.\n- Risk owners are accountable managers with authority and budget; KRIs are metrics that warn of rising risk.\n- Appetite is strategic willingness; tolerance is acceptable variation for a specific risk; threshold is the trigger for action.\n- Expansionary appetites accept more risk for growth; conservative appetites minimise risk; neutral appetites balance risk and reward.\n- Treatments: mitigate (controls), transfer (insurance, contracts), avoid (stop the activity), accept (documented decision).\n- Exception: temporary approved deviation from a requirement that still applies; exemption: formal release from the requirement.\n- Risk reporting is tailored to the audience and highlights risks outside appetite and decisions needed.\n- BIA sets recovery priorities: RTO (time to restore), RPO (acceptable data loss), MTTR (average repair time), MTBF (average time between failures).",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the difference between an exception and an exemption, using a different example for each.",
+      "model_answer": "An exception is an approved, usually temporary deviation from a requirement that still applies, often with compensating controls; for example, a legacy server allowed to run without the standard agent for three months while it is replaced, provided it is isolated. An exemption releases something from the requirement altogether; for example, a standalone, never-networked instrument being exempted from the network patching standard."
+    },
+    {
+      "prompt": "A retailer's BIA sets an RPO of 1 hour and an RTO of 4 hours for its stock system. Explain what each means for the IT team.",
+      "model_answer": "The RPO of 1 hour means no more than an hour of data can be lost, so backups or replication must capture changes at least hourly. The RTO of 4 hours means the system must be working again within 4 hours of a disruption, so the recovery method, standby resources and staffing must make that achievable."
+    },
+    {
+      "prompt": "Why does transferring a risk through insurance not remove the need for security controls?",
+      "model_answer": "Insurance only shifts some financial loss. The incident can still happen and harm customers and operations, the organisation remains accountable to regulators and courts, insurers usually require minimum controls as a condition of cover, and uninsured losses such as reputational damage remain."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        43
+      ],
+      "section": "5.2 Risk Management",
+      "coverage": "partial",
+      "note": "Covers the four risk responses and brief definitions of appetite and tolerance. Does not cover the risk register, KRIs, risk owners, thresholds, appetite types, exemption vs exception, risk reporting or the BIA metrics; these are taught here from the official objectives."
+    },
+    {
+      "pages": [
+        50
+      ],
+      "section": "Terms and Definitions",
+      "coverage": "partial",
+      "note": "Glossary gives one-line definitions of RPO, RTO, MTTR and MTBF but does not explain the business impact analysis process or how the metrics relate."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments",
+      "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+      "used_for": "Risk responses and risk communication"
+    },
+    {
+      "title": "NIST IR 8286, Integrating Cybersecurity and Enterprise Risk Management",
+      "url": "https://csrc.nist.gov/pubs/ir/8286/final",
+      "used_for": "Risk registers, appetite and tolerance"
+    },
+    {
+      "title": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "used_for": "Business impact analysis, RTO and RPO"
+    }
+  ]
+}

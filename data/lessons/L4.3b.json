@@ -1,0 +1,294 @@
+{
+  "id": "L4.3b",
+  "objective_id": "4.3",
+  "title": "Vulnerability analysis, response, validation and reporting",
+  "order": 2,
+  "estimated_minutes": 45,
+  "topics": [
+    "4.3.analysis",
+    "4.3.response",
+    "4.3.validation-reporting"
+  ],
+  "learning_objectives": [
+    "Distinguish false positives from false negatives and describe how findings are confirmed.",
+    "Explain the roles of CVE and CVSS and interpret a CVSS score and vector string.",
+    "Prioritise vulnerabilities using exposure factor, environmental variables, industry and organisational impact, and risk tolerance.",
+    "Choose an appropriate response: patching, segmentation, compensating controls, insurance, or an exception or exemption.",
+    "Describe how remediation is validated by rescanning, audit and verification, and how results are reported."
+  ],
+  "sections": [
+    {
+      "heading": "Confirmation: false positives and false negatives",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "body": "A scan report is a list of *claims*. Before spending effort on remediation, analysts **confirm** which findings are real. Every finding falls into one of four boxes:\n\n| | Vulnerability actually present | Vulnerability not present |\n|---|---|---|\n| **Tool reports it** | True positive: real issue, correctly reported | **False positive**: reported, but not actually there |\n| **Tool does not report it** | **False negative**: real issue, missed | True negative: correctly reported as absent |\n\n- A **false positive** wastes time and erodes trust in the tool. Classic cause: a non-credentialed scanner reads an Apache version banner and reports flaws fixed long ago, because the operating system vendor **backported** the security fix without changing the version number.\n- A **false negative** is more dangerous because nobody knows to fix it. Causes include outdated scanner plugins, scans without credentials, hosts that were offline or out of scope, and vulnerabilities for which no check exists yet.\n\nHow to confirm a finding:\n\n- Check the actual installed package and patch level on the host (or run a **credentialed** scan).\n- Compare against the vendor's advisory, including backport notes.\n- Reproduce the issue safely in a test environment, or use a second tool.\n- Correlate with logs, configuration records and asset inventory (is the service actually running?).\n\nConfirmed false positives should be documented and suppressed in the scanner **with a reason and an owner**, so they do not reappear every month, but suppressions must be reviewed because a later change could make the finding real.\n\n**Scenario.** A scan of a council's Linux web servers flags 14 \"critical\" OpenSSH vulnerabilities based on version strings. The administrator shows that the distribution's security updates include backported fixes for all of them, and a credentialed rescan confirms they are false positives. The team records the evidence and tunes the scan policy to use credentials in future.\n\n> **Exam tip:** \"The scanner reported it, but manual checking shows the system is patched\" is a **false positive**. \"A breach exploited a flaw the scanner never reported\" is a **false negative**. To reduce false negatives, update plugins and use credentialed scans with complete scope."
+    },
+    {
+      "heading": "CVE, CVSS and vulnerability classification",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "body": "### CVE: the name\n\n**CVE** (in the official objectives \"Common Vulnerability Enumeration\"; the programme's own name is **Common Vulnerabilities and Exposures**) is a dictionary of publicly known vulnerabilities. Each gets a unique identifier such as `CVE-2024-12345` (the year it was reserved and a sequence number) and a short description. The programme is overseen by MITRE with funding from the US government, and identifiers are assigned by **CVE Numbering Authorities (CNAs)**, such as major software vendors and security organisations. The US **National Vulnerability Database (NVD)**, run by NIST, enriches CVE records with severity scores and affected product details.\n\nA CVE ID lets a scanner, a vendor advisory, a threat feed and your patch ticket all refer unambiguously to the same flaw.\n\n### CVSS: the severity score\n\n**CVSS** (Common Vulnerability Scoring System), maintained by **FIRST** (the Forum of Incident Response and Security Teams), produces a score from **0.0 to 10.0** describing a vulnerability's severity. Versions 3.1 and 4.0 are both in use.\n\n| CVSS score | Qualitative rating |\n|---|---|\n| 0.0 | None |\n| 0.1 to 3.9 | Low |\n| 4.0 to 6.9 | Medium |\n| 7.0 to 8.9 | High |\n| 9.0 to 10.0 | Critical |\n\nThe **Base** metrics describe the vulnerability itself:\n\n- **Attack Vector**: Network, Adjacent (same local network segment), Local or Physical. Network is the most severe.\n- **Attack Complexity**: Low or High.\n- **Privileges Required**: None, Low or High.\n- **User Interaction**: whether a victim must do something, such as open a file.\n- **Scope** (v3.1): whether exploitation can affect components beyond the vulnerable one.\n- **Impact** on **Confidentiality, Integrity and Availability**: None, Low or High.\n\nScores are often written as a **vector string**, for example:\n\n```\nCVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H   Base score 9.8 (Critical)\n```\n\nThis reads: exploitable over the network, low complexity, no privileges, no user interaction, with high impact on confidentiality, integrity and availability. That combination is about as bad as it gets.\n\nBeyond the Base group, CVSS v3.1 has **Temporal** metrics (is exploit code available, is a fix available) and **Environmental** metrics (how important the affected asset's confidentiality, integrity and availability are to *you*, and any modified base metrics reflecting your mitigations). CVSS v4.0 renames Temporal as **Threat** metrics and adds **Supplemental** metrics. The key point: a published score is normally only the **Base** score, which knows nothing about your environment.\n\n| | CVE | CVSS |\n|---|---|---|\n| Answers | *Which* vulnerability is this? | *How severe* is it? |\n| Output | Unique identifier and description, such as CVE-2024-12345 | Score 0.0 to 10.0 and a vector string |\n| Maintained by | CVE Program (MITRE, with CNAs); enriched by NVD | FIRST |\n\n### Vulnerability classification\n\n**Vulnerability classification** groups findings so they can be handled consistently. Common ways to classify:\n\n- **By type of weakness**, often using **CWE** (Common Weakness Enumeration) categories such as injection, buffer overflow, cross-site scripting, broken authentication or misconfiguration.\n- **By severity**, using CVSS qualitative ratings or the organisation's own scale.\n- **By affected asset or technology**: operating system, application, network device, cloud configuration, third-party library.\n- **By exploit status**: for example whether the vulnerability appears in a known-exploited list such as CISA's KEV catalogue, or is a zero-day with no patch.\n\nClassification helps route work (the database team gets database findings), spot patterns (many injection flaws suggest a training need) and set remediation timescales.\n\n> **Watch out:** Do not confuse CVE with CVSS. If a question asks how to *uniquely identify* a vulnerability across tools, the answer is CVE; if it asks how to *rate severity*, the answer is CVSS."
+    },
+    {
+      "heading": "Prioritisation in context",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "body": "Most organisations have far more vulnerabilities than time. **Prioritisation** decides what gets fixed first, and the exam expects you to see beyond the raw CVSS Base score.\n\nFactors that raise or lower priority:\n\n- **Exposure factor.** In risk analysis, the exposure factor (EF) is the percentage of an asset's value that would be lost if a threat exploited the vulnerability (used in single loss expectancy, SLE = asset value x EF). In vulnerability prioritisation, think of it as *how much damage a successful exploit would do to this particular asset*: a flaw that exposes the whole customer database has a higher exposure factor than one that leaks a server's hostname. Related to this is simple **exposure**: an internet-facing system is far more exposed than one on an isolated network.\n- **Environmental variables.** Characteristics of *your* environment that change real-world risk: is the system internet-facing or internal, is it segmented, are compensating controls such as a WAF or IPS already blocking the attack, is the vulnerable feature even enabled, how critical is the asset, how sensitive is its data? CVSS environmental metrics formalise some of this.\n- **Industry and organisational impact.** The same flaw matters differently in different organisations. A hospital weighs patient safety and availability of clinical systems; a bank weighs financial loss and regulatory penalties; a retailer weighs card data and compliance obligations such as PCI DSS; any organisation weighs reputation and legal duties.\n- **Threat intelligence.** Evidence of active exploitation (for example a KEV listing, a threat feed alert, an ISAC warning) should sharply raise priority even if the CVSS Base score is moderate.\n- **Risk tolerance.** How much risk the organisation is prepared to accept, set by leadership. It is usually expressed as remediation timescales, for example \"critical internet-facing vulnerabilities within 7 days, high within 30 days\", and as the threshold above which risk must be escalated. A low risk tolerance means tighter deadlines and fewer exceptions.\n\n**Scenario.** A payment processor's scan shows two findings:\n\n| Finding | CVSS Base | Asset | Context |\n|---|---|---|---|\n| A | 9.8 Critical | Isolated test server, no sensitive data | Not reachable from the internet or the production network |\n| B | 7.5 High | Internet-facing payment API | Listed as actively exploited; handles cardholder data |\n\nFinding B should be remediated first. Its Base score is lower, but environmental variables (internet-facing, cardholder data), industry impact (payment card regulation, fraud) and threat intelligence (active exploitation) make its real risk higher. Finding A is still fixed, within its timescale.\n\n> **Exam tip:** When a question gives CVSS scores *and* context, the context usually decides the answer. Look for internet exposure, data sensitivity, active exploitation and business criticality."
+    },
+    {
+      "heading": "Response and remediation",
+      "topics": [
+        "4.3.response"
+      ],
+      "body": "Once a vulnerability is confirmed and prioritised, the organisation chooses a response. Several may be combined.\n\n| Response | What it means | When it fits |\n|---|---|---|\n| **Patching** | Apply the vendor's update or fixed version | The normal, preferred remedy when a patch exists and has been tested |\n| **Segmentation** | Place the vulnerable system in an isolated network segment with strict access rules | Systems that cannot be patched quickly or at all (legacy, ICS, medical devices); limits who can reach the flaw and how far an attacker could move |\n| **Compensating controls** | Alternative controls that reduce the risk when the primary fix is not possible yet | A WAF rule or IPS signature that blocks the exploit (\"virtual patching\"), disabling the vulnerable feature, extra monitoring, stricter access control |\n| **Insurance** | Cyber insurance transfers some of the *financial* impact of an incident to an insurer | Residual risk that cannot be economically eliminated; it does not fix the vulnerability, and insurers increasingly require good controls before they will provide cover |\n| **Exceptions and exemptions** | A formal, documented decision not to remediate (or not yet) | When remediation is impossible, too costly, or would break a business-critical function; requires risk acceptance by an accountable owner |\n\n### Patching in practice\n\nPatching follows change management: obtain the patch from the vendor, test it in a non-production environment, schedule deployment (emergency changes for critical, actively exploited flaws), deploy in stages, have a rollback plan, and then validate. Automated patch management tools help, but firmware, appliances and third-party applications often need separate processes.\n\n### Exceptions and exemptions\n\nBoth are formal, approved and documented risk acceptance decisions, recorded (for example in the risk register) with a justification, an accountable risk owner, any compensating controls, and a review or expiry date. Organisations define the two terms slightly differently, but a common distinction is:\n\n| | Exception | Exemption |\n|---|---|---|\n| Typical meaning | A *temporary* approval to deviate from a policy or remediation deadline for a specific case | A *formal release* of an asset or group from a requirement, usually longer term, because the requirement does not apply or is waived by the appropriate authority |\n| Example | A manufacturing PLC cannot be patched until the plant's annual shutdown in four months; an exception is granted with segmentation and extra monitoring | A standalone, air-gapped laboratory instrument is formally exempted from the monthly patching standard because it has no network connectivity |\n| Key features | Time-bound, compensating controls, revisited at expiry | Formally authorised, documented rationale, reviewed periodically |\n\nWhat matters most for the exam is that neither is an informal \"we'll ignore it\". The risk is understood, approved by someone with authority to accept it, documented and revisited.\n\n**Scenario.** A hospital trust's MRI scanner runs an operating system the manufacturer has not patched. Replacing it would cost millions. The trust places it on an isolated VLAN reachable only by the imaging server (segmentation), monitors the VLAN (compensating control), records a time-limited exception approved by the chief information officer until the manufacturer's update is certified, and confirms that its cyber insurance covers the residual risk."
+    },
+    {
+      "heading": "Validation of remediation and reporting",
+      "topics": [
+        "4.3.validation-reporting"
+      ],
+      "body": "A vulnerability is not closed because a ticket says \"patched\". **Validation of remediation** proves it.\n\n| Activity | What it is | Example |\n|---|---|---|\n| **Rescanning** | Running the vulnerability scan again against the remediated systems to confirm the finding no longer appears | After a patch window, the team rescans the 40 affected servers; 38 are clean, 2 still show the vulnerability because the service was not restarted |\n| **Audit** | An independent, systematic review of remediation records and configurations against policy, baselines or regulatory requirements | Internal audit samples 25 closed critical findings and checks evidence of patching, approval and rescanning within the 7-day target |\n| **Verification** | Confirming directly that the fix is effective and has not broken anything: checking versions and configuration, manually testing, or retesting the exploit in a controlled way | A penetration tester retests the previously exploited SQL injection and confirms it is no longer exploitable; the application team confirms the business function still works |\n\nThe three overlap, but notice the emphasis: rescanning repeats the original automated check, auditing examines evidence and compliance (often by someone independent of those who did the work), and verification confirms directly that the weakness is actually gone.\n\n### Reporting\n\n**Reporting** communicates vulnerability status to the people who need it, at the right level of detail:\n\n- **Technical teams** need specific findings, affected hosts, CVE IDs, remediation steps and deadlines.\n- **Management and executives** need trends and risk: number of open critical and high vulnerabilities, mean time to remediate, percentage of findings remediated within the agreed timescale, and the exceptions they have accepted.\n- **Auditors and regulators** need evidence of a working programme: scan schedules, remediation records and approvals.\n\nGood reports show change over time rather than a single snapshot, highlight overdue items and accepted risks, and drive decisions such as additional resources or changes to risk tolerance.\n\n> **Exam tip:** \"Confirm the vulnerability is gone by running the same tool again\" is **rescanning**. \"Independent review of whether remediation followed policy\" is **audit**. \"Confirm the fix actually works\" is **verification**."
+    }
+  ],
+  "exam_relevance": "- **Confirmation:** reported but not real is a false positive; real but not reported is a false negative (the more dangerous). Backported patches are a classic false positive cause; missing credentials and outdated plugins are classic false negative causes.\n- **CVE vs CVSS:** identification versus severity rating. Know the qualitative bands (Critical is 9.0 and above, High 7.0 to 8.9).\n- **Prioritisation:** expect two or more findings with scores and context. Internet exposure, sensitive data, active exploitation and regulated industries usually outweigh a slightly higher Base score on an isolated system.\n- **Response:** if a patch cannot be applied, look for segmentation or compensating controls; insurance transfers financial impact but fixes nothing; exceptions and exemptions must be formal, documented and approved.\n- **Validation:** rescanning, audit and verification each confirm remediation in a different way; reporting tailors status to its audience.",
+  "misconceptions": [
+    {
+      "misconception": "False positives are more dangerous than false negatives.",
+      "correction": "False positives waste effort, but false negatives leave real vulnerabilities unknown and unfixed, which is more dangerous."
+    },
+    {
+      "misconception": "CVE and CVSS are interchangeable names for the same thing.",
+      "correction": "CVE gives a vulnerability its unique identifier; CVSS rates its severity from 0.0 to 10.0."
+    },
+    {
+      "misconception": "The vulnerability with the highest CVSS score should always be fixed first.",
+      "correction": "The published Base score ignores your environment. Exposure, asset criticality, data sensitivity, active exploitation and industry impact can make a lower-scored finding the higher priority."
+    },
+    {
+      "misconception": "Buying cyber insurance remediates a vulnerability.",
+      "correction": "Insurance transfers part of the financial impact of an incident. The vulnerability remains and must still be managed, and insurers often require controls to be in place."
+    },
+    {
+      "misconception": "An exception means the vulnerability can be ignored.",
+      "correction": "An exception is a formal, documented, time-limited acceptance of risk by an accountable owner, usually with compensating controls and a review date."
+    },
+    {
+      "misconception": "A closed remediation ticket proves the vulnerability is fixed.",
+      "correction": "Remediation must be validated by rescanning, verification and, where required, audit. Patches fail, services are not restarted and hosts are missed."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Confirmation",
+      "definition": "Checking whether reported vulnerabilities are real before acting on them, and looking for issues the tools missed."
+    },
+    {
+      "term": "False positive",
+      "definition": "A finding reported by a tool that is not actually present."
+    },
+    {
+      "term": "False negative",
+      "definition": "A vulnerability that is present but was not reported by the tool."
+    },
+    {
+      "term": "Backporting",
+      "definition": "Applying a security fix to an older software version without changing its version number, a common cause of false positives in banner-based scans."
+    },
+    {
+      "term": "Prioritize",
+      "definition": "Ranking confirmed vulnerabilities for remediation using severity, exposure, asset value, threat activity and organisational context."
+    },
+    {
+      "term": "CVE",
+      "definition": "Common Vulnerabilities and Exposures (listed in the objectives as Common Vulnerability Enumeration): the system of unique identifiers for publicly known vulnerabilities, such as CVE-2024-12345."
+    },
+    {
+      "term": "CVSS",
+      "definition": "Common Vulnerability Scoring System: FIRST's open framework scoring vulnerability severity from 0.0 to 10.0 using Base, Temporal or Threat, and Environmental metrics."
+    },
+    {
+      "term": "NVD",
+      "definition": "National Vulnerability Database: NIST's database that enriches CVE records with CVSS scores and affected product information."
+    },
+    {
+      "term": "CWE",
+      "definition": "Common Weakness Enumeration: a categorised list of software and hardware weakness types, used for classification."
+    },
+    {
+      "term": "Vulnerability classification",
+      "definition": "Grouping vulnerabilities by type, severity, affected asset or exploit status so they can be routed and handled consistently."
+    },
+    {
+      "term": "Exposure factor",
+      "definition": "The proportion of an asset's value that would be lost if a threat exploited a vulnerability; used in SLE and to gauge the damage an exploit would cause."
+    },
+    {
+      "term": "Environmental variables",
+      "definition": "Characteristics of the organisation's own environment, such as internet exposure, segmentation, existing controls and asset criticality, that change a vulnerability's real risk."
+    },
+    {
+      "term": "Industry/organizational impact",
+      "definition": "The consequences of exploitation specific to the organisation's sector and business, such as patient safety, financial loss, regulatory penalties or reputational damage."
+    },
+    {
+      "term": "Risk tolerance",
+      "definition": "The level of risk an organisation is prepared to accept, often expressed as remediation timescales and escalation thresholds."
+    },
+    {
+      "term": "Patching",
+      "definition": "Applying vendor updates or fixed versions to remove vulnerabilities, under change management."
+    },
+    {
+      "term": "Insurance",
+      "definition": "Cyber insurance that transfers part of the financial impact of a security incident to an insurer."
+    },
+    {
+      "term": "Segmentation",
+      "definition": "Isolating systems in separate network segments with restricted access to limit reachability and lateral movement."
+    },
+    {
+      "term": "Compensating controls",
+      "definition": "Alternative controls that reduce risk when the primary remediation cannot be applied, such as virtual patching with a WAF or IPS."
+    },
+    {
+      "term": "Exceptions and exemptions",
+      "definition": "Formal, documented approvals not to remediate (or not yet), with risk accepted by an accountable owner; exceptions are typically temporary, exemptions a formal release from a requirement."
+    },
+    {
+      "term": "Rescanning",
+      "definition": "Running the vulnerability scan again after remediation to confirm the finding no longer appears."
+    },
+    {
+      "term": "Audit",
+      "definition": "An independent, systematic review of remediation evidence and configurations against policy and requirements."
+    },
+    {
+      "term": "Verification",
+      "definition": "Directly confirming that a fix is effective and has not caused problems, for example by checking versions or retesting the exploit."
+    },
+    {
+      "term": "Reporting",
+      "definition": "Communicating vulnerability status, trends and accepted risks to technical teams, management and auditors at the appropriate level of detail."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "False positive",
+        "False negative"
+      ],
+      "distinction": "A false positive is reported but not real; a false negative is real but not reported, and is more dangerous.",
+      "tags": [
+        "false-positive",
+        "false-negative"
+      ]
+    },
+    {
+      "concepts": [
+        "CVE",
+        "CVSS"
+      ],
+      "distinction": "CVE identifies which vulnerability; CVSS rates how severe it is.",
+      "tags": [
+        "cve",
+        "cvss"
+      ]
+    },
+    {
+      "concepts": [
+        "Exception",
+        "Exemption"
+      ],
+      "distinction": "Both are formal risk acceptance decisions; an exception is typically a temporary, time-bound deviation, while an exemption formally releases an asset from a requirement.",
+      "tags": [
+        "exception",
+        "exemption"
+      ]
+    },
+    {
+      "concepts": [
+        "Compensating control",
+        "Insurance"
+      ],
+      "distinction": "A compensating control reduces the likelihood or impact of exploitation; insurance transfers financial loss without reducing the technical risk.",
+      "tags": [
+        "compensating-control",
+        "cyber-insurance"
+      ]
+    },
+    {
+      "concepts": [
+        "Rescanning",
+        "Audit",
+        "Verification"
+      ],
+      "distinction": "Rescanning repeats the automated check; audit independently reviews evidence and compliance; verification directly confirms the fix works.",
+      "tags": [
+        "rescanning",
+        "remediation-audit",
+        "remediation-verification"
+      ]
+    }
+  ],
+  "summary": "- Confirm findings before acting: false positives waste effort; false negatives are the bigger danger.\n- Use credentialed scans, vendor advisories and manual checks to confirm; document suppressions.\n- CVE identifies a vulnerability; CVSS (0.0 to 10.0) rates its severity: Low 0.1 to 3.9, Medium 4.0 to 6.9, High 7.0 to 8.9, Critical 9.0 to 10.0.\n- Classify findings by weakness type (CWE), severity, asset and exploit status.\n- Prioritise using exposure factor, environmental variables, industry and organisational impact, threat intelligence and risk tolerance, not the Base score alone.\n- Respond with patching, segmentation, compensating controls, insurance (transfer) or formal exceptions and exemptions.\n- Validate remediation by rescanning, audit and verification; report trends and risk to each audience.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why a vulnerability with a CVSS Base score of 7.5 might be fixed before one scored 9.8.",
+      "model_answer": "The Base score describes the vulnerability in general, not in our environment. If the 7.5 finding is on an internet-facing system holding sensitive data and is being actively exploited, while the 9.8 finding is on an isolated test server with no sensitive data, the real risk of the 7.5 is higher. Environmental variables, exposure, industry impact and threat intelligence change the priority."
+    },
+    {
+      "prompt": "A server cannot be patched for three months. Describe how the organisation should handle this properly.",
+      "model_answer": "Raise a formal exception: document the vulnerability, the reason it cannot be patched, and the risk, and have an accountable owner approve it with an expiry date. Reduce the risk in the meantime with segmentation and compensating controls such as an IPS signature or WAF rule and increased monitoring. When the patch is applied, validate with a rescan and close the exception."
+    },
+    {
+      "prompt": "What is the difference between a false positive and a false negative, and which is worse?",
+      "model_answer": "A false positive is a reported vulnerability that is not really there, for example caused by a version banner on a backported system. A false negative is a real vulnerability the tool missed. False negatives are worse because nobody knows to fix them."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        32,
+        33
+      ],
+      "section": "4.3 Vulnerability Management",
+      "coverage": "partial",
+      "note": "Gives a five-step process (identify, assess, prioritise, remediate, verify) and patch management basics. Omits CVSS, CVE, false positives and negatives, insurance, exceptions and exemptions, and reporting; this lesson adds them."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "FIRST, Common Vulnerability Scoring System",
+      "url": "https://www.first.org/cvss/",
+      "used_for": "CVSS metric groups, vector strings and qualitative severity ratings"
+    },
+    {
+      "title": "CVE Program",
+      "url": "https://www.cve.org/",
+      "used_for": "CVE identifiers and CVE Numbering Authorities"
+    },
+    {
+      "title": "NIST National Vulnerability Database",
+      "url": "https://nvd.nist.gov/",
+      "used_for": "Enrichment of CVE records with CVSS scores"
+    },
+    {
+      "title": "MITRE Common Weakness Enumeration",
+      "url": "https://cwe.mitre.org/",
+      "used_for": "Vulnerability classification by weakness type"
+    },
+    {
+      "title": "NIST SP 800-40 Rev. 4, Guide to Enterprise Patch Management Planning",
+      "url": "https://csrc.nist.gov/pubs/sp/800/40/r4/final",
+      "used_for": "Patching, risk responses and maintenance planning"
+    },
+    {
+      "title": "NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments",
+      "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+      "used_for": "Risk-based prioritisation and risk tolerance"
+    }
+  ]
+}

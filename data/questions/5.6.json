@@ -1,0 +1,656 @@
+{
+  "objective_id": "5.6",
+  "questions": [
+    {
+      "id": "5.6-001",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "recognising-phishing",
+      "stem": "A member of staff at Northfield Council (real domain northfieldcouncil.gov.uk) receives the message below at 10:14 on a Tuesday.\n\n```\nFrom:    \"IT Service Desk\" <servicedesk@northfie1d-council.co>\nSubject: Mailbox quota exceeded - action required\nBody:    Your mailbox will be permanently deleted in 2 hours.\n         Sign in here to keep your account:\n         https://northfie1d-council.co/keep-mailbox\n         Northfield Council IT  [council logo]  [standard footer]\n```\n\nWhich TWO features are indicators that this is a phishing attempt? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "The sender's domain is a lookalike of the council's real domain",
+          "correct": true,
+          "rationale": "A '1' replaces the 'l' and the top-level domain is wrong; the display name hides this.",
+          "concept": "recognising-phishing"
+        },
+        {
+          "key": "B",
+          "text": "The message includes the council's logo and standard footer",
+          "correct": false,
+          "rationale": "Logos and footers are easily copied, so they neither prove nor disprove legitimacy.",
+          "misconception": "Believes branding indicates either legitimacy or phishing.",
+          "concept": "recognising-phishing"
+        },
+        {
+          "key": "C",
+          "text": "The message threatens deletion of the mailbox within two hours",
+          "correct": true,
+          "rationale": "Urgency and threats are designed to make people act before thinking.",
+          "concept": "recognising-phishing"
+        },
+        {
+          "key": "D",
+          "text": "The message arrived during normal working hours",
+          "correct": false,
+          "rationale": "Timing is normal and attackers often send during working hours.",
+          "misconception": "Thinks only out-of-hours messages are suspicious.",
+          "concept": "recognising-phishing"
+        },
+        {
+          "key": "E",
+          "text": "The message is written without spelling mistakes",
+          "correct": false,
+          "rationale": "Fluent writing is common in modern phishing and is not an indicator either way.",
+          "misconception": "Relies on spelling as the main test of legitimacy.",
+          "concept": "recognising-phishing"
+        }
+      ],
+      "explanation": "Two features are genuine indicators. The sender's address uses a lookalike domain (northfie1d-council.co instead of northfieldcouncil.gov.uk), hidden behind a friendly display name, and the link goes to the same lookalike domain. The message also creates urgency with a two-hour deadline and a threat of deletion. The logo, footer, timing and good spelling do not distinguish phishing from legitimate mail: attackers copy branding easily and write fluently. The correct action is to report the message using the report button without clicking the link.",
+      "teaching_point": "Judge a message by its sender, its request and its pressure, not by branding or spelling.",
+      "reinforcement_example": "A text message claiming to be from a parcel company asks for a GBP 1.45 redelivery fee within 24 hours via a link to a domain unrelated to the company: the unrelated domain and the deadline are the indicators.",
+      "refs": [
+        "official:5.6",
+        "guide:p46"
+      ]
+    },
+    {
+      "id": "5.6-002",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "responding-to-reports",
+      "stem": "A SaaS company's SOC receives a report through the phishing button from a sales manager. She says the email asked her to view a shared contract, and she did not click anything. The email gateway shows the same message was delivered to 180 other employees. What should the analyst do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Delete the email from the sales manager's mailbox and close the report",
+          "correct": false,
+          "rationale": "This ignores the 180 other recipients and anyone who may have clicked.",
+          "misconception": "Treats a report as concerning only the person who reported it.",
+          "concept": "responding-to-reports"
+        },
+        {
+          "key": "B",
+          "text": "Reset the sales manager's password and revoke her sessions",
+          "correct": false,
+          "rationale": "She did not click or submit credentials, so this is not justified by the evidence yet.",
+          "misconception": "Applies containment to the reporter without analysing the threat.",
+          "concept": "containment-first"
+        },
+        {
+          "key": "C",
+          "text": "Analyse the message's headers, links and attachments",
+          "correct": true,
+          "rationale": "Analysis confirms whether it is malicious and identifies the indicators needed to scope and contain it.",
+          "concept": "responding-to-reports"
+        },
+        {
+          "key": "D",
+          "text": "Send an all-staff warning describing the email",
+          "correct": false,
+          "rationale": "A warning may be appropriate later, but sending it before confirming the threat risks a false alarm and lacks the details staff need.",
+          "misconception": "Communicates before the facts are established.",
+          "concept": "responding-to-reports"
+        }
+      ],
+      "explanation": "A reported message is first triaged and analysed: header checks (sender, return path, SPF, DKIM and DMARC results), link reputation and sandbox detonation, attachment analysis. That establishes whether it is malicious and produces the indicators (sender, URLs, hashes) that drive the next steps: finding who else clicked, purging the message from all 181 mailboxes, blocking the domain, resetting credentials for anyone who submitted them, and giving the reporter feedback. Deleting one copy and closing the ticket is the classic mistake.",
+      "teaching_point": "When a suspicious message is reported, analyse it first, then scope, contain across the organisation and feed back to the reporter.",
+      "reinforcement_example": "A university's SOAR platform automatically detonates a reported attachment in a sandbox; when it is confirmed malicious, the platform finds and removes the 60 other copies and blocks the sender domain.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-003",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "phishing-campaigns",
+      "stem": "During a scheduled phishing simulation at a logistics firm, a warehouse supervisor clicks the link and enters his username on the fake login page. It is the first simulation he has failed. What is the BEST response?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Show a short just-in-time training page on the clues he missed",
+          "correct": true,
+          "rationale": "Immediate, supportive teaching at the moment of failure is the most effective response.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "B",
+          "text": "Publish the names of employees who clicked in the staff newsletter",
+          "correct": false,
+          "rationale": "Public shaming damages trust and discourages people from reporting real mistakes.",
+          "misconception": "Believes embarrassment improves security behaviour.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "C",
+          "text": "Refer him to HR for disciplinary action under the acceptable use policy",
+          "correct": false,
+          "rationale": "Disciplinary action for a first, honest failure is disproportionate and discourages reporting.",
+          "misconception": "Treats a learning exercise as misconduct.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "D",
+          "text": "Disable his email account until he completes a full-day course",
+          "correct": false,
+          "rationale": "Disrupting his work is punitive and out of proportion to a first failure.",
+          "misconception": "Confuses a simulation result with a real compromise requiring containment.",
+          "concept": "phishing-campaigns"
+        }
+      ],
+      "explanation": "Simulations exist to teach, not to catch people out. Showing a short explanation at the moment of failure, pointing out the lookalike domain and the urgency, is the most effective and fair response. Shaming and punishment discourage people from reporting, which is the behaviour the organisation most needs during a real attack. Repeated failures can lead to targeted training and support; disciplinary routes are for wilful disregard of policy.",
+      "teaching_point": "Respond to phishing simulation failures with immediate, supportive training rather than shaming or punishment.",
+      "reinforcement_example": "At a building society, staff who open a simulated malicious attachment see a one-minute video about attachment risks, and the security team thanks everyone who reported the simulation in the monthly update.",
+      "refs": [
+        "official:5.6",
+        "guide:p47"
+      ]
+    },
+    {
+      "id": "5.6-004",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "unexpected-behaviour",
+      "stem": "A payroll clerk at a manufacturing company works 09:00 to 17:00 from the Sheffield office and normally uses only the payroll system. The UEBA tool flags that her account signed in at 03:10 from another country and downloaded the contents of the engineering design library. How should this behaviour BEST be classified?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Risky",
+          "correct": false,
+          "rationale": "Risky behaviour is a person knowingly doing something unsafe for convenience; nothing shows she chose to do this.",
+          "misconception": "Labels any dangerous-looking activity as risky regardless of the clue in the scenario.",
+          "concept": "risky-behaviour"
+        },
+        {
+          "key": "B",
+          "text": "Unintentional",
+          "correct": false,
+          "rationale": "Nothing suggests an honest mistake; the pattern is anomalous and may indicate compromise.",
+          "misconception": "Assumes any anomaly is an accident.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "C",
+          "text": "Situational awareness",
+          "correct": false,
+          "rationale": "Situational awareness is a training topic about noticing threats, not a category of user behaviour.",
+          "misconception": "Confuses a guidance topic with a behaviour category.",
+          "concept": "situational-awareness"
+        },
+        {
+          "key": "D",
+          "text": "Unexpected",
+          "correct": true,
+          "rationale": "The activity deviates sharply from her normal times, location and role, and needs investigation.",
+          "concept": "unexpected-behaviour"
+        }
+      ],
+      "explanation": "Unexpected behaviour is defined by deviation from a baseline: the wrong time, the wrong country and data unrelated to her role. It may mean her account is compromised, or it may be insider activity, so it needs investigation rather than assumption. Risky behaviour requires the person to knowingly do something unsafe, and unintentional behaviour is an honest mistake; the scenario gives no evidence of either.",
+      "teaching_point": "Unexpected behaviour is activity that deviates from a user's normal pattern or role, and it should be investigated as possible compromise or insider activity.",
+      "reinforcement_example": "A school's network manager, who never uses the finance system, suddenly runs reports exporting all parent bank details on a Sunday evening.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-005",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "unintentional-behaviour",
+      "stem": "A solicitor at a law firm types a client's first name into the email \"To\" field, and autocomplete selects a different client with the same first name. She sends a confidential draft to the wrong person, realises at once and reports it to the data protection officer. Which type of anomalous behaviour is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Risky",
+          "correct": false,
+          "rationale": "She did not knowingly take an unsafe shortcut; she made an error.",
+          "misconception": "Treats every incident caused by a user as risky behaviour.",
+          "concept": "risky-behaviour"
+        },
+        {
+          "key": "B",
+          "text": "Unintentional",
+          "correct": true,
+          "rationale": "This is an honest mistake with no intention to break rules.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "C",
+          "text": "Unexpected",
+          "correct": false,
+          "rationale": "Sending email to clients is normal for her role; the error is a mistake rather than a deviation from her usual pattern.",
+          "misconception": "Thinks any unusual outcome is unexpected behaviour.",
+          "concept": "unexpected-behaviour"
+        },
+        {
+          "key": "D",
+          "text": "Insider threat",
+          "correct": false,
+          "rationale": "There is no malicious intent; she reported the error immediately.",
+          "misconception": "Equates any staff-caused data incident with an insider threat.",
+          "concept": "insider-threat"
+        }
+      ],
+      "explanation": "The behaviour is unintentional: a slip caused by autocomplete with no intent to break any rule. The right response is what happened here: prompt reporting, then containment (asking the recipient to delete it, recalling where possible), assessment of whether the breach must be reported, and a look at whether the process makes the mistake too easy (for example, a delay-send rule or external recipient warnings). A blame-free culture encourages exactly this kind of quick reporting.",
+      "teaching_point": "Unintentional behaviour is an honest mistake; the response should be prompt reporting, containment and process improvement, not blame.",
+      "reinforcement_example": "An engineer at a SaaS company accidentally commits a test configuration file containing a cloud access key to a public repository, notices within minutes and tells the security team, who revoke the key.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-006",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "removable-media-and-cables",
+      "stem": "At a trade conference, a hospital trust's IT staff are handed free branded USB charging cables, and one finds a USB stick labelled \"Salary review 2026\" in the car park. What is the MOST appropriate guidance for staff?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Never connect unknown USB devices or cables; hand them to IT",
+          "correct": true,
+          "rationale": "Unknown media and cables can carry malware or hidden implants.",
+          "concept": "removable-media-and-cables"
+        },
+        {
+          "key": "B",
+          "text": "Scan the USB stick with antivirus before opening the files",
+          "correct": false,
+          "rationale": "Some malicious devices act as keyboards or exploit the system on connection, before any scan.",
+          "misconception": "Assumes antivirus scanning makes unknown devices safe to connect.",
+          "concept": "removable-media-and-cables"
+        },
+        {
+          "key": "C",
+          "text": "Use the cables only on personal phones, not work laptops",
+          "correct": false,
+          "rationale": "Phones may hold work email and data, and the cables could still attempt data connections.",
+          "misconception": "Believes personal devices are outside the organisation's risk.",
+          "concept": "hybrid-remote-work"
+        },
+        {
+          "key": "D",
+          "text": "Plug the USB stick into a colleague's computer to find its owner",
+          "correct": false,
+          "rationale": "This exposes another system to the same risk.",
+          "misconception": "Prioritises helpfulness over security, as the attacker intends.",
+          "concept": "social-engineering"
+        }
+      ],
+      "explanation": "Dropped USB sticks with tempting labels are a long-standing attack, relying on curiosity. Cables can also contain implants that act as a keyboard or wireless device as soon as they are connected. Antivirus scanning does not protect against a device that attacks the computer as it is plugged in. The guidance is simple: do not connect unknown media or cables, and hand them to IT or security. Device control policies that block unknown USB storage provide a technical backstop.",
+      "teaching_point": "Never connect unknown removable media or cables; hand them to IT or security.",
+      "reinforcement_example": "A retailer's store manager receives an unsolicited USB drive in the post, apparently from head office, containing 'new pricing'; following guidance, she phones head office on a known number, which confirms nothing was sent.",
+      "refs": [
+        "official:5.6",
+        "guide:p46"
+      ]
+    },
+    {
+      "id": "5.6-007",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "operational-security",
+      "stem": "An engineering firm bidding for a sensitive government contract finds that staff have posted photos showing their ID badges, office whiteboards with the project code name, and \"new starter\" packs on social media. Individually each post seemed harmless. Which training topic BEST addresses this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Situational awareness",
+          "correct": false,
+          "rationale": "Situational awareness is about noticing threats in the environment, not about what staff choose to reveal.",
+          "misconception": "Confuses observing threats with controlling disclosure.",
+          "concept": "situational-awareness"
+        },
+        {
+          "key": "B",
+          "text": "Password management",
+          "correct": false,
+          "rationale": "No passwords were disclosed or mishandled.",
+          "misconception": "Assumes all information-protection training is about passwords.",
+          "concept": "password-management"
+        },
+        {
+          "key": "C",
+          "text": "Operational security",
+          "correct": true,
+          "rationale": "OPSEC teaches staff to control small pieces of information that adversaries can combine.",
+          "concept": "operational-security"
+        },
+        {
+          "key": "D",
+          "text": "Removable media and cables",
+          "correct": false,
+          "rationale": "No devices or media are involved.",
+          "misconception": "Links any data leak to removable media.",
+          "concept": "removable-media-and-cables"
+        }
+      ],
+      "explanation": "Operational security is about recognising that individually harmless details (a badge design, a code name, an office layout) can be pieced together by an adversary to clone a badge, craft a convincing pretext or target staff. Training teaches people to think before they share, to apply need to know, and to check what is visible in photos. Situational awareness is close but different: it is about spotting threats around you, such as tailgaters or shoulder surfers, rather than controlling your own disclosures.",
+      "teaching_point": "Operational security means controlling individually harmless information that an adversary could combine to plan an attack.",
+      "reinforcement_example": "A finance director's out-of-office reply lists her travel dates, her deputy's name and direct line, giving a fraudster everything needed for a convincing CEO fraud call; OPSEC training would advise a minimal reply.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-008",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "hybrid-remote-work",
+      "stem": "A housing association is updating its guidance for staff who work from home and from cafés between site visits. Which TWO items are MOST appropriate to include? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Connect through the company VPN whenever using home or public Wi-Fi",
+          "correct": true,
+          "rationale": "The VPN protects traffic on networks the organisation does not control.",
+          "concept": "hybrid-remote-work"
+        },
+        {
+          "key": "B",
+          "text": "Email large work files to your personal account if the VPN is slow",
+          "correct": false,
+          "rationale": "This moves data outside approved, protected storage.",
+          "misconception": "Puts convenience ahead of data handling policy.",
+          "concept": "risky-behaviour"
+        },
+        {
+          "key": "C",
+          "text": "Lock your screen when you step away and do not let family members use your work laptop",
+          "correct": true,
+          "rationale": "Prevents unauthorised access and accidental changes at home and in public.",
+          "concept": "hybrid-remote-work"
+        },
+        {
+          "key": "D",
+          "text": "Put printed confidential documents in household recycling",
+          "correct": false,
+          "rationale": "Confidential paper must be disposed of securely, for example by returning it for shredding.",
+          "misconception": "Assumes home disposal is equivalent to the office's secure disposal.",
+          "concept": "hybrid-remote-work"
+        },
+        {
+          "key": "E",
+          "text": "Turn off automatic updates during working hours to avoid interruptions",
+          "correct": false,
+          "rationale": "Delaying updates leaves known vulnerabilities open; updates should be applied promptly.",
+          "misconception": "Thinks updates are optional when they are inconvenient.",
+          "concept": "risky-behaviour"
+        },
+        {
+          "key": "F",
+          "text": "Back up work files to a personal USB stick in case the laptop fails",
+          "correct": false,
+          "rationale": "Personal media is unapproved and unencrypted; files belong in approved storage, which is backed up.",
+          "misconception": "Treats personal backups as a safe way to protect work data.",
+          "concept": "removable-media-and-cables"
+        }
+      ],
+      "explanation": "Remote and hybrid guidance replaces controls that the office normally provides. Using the VPN protects traffic on networks the organisation does not control, and locking the screen and keeping the device for work use only protect against shoulder surfers, opportunists and accidental misuse by family members. Personal email, personal USB sticks, household recycling for confidential paper and disabled updates are all risky practices that the guidance should explicitly rule out.",
+      "teaching_point": "Remote work guidance covers network protection, device and screen security, physical security and keeping data in approved locations.",
+      "reinforcement_example": "A bank's guidance for travelling staff requires a privacy screen on trains, carrying laptops as hand luggage, using the company VPN on hotel Wi-Fi, and reporting lost devices to the service desk within an hour.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-009",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "initial-vs-recurring",
+      "stem": "A university is launching a new security awareness programme. Before any training is delivered, the team runs one phishing simulation across all staff and a short knowledge survey, and reports a 26 per cent click rate and the survey scores to the executive board as a starting point. What type of reporting is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Recurring",
+          "correct": false,
+          "rationale": "Recurring reports are produced periodically to track trends after the baseline.",
+          "misconception": "Treats any report to the board as recurring.",
+          "concept": "initial-vs-recurring"
+        },
+        {
+          "key": "B",
+          "text": "Initial",
+          "correct": true,
+          "rationale": "It establishes the baseline against which later progress will be measured.",
+          "concept": "initial-vs-recurring"
+        },
+        {
+          "key": "C",
+          "text": "Attestation",
+          "correct": false,
+          "rationale": "Nobody is formally declaring that something is true; this is measurement.",
+          "misconception": "Confuses reporting results with formal declarations.",
+          "concept": "attestation"
+        },
+        {
+          "key": "D",
+          "text": "Self-assessment",
+          "correct": false,
+          "rationale": "A self-assessment evaluates controls against a framework; this measures staff behaviour and knowledge.",
+          "misconception": "Equates any internal measurement with a self-assessment.",
+          "concept": "self-assessment"
+        }
+      ],
+      "explanation": "Initial reporting establishes a baseline at the start: here, the first simulation and survey before training. Recurring reporting follows at regular intervals (for example, quarterly) and shows trends against that baseline and the programme's objectives. Training follows the same pattern: initial training at onboarding and recurring refreshers.",
+      "teaching_point": "Initial reporting sets a baseline; recurring reporting tracks progress against it over time.",
+      "reinforcement_example": "Before launching its awareness programme, a council runs a baseline phishing simulation and reports the results to its audit committee (initial reporting); each quarter afterwards it presents the click and report rate trend against that baseline (recurring reporting).",
+      "refs": [
+        "official:5.6",
+        "guide:p47"
+      ]
+    },
+    {
+      "id": "5.6-010",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "awareness-metrics",
+      "stem": "After a year of monthly phishing simulations, a retail chain's board asks for evidence that staff behaviour has actually improved. Which metric BEST provides this evidence?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The percentage of staff who completed the annual e-learning module",
+          "correct": false,
+          "rationale": "Completion shows activity, not whether behaviour changed.",
+          "misconception": "Equates training completion with behaviour change.",
+          "concept": "awareness-metrics"
+        },
+        {
+          "key": "B",
+          "text": "The number of training videos and posters the security team published this year",
+          "correct": false,
+          "rationale": "This measures the team's output, not staff behaviour.",
+          "misconception": "Measures effort instead of outcomes.",
+          "concept": "awareness-metrics"
+        },
+        {
+          "key": "C",
+          "text": "The number of phishing emails blocked by the email gateway",
+          "correct": false,
+          "rationale": "This measures the technical filter, not the people.",
+          "misconception": "Confuses technical control performance with human behaviour.",
+          "concept": "email-security"
+        },
+        {
+          "key": "D",
+          "text": "The trend in report rate and click rate across the monthly simulations",
+          "correct": true,
+          "rationale": "These measure what staff actually do when faced with phishing, over time.",
+          "concept": "awareness-metrics"
+        }
+      ],
+      "explanation": "The board's question is about behaviour, so the metric must measure behaviour. The click rate (falling) and the report rate (rising) across recurring simulations show how staff respond when they actually face phishing. Completion rates and published content measure activity, and gateway statistics measure the technology. Time to first report and the number of real phishing reports from staff are also good behavioural measures.",
+      "teaching_point": "Measure awareness by behavioural outcomes, such as simulation report and click rate trends, rather than activity such as completion rates.",
+      "reinforcement_example": "A hospital trust shows its board that the median time for the first staff report of a simulated phishing email fell from 45 minutes to 6 minutes over a year.",
+      "refs": [
+        "official:5.6",
+        "guide:p47"
+      ]
+    },
+    {
+      "id": "5.6-011",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "programme-development",
+      "stem": "A national charity has no security awareness programme. Its new security manager has a modest budget and support from the chief executive. What should she do FIRST when developing the programme?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Assess risks, audiences and current awareness to set measurable objectives",
+          "correct": true,
+          "rationale": "Development starts with understanding needs, which shapes content, audiences and metrics.",
+          "concept": "programme-development"
+        },
+        {
+          "key": "B",
+          "text": "Buy a library of training videos and assign every module to all staff",
+          "correct": false,
+          "rationale": "Delivering content before understanding needs is execution without development.",
+          "misconception": "Thinks buying content is the same as building a programme.",
+          "concept": "programme-development"
+        },
+        {
+          "key": "C",
+          "text": "Schedule annual refresher training for all staff",
+          "correct": false,
+          "rationale": "Recurring training is part of execution and comes after the programme is designed.",
+          "misconception": "Starts with the schedule instead of the needs.",
+          "concept": "initial-vs-recurring"
+        },
+        {
+          "key": "D",
+          "text": "Write a disciplinary policy for staff who repeatedly fail phishing simulations",
+          "correct": false,
+          "rationale": "Punitive policies do not build a programme and discourage reporting.",
+          "misconception": "Believes enforcement is the foundation of awareness.",
+          "concept": "phishing-campaigns"
+        }
+      ],
+      "explanation": "Programme development starts with a needs and risk assessment: which threats the charity faces (for example, donation fraud and payment diversion), which roles are most exposed, and what staff currently know (perhaps through a baseline survey or simulation). That evidence lets her set measurable objectives, tailor content to audiences such as finance and fundraising teams, and choose delivery methods and metrics. Buying content and scheduling training are execution steps that should follow.",
+      "teaching_point": "Develop an awareness programme by first assessing risks, audiences and current awareness, then setting measurable objectives.",
+      "reinforcement_example": "Before designing training, a logistics company reviews last year's incidents, finds most involve drivers' handheld devices, and makes mobile device security a priority objective for depot staff.",
+      "refs": [
+        "official:5.6",
+        "guide:p47"
+      ]
+    },
+    {
+      "id": "5.6-pbq01",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "anomalous-behaviour-classification",
+      "stem": "A building society's security awareness lead is preparing examples for managers. Classify each behaviour as risky, unexpected or unintentional.",
+      "categories": [
+        "Risky",
+        "Unexpected",
+        "Unintentional"
+      ],
+      "pairs": [
+        {
+          "item": "A mortgage adviser disables endpoint protection because it slows his laptop down.",
+          "answer": "Risky",
+          "rationale": "He knowingly does something unsafe for convenience."
+        },
+        {
+          "item": "A branch manager who has never used the HR system exports every employee's salary record late on a Sunday.",
+          "answer": "Unexpected",
+          "rationale": "The activity deviates from her normal role and pattern."
+        },
+        {
+          "item": "A cashier shares her password with a colleague covering her shift so he does not have to wait for his own access.",
+          "answer": "Risky",
+          "rationale": "She knowingly breaks policy for convenience."
+        },
+        {
+          "item": "A call centre agent's account signs in from two countries within ten minutes.",
+          "answer": "Unexpected",
+          "rationale": "This is anomalous against a baseline and may indicate compromise."
+        },
+        {
+          "item": "An analyst attaches the wrong spreadsheet to an email and sends customer data to a supplier by mistake.",
+          "answer": "Unintentional",
+          "rationale": "An honest error with no intent to break rules."
+        },
+        {
+          "item": "A developer accidentally pushes a configuration file containing a database password to a public repository.",
+          "answer": "Unintentional",
+          "rationale": "An accidental mistake rather than a deliberate shortcut."
+        },
+        {
+          "item": "A marketing officer emails customer lists to his personal account so he can work on them at the weekend.",
+          "answer": "Risky",
+          "rationale": "He knowingly moves data outside approved systems for convenience."
+        }
+      ],
+      "explanation": "Two questions sort these behaviours. Did the person knowingly do something unsafe? If yes, without malice and usually for convenience, it is risky (disabling protection, sharing a password, emailing data to a personal account). Is the behaviour out of character for the user or role? If so, it is unexpected and needs investigation (unusual exports, impossible travel). Was it an honest mistake? Then it is unintentional (wrong attachment, accidental commit). Each category calls for a different response: reinforcement and safer alternatives for risky behaviour, investigation for unexpected behaviour, and containment and process improvement for unintentional behaviour.",
+      "teaching_point": "Risky behaviour is knowingly unsafe, unexpected behaviour deviates from the norm, and unintentional behaviour is an honest mistake.",
+      "reinforcement_example": "At a university, a lecturer uses an unapproved file-sharing site to send exam papers (risky), a student account suddenly scans the internal network (unexpected), and an administrator mistypes a sharing permission so a folder becomes public (unintentional).",
+      "refs": [
+        "official:5.6"
+      ]
+    }
+  ]
+}

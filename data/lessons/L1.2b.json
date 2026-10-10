@@ -1,0 +1,248 @@
+{
+  "id": "L1.2b",
+  "objective_id": "1.2",
+  "title": "Physical security controls and deception technology",
+  "order": 2,
+  "estimated_minutes": 40,
+  "topics": [
+    "1.2.physical",
+    "1.2.deception"
+  ],
+  "learning_objectives": [
+    "Select appropriate physical controls (bollards, fencing, access control vestibules, guards, badges, lighting, video surveillance) for a site security scenario.",
+    "Compare infrared, pressure, microwave and ultrasonic sensors and choose one for a given environment.",
+    "Explain how an access control vestibule prevents tailgating.",
+    "Distinguish honeypots, honeynets, honeyfiles and honeytokens and explain what each one detects."
+  ],
+  "sections": [
+    {
+      "heading": "Why physical security still matters",
+      "topics": [
+        "1.2.physical"
+      ],
+      "body": "Every digital control eventually depends on physical protection. If an intruder can walk into the server room, plug a device into a switch port or carry away a backup drive, firewalls and encryption policies are easily bypassed. Physical security also protects people, which is always the top priority.\n\nPhysical controls are normally designed in **layers** from the outside in, so that an intruder must defeat several barriers and has more chances of being detected:\n\n1. **Perimeter**: fencing, bollards, gates, lighting, perimeter cameras.\n2. **Building entrance**: reception, guards, access badges, access control vestibules.\n3. **Internal zones**: badge-controlled doors to restricted areas, sensors and alarms.\n4. **Asset level**: locked racks, cages, safes, cable locks.\n\nMost physical controls serve more than one control type from objective 1.1. A fence **deters** casual trespassers and **prevents** or delays determined ones; a camera can **deter** and **detect**. Read the scenario to see which purpose is intended."
+    },
+    {
+      "heading": "Perimeter and entry controls",
+      "topics": [
+        "1.2.physical"
+      ],
+      "body": "### Bollards\n\n**Bollards** are short, sturdy posts (steel, concrete or reinforced) that stop vehicles reaching an area while still letting pedestrians through. They protect building entrances, shop fronts, data centre walls and crowded public spaces from deliberate vehicle ramming and accidental collisions. Some are retractable to let authorised vehicles pass. If a scenario mentions protecting a building from **vehicles** while keeping **pedestrian access**, think bollards.\n\n### Fencing\n\n**Fencing** marks and protects a perimeter. It deters casual trespassers, delays determined intruders and channels people to controlled entry points such as a staffed gate. Taller fences with anti-climb toppings (for example razor wire or rotating spikes) offer more delay. Fencing works best combined with lighting and surveillance, because a fence on its own can eventually be climbed or cut.\n\n### Access control vestibule\n\nAn **access control vestibule** is a small space with **two interlocking doors**: the second door will not open until the first has closed, and usually only after the person has authenticated (badge, PIN or biometric) or been checked by a guard. Only one person can pass through at a time, and if they fail authentication they can be held between the doors until security arrives.\n\nIts main purpose is to stop **tailgating** (an unauthorised person following an authorised person through a door) and **piggybacking** (an authorised person deliberately letting someone through). Older material, including the supplied guide, calls this a **mantrap**; recognise both names, but SY0-701 uses \"access control vestibule\".\n\n> **Exam tip:** If a scenario describes people slipping into a data centre behind authorised staff, the BEST physical fix is an **access control vestibule**. A sign telling staff not to allow tailgating is only a directive control, and CCTV only detects it after the fact.\n\n### Security guards\n\n**Security guards** bring human judgement that no device has: they can check ID against a face, question odd behaviour, escort visitors, respond to alarms and adapt to new situations. Visible guards also deter. Guards keep **visitor logs** and can enforce **two-person integrity** (two people required for sensitive tasks, such as opening a vault or entering a high-security area, so that no single person can act alone undetected). Their weaknesses are cost and human error, including being socially engineered.\n\n### Access badges\n\n**Access badges** identify and authenticate people at doors. Modern badges are **proximity cards** or **smart cards** using RFID or NFC, read by a badge reader that checks the access control system before releasing the door; many also carry a **photo** so guards and staff can visually confirm the holder. Badge systems log every use, which supports accounting and investigations.\n\n> **Watch out:** Older low-frequency proximity cards often transmit a fixed identifier without cryptographic protection and can be cloned with cheap readers. Smart cards that use cryptographic challenge and response resist cloning much better. A badge on its own is something you have; combine it with a PIN or biometric for multifactor physical access to sensitive areas.\n\n### Lighting\n\n**Lighting** deters intruders (people avoid being seen), makes guards and cameras effective at night and reduces hiding places. Good designs avoid dark patches between lights, use motion-activated floodlights in quieter areas and position lights so they do not dazzle cameras. Infrared illuminators let cameras see in darkness without visible light.\n\n### Video surveillance\n\n**Video surveillance** (CCTV or IP cameras) records and monitors areas. Visible cameras deter; recorded footage detects and provides evidence. Modern systems add **motion detection**, **object detection** (for example recognising a person or vehicle rather than a swaying tree) and sometimes facial or number-plate recognition. Footage must be retained, protected and handled lawfully, since it is personal data.\n\n| Control | Main purpose | Typical scenario clue |\n|---|---|---|\n| Bollards | Stop vehicles, allow pedestrians | Vehicle ramming risk at an entrance |\n| Fencing | Mark, deter and delay at the perimeter | Trespassers crossing the site boundary |\n| Access control vestibule | One person at a time, prevent tailgating | People following staff through a secure door |\n| Security guard | Human judgement, response, visitor control | Need to verify IDs and respond to unusual events |\n| Access badge | Identify and authenticate at doors, log entry | Control and record who enters which room |\n| Lighting | Deter, support cameras and guards | Incidents happening in dark car parks |\n| Video surveillance | Deter, detect, provide evidence | Need to review who entered and when |"
+    },
+    {
+      "heading": "Sensors",
+      "topics": [
+        "1.2.physical"
+      ],
+      "body": "Sensors detect the presence or movement of an intruder and trigger alarms, lights or cameras. They are **detective** physical controls. SY0-701 names four kinds.\n\n### Infrared\n\n**Passive infrared (PIR)** sensors detect changes in **infrared (heat) radiation** in their field of view, such as a warm human body moving across a room. They emit nothing themselves, are cheap and work in total darkness. Weaknesses: they need line of sight, and rapid temperature changes from heaters, air vents or direct sunlight can cause false alarms. **Active infrared beams** are a related form: a transmitter sends a beam to a receiver, and breaking the beam triggers the alarm, which is useful along a fence line or across a corridor.\n\n### Pressure\n\n**Pressure** sensors detect a **change in force or weight** on a surface: pressure mats under carpet at a doorway, sensors under floor tiles, or pads beneath a valuable object on display that alarm when it is lifted. They detect contact rather than motion at a distance, so they suit specific points such as entrances, stairs and display cases.\n\n### Microwave\n\n**Microwave** sensors are **active**: they emit low-power microwave radio signals and measure the reflections. Movement changes the reflected signal (the Doppler effect) and triggers detection. They cover **larger areas** than PIR and are less affected by temperature, but microwaves can pass through glass and some thin non-metallic walls, so movement outside the protected space can cause **false alarms** if they are not carefully positioned.\n\n### Ultrasonic\n\n**Ultrasonic** sensors are also **active**: they emit **high-frequency sound waves above the range of human hearing** and detect changes in the returning echoes caused by movement. Sound does not pass through walls, so they suit enclosed rooms. Strong air movement from HVAC, fans or open windows can disturb readings.\n\n| Sensor | Active or passive | What it detects | Strength | Common false-alarm cause |\n|---|---|---|---|---|\n| Infrared (PIR) | Passive | Change in heat signature | Cheap, works in darkness | Heaters, sunlight, vents |\n| Pressure | Passive | Weight or force on a surface | Precise point detection | Heavy objects placed on the mat, animals |\n| Microwave | Active | Movement via reflected microwaves | Large area, not temperature-sensitive | Motion beyond walls or glass |\n| Ultrasonic | Active | Movement via reflected sound waves | Good in enclosed rooms | Air turbulence from HVAC |\n\n> **Exam tip:** Many commercial alarms use **dual-technology** sensors that combine PIR with microwave and only alarm when both detect movement. This sharply reduces false alarms. If a scenario says a PIR sensor keeps false-alarming next to a heater, combining it with a second technology, or relocating it, is the fix.\n\n#### Scenario: a jewellery retailer\n\nA high-street jeweller wants to detect anyone lifting the centrepiece necklace from its plinth after closing (a **pressure** sensor under the display), anyone moving through the shop floor at night (a **dual-technology PIR and microwave** sensor), and someone climbing over the rear yard wall (an **active infrared beam** along the wall top). Bright motion-activated **lighting** in the yard and a visible **camera** add deterrence and evidence."
+    },
+    {
+      "heading": "Deception and disruption technology",
+      "topics": [
+        "1.2.deception"
+      ],
+      "body": "Most security controls try to keep attackers out. **Deception** technology takes a different approach: it places convincing fakes inside the environment that no legitimate user has any reason to touch. Because of that, **any interaction with a decoy is suspicious**, which gives defenders high-confidence alerts with very few false positives. Deception also **disrupts** attackers by wasting their time on worthless targets and lets defenders observe their tools and techniques.\n\n### Honeypot\n\nA **honeypot** is a **single decoy system** (a server, service or device) made to look valuable or vulnerable, such as a fake database server or an exposed SSH service. It has no production purpose, so any connection to it indicates scanning or an intruder. **Low-interaction** honeypots emulate a few services and are safe and simple; **high-interaction** honeypots run real operating systems and capture far more attacker behaviour but carry more risk.\n\n### Honeynet\n\nA **honeynet** is a **network of honeypots**, sometimes with fake workstations, servers and network devices, designed to look like a real environment. It lets researchers or defenders watch how attackers move laterally and which tools they use, over a longer period.\n\n> **Watch out:** Honeypots and honeynets must be **isolated and closely monitored** so that an attacker who compromises them cannot use them as a launch point into production or to attack third parties. Decoys detect and inform; they do not protect real assets directly. Organisations should take legal advice on monitoring and evidence handling.\n\n### Honeyfile\n\nA **honeyfile** is a **decoy file** with an attractive name, such as `passwords.xlsx`, `board_salaries_2025.docx` or `vpn_config_backup.txt`, placed on a file share or endpoint. No legitimate process needs it, so **opening, copying or modifying it** triggers an alert, using file auditing or an embedded beacon that calls home when the file is opened.\n\n### Honeytoken\n\nA **honeytoken** is a **piece of fake data** rather than a whole system or file: a fake user account or password, a dummy AWS access key in a code repository, a fabricated customer record in a database, or a unique email address that appears nowhere else. Defenders monitor for that data being **used or appearing anywhere**: a login attempt with the fake credential, an API call with the dummy key, or the fake record turning up in a leaked data set. This tells you not only that data was accessed, but often **which data set leaked and how far it travelled**.\n\n| Decoy | What it is | What triggers the alert | Typical use |\n|---|---|---|---|\n| Honeypot | One fake system or service | Any connection or login to it | Detect scanning and intrusions, study attackers |\n| Honeynet | A network of fake systems | Any activity inside it | Observe lateral movement and attacker behaviour |\n| Honeyfile | A fake file with a tempting name | The file being opened, copied or changed | Detect snooping on file shares or endpoints |\n| Honeytoken | A fake data item (credential, key, record, email address) | The data being used or appearing elsewhere | Detect credential theft and trace data leaks |\n\n> **Exam tip:** The distinction most often tested is **honeyfile versus honeytoken**. A honeyfile is a *file*, and you watch for someone *accessing* it. A honeytoken is a *piece of data*, and you watch for someone *using* it or for it *turning up somewhere*, even outside your network. A honeyfile can contain honeytokens.\n\n#### Scenario: a SaaS start-up's code repository\n\nA start-up suspects that its source code may be exposed. It commits a realistic but fake cloud access key to an internal repository and configures an alert if that key is ever used. Three weeks later, an alert fires: someone tried the key from an overseas IP address. The **honeytoken** has proved the repository was copied and given the security team the time and source of the attempt.\n\n#### Scenario: a local council\n\nA council's file server team places a document called `Councillor_expenses_UNREDACTED.xlsx` in a shared drive and audits every access. When a contractor's account opens it at 02:00, the security team investigates and finds that the account had been compromised. That is a **honeyfile**."
+    }
+  ],
+  "exam_relevance": "Expect short scenarios that ask for the BEST physical control or the most suitable sensor, and questions distinguishing the four deception technologies.\n\n- Tailgating or piggybacking into a secure area points to an **access control vestibule** (older term: mantrap).\n- Vehicle threats with pedestrian access point to **bollards**.\n- Sensor questions hinge on how each works: heat (infrared), weight (pressure), reflected radio waves (microwave), reflected sound (ultrasonic).\n- Fake system: honeypot; many fake systems: honeynet; fake file: honeyfile; fake data item such as credentials or a record: honeytoken.\n\nRemember that physical controls can map to several control types from objective 1.1; the purpose stated in the scenario decides.",
+  "misconceptions": [
+    {
+      "misconception": "An access control vestibule and a turnstile are equally effective against tailgating.",
+      "correction": "A turnstile limits passage to one person per rotation but can often be jumped or shared; an access control vestibule uses two interlocking doors and can hold a person between them, giving much stronger control."
+    },
+    {
+      "misconception": "Honeyfiles and honeytokens are the same thing.",
+      "correction": "A honeyfile is a decoy file whose access is monitored. A honeytoken is a fake data item, such as a credential or record, whose use or appearance anywhere is monitored."
+    },
+    {
+      "misconception": "A honeypot protects production systems by blocking attackers.",
+      "correction": "Honeypots detect, distract and help study attackers; they do not block attacks on real systems and must be isolated so they do not become a pivot point."
+    },
+    {
+      "misconception": "Microwave and ultrasonic sensors are passive like PIR.",
+      "correction": "Microwave and ultrasonic sensors are active: they emit energy and analyse reflections. PIR is passive, detecting heat radiated by bodies."
+    },
+    {
+      "misconception": "Lighting is only a safety measure, not a security control.",
+      "correction": "Lighting deters intruders and makes cameras and guards effective, so it is a physical security control."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Bollard",
+      "definition": "A short, strong post that prevents vehicles from reaching an area while allowing pedestrians through."
+    },
+    {
+      "term": "Access control vestibule",
+      "definition": "An entry space with two interlocking doors that allows one authenticated person through at a time, preventing tailgating. Older name: mantrap."
+    },
+    {
+      "term": "Fencing",
+      "definition": "A perimeter barrier that marks a boundary, deters and delays intruders and channels people to controlled entry points."
+    },
+    {
+      "term": "Video surveillance",
+      "definition": "Cameras that monitor and record areas, deterring and detecting activity and providing evidence."
+    },
+    {
+      "term": "Security guard",
+      "definition": "A person who verifies identity, controls visitors, patrols and responds to incidents using human judgement."
+    },
+    {
+      "term": "Access badge",
+      "definition": "A card (often RFID or NFC smart card, usually with a photo) used to identify and authenticate people at controlled doors."
+    },
+    {
+      "term": "Lighting",
+      "definition": "Illumination that deters intruders and supports surveillance and guards."
+    },
+    {
+      "term": "Infrared sensor",
+      "definition": "A sensor that detects changes in heat radiation (passive infrared) or the breaking of an infrared beam."
+    },
+    {
+      "term": "Pressure sensor",
+      "definition": "A sensor that detects changes in weight or force on a surface, such as a floor mat or display plinth."
+    },
+    {
+      "term": "Microwave sensor",
+      "definition": "An active motion sensor that emits microwaves and detects movement from changes in the reflected signal."
+    },
+    {
+      "term": "Ultrasonic sensor",
+      "definition": "An active motion sensor that emits high-frequency sound and detects movement from changes in the echoes."
+    },
+    {
+      "term": "Tailgating",
+      "definition": "An unauthorised person following an authorised person through a controlled entrance."
+    },
+    {
+      "term": "Two-person integrity",
+      "definition": "Requiring two authorised people to be present for a sensitive task so that no one can act alone."
+    },
+    {
+      "term": "Honeypot",
+      "definition": "A decoy system designed to attract attackers, where any interaction indicates malicious activity."
+    },
+    {
+      "term": "Honeynet",
+      "definition": "A network of honeypots that simulates a real environment to observe attacker behaviour."
+    },
+    {
+      "term": "Honeyfile",
+      "definition": "A decoy file with an enticing name whose access triggers an alert."
+    },
+    {
+      "term": "Honeytoken",
+      "definition": "A fake data item, such as a credential, API key or database record, whose use or appearance signals a compromise."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Honeyfile",
+        "Honeytoken"
+      ],
+      "distinction": "A honeyfile is a decoy file and the alert is on access; a honeytoken is a fake data item and the alert is on its use or appearance anywhere.",
+      "tags": [
+        "honeyfile",
+        "honeytoken"
+      ]
+    },
+    {
+      "concepts": [
+        "Honeypot",
+        "Honeynet"
+      ],
+      "distinction": "A honeypot is one decoy system; a honeynet is a network of them simulating an environment.",
+      "tags": [
+        "honeypot",
+        "honeynet"
+      ]
+    },
+    {
+      "concepts": [
+        "Infrared",
+        "Microwave",
+        "Ultrasonic",
+        "Pressure"
+      ],
+      "distinction": "Infrared detects heat (passive); microwave and ultrasonic are active and detect movement from reflected radio or sound waves; pressure detects weight on a surface.",
+      "tags": [
+        "infrared-sensor",
+        "microwave-sensor",
+        "ultrasonic-sensor",
+        "pressure-sensor"
+      ]
+    },
+    {
+      "concepts": [
+        "Access control vestibule",
+        "Video surveillance"
+      ],
+      "distinction": "A vestibule prevents tailgating at the moment of entry; surveillance only deters or records it.",
+      "tags": [
+        "access-control-vestibule",
+        "video-surveillance"
+      ]
+    }
+  ],
+  "summary": "- Layer physical controls from perimeter to asset: fencing, bollards and lighting outside; guards, badges and vestibules at entry; sensors and locks inside.\n- **Bollards** stop vehicles; **fencing** marks, deters and delays; **lighting** deters and supports cameras.\n- **Access control vestibules** (formerly mantraps) use two interlocking doors to stop tailgating and piggybacking.\n- **Guards** add judgement and response; **badges** authenticate and log entry; **video surveillance** deters and records.\n- Sensors: **infrared** (heat, passive), **pressure** (weight), **microwave** (active, large area, can see through thin walls), **ultrasonic** (active sound, enclosed rooms).\n- Deception gives high-confidence alerts because legitimate users never touch decoys.\n- **Honeypot** (one fake system), **honeynet** (network of them), **honeyfile** (fake file), **honeytoken** (fake data item that is tracked wherever it is used).",
+  "explain_prompts": [
+    {
+      "prompt": "Explain how an access control vestibule stops tailgating and why a camera at the same door would not.",
+      "model_answer": "The vestibule has two interlocking doors, and the inner door opens only after the outer door has closed and one person has authenticated, so a second person cannot simply follow through. A camera only records or discourages tailgating; it cannot physically stop it."
+    },
+    {
+      "prompt": "Give an example of a honeytoken and explain what an alert from it would tell the security team.",
+      "model_answer": "A fake administrator credential stored in a configuration file. If anyone tries to log in with it, the team knows that the file or system holding it was accessed by an attacker, and the login attempt shows when and from where the stolen data was used."
+    },
+    {
+      "prompt": "A PIR sensor in a warehouse office keeps triggering when the heating comes on. Explain why and suggest a fix.",
+      "model_answer": "PIR sensors detect changes in infrared heat; warm air from a heater changes the heat pattern and looks like movement. Moving the sensor away from the heater, or using a dual-technology sensor that also requires microwave detection before alarming, reduces false alarms."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        8
+      ],
+      "section": "1.5 Physical Security and Safety",
+      "coverage": "partial",
+      "note": "Uses the older term 'mantrap' for access control vestibule. Lighting, guards and the four sensor types are taught here from supplementary sources."
+    },
+    {
+      "pages": [
+        9
+      ],
+      "section": "1.6 Deception and Disruption Techniques",
+      "coverage": "partial",
+      "note": "Covers honeypots, honeynets and honeyfiles."
+    },
+    {
+      "pages": [
+        34
+      ],
+      "section": "4.4 Security Monitoring, Alerting, and Analysis",
+      "coverage": "partial",
+      "note": "Mentions honeytokens briefly."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "CISA Physical Security",
+      "url": "https://www.cisa.gov/topics/physical-security",
+      "used_for": "Layered physical protection principles"
+    },
+    {
+      "title": "MITRE Engage (adversary engagement and deception framework)",
+      "url": "https://engage.mitre.org/",
+      "used_for": "Deception concepts such as decoy systems, files and credentials"
+    },
+    {
+      "title": "NIST SP 800-53 Rev. 5 (PE physical and environmental protection family; SC-26 decoys)",
+      "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+      "used_for": "Physical access controls and decoy controls"
+    }
+  ]
+}

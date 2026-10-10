@@ -1,0 +1,305 @@
+{
+  "id": "L4.6a",
+  "objective_id": "4.6",
+  "title": "Identity lifecycle, federation, SSO and access control models",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "4.6.lifecycle",
+    "4.6.federation-sso",
+    "4.6.access-controls"
+  ],
+  "learning_objectives": [
+    "Describe identity proofing and the correct provisioning and de-provisioning steps for joiners, movers and leavers.",
+    "Explain the security implications of permission assignments, including permission creep and inheritance.",
+    "Distinguish federation from SSO and choose correctly between LDAP, SAML, OAuth 2.0 and OIDC.",
+    "Explain interoperability and attestation in identity management.",
+    "Select MAC, DAC, RBAC, rule-based or ABAC, time-of-day restrictions and least privilege for a given scenario."
+  ],
+  "sections": [
+    {
+      "heading": "The account lifecycle: identity proofing, provisioning and permissions",
+      "topics": [
+        "4.6.lifecycle"
+      ],
+      "body": "Identity and access management (IAM) starts with a simple question: does every account belong to a real, verified person or system, and does it have exactly the access that person or system needs today? The account lifecycle is often described as **joiner, mover, leaver**.\n\n### Identity proofing\n\n**Identity proofing** is verifying that a person is who they claim to be **before** an account or credential is issued. It is different from authentication, which happens every time someone signs in. Proofing typically involves:\n\n- Collecting evidence, such as a passport, driving licence or employment contract.\n- Validating the evidence (is the document genuine and current?), often against an authoritative source.\n- Verifying that the person presenting it is its owner, for example by an in-person check, a supervised video call, or a photo comparison with a liveness check.\n\nNIST SP 800-63A describes identity assurance levels (IAL1 to IAL3) for how strong this process must be. A bank onboarding a remote employee who will handle payments needs strong proofing; a newsletter sign-up needs almost none. Weak proofing is how attackers obtain genuine accounts, for example by calling the help desk pretending to be a new starter.\n\n### Provisioning and de-provisioning\n\n**Provisioning** creates the account and grants access. Good practice:\n\n- Drive provisioning from an authoritative source (usually the HR system), so accounts exist only for real joiners.\n- Grant access through **roles or groups** based on job function, not by copying another user's account (\"make her the same as Sam\"), which copies Sam's years of accumulated extras.\n- Use automated provisioning, often with the SCIM standard to create accounts in cloud applications.\n- Issue credentials securely and require the user to set their own secret or enrol MFA at first use.\n\n**De-provisioning** removes access when someone leaves or no longer needs it. Because a leaver's account is a ready-made foothold, timing matters:\n\n1. Disable the account in the directory as soon as HR confirms the departure (immediately for a hostile or involuntary leaver).\n2. Revoke active sessions and tokens, MFA registrations, VPN certificates and API keys, and reset any shared credentials they knew.\n3. Remove access in applications that do not use central sign-on.\n4. Transfer or preserve the person's data according to retention policy.\n5. Delete the account only after the retention period, so audit records still link actions to the identity.\n\nDisabling rather than deleting immediately keeps the account's identifier for audit trails and makes recovery of mailbox or file data possible.\n\n### Permission assignments and implications\n\nEvery permission granted has consequences beyond the immediate task:\n\n- **Permission creep:** movers keep old permissions when they change role, building up access no single job needs. Regular reviews remove it.\n- **Inheritance:** permissions granted to a parent folder, group or OU flow down to everything beneath, often further than intended.\n- **Toxic combinations:** one person able both to create a supplier and approve payments to it breaks separation of duties.\n- **Group nesting:** adding a group to another group can silently grant hundreds of people new access.\n- **Service accounts:** accounts used by applications often have broad, non-expiring rights and need owners and reviews.\n\n> **Exam tip:** The FIRST step for a departing employee is usually to **disable** the account and revoke sessions, not to delete it. For a mover, the key risk is permission creep, solved by removing old access as new access is granted and by periodic access reviews."
+    },
+    {
+      "heading": "Directories, LDAP, SSO and federation",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "body": "### Directory services and LDAP\n\nA directory is the central database of identities: users, groups, computers and their attributes. **Lightweight Directory Access Protocol (LDAP)** is the standard protocol applications use to query and update a directory such as Active Directory or OpenLDAP. Objects are identified by a **distinguished name (DN)**:\n\n```\nCN=Priya Shah,OU=Finance,OU=Staff,DC=corp,DC=example,DC=com\n```\n\nAn application performs a **bind** (authenticates to the directory), then searches for attributes such as group membership. LDAP uses TCP 389; on its own, a simple bind on 389 sends the password in cleartext. Protect it with **LDAPS on TCP 636** or StartTLS on 389, and use dedicated, least-privilege service accounts for application binds. LDAP is a directory access protocol used mainly inside an organisation; it is not designed for signing users in to third-party web applications across the Internet.\n\n### Single sign-on and federation\n\n**Single sign-on (SSO)** lets a user authenticate once and then reach many applications without signing in again. Inside a Windows network this is usually **Kerberos**: after sign-in the user holds a ticket-granting ticket and obtains service tickets for each server. For web and cloud applications, an **identity provider (IdP)** authenticates the user and vouches for them to each **service provider (SP)** or relying party.\n\n**Federation** is a trust relationship between separate organisations or security domains, so that identities from one are accepted by another. The user authenticates at their **home** IdP and the partner's service trusts the result. Examples: a university researcher using their own institution's account to sign in to a shared research portal; a supplier's staff using their company account to reach a customer's procurement system; staff using the corporate IdP to reach dozens of SaaS applications.\n\n| | SSO | Federation |\n|---|---|---|\n| Core idea | Sign in once, reach many applications | Trust identities issued by another domain or organisation |\n| Boundary | Can be entirely within one organisation | Crosses organisational or security-domain boundaries |\n| Relationship | SSO is the user experience | Federation is the trust arrangement that can deliver SSO across organisations |\n| Example | Kerberos tickets inside a company network | A partner university's staff using their home credentials on your portal |\n\n> **Analogy:** Federation is like a passport. Your own government (home IdP) checks who you are and issues the passport; other countries (service providers) have agreed to trust passports from that government, so they do not need to vet you themselves."
+    },
+    {
+      "heading": "SAML, OAuth 2.0 and OpenID Connect",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "body": "The study guide groups SAML, OAuth and OIDC together as \"federation (login with external identities)\" and as \"authorization protocols\". That is too loose for the exam. Each standard does a different job.\n\n### SAML\n\n**Security Assertion Markup Language (SAML) 2.0** is an XML-based standard for exchanging **authentication and authorisation assertions** between an IdP and an SP. It is the long-established choice for enterprise **web SSO** to SaaS applications. A typical SP-initiated flow:\n\n1. The user browses to the SaaS application (the SP).\n2. The SP redirects the browser to the IdP with a SAML authentication request.\n3. The IdP authenticates the user (password plus MFA, or an existing session).\n4. The IdP returns a **digitally signed XML assertion** to the browser, which posts it to the SP.\n5. The SP validates the signature, the intended audience and the validity period, reads the attributes (such as email and group) and creates a session.\n\nThe user's password never reaches the SP. Trust rests on exchanged metadata and the IdP's signing certificate.\n\n### OAuth 2.0\n\n**OAuth 2.0** (open authorisation) is an **authorisation delegation** framework. It lets a user grant an application **limited access to resources** held elsewhere without giving that application their password. The **authorisation server** issues an **access token** with specific **scopes** (for example \"read calendar\"), and the **resource server** (the API) accepts that token. Roles: resource owner (the user), client (the application), authorisation server and resource server. The recommended flow for most applications is the authorisation code grant with PKCE.\n\nOAuth on its own does not tell the application who the user is in a standardised, verifiable way; an access token is a key to an API, not proof of identity.\n\n### OpenID Connect\n\n**OpenID Connect (OIDC)** is an **authentication layer built on OAuth 2.0**. It adds an **ID token**, a signed JSON Web Token (JWT) containing claims about the authenticated user (such as subject identifier, issuer, audience and authentication time). OIDC is common for modern web and mobile sign-in, including \"sign in with\" buttons for consumer accounts.\n\n| | LDAP | SAML 2.0 | OAuth 2.0 | OIDC |\n|---|---|---|---|---|\n| Main purpose | Query and update a directory | Web SSO and federation using assertions | Delegated authorisation to APIs | Authentication on top of OAuth 2.0 |\n| Data format | Binary protocol (ASN.1) | XML assertions | Access tokens (often JWT, not required) | JSON ID token (JWT) plus OAuth tokens |\n| Typical use | Application looks up users and groups internally | Staff sign in to SaaS with the corporate IdP | App reads a user's files or calendar on their behalf | Web or mobile app signs a user in |\n| Proves who the user is? | Supports a bind, inside the organisation | Yes, signed assertion | No, not by itself | Yes, signed ID token |\n\n> **Exam tip:** \"Allow an application to access a user's data without sharing the password\" is OAuth. \"Enterprise SSO to a web application using signed XML assertions\" is SAML. \"Look up group membership in the corporate directory\" is LDAP. If an option says OAuth authenticates users, be careful: OIDC adds authentication to OAuth.\n\n> **Watch out:** OAuth 2.0 tokens are bearer tokens: whoever holds one can use it until it expires. Protect them in transit with TLS, keep their lifetime short, and limit scopes to what the application needs."
+    },
+    {
+      "heading": "Interoperability and attestation",
+      "topics": [
+        "4.6.federation-sso",
+        "4.6.lifecycle"
+      ],
+      "body": "### Interoperability\n\n**Interoperability** means identity systems from different vendors work together because they follow common standards. An organisation can run its IdP on one platform and connect hundreds of SaaS applications built by others, provided they all speak SAML or OIDC for sign-in and, often, **SCIM** (System for Cross-domain Identity Management) for automated account provisioning. Interoperability matters when companies merge, when partners federate, and when moving between cloud providers. A proprietary, non-standard sign-in mechanism is an interoperability and lock-in risk.\n\nInteroperability also has a security side: each connection is a trust relationship. Metadata, signing certificates and attribute mappings must be maintained, and a misconfigured trust (for example an SP that does not check assertion signatures) can let an attacker forge sign-ins.\n\n### Attestation\n\nIn IAM, **attestation** most often means an **access review or recertification**: a responsible person, usually the user's manager or the application or data owner, formally confirms (\"attests\") that each person's access is still required, and access that is not confirmed is removed. Reviews are commonly quarterly or annual, and more frequent for privileged access. Attestation produces an audit record that regulators and auditors expect, and it is the main control against permission creep.\n\nThe term is also used for technical attestation, where a device or authenticator proves facts about itself. For example, a FIDO2 security key can provide an attestation statement showing its make and model, and a laptop can attest through its TPM that it booted in a known-good state. Both uses share the idea of a trusted party vouching that something is as claimed.\n\nA logistics company's auditors find that 30 per cent of warehouse supervisors still have access to the payroll system from a project two years ago. Introducing quarterly manager attestation, with automatic removal of access that is not re-approved, fixes both the finding and the underlying process."
+    },
+    {
+      "heading": "Access control models",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "body": "Authorisation decides what an authenticated identity may do. The objectives list five models plus two supporting controls.\n\n### The models\n\n**Mandatory access control (MAC):** the system enforces access by comparing **labels**. Each object has a classification (for example Official, Secret, Top Secret) and each subject has a clearance. Users, even owners, cannot change labels or share outside the policy; only the security administrator can. Used in government and military systems, and implemented on Linux by SELinux.\n\n**Discretionary access control (DAC):** the **owner** of a resource decides who can access it. NTFS and standard Linux file permissions are DAC: the person who creates a folder can grant colleagues access. Flexible, but users can over-share, and malware running as the user inherits their rights.\n\n**Role-based access control (RBAC):** permissions are assigned to **roles** that match job functions (Nurse, Payroll Clerk, Help Desk), and users get permissions by being placed in roles. It scales well and simplifies joiners and movers.\n\n**Rule-based access control:** an administrator defines **rules** that apply to everyone regardless of identity, for example \"deny all traffic from the guest VLAN to the finance VLAN\" or \"no access to the file server outside 07:00 to 19:00\". Firewall ACLs are the classic example. (Note that RBAC and rule-based share the abbreviation \"RBAC\"; read the scenario carefully.)\n\n**Attribute-based access control (ABAC):** a policy engine evaluates **attributes** of the subject (department, clearance, training completed), the object (classification, owner), the action (read, approve) and the environment (time, location, device compliance) for each request. It supports very fine-grained, context-aware decisions, such as \"clinicians may view records of patients on their own ward, from a managed device, during their shift\".\n\n| Model | Who or what decides | Typical clue in a scenario | Example |\n|---|---|---|---|\n| MAC | System, by comparing labels and clearances | Classification labels, users cannot change permissions | Secret documents readable only by Secret-cleared staff |\n| DAC | The resource owner | \"The creator of the file shares it\" | A researcher grants a colleague access to their folder |\n| RBAC | Membership of a job role | Many people with the same job need the same access | All call-centre agents get the CRM Agent role |\n| Rule-based | Administrator-defined rules applied to all | Global conditions, ACLs, time windows | Guest VLAN cannot reach finance VLAN |\n| ABAC | Policy evaluating multiple attributes | Combinations of user, resource and context | Access only if department, device status and location all match |\n\n### Time-of-day restrictions and least privilege\n\n**Time-of-day restrictions** limit when an account can sign in or use a resource, for example shift workers only during their shift, or contractors only on weekdays. They reduce the window in which stolen credentials work and are easy to set in directory services and Group Policy. They are a type of rule (or an attribute in ABAC).\n\n**Least privilege** means every user, process and service has only the minimum access needed for its task, for only as long as needed. It underlies every model above: RBAC roles should be minimal, DAC owners should share narrowly, and privileged rights should be granted just in time (see the privileged access management lesson).\n\n> **Exam tip:** Look for the decisive clue. Labels and clearances: MAC. Owner chooses: DAC. Job title: RBAC. A single condition applied to everyone: rule-based. Several conditions combined about user, resource and context: ABAC."
+    }
+  ],
+  "exam_relevance": "Objective 4.6 is \"given a scenario, implement and maintain\", so most questions describe an organisation and ask what to configure or what to do first.\n\n- Leaver scenarios: disable the account and revoke sessions and tokens first; delete later.\n- Mover scenarios: permission creep, fixed by role-based provisioning and attestation (access reviews).\n- \"Verify the person before issuing credentials\" is identity proofing, not authentication.\n- Protocol choice: LDAP for directory lookups, SAML for enterprise web SSO with XML assertions, OAuth 2.0 for delegated API access, OIDC for authentication on top of OAuth.\n- Federation versus SSO: federation is cross-organisation trust; SSO is the sign-once experience.\n- Access control models are tested by short scenarios; identify the decisive clue (labels, owner, role, global rule, combined attributes).\n- Be ready for drag-and-drop style tasks recommending a model or restriction for each employee.",
+  "misconceptions": [
+    {
+      "misconception": "OAuth 2.0 is an authentication protocol.",
+      "correction": "OAuth 2.0 delegates authorisation through access tokens. OpenID Connect adds authentication with an ID token."
+    },
+    {
+      "misconception": "Federation and SSO are the same thing.",
+      "correction": "SSO is signing in once to reach many applications. Federation is a trust relationship between separate domains or organisations, which can deliver SSO across them."
+    },
+    {
+      "misconception": "When an employee leaves, the account should be deleted immediately.",
+      "correction": "Disable it immediately and revoke sessions and tokens; delete it later, after data transfer and retention needs are met, so audit trails remain meaningful."
+    },
+    {
+      "misconception": "Identity proofing happens every time a user signs in.",
+      "correction": "Identity proofing happens once (or on re-proofing) before credentials are issued. Each sign-in is authentication."
+    },
+    {
+      "misconception": "Rule-based access control means access based on job role.",
+      "correction": "Role-based uses job roles; rule-based applies administrator-defined rules, such as ACLs or time windows, to everyone."
+    },
+    {
+      "misconception": "In MAC the data owner can grant access to colleagues.",
+      "correction": "That is DAC. In MAC, the system enforces labels and only the security administrator can change them."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Provisioning/de-provisioning",
+      "definition": "Creating accounts and granting access for joiners, and removing access promptly for leavers and for movers' old duties."
+    },
+    {
+      "term": "Permission creep",
+      "definition": "Gradual build-up of unneeded permissions as users change roles without old access being removed."
+    },
+    {
+      "term": "Identity proofing",
+      "definition": "Verifying a person's claimed identity with evidence before issuing an account or credential."
+    },
+    {
+      "term": "Federation",
+      "definition": "A trust relationship that lets one organisation or domain accept identities authenticated by another."
+    },
+    {
+      "term": "Single sign-on (SSO)",
+      "definition": "Authenticating once to gain access to multiple applications without signing in again."
+    },
+    {
+      "term": "Identity provider (IdP)",
+      "definition": "The system that authenticates users and issues assertions or tokens to service providers."
+    },
+    {
+      "term": "Service provider (SP) / relying party",
+      "definition": "The application that trusts the IdP's assertion or token to grant access."
+    },
+    {
+      "term": "LDAP",
+      "definition": "Lightweight Directory Access Protocol: the protocol for querying and modifying directory services, TCP 389, secured as LDAPS on TCP 636."
+    },
+    {
+      "term": "SAML",
+      "definition": "Security Assertion Markup Language: an XML standard for exchanging signed authentication and authorisation assertions, mainly for web SSO."
+    },
+    {
+      "term": "OAuth",
+      "definition": "Open authorisation (OAuth 2.0): a framework for delegating limited access to resources through scoped access tokens without sharing passwords."
+    },
+    {
+      "term": "OpenID Connect (OIDC)",
+      "definition": "An authentication layer on OAuth 2.0 that issues a signed ID token describing the authenticated user."
+    },
+    {
+      "term": "SCIM",
+      "definition": "System for Cross-domain Identity Management: a standard API for automated provisioning of accounts to applications."
+    },
+    {
+      "term": "Interoperability",
+      "definition": "The ability of identity systems from different vendors to work together through common standards such as SAML, OIDC and SCIM."
+    },
+    {
+      "term": "Attestation",
+      "definition": "Formal confirmation, usually by a manager or owner, that a user's access is still required (access recertification); also a device or authenticator proving facts about itself."
+    },
+    {
+      "term": "Mandatory access control (MAC)",
+      "definition": "Access enforced by the system based on labels and clearances that users cannot change."
+    },
+    {
+      "term": "Discretionary access control (DAC)",
+      "definition": "Access decided by the resource owner."
+    },
+    {
+      "term": "Role-based access control",
+      "definition": "Access granted through roles that reflect job functions."
+    },
+    {
+      "term": "Rule-based access control",
+      "definition": "Access decided by administrator-defined rules applied to all subjects, such as ACLs or time windows."
+    },
+    {
+      "term": "Attribute-based access control (ABAC)",
+      "definition": "Access decided by a policy evaluating attributes of the subject, object, action and environment."
+    },
+    {
+      "term": "Time-of-day restrictions",
+      "definition": "Limits on when an account may sign in or use a resource."
+    },
+    {
+      "term": "Least privilege",
+      "definition": "Granting only the minimum access needed, for only as long as it is needed."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Federation",
+        "SSO"
+      ],
+      "distinction": "Federation is cross-domain trust in another party's authentication; SSO is the experience of signing in once for many applications.",
+      "tags": [
+        "federation-vs-sso"
+      ]
+    },
+    {
+      "concepts": [
+        "SAML",
+        "OAuth 2.0",
+        "OIDC",
+        "LDAP"
+      ],
+      "distinction": "SAML exchanges signed XML assertions for web SSO; OAuth 2.0 delegates API authorisation; OIDC adds authentication to OAuth; LDAP queries directories.",
+      "tags": [
+        "saml-sso",
+        "oauth-delegation",
+        "ldap-ldaps"
+      ]
+    },
+    {
+      "concepts": [
+        "Provisioning",
+        "De-provisioning"
+      ],
+      "distinction": "Provisioning creates accounts with role-appropriate access; de-provisioning promptly disables and revokes access when it is no longer needed.",
+      "tags": [
+        "deprovisioning",
+        "role-based-provisioning"
+      ]
+    },
+    {
+      "concepts": [
+        "MAC",
+        "DAC",
+        "RBAC",
+        "Rule-based",
+        "ABAC"
+      ],
+      "distinction": "MAC uses system-enforced labels, DAC lets owners decide, RBAC uses job roles, rule-based applies global rules, ABAC evaluates combined attributes.",
+      "tags": [
+        "mac",
+        "abac",
+        "rule-based-access",
+        "access-control-model-selection"
+      ]
+    },
+    {
+      "concepts": [
+        "Identity proofing",
+        "Authentication"
+      ],
+      "distinction": "Proofing verifies a real-world identity before credentials are issued; authentication verifies the credential holder at each sign-in.",
+      "tags": [
+        "identity-proofing"
+      ]
+    }
+  ],
+  "summary": "- Identity proofing verifies who someone is before credentials are issued; authentication happens at each sign-in.\n- Provision from HR data through roles, not by copying users; de-provision by disabling and revoking sessions first, deleting later.\n- Permission creep, inheritance, nesting and toxic combinations are the main implications of permission assignments.\n- LDAP (389, secured as LDAPS 636) queries directories; SSO lets users sign in once; federation trusts another organisation's IdP.\n- SAML exchanges signed XML assertions for web SSO; OAuth 2.0 delegates scoped API access; OIDC adds authentication with an ID token.\n- Interoperability relies on standards such as SAML, OIDC and SCIM; attestation is the periodic confirmation that access is still needed.\n- MAC uses labels, DAC uses owner choice, RBAC uses roles, rule-based uses global rules, ABAC uses combined attributes; add time-of-day restrictions and least privilege everywhere.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the difference between OAuth 2.0 and OpenID Connect to a developer who says 'we use OAuth for login'.",
+      "model_answer": "OAuth 2.0 gives an application an access token to call an API with certain scopes; it does not by itself prove who the user is. OpenID Connect builds on OAuth and adds a signed ID token with claims about the authenticated user, so if the goal is login, the application should use OIDC and validate the ID token."
+    },
+    {
+      "prompt": "Describe what should happen, in order, when a systems administrator is dismissed.",
+      "model_answer": "Immediately disable their accounts and revoke sessions, tokens, VPN certificates and MFA registrations; rotate any shared or privileged credentials they knew; remove access in applications outside central sign-on; transfer or preserve their data per retention policy; delete the accounts only after retention requirements are met."
+    },
+    {
+      "prompt": "A hospital wants doctors to see records only for patients on their ward, from trust devices, during their shift. Which access control model fits and why?",
+      "model_answer": "ABAC, because the decision combines several attributes: the user's ward assignment, the patient record's ward, the device's management status and the time. RBAC alone would give every doctor the same access to all records."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        34,
+        35
+      ],
+      "section": "4.5 Identity and Access Management (IAM)",
+      "coverage": "partial",
+      "note": "Lists LDAP/LDAPS, Kerberos, SAML, OAuth2/OIDC and DAC, MAC, RBAC, ABAC. Describes OAuth2/OIDC loosely as federation and as authorisation protocols; corrected here. No identity proofing, attestation, rule-based access control or time-of-day restrictions."
+    },
+    {
+      "pages": [
+        49,
+        52
+      ],
+      "section": "Terms and Definitions",
+      "coverage": "partial",
+      "note": "Glossary definitions of the access control models, least privilege, SAML and OAuth/OIDC."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-63A, Digital Identity Guidelines: Identity Proofing and Enrollment",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63a.html",
+      "used_for": "Identity proofing and assurance levels"
+    },
+    {
+      "title": "RFC 6749, The OAuth 2.0 Authorization Framework",
+      "url": "https://www.rfc-editor.org/rfc/rfc6749",
+      "used_for": "OAuth roles, tokens and scopes"
+    },
+    {
+      "title": "OpenID Connect Core 1.0",
+      "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+      "used_for": "ID tokens and authentication on OAuth 2.0"
+    },
+    {
+      "title": "OASIS Security Assertion Markup Language (SAML) v2.0",
+      "url": "https://docs.oasis-open.org/security/saml/v2.0/",
+      "used_for": "SAML assertions, bindings and SSO profile"
+    },
+    {
+      "title": "RFC 4511, Lightweight Directory Access Protocol (LDAP): The Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc4511",
+      "used_for": "LDAP operations and binds"
+    },
+    {
+      "title": "RFC 7644, System for Cross-domain Identity Management: Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc7644",
+      "used_for": "Automated provisioning and interoperability"
+    },
+    {
+      "title": "NIST SP 800-53 Rev. 5, Security and Privacy Controls",
+      "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+      "used_for": "Account management (AC-2), least privilege (AC-6) and access enforcement"
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "id": "L4.5a",
+  "objective_id": "4.5",
+  "title": "Firewall rules, screened subnets, IDS/IPS and web and DNS filtering",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "4.5.firewall",
+    "4.5.ids-ips",
+    "4.5.web-dns-filtering"
+  ],
+  "learning_objectives": [
+    "Trace traffic through an ordered firewall rule table using first-match and implicit deny, and modify the table to meet a requirement.",
+    "Explain how access lists, ports and protocols, and stateless versus stateful filtering affect what a rule allows.",
+    "Design rules for a screened subnet that expose public services while protecting the internal network.",
+    "Compare signature-based and trend or anomaly-based IDS/IPS detection, and decide how to tune an IPS.",
+    "Choose between agent-based and centralised proxy web filtering, and explain URL scanning, content categorisation, block rules, reputation and DNS filtering."
+  ],
+  "sections": [
+    {
+      "heading": "Firewall rules: how a rule base makes decisions",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "body": "A firewall is a gatekeeper that compares every connection against a written list of rules and lets it through or stops it. The list is called the **rule base** (or policy). Writing and changing that list is one of the most common ways an organisation \"modifies an enterprise capability to enhance security\", which is exactly what objective 4.5 asks you to do.\n\n### What a rule contains\n\nMost firewall rules, whatever the vendor, are built from the same fields:\n\n| Field | What it means | Example |\n|---|---|---|\n| Rule number or order | Position in the list; decides which rule is checked first | 10 |\n| Action | What to do with a match: allow (permit, accept) or deny (block, drop, reject) | ALLOW |\n| Protocol | TCP, UDP, ICMP or any IP | TCP |\n| Source | Where the traffic comes from: an address, a range in CIDR form, a zone or *any* | 10.20.0.0/16 |\n| Destination | Where it is going | 172.16.5.10 |\n| Destination port | The service being reached | 443 |\n| Direction or interface | Inbound, outbound, or which zone pair the rule applies to | Internet to screened subnet |\n| Logging | Whether matches are written to the firewall log | Yes |\n\n*Drop* silently discards a packet; *reject* discards it and tells the sender (for example with a TCP reset or an ICMP unreachable message). Drop gives an attacker less information, so it is common on Internet-facing interfaces.\n\n### First match wins, then implicit deny\n\nFirewalls and access lists read the rules **from the top down** and act on the **first rule that matches**. Nothing below that rule is consulted. If no rule matches at all, the packet meets the **implicit deny**: an invisible final rule that blocks everything not explicitly allowed. Many administrators add an explicit \"deny any any\" at the bottom anyway, so that the blocked traffic is logged.\n\n```\nRule  Action  Proto  Source            Destination      Dst port  Log\n1     DENY    any    198.51.100.0/24   any              any       yes\n2     ALLOW   TCP    any               172.16.5.10      443       no\n3     ALLOW   TCP    10.20.9.0/24      172.16.5.0/24    22        yes\n4     DENY    TCP    any               any              22        yes\n5     ALLOW   UDP    10.20.0.0/16      10.20.1.53       53        no\n6     DENY    any    any               any              any       yes\n```\n\nWalk three packets through this table:\n\n1. 203.0.113.40 to 172.16.5.10 on TCP 443. Rule 1 does not match the source; rule 2 matches, so the packet is **allowed by rule 2**.\n2. 198.51.100.7 to 172.16.5.10 on TCP 443. Rule 1 matches the source range first, so it is **denied by rule 1**, even though rule 2 would have allowed it.\n3. 10.20.4.15 to 172.16.5.20 on TCP 22. The source is not in 10.20.9.0/24, so rule 3 does not match; rule 4 matches and **denies** it.\n\n> **Exam tip:** In a rule-table question, read each rule in order and stop at the first match. Check every field (protocol, source, destination and port) before declaring a match. A broad allow placed above a specific deny is the classic mistake you will be asked to spot and fix by **moving the specific rule above the general one**.\n\n> **Watch out:** \"Any\" in the source column means every address, including attackers on the Internet. An allow rule with source *any* and port *any* undoes most of the protection the firewall gives."
+    },
+    {
+      "heading": "Access lists, ports, protocols and stateful inspection",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "body": "### Access lists\n\nAn **access control list (ACL)** is an ordered list of permit and deny statements applied to an interface or resource. In networking, ACLs live on routers, layer 3 switches and cloud networks (for example a cloud provider's network ACLs and security groups). They work the same way as a firewall rule base: top-down, first match, implicit deny at the end. The word \"ACL\" is also used for file system permissions, but in 4.5 it means network filtering.\n\n### Stateless versus stateful filtering\n\nThis distinction explains many real faults and is a favourite comparison.\n\n| | Stateless (packet filter, basic router ACL) | Stateful firewall |\n|---|---|---|\n| How it decides | Judges each packet on its own header fields | Tracks each connection in a **state table** |\n| Return traffic | Needs an explicit rule to allow replies, usually to the client's high-numbered ephemeral ports | Replies to an allowed connection are permitted automatically |\n| Protection against spoofed or out-of-sequence packets | Weak: a packet that looks like a reply may be allowed | Stronger: packets must belong to a known connection |\n| Performance | Very fast, low memory | More resource use, but still fast in modern devices |\n| Typical home | Router interface ACLs, simple cloud network ACLs | Perimeter and internal firewalls, cloud security groups |\n\n**Ephemeral ports** are the temporary source ports a client chooses for an outbound connection (commonly 49152 to 65535 on modern Windows, and a similar high range on Linux). When a browser at 10.20.4.15 opens TCP 443 to a web server, the reply comes back to something like port 51022. A stateful firewall remembers this; a stateless ACL needs a rule permitting that return traffic.\n\n### Ports and protocols in rules\n\nA rule is only as precise as its port and protocol fields. Write rules for the specific service needed: TCP 443 for HTTPS, TCP 22 for SSH, UDP 53 (and TCP 53 for large responses and zone transfers) for DNS, UDP 123 for NTP. Avoid ranges such as \"TCP 1 to 65535\" or \"any\" unless there is a documented reason. A **next-generation firewall (NGFW)** can also match on the application (layer 7) rather than only the port (layer 4), which helps when applications use non-standard ports or share port 443.\n\n### Modifying a rule base safely\n\nWhen a scenario asks you to modify firewall capability, the best answers usually follow these principles:\n\n- **Least privilege:** allow only the source, destination and port that the business need requires. \"Allow the jump host 10.20.9.5 to reach the server on TCP 22\" beats \"allow 10.0.0.0/8 to TCP 22\".\n- **Order matters:** put specific denies (for example a threat-intelligence block list) above general allows.\n- **Remove shadowed and unused rules:** a *shadowed* rule can never match because an earlier rule catches all its traffic. Rule reviews find these, along with temporary rules that were never removed.\n- **Log denies and sensitive allows:** logs are evidence for investigations (objective 4.9).\n- **Change control:** firewall changes go through approval and testing, with a rollback plan.\n\nA local council's IT team discovers that a rule added for a supplier two years ago still allows TCP 3389 (Remote Desktop) from *any* source to a finance server. The correct modification is to delete or tightly scope the rule (supplier's fixed address only, or better still remote access through a VPN or jump server), not merely to log it."
+    },
+    {
+      "heading": "Screened subnets",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "body": "A **screened subnet** is a separate network segment for systems that must accept connections from untrusted networks, such as public web servers, mail relays and reverse proxies. The older name is **DMZ** (demilitarised zone). The idea is simple: if a public-facing server is compromised, the attacker lands in a zone that is still separated from the internal network by a firewall.\n\nThere are two common designs:\n\n- **Three-legged (tri-homed) firewall:** one firewall with three interfaces: Internet, screened subnet and internal network. Rules control each zone pair.\n- **Two firewalls (back-to-back):** an outer firewall between the Internet and the screened subnet, and an inner firewall between the screened subnet and the internal network. Using different vendors for the two can reduce the chance of one flaw defeating both, at the cost of more administration.\n\n```\nInternet\n   |\n[ Outer firewall ]\n   |\nScreened subnet 172.16.5.0/24   (web 172.16.5.10, mail relay 172.16.5.25)\n   |\n[ Inner firewall ]\n   |\nInternal LAN 10.20.0.0/16       (database 10.20.30.15, users, file servers)\n```\n\nTypical rules for this design:\n\n| Traffic | Decision | Reason |\n|---|---|---|\n| Internet to web server TCP 443 | Allow | The public service |\n| Internet to mail relay TCP 25 | Allow | Inbound mail from other mail servers |\n| Web server to database 10.20.30.15 TCP 1433 | Allow (only this pair) | The application needs its data |\n| Screened subnet to internal LAN, anything else | Deny | Contain a compromised public server |\n| Admin jump host to screened subnet TCP 22 | Allow | Managed administration |\n| Internet to internal LAN | Deny | Internal systems are never directly reachable |\n\nA retailer moving its online shop in-house should put the web front end in the screened subnet, keep the customer database on the internal network (or in its own restricted segment), and allow only the web server to reach the database on the database port. Placing the database in the screened subnet \"so the web server can reach it\" is the classic wrong answer, because it exposes the most valuable data in the least trusted internal zone.\n\n> **Exam tip:** If a question asks where to place a server that the public must reach, the answer is the screened subnet. If it asks how the screened subnet should talk to the internal network, the answer is \"as little as possible, specific hosts and ports only\"."
+    },
+    {
+      "heading": "IDS and IPS: signatures and trends",
+      "topics": [
+        "4.5.ids-ips"
+      ],
+      "body": "An **intrusion detection system (IDS)** watches traffic or host activity and raises an alert when it sees something suspicious. An **intrusion prevention system (IPS)** does the same but sits **inline**, so it can also drop the offending packets, reset the connection or block the source.\n\n| | IDS | IPS |\n|---|---|---|\n| Placement | Out of band, fed by a network TAP or a switch SPAN (mirror) port | Inline, traffic passes through it |\n| Response | Alerts and logs | Alerts, logs and blocks in real time |\n| Effect of a false positive | A wasted analyst investigation | Legitimate traffic is blocked |\n| Effect of device failure | Monitoring stops, traffic still flows | Depends on fail-open or fail-closed design |\n\nBoth can be **network-based** (NIDS/NIPS) or **host-based** (HIDS/HIPS), and modern next-generation firewalls often include IPS functions.\n\n### Signatures\n\nA **signature** is a pattern that identifies known malicious activity: a byte sequence in an exploit, a malformed header, a known malicious domain, or a sequence of events. Signature-based detection is precise for known threats and produces relatively few false positives, but it cannot recognise an attack for which no signature exists (a zero-day or a heavily modified variant). Signatures must therefore be **updated** regularly from the vendor or a threat-intelligence feed, and an expired subscription is a real-world reason an IPS misses an attack.\n\nA simplified example in the style of a common open-source IDS rule language:\n\n```\nalert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:\"Possible SSH brute force\";\n  flags:S; detection_filter:track by_src, count 20, seconds 60;\n  sid:1000001; rev:1;)\n```\n\nThis raises an alert when one external source opens more than 20 new SSH connections in 60 seconds.\n\n### Trends\n\nThe objective pairs signatures with **trends**. Trend-based thinking works in two ways:\n\n1. **Anomaly or behaviour-based detection:** the system learns a baseline of normal activity (traffic volumes, protocols, times of day, typical destinations) and alerts on significant deviation. This can catch novel attacks, but it produces more false positives and needs a clean, representative baseline. Heuristic detection is a related approach that scores activity against rules of thumb about what malicious behaviour looks like.\n2. **Trend analysis of the alerts themselves:** analysts review IDS/IPS data over days and weeks to see rising or falling patterns. A slow, low-volume scan that never crosses a per-minute threshold, a gradual increase in alerts from one internal subnet, or a new attack technique appearing across many sensors are visible only as trends. Trend review also drives tuning: signatures that fire constantly on harmless traffic are adjusted, and gaps are filled with new rules.\n\n| | Signature-based | Anomaly / trend-based |\n|---|---|---|\n| Detects | Known attacks that match a pattern | Deviations from normal, including new attacks |\n| False positives | Lower | Higher, especially at first |\n| Zero-days | Usually missed | Possible to detect |\n| Maintenance | Frequent signature updates | Building and refreshing an accurate baseline |\n\n### Tuning and false results\n\nA **false positive** is an alert on harmless activity; a **false negative** is a missed attack (the more dangerous of the two). When an inline IPS starts blocking a legitimate business application, the right response is to validate that the traffic really is benign and then **tune** the specific signature (for example an exception for that application's servers), not to switch the IPS to detection-only for everything or disable it.\n\n> **Watch out:** An IDS or IPS cannot inspect the content of encrypted traffic unless it is placed where the traffic is decrypted (for example behind a TLS-inspecting proxy or on the host itself). Many questions hinge on this limitation."
+    },
+    {
+      "heading": "Web filtering: agent-based and centralised proxy",
+      "topics": [
+        "4.5.web-dns-filtering"
+      ],
+      "body": "A **web filter** controls which websites and web content users can reach. It enforces acceptable use, stops users reaching malicious sites, and can prevent some data from leaving. There are two deployment models in the objectives.\n\n### Agent-based versus centralised proxy\n\n| | Agent-based filtering | Centralised proxy |\n|---|---|---|\n| Where it runs | Software installed on each endpoint | A proxy server or cloud gateway that web traffic is routed through |\n| Off-network devices | Still filtered, because the agent travels with the device | Only filtered if the traffic is sent to the proxy (for example by a VPN or a cloud proxy configuration) |\n| Unmanaged devices (guests, IoT) | Not covered, because they cannot run the agent | Covered if their traffic passes through the proxy |\n| Management | Agents must be deployed, updated and kept running | One place to configure, scale and log |\n| TLS inspection | Can see traffic on the host before encryption, depending on product | Requires the proxy to decrypt and re-encrypt, with its certificate trusted by clients |\n\nA law firm with lawyers who work from home, hotels and courts finds that its on-premises proxy filters nothing once a laptop leaves the office. An agent-based filter (or a cloud-delivered proxy that the agent forces traffic through) closes that gap. A university with thousands of student-owned devices on campus Wi-Fi cannot install agents on them, so a centralised proxy or DNS filtering at the network edge is the realistic choice.\n\n### Filtering techniques named in the objectives\n\n- **URL scanning:** the filter inspects the full URL (the objectives expand it as Universal Resource Locator; the standard name is Uniform Resource Locator), not just the domain, and can compare it to known malicious paths or patterns. Some products fetch and analyse the page before allowing it.\n- **Content categorisation:** sites are grouped into categories such as gambling, social media, malware, phishing, newly registered domains or uncategorised. Policy is then written per category (\"block gambling for all staff; allow social media for the marketing team\").\n- **Block rules:** explicit rules that deny a specific URL, domain, file type or category, or allow an exception. Like firewall rules, more specific rules generally need to take precedence.\n- **Reputation:** each domain, URL or IP address has a risk score based on its history, age, hosting, and links to malware or phishing. Low-reputation and very new domains can be blocked or sent for extra checks even before anyone has categorised them.\n\n> **Exam tip:** \"Users working remotely are not filtered\" points to agent-based filtering. \"Devices that cannot run software must be filtered\" points to a centralised proxy or DNS filtering. \"A brand-new phishing domain was not blocked because it was uncategorised\" points to reputation-based blocking or blocking the newly registered and uncategorised categories."
+    },
+    {
+      "heading": "DNS filtering",
+      "topics": [
+        "4.5.web-dns-filtering"
+      ],
+      "body": "**DNS filtering** stops a device from resolving the names of unwanted or malicious domains. Devices are configured (usually by DHCP) to use a filtering resolver. When a device asks for a blocked name, the resolver returns a block page address, a sinkhole address or an error instead of the real address, so the connection never starts.\n\nStrengths:\n\n- Works for every protocol that relies on DNS, not only web browsing, so it can stop malware calling home to a known command-and-control domain.\n- Protects devices that cannot run an agent, such as printers, cameras and other IoT devices.\n- Cheap and quick to deploy, and uses the same categorisation and reputation feeds as web filters.\n\nLimits:\n\n- It sees only the domain name, not the full URL, so it cannot block one malicious page on an otherwise legitimate site.\n- It can be bypassed if a device uses a different resolver, connects straight to an IP address, or uses encrypted DNS (DNS over HTTPS or DNS over TLS) to an outside resolver.\n\nTo harden DNS filtering, block outbound DNS (UDP and TCP 53) and DNS over TLS (TCP 853) to everything except the approved resolvers, and use browser or endpoint policy to control DNS over HTTPS.\n\n```\n2026-09-02T10:14:07Z client=10.30.8.44 query=invoice-portal-secure.example A\n  category=phishing reputation=high-risk action=BLOCKED response=sinkhole\n```\n\n| | Web filter | DNS filter |\n|---|---|---|\n| Sees | Full URL and often page content | Domain name only |\n| Protocols covered | HTTP and HTTPS | Anything that resolves names |\n| Granularity | Page, path, file type | Whole domain or subdomain |\n| Bypass risks | Traffic not sent through the proxy or agent | Alternative resolvers, direct IP, encrypted DNS |\n\nA manufacturing company with hundreds of networked sensors on its factory floor wants to stop them contacting known malicious domains. The sensors cannot run software, so DNS filtering at the site resolver, combined with a firewall rule forcing all DNS through that resolver, is the most practical control.\n\n> **Watch out:** DNS filtering is a control on name resolution, not on IP connections. Malware that has a hard-coded IP address is not stopped by DNS filtering; a firewall rule or IPS signature is needed for that."
+    }
+  ],
+  "exam_relevance": "Objective 4.5 uses the verb \"modify\", so expect scenarios where you must change an existing configuration: reorder or tighten a firewall rule, add a deny above an allow, move a server into a screened subnet, tune an IPS signature, or extend web filtering to remote users.\n\n- Rule-table questions test first-match logic and implicit deny. Check every field of each rule before deciding it matches.\n- \"Replies are being dropped after the firewall was replaced by a router ACL\" points to stateless filtering needing a return-traffic rule.\n- \"Public server\" points to a screened subnet; \"database the web server uses\" points to the internal network with a narrow allow rule.\n- \"New attack with no known pattern\" points to anomaly or trend-based detection; \"known exploit missed\" points to out-of-date signatures.\n- \"Legitimate application blocked by the IPS\" points to tuning the specific signature, not disabling the IPS.\n- \"Remote or travelling users\" points to agent-based web filtering; \"IoT or guest devices\" points to a centralised proxy or DNS filtering.\n- Easily confused pairs: IDS versus IPS, stateless versus stateful, web filter versus DNS filter, categorisation versus reputation.",
+  "misconceptions": [
+    {
+      "misconception": "A firewall evaluates every rule and applies the most specific one.",
+      "correction": "Firewalls and ACLs stop at the first matching rule in order. A broad rule above a specific one wins, so rule order must be planned."
+    },
+    {
+      "misconception": "If no rule matches, the firewall lets the traffic through.",
+      "correction": "Unmatched traffic meets the implicit deny at the end of the rule base and is blocked."
+    },
+    {
+      "misconception": "A stateless ACL automatically allows replies to permitted outbound connections.",
+      "correction": "Only a stateful firewall tracks connections. A stateless ACL needs explicit rules for return traffic, typically to ephemeral ports."
+    },
+    {
+      "misconception": "Putting the database in the screened subnet next to the web server is safer because the traffic stays local.",
+      "correction": "The screened subnet is the least trusted internal zone. Sensitive data stores belong on the internal network, reached only by specific allowed flows."
+    },
+    {
+      "misconception": "Signature-based IDS can detect zero-day attacks if it is tuned well.",
+      "correction": "Signatures recognise known patterns. Novel attacks need anomaly, behaviour or trend-based detection."
+    },
+    {
+      "misconception": "DNS filtering inspects full URLs and page content.",
+      "correction": "DNS filtering sees only the domain being resolved. Web filters see the full URL and content."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Firewall rule",
+      "definition": "An ordered statement that matches traffic on fields such as protocol, source, destination and port, and allows or denies it."
+    },
+    {
+      "term": "Access control list (ACL)",
+      "definition": "An ordered list of permit and deny statements applied to a network interface or resource, processed top-down with an implicit deny."
+    },
+    {
+      "term": "Implicit deny",
+      "definition": "The default final rule that blocks any traffic not explicitly allowed by an earlier rule."
+    },
+    {
+      "term": "Ports/protocols",
+      "definition": "The transport protocol (TCP, UDP, ICMP) and port number used in rules to identify a service, such as TCP 443 for HTTPS."
+    },
+    {
+      "term": "Ephemeral port",
+      "definition": "A temporary high-numbered source port chosen by a client for an outbound connection; replies return to it."
+    },
+    {
+      "term": "Stateful firewall",
+      "definition": "A firewall that tracks connections in a state table and automatically allows return traffic for permitted sessions."
+    },
+    {
+      "term": "Stateless filtering",
+      "definition": "Filtering that judges each packet independently without connection tracking, as in basic router ACLs."
+    },
+    {
+      "term": "Screened subnet",
+      "definition": "A network segment, formerly called a DMZ, that hosts public-facing services and is separated by firewall rules from both the Internet and the internal network."
+    },
+    {
+      "term": "Next-generation firewall (NGFW)",
+      "definition": "A firewall that adds application awareness, user identity and often IPS functions to port and address filtering."
+    },
+    {
+      "term": "IDS",
+      "definition": "Intrusion detection system: passively monitors traffic or host activity and alerts on suspicious events."
+    },
+    {
+      "term": "IPS",
+      "definition": "Intrusion prevention system: an inline system that detects and actively blocks malicious traffic."
+    },
+    {
+      "term": "Signatures",
+      "definition": "Patterns that identify known malicious activity; they must be kept up to date and cannot detect unknown attacks."
+    },
+    {
+      "term": "Trends",
+      "definition": "Patterns in activity or alert data over time, used for anomaly detection against a baseline and for spotting slow or emerging attacks and tuning rules."
+    },
+    {
+      "term": "Web filter",
+      "definition": "A control that allows or blocks web access by URL, category, reputation or content."
+    },
+    {
+      "term": "Agent-based filtering",
+      "definition": "Web filtering enforced by software on each endpoint, so policy applies wherever the device is."
+    },
+    {
+      "term": "Centralized proxy",
+      "definition": "A proxy server or cloud gateway that web traffic is routed through for filtering, logging and inspection."
+    },
+    {
+      "term": "URL scanning",
+      "definition": "Inspection of the full Universal Resource Locator, and sometimes the page it points to, for malicious patterns."
+    },
+    {
+      "term": "Content categorization",
+      "definition": "Grouping sites into categories such as gambling or phishing so policy can allow or block whole categories."
+    },
+    {
+      "term": "Block rules",
+      "definition": "Explicit filter rules that deny specific URLs, domains, file types or categories, or create exceptions."
+    },
+    {
+      "term": "Reputation",
+      "definition": "A risk score for a domain, URL or IP address based on its age, history and links to malicious activity."
+    },
+    {
+      "term": "DNS filtering",
+      "definition": "Blocking resolution of unwanted or malicious domain names at the resolver, often returning a sinkhole or block page address."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Stateless ACL",
+        "Stateful firewall"
+      ],
+      "distinction": "A stateless ACL judges each packet alone and needs explicit return rules; a stateful firewall tracks sessions and allows replies automatically.",
+      "tags": [
+        "stateless-vs-stateful"
+      ]
+    },
+    {
+      "concepts": [
+        "Signature-based detection",
+        "Anomaly or trend-based detection"
+      ],
+      "distinction": "Signatures match known patterns with few false positives but miss new attacks; anomaly and trend analysis compare against a baseline and can find new attacks at the cost of more false positives.",
+      "tags": [
+        "signature-vs-anomaly"
+      ]
+    },
+    {
+      "concepts": [
+        "IDS",
+        "IPS"
+      ],
+      "distinction": "An IDS is passive and alerts; an IPS is inline and blocks.",
+      "tags": [
+        "ids-vs-ips"
+      ]
+    },
+    {
+      "concepts": [
+        "Agent-based filtering",
+        "Centralised proxy"
+      ],
+      "distinction": "An agent travels with the device and protects off-network users; a proxy protects any device whose traffic passes through it, including devices that cannot run agents.",
+      "tags": [
+        "agent-vs-proxy-filtering"
+      ]
+    },
+    {
+      "concepts": [
+        "Web filtering",
+        "DNS filtering"
+      ],
+      "distinction": "A web filter sees full URLs and content for HTTP/HTTPS; a DNS filter sees only domain names but covers every protocol that uses DNS.",
+      "tags": [
+        "dns-filtering",
+        "web-vs-dns-filtering"
+      ]
+    },
+    {
+      "concepts": [
+        "Content categorisation",
+        "Reputation"
+      ],
+      "distinction": "Categorisation says what kind of site it is; reputation says how risky it is, and can flag new domains before they are categorised.",
+      "tags": [
+        "reputation-filtering"
+      ]
+    }
+  ],
+  "summary": "- Firewalls and ACLs process rules top-down; the first match decides, and unmatched traffic meets the implicit deny.\n- Place specific denies above broad allows, scope rules to exact sources, destinations and ports, and remove shadowed or stale rules.\n- Stateless ACLs need explicit return-traffic rules; stateful firewalls track sessions.\n- Public services go in a screened subnet; allow only narrow, specific flows from it to the internal network.\n- IDS alerts passively; IPS sits inline and blocks. Tune false positives on the specific signature rather than disabling protection.\n- Signatures catch known attacks and need updating; anomaly and trend analysis can reveal new or slow attacks.\n- Agent-based web filtering follows the device; a centralised proxy covers whatever traffic passes through it.\n- URL scanning, content categorisation, block rules and reputation are the main web filtering techniques.\n- DNS filtering blocks malicious domains for every protocol and device, but sees only names and can be bypassed by other resolvers.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain, using a two-rule example, why the order of firewall rules matters.",
+      "model_answer": "Firewalls stop at the first matching rule. If 'allow any to web server on TCP 443' sits above 'deny 198.51.100.0/24 to any', traffic from that blocked range to the web server matches the allow first and is permitted. Moving the deny above the allow fixes it."
+    },
+    {
+      "prompt": "Why might a stateless router ACL break web browsing that worked behind a stateful firewall?",
+      "model_answer": "The stateful firewall automatically allowed replies to outbound connections because it tracked them. A stateless ACL judges each packet alone, so the replies arriving at the clients' ephemeral ports are dropped unless a rule explicitly permits them."
+    },
+    {
+      "prompt": "A head of IT asks whether DNS filtering can replace the web proxy. Give a balanced answer.",
+      "model_answer": "DNS filtering is cheap, covers every protocol and protects devices that cannot run agents, but it only sees domain names, cannot block one bad page on a good site, and can be bypassed with other resolvers, direct IP connections or encrypted DNS. It complements a web filter rather than replacing it."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        23,
+        24
+      ],
+      "section": "3.2 Securing Enterprise Infrastructure",
+      "coverage": "partial",
+      "note": "Covers segmentation, the DMZ (screened subnet), device placement and firewall types briefly. Does not cover rule order, implicit deny, stateless versus stateful return traffic, or web and DNS filtering."
+    },
+    {
+      "pages": [
+        33,
+        34
+      ],
+      "section": "4.4 Security Monitoring, Alerting, and Analysis",
+      "coverage": "partial",
+      "note": "Defines IDS (detects and alerts) and IPS (detects and blocks) and mentions baselining. Signatures versus trends are not compared."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-41 Rev. 1, Guidelines on Firewalls and Firewall Policy",
+      "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "used_for": "Rule processing, firewall policy, stateful inspection and screened subnet architectures"
+    },
+    {
+      "title": "NIST SP 800-94, Guide to Intrusion Detection and Prevention Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/94/final",
+      "used_for": "IDS/IPS placement, signature and anomaly-based detection, tuning"
+    },
+    {
+      "title": "RFC 7858, Specification for DNS over Transport Layer Security (TLS)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7858",
+      "used_for": "DNS over TLS on port 853 and its effect on DNS filtering"
+    },
+    {
+      "title": "IANA Service Name and Transport Protocol Port Number Registry",
+      "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml",
+      "used_for": "Port numbers used in rule examples"
+    }
+  ]
+}

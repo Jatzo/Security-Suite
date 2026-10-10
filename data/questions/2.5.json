@@ -1,0 +1,941 @@
+{
+  "objective_id": "2.5",
+  "questions": [
+    {
+      "id": "2.5-001",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "segmentation",
+      "stem": "A hospital trust's infusion pumps run an embedded operating system that the manufacturer does not allow to be patched. The pumps must keep sending data to the drug library server. The network team places them on a dedicated VLAN and permits only the required traffic to that server. Which mitigation technique does this BEST describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Segmentation",
+          "correct": true,
+          "rationale": "The pumps sit in their own zone and can still communicate, but only through filtered rules to the server they need.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Isolation",
+          "correct": false,
+          "rationale": "Isolation cuts a system off; these pumps still communicate with a specific server.",
+          "misconception": "Treats any separation of devices as isolation, even when filtered communication continues.",
+          "concept": "isolation"
+        },
+        {
+          "key": "C",
+          "text": "Decommissioning",
+          "correct": false,
+          "rationale": "The pumps remain in service; decommissioning retires a system.",
+          "misconception": "Assumes an unpatchable device must be retired rather than protected.",
+          "concept": "decommissioning"
+        },
+        {
+          "key": "D",
+          "text": "Application allow list",
+          "correct": false,
+          "rationale": "An allow list controls which programs run on a host, not which network traffic is permitted.",
+          "misconception": "Confuses restricting software execution with restricting network flows.",
+          "concept": "application-allow-list"
+        }
+      ],
+      "explanation": "Segmentation divides the network into zones and filters traffic between them. The pumps keep their necessary connection to the drug library server while everything else is blocked, so an attacker elsewhere on the network cannot reach their unpatched operating system. Here segmentation acts as a compensating control for the missing patches.",
+      "teaching_point": "Segmentation separates systems into zones but still allows controlled, filtered communication.",
+      "reinforcement_example": "A retailer places its card payment terminals on a VLAN that can reach only the payment processor's gateway, keeping them away from the store's guest Wi-Fi.",
+      "refs": [
+        "official:2.5",
+        "guide:p18"
+      ]
+    },
+    {
+      "id": "2.5-002",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "isolation",
+      "stem": "An EDR alert at an accountancy practice shows ransomware beginning to encrypt files on a partner's laptop. The laptop is connected to the office network and has mapped drives to the main file server. What should the security team do FIRST to limit the damage?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Reimage the laptop from the standard build",
+          "correct": false,
+          "rationale": "Rebuilding comes later, takes time, and destroys evidence; the encryption could spread to the file server meanwhile.",
+          "misconception": "Jumps to recovery before containment.",
+          "concept": "eradication"
+        },
+        {
+          "key": "B",
+          "text": "Apply the latest operating system patches to the laptop",
+          "correct": false,
+          "rationale": "Patching may close the entry point but does not stop encryption already running.",
+          "misconception": "Treats a preventive control as a response to an active infection.",
+          "concept": "patching"
+        },
+        {
+          "key": "C",
+          "text": "Isolate the laptop using the EDR quarantine feature",
+          "correct": true,
+          "rationale": "Isolation immediately stops the ransomware reaching the file server and other hosts while keeping the laptop available for investigation.",
+          "concept": "isolation"
+        },
+        {
+          "key": "D",
+          "text": "Change the partner's password",
+          "correct": false,
+          "rationale": "Malware already running in the session keeps its access to mapped drives after a password change.",
+          "misconception": "Assumes resetting credentials stops malware that is already executing.",
+          "concept": "credential-reset"
+        }
+      ],
+      "explanation": "Active ransomware with access to mapped drives is the most urgent risk, because every minute more shared files are encrypted. Network isolation through the EDR agent cuts that access at once and still lets responders collect evidence remotely. Eradication (reimaging), patching and credential changes all follow containment.",
+      "teaching_point": "Isolating an infected host is usually the first containment step for spreading malware.",
+      "reinforcement_example": "A university SOC detects a worm on a lab PC scanning other hosts and immediately moves the PC's switch port to a quarantine VLAN with no onward access.",
+      "refs": [
+        "official:2.5",
+        "guide:p19"
+      ]
+    },
+    {
+      "id": "2.5-003",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "isolation",
+      "stem": "A water utility's treatment plant control network has no physical or wireless connection to the corporate network or the Internet. Engineers transfer updates using scanned, approved USB drives. Which mitigation technique does this design represent, and why?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Segmentation, because the control network is a separate zone",
+          "correct": false,
+          "rationale": "Segmentation still allows filtered communication between zones; here there is no connection at all.",
+          "misconception": "Treats any separate network as segmentation, missing that there is no path between them.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Isolation, because the network has no connection to any other",
+          "correct": true,
+          "rationale": "An air gap is a form of isolation: there is no network path in or out.",
+          "concept": "isolation"
+        },
+        {
+          "key": "C",
+          "text": "Least privilege, because engineers have only the access they need",
+          "correct": false,
+          "rationale": "Least privilege concerns user and process rights, not network connectivity.",
+          "misconception": "Applies an access rights principle to a network design question.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "D",
+          "text": "Configuration enforcement, because only approved USB drives are used",
+          "correct": false,
+          "rationale": "Approved media is a supporting procedure; the defining feature is the absence of any network connection.",
+          "misconception": "Focuses on a supporting procedure instead of the design itself.",
+          "concept": "configuration-enforcement"
+        }
+      ],
+      "explanation": "The difference between segmentation and isolation is whether communication is allowed at all. A segmented network still talks to other zones through filtering devices; an air-gapped network has no connection. The USB procedure is how data crosses the gap safely, and removable media must itself be controlled because it is the remaining path for malware.",
+      "teaching_point": "No network path at all is isolation; a filtered path between zones is segmentation.",
+      "reinforcement_example": "A defence contractor keeps its classified design workstations on a network with no external connections, moving approved files in only on scanned, write-protected media at a supervised transfer station.",
+      "refs": [
+        "official:2.5",
+        "guide:p19"
+      ]
+    },
+    {
+      "id": "2.5-004",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 1,
+      "concept": "application-allow-list",
+      "stem": "A district council's public library kiosks should only ever run a web browser and the printing client. After a visitor ran a downloaded game that installed a keylogger, IT wants unknown programs to be blocked automatically, whatever they are called. Which mitigation BEST meets this requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Antivirus block list of known malware",
+          "correct": false,
+          "rationale": "A block list stops only software already known to be bad; a new or renamed program would still run.",
+          "misconception": "Assumes known-bad detection can stop unknown software.",
+          "concept": "block-list"
+        },
+        {
+          "key": "B",
+          "text": "Host-based firewall",
+          "correct": false,
+          "rationale": "A host-based firewall controls network connections, not which programs may execute.",
+          "misconception": "Confuses controlling traffic with controlling execution.",
+          "concept": "host-based-firewall"
+        },
+        {
+          "key": "C",
+          "text": "Full-disk encryption",
+          "correct": false,
+          "rationale": "Encryption protects stored data; it does not stop programs from running.",
+          "misconception": "Treats a confidentiality control as an execution control.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "D",
+          "text": "Application allow list",
+          "correct": true,
+          "rationale": "Only approved programs can run; anything else, including new or renamed malware, is blocked by default.",
+          "concept": "application-allow-list"
+        }
+      ],
+      "explanation": "An application allow list inverts the default: everything is denied unless approved, typically by publisher certificate, hash or protected path. On a fixed-function kiosk that needs only two applications, this is the most effective way to stop unknown software. A block list cannot stop something it has never seen.",
+      "teaching_point": "An application allow list runs only approved software and blocks everything else by default.",
+      "reinforcement_example": "A manufacturer's factory-floor HMI workstations allow only the signed control software to execute, so a USB stick carrying a new malware sample cannot run anything.",
+      "refs": [
+        "official:2.5",
+        "guide:p18",
+        "guide:p19"
+      ]
+    },
+    {
+      "id": "2.5-005",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "least-privilege",
+      "stem": "An internal audit at a SaaS start-up finds that all 40 developers use accounts that are members of the cloud tenant's global administrator role for daily work, although only two need it occasionally. Which mitigation BEST reduces the risk from a compromised developer account?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Remove standing admin rights and use just-in-time elevation",
+          "correct": true,
+          "rationale": "Limiting each account to what its job requires shrinks what any stolen account can do.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "B",
+          "text": "Enable full-disk encryption on every developer laptop",
+          "correct": false,
+          "rationale": "Encryption protects data on lost devices; it does not limit what a signed-in account can do in the cloud.",
+          "misconception": "Applies a data protection control to an authorisation problem.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "C",
+          "text": "Segment the developers' office network from other departments",
+          "correct": false,
+          "rationale": "Network segmentation does not change what a cloud account is authorised to do once signed in.",
+          "misconception": "Assumes network controls restrict cloud identity permissions.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Increase the frequency of patching",
+          "correct": false,
+          "rationale": "Patching closes software flaws; it does not reduce excessive permissions.",
+          "misconception": "Treats every risk as a vulnerability to be patched.",
+          "concept": "patching"
+        }
+      ],
+      "explanation": "With 40 global administrators, compromising any one developer gives an attacker complete control of the tenant. Least privilege removes the standing rights, and just-in-time elevation through privileged access management lets the two who need it request time-limited access. The other options address different risks.",
+      "teaching_point": "Least privilege limits the damage any one compromised account can do.",
+      "reinforcement_example": "A council's help desk staff are moved from domain administrator accounts to a delegated role that can reset passwords only for standard users.",
+      "refs": [
+        "official:2.5",
+        "guide:p19"
+      ]
+    },
+    {
+      "id": "2.5-006",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "acl-permissions",
+      "stem": "A review of the `\\\\FS02\\Clients` share at a law firm shows these permissions:\n\n```\nEveryone            Modify\nDomain Admins       Full control\n```\n\nOnly the litigation team needs to edit these files; partners need to read them. Which change BEST addresses the risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enable full-disk encryption on the file server's disks",
+          "correct": false,
+          "rationale": "Encryption at rest does not restrict which signed-in users can open and change files.",
+          "misconception": "Expects encryption to act as an access control for logged-in users.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "B",
+          "text": "Deploy an application allow list on the file server",
+          "correct": false,
+          "rationale": "An allow list controls which programs run on the server, not who can modify files on the share.",
+          "misconception": "Confuses execution control with file permissions.",
+          "concept": "application-allow-list"
+        },
+        {
+          "key": "C",
+          "text": "Grant Modify to litigation and Read to partners only",
+          "correct": true,
+          "rationale": "Granting permissions by role-based group and removing Everyone applies least privilege through the share's ACL.",
+          "concept": "acl-permissions"
+        },
+        {
+          "key": "D",
+          "text": "Move the file server to a separate, firewalled VLAN",
+          "correct": false,
+          "rationale": "Every user who can still reach the share would keep Modify rights.",
+          "misconception": "Assumes network segmentation fixes over-broad file permissions.",
+          "concept": "segmentation"
+        }
+      ],
+      "explanation": "The access control list grants Modify to Everyone, so any user, and any ransomware running as any user, can change every client file. Correcting the ACL so that only the litigation group can modify and partners can read applies least privilege at the resource. Permissions should be assigned to groups based on roles and reviewed regularly.",
+      "teaching_point": "ACL entries should grant permissions to role-based groups at the minimum level each role needs.",
+      "reinforcement_example": "A router ACL allows SSH to the core switches only from the IT management subnet and denies and logs it from everywhere else.",
+      "refs": [
+        "official:2.5",
+        "guide:p18"
+      ]
+    },
+    {
+      "id": "2.5-007",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "patching",
+      "stem": "A vendor announces that a vulnerability in its VPN appliance is being actively exploited and releases fixed firmware. A logistics company runs this appliance at its head office, and staff depend on it for remote working. Which mitigation technique is MOST appropriate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Monitoring",
+          "correct": false,
+          "rationale": "Monitoring might detect exploitation but leaves the vulnerability in place.",
+          "misconception": "Prefers detection when a direct fix is available.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "B",
+          "text": "Patching",
+          "correct": true,
+          "rationale": "Applying the vendor's fixed firmware removes the vulnerability while keeping the service running.",
+          "concept": "patching"
+        },
+        {
+          "key": "C",
+          "text": "Decommissioning",
+          "correct": false,
+          "rationale": "Staff depend on the VPN, and a fix exists, so retiring it is disproportionate.",
+          "misconception": "Removes a needed service rather than fixing it.",
+          "concept": "decommissioning"
+        },
+        {
+          "key": "D",
+          "text": "Segmentation",
+          "correct": false,
+          "rationale": "The appliance must be reachable from the Internet to do its job, so segmentation cannot remove its exposure.",
+          "misconception": "Applies a compensating control when the primary control is available.",
+          "concept": "segmentation"
+        }
+      ],
+      "explanation": "When a vendor fix exists for an actively exploited vulnerability in an Internet-facing device, patching is the direct and most appropriate mitigation, prioritised urgently. Compensating controls such as segmentation and monitoring are for situations where a patch cannot be applied. Remember that firmware on network appliances needs patching too.",
+      "teaching_point": "When a fix is available for a known vulnerability, patching is the direct mitigation.",
+      "reinforcement_example": "A school applies an emergency browser update the day the vendor confirms an exploited flaw, prioritised because the vulnerability appears in CISA's Known Exploited Vulnerabilities catalogue.",
+      "refs": [
+        "official:2.5",
+        "guide:p18"
+      ]
+    },
+    {
+      "id": "2.5-008",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "configuration-enforcement",
+      "stem": "At a logistics company, developers keep disabling the host-based firewall on their laptops to test applications, leaving the laptops out of line with the security baseline. The security team wants the firewall setting reapplied automatically whenever it is changed, with the change logged. Which mitigation technique is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Patching",
+          "correct": false,
+          "rationale": "Patching installs vendor updates to fix flaws; the issue is a setting changed by users.",
+          "misconception": "Treats every configuration problem as a missing update.",
+          "concept": "patching"
+        },
+        {
+          "key": "B",
+          "text": "Least privilege",
+          "correct": false,
+          "rationale": "Removing admin rights might prevent some changes, but the requirement is automatic reapplication of the baseline.",
+          "misconception": "Chooses a related control that does not meet the stated requirement.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "C",
+          "text": "Monitoring",
+          "correct": false,
+          "rationale": "Monitoring would report the change but would not reapply the setting.",
+          "misconception": "Confuses detecting drift with correcting it.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "D",
+          "text": "Configuration enforcement",
+          "correct": true,
+          "rationale": "Automatically reapplying the baseline and recording drift is configuration enforcement.",
+          "concept": "configuration-enforcement"
+        }
+      ],
+      "explanation": "Configuration enforcement keeps systems at a defined secure baseline using tools such as Group Policy, MDM or configuration management agents, which detect drift and put settings back. The requirement for automatic reapplication is the clue. Monitoring alone would only report the problem.",
+      "teaching_point": "Configuration enforcement automatically keeps systems at their secure baseline and corrects drift.",
+      "reinforcement_example": "An MDM policy re-enables full-device encryption and a six-digit passcode on any company phone where a user turns them off, and blocks email until the phone is compliant.",
+      "refs": [
+        "official:2.5",
+        "guide:p19"
+      ]
+    },
+    {
+      "id": "2.5-009",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "decommissioning",
+      "stem": "A university retired an events website last year by deleting its cloud virtual machine. The DNS record for `events.uni.example` was left pointing at the cloud provider's address range. An attacker has now claimed that cloud resource and is hosting a phishing page on the university's subdomain. Which mitigation technique was incompletely performed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Decommissioning",
+          "correct": true,
+          "rationale": "Retiring a service must include removing its DNS records, firewall rules, accounts and credentials, not only the server.",
+          "concept": "decommissioning"
+        },
+        {
+          "key": "B",
+          "text": "Patching",
+          "correct": false,
+          "rationale": "No software flaw was exploited; the problem is a leftover DNS record.",
+          "misconception": "Assumes every compromise exploits an unpatched vulnerability.",
+          "concept": "patching"
+        },
+        {
+          "key": "C",
+          "text": "Configuration enforcement",
+          "correct": false,
+          "rationale": "Baselines govern settings on systems in service; the server no longer exists.",
+          "misconception": "Applies baseline management to a system that has been retired.",
+          "concept": "configuration-enforcement"
+        },
+        {
+          "key": "D",
+          "text": "Encryption",
+          "correct": false,
+          "rationale": "Encryption would not stop someone serving content from a hostname they now control.",
+          "misconception": "Treats HTTPS as protection against an attacker who controls the destination.",
+          "concept": "encryption-in-transit"
+        }
+      ],
+      "explanation": "Decommissioning is a process, not just switching something off. A dangling DNS record allowed a subdomain takeover. A decommissioning checklist covers migrating or sanitising data, disabling accounts and keys, removing firewall rules, load balancer entries and DNS records, and updating the asset inventory.",
+      "teaching_point": "Secure decommissioning removes every trace of a retired system, including DNS records, rules, accounts and data.",
+      "reinforcement_example": "A bank retires a branch server but forgets a firewall rule that still allows inbound RDP to its old IP address, which is later reassigned to a new test machine.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-010",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.encryption-monitoring"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "encryption-at-rest",
+      "stem": "A courier firm's laptop containing customer delivery records is stolen from a van. The laptop was powered off and protected by full-disk encryption with a pre-boot PIN. Which mitigation technique MOST reduces the impact of this theft?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Monitoring",
+          "correct": false,
+          "rationale": "Monitoring cannot see a powered-off stolen device or protect its data.",
+          "misconception": "Expects detection controls to protect data on a lost device.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "B",
+          "text": "Host-based firewall",
+          "correct": false,
+          "rationale": "A firewall controls network traffic and offers no protection to data on a stolen disk.",
+          "misconception": "Confuses network protection with data protection.",
+          "concept": "host-based-firewall"
+        },
+        {
+          "key": "C",
+          "text": "Encryption",
+          "correct": true,
+          "rationale": "Without the PIN and key, the thief sees only ciphertext, so the records are not exposed.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "D",
+          "text": "Application allow list",
+          "correct": false,
+          "rationale": "The thief can remove the disk and read it in another computer, bypassing any software controls on the laptop.",
+          "misconception": "Assumes controls enforced by the laptop's operating system still apply once the disk is removed.",
+          "concept": "application-allow-list"
+        }
+      ],
+      "explanation": "Full-disk encryption protects data at rest when a device is lost or stolen while powered off. Every other control on the list depends on the laptop's own operating system running, which the thief can simply bypass by removing the disk. With strong encryption and a protected key, a stolen laptop is a lost device rather than a data breach.",
+      "teaching_point": "Encryption at rest protects the confidentiality of data on lost or stolen devices.",
+      "reinforcement_example": "A school encrypts the USB drives that teachers use to carry pupil reports, so a drive left on a train reveals nothing to whoever finds it.",
+      "refs": [
+        "official:2.5",
+        "guide:p19"
+      ]
+    },
+    {
+      "id": "2.5-011",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.encryption-monitoring"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "monitoring",
+      "stem": "A law firm's case management server cannot be patched for three months until its vendor certifies a new version. It already sits in its own network segment and has unnecessary services disabled. The firm wants to know within minutes if the server is exploited. Which additional mitigation BEST meets this goal?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enable full-disk encryption on the server's volumes",
+          "correct": false,
+          "rationale": "Encryption at rest protects a powered-off or stolen disk; it does not detect exploitation of a running server.",
+          "misconception": "Expects a confidentiality control to provide detection.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "B",
+          "text": "Send its logs to the SIEM and add integrity monitoring",
+          "correct": true,
+          "rationale": "Continuous monitoring and alerting give rapid detection, which is exactly what the firm asked for.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "C",
+          "text": "Decommission the server immediately",
+          "correct": false,
+          "rationale": "The firm still needs the server for three months; retiring it conflicts with the business requirement.",
+          "misconception": "Ignores the stated constraint that the system must stay in service.",
+          "concept": "decommissioning"
+        },
+        {
+          "key": "D",
+          "text": "Change all default passwords on the server and its database",
+          "correct": false,
+          "rationale": "This is good hardening, but it does not provide the rapid detection the firm asked for.",
+          "misconception": "Picks a preventive hardening step when the requirement is detection.",
+          "concept": "default-password-change"
+        }
+      ],
+      "explanation": "Segmentation and service reduction already limit exposure, but the question asks how to know quickly if exploitation happens. Monitoring answers that: central log collection in a SIEM, file integrity monitoring of key files, and alerts on unusual processes. Monitoring does not prevent an attack, but it shortens the time an attacker can operate unnoticed, which matters most when a system cannot be patched.",
+      "teaching_point": "Monitoring is the mitigation that detects attacks quickly when they cannot be fully prevented.",
+      "reinforcement_example": "A council cannot replace an old parking payments server until next year, so it adds an IDS sensor on the server's segment and alerts on any outbound connection to the Internet.",
+      "refs": [
+        "official:2.5",
+        "guide:p19"
+      ]
+    },
+    {
+      "id": "2.5-012",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.encryption-monitoring"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "encryption-limitations",
+      "stem": "A bank enables full-disk encryption on all staff laptops. Which of the following threats does this control NOT mitigate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Exposure of data when a powered-off laptop is stolen from a car",
+          "correct": false,
+          "rationale": "This is exactly the case full-disk encryption is designed for: the data is unreadable without the key.",
+          "misconception": "Underestimates what encryption at rest protects against.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "B",
+          "text": "Someone removing the drive and reading it in another computer",
+          "correct": false,
+          "rationale": "Without the key, the removed drive yields only ciphertext.",
+          "misconception": "Assumes moving the disk to another machine bypasses encryption.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "C",
+          "text": "Recovery of data from an old laptop that is resold without the bank's credentials",
+          "correct": false,
+          "rationale": "Without the decryption key, data on the encrypted drive cannot be read by the buyer.",
+          "misconception": "Forgets that encryption protects data on devices leaving the organisation's control.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "D",
+          "text": "Malware in a logged-in session copying files to an external server",
+          "correct": true,
+          "rationale": "Once the user has signed in, the disk is decrypted for the operating system, so malware running as that user reads files in clear text.",
+          "concept": "encryption-limitations"
+        }
+      ],
+      "explanation": "Full-disk encryption protects data at rest when the device is off or the attacker does not have the key. It provides no protection inside a running, unlocked session, because the operating system transparently decrypts data for any process running as the user, including malware. That threat needs endpoint protection, application allow listing, least privilege and egress monitoring.",
+      "teaching_point": "Encryption at rest does not protect data from malware or attackers using an unlocked, signed-in session.",
+      "reinforcement_example": "An encrypted database server still leaks customer records through a SQL injection flaw, because the database engine decrypts the data to answer the attacker's queries.",
+      "refs": [
+        "official:2.5",
+        "guide:p19"
+      ]
+    },
+    {
+      "id": "2.5-013",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "default-password-change",
+      "stem": "A manufacturer installs 200 new IP cameras. During a penetration test, the tester signs in to several of them with the username and password printed in the vendor's quick-start guide. Which hardening technique would have prevented this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Default password changes",
+          "correct": true,
+          "rationale": "Replacing vendor default credentials before deployment closes this well-known route in.",
+          "concept": "default-password-change"
+        },
+        {
+          "key": "B",
+          "text": "Disabling ports and protocols",
+          "correct": false,
+          "rationale": "The web management port is needed for administration; the weakness is the credential, not the port.",
+          "misconception": "Assumes closing ports is always the answer to device exposure.",
+          "concept": "disabling-ports-protocols"
+        },
+        {
+          "key": "C",
+          "text": "Installation of endpoint protection",
+          "correct": false,
+          "rationale": "Cameras rarely support endpoint agents, and anti-malware would not stop a valid sign-in.",
+          "misconception": "Treats endpoint software as a fix for weak credentials.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "D",
+          "text": "Encryption",
+          "correct": false,
+          "rationale": "Encrypting the sign-in traffic still lets anyone use the default credentials.",
+          "misconception": "Confuses protecting credentials in transit with the credentials being publicly known.",
+          "concept": "encryption-in-transit"
+        }
+      ],
+      "explanation": "Default credentials are published in manuals and online, and automated tools try them constantly. The Mirai botnet recruited huge numbers of cameras and routers this way. Changing every default password before a device goes live is a basic hardening step, ideally combined with firmware updates and segmentation for IoT devices.",
+      "teaching_point": "Changing vendor default passwords before deployment is an essential hardening technique.",
+      "reinforcement_example": "A hotel's new smart thermostats are reconfigured with unique administrator passwords stored in the IT team's vault before they are connected to the building network.",
+      "refs": [
+        "official:2.5",
+        "guide:p31"
+      ]
+    },
+    {
+      "id": "2.5-014",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "hips",
+      "stem": "At an engineering consultancy, a spreadsheet macro launches PowerShell, which then tries to read the memory of the Windows credential process (LSASS). Software on the laptop blocks the memory access because it matches a known attack behaviour. No network connection was involved. Which control blocked the attack?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Host-based firewall",
+          "correct": false,
+          "rationale": "A host-based firewall filters network connections; this block was about a process's behaviour.",
+          "misconception": "Assumes every host-based block is made by the firewall.",
+          "concept": "host-based-firewall"
+        },
+        {
+          "key": "B",
+          "text": "Network-based intrusion prevention system",
+          "correct": false,
+          "rationale": "A network IPS inspects traffic on the wire; local memory access never touches the network.",
+          "misconception": "Overlooks that the activity stayed entirely on the host.",
+          "concept": "network-ips"
+        },
+        {
+          "key": "C",
+          "text": "Host-based intrusion prevention system (HIPS)",
+          "correct": true,
+          "rationale": "A HIPS monitors process behaviour on the host and blocks actions that match attack patterns, such as reading credential memory.",
+          "concept": "hips"
+        },
+        {
+          "key": "D",
+          "text": "Application allow list",
+          "correct": false,
+          "rationale": "Excel and PowerShell are approved programs, so an allow list would let them run; the block was on what they did.",
+          "misconception": "Confuses controlling which programs run with controlling what running programs do.",
+          "concept": "application-allow-list"
+        }
+      ],
+      "explanation": "A host-based firewall answers whether a connection is allowed; a HIPS answers whether a process may perform an action. Reading LSASS memory is a classic credential theft behaviour, and blocking it on behaviour rather than on a file signature or port is the job of a HIPS (often built into modern endpoint protection platforms).",
+      "teaching_point": "A HIPS blocks malicious behaviour on a host; a host-based firewall controls connections.",
+      "reinforcement_example": "A HIPS on a web server stops the web service account from writing a new executable into the system folder, even though the request arrived on an allowed port.",
+      "refs": [
+        "official:2.5",
+        "guide:p30"
+      ]
+    },
+    {
+      "id": "2.5-015",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "attack-surface-reduction",
+      "stem": "A county council is building a new Linux web server for its planning portal. Which TWO actions are hardening techniques that reduce the server's attack surface? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Disable Telnet and FTP and allow administration only over SSH",
+          "correct": true,
+          "rationale": "Disabling unneeded and insecure protocols removes services an attacker could target.",
+          "concept": "disabling-ports-protocols"
+        },
+        {
+          "key": "B",
+          "text": "Leave the vendor's sample applications installed for troubleshooting",
+          "correct": false,
+          "rationale": "Sample applications add code that can be exploited and are a common hardening finding.",
+          "misconception": "Values convenience over removing unnecessary software.",
+          "concept": "unnecessary-software"
+        },
+        {
+          "key": "C",
+          "text": "Remove compilers, desktop packages and other software the portal does not need",
+          "correct": true,
+          "rationale": "Removal of unnecessary software shrinks the attack surface and the patching burden.",
+          "concept": "unnecessary-software"
+        },
+        {
+          "key": "D",
+          "text": "Run the web service under the root account to avoid permission errors",
+          "correct": false,
+          "rationale": "Running as root violates least privilege; any compromise gains full control.",
+          "misconception": "Treats permission errors as a reason to grant maximum privilege.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "E",
+          "text": "Enable directory listing so staff can find documents easily",
+          "correct": false,
+          "rationale": "Directory listing exposes file structures and sensitive files to anyone.",
+          "misconception": "Confuses usability features with secure configuration.",
+          "concept": "information-exposure"
+        },
+        {
+          "key": "F",
+          "text": "Keep the default administrator password until the go-live date",
+          "correct": false,
+          "rationale": "Default credentials must be changed before the server is connected, not later.",
+          "misconception": "Assumes default passwords are safe on systems not yet in production.",
+          "concept": "default-password-change"
+        }
+      ],
+      "explanation": "Hardening reduces attack surface: fewer services, fewer protocols, less software. Disabling Telnet and FTP removes clear-text services, and removing compilers and desktop packages leaves less to exploit and to patch. The other options all enlarge the attack surface or weaken the configuration.",
+      "teaching_point": "Disabling unneeded ports and protocols and removing unnecessary software are core hardening techniques.",
+      "reinforcement_example": "Before deploying new office laptops, a law firm removes the manufacturer's trial software and disables the remote assistance service that nobody uses.",
+      "refs": [
+        "official:2.5",
+        "guide:p30"
+      ]
+    },
+    {
+      "id": "2.5-016",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "disabling-ports-protocols",
+      "stem": "A vulnerability scan of a retailer's branch switches shows TCP port 23 open on every switch, and staff confirm that administrators sign in with Telnet. Which action BEST addresses this finding?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Change the switches' default passwords",
+          "correct": false,
+          "rationale": "Good practice, but Telnet would still send whatever password is used in clear text.",
+          "misconception": "Fixes the credential while leaving the insecure protocol in place.",
+          "concept": "default-password-change"
+        },
+        {
+          "key": "B",
+          "text": "Disable Telnet and use SSH for management",
+          "correct": true,
+          "rationale": "Telnet sends credentials and sessions in clear text; SSH encrypts them, and disabling Telnet removes the insecure service.",
+          "concept": "disabling-ports-protocols"
+        },
+        {
+          "key": "C",
+          "text": "Install endpoint protection on the switches",
+          "correct": false,
+          "rationale": "Network switches do not run endpoint protection agents, and the issue is an insecure protocol.",
+          "misconception": "Applies a workstation control to network infrastructure.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "D",
+          "text": "Encrypt the switches' stored configuration files",
+          "correct": false,
+          "rationale": "This protects stored configurations, not the clear-text Telnet sessions.",
+          "misconception": "Confuses protecting data at rest with protecting data in transit.",
+          "concept": "encryption-at-rest"
+        }
+      ],
+      "explanation": "Port 23 is Telnet, an insecure protocol that transmits everything, including passwords, unencrypted. The finding is the protocol itself, so the hardening step is to disable it and use SSH, ideally restricted by an ACL to the management network. Other insecure protocols to disable include FTP, SMBv1 and SNMPv1 and v2c.",
+      "teaching_point": "Disable insecure or unneeded protocols and replace them with secure equivalents.",
+      "reinforcement_example": "A university disables SMBv1 on all file servers after a scan shows it enabled, removing the protocol exploited by WannaCry.",
+      "refs": [
+        "official:2.5",
+        "guide:p31"
+      ]
+    },
+    {
+      "id": "2.5-pbq01",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation",
+        "2.5.access-control",
+        "2.5.patching-config",
+        "2.5.encryption-monitoring",
+        "2.5.hardening"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "mitigation-selection",
+      "stem": "A manufacturing company's risk register lists the situations below. Assign the mitigation technique that MOST directly addresses each one. Each technique is used once.",
+      "categories": [
+        "Segmentation",
+        "Isolation",
+        "Application allow list",
+        "Least privilege",
+        "Patching",
+        "Configuration enforcement",
+        "Decommissioning",
+        "Encryption",
+        "Monitoring",
+        "Default password changes"
+      ],
+      "pairs": [
+        {
+          "item": "Smart building sensors that must reach only the building management server",
+          "answer": "Segmentation",
+          "rationale": "They need filtered communication with one system, not complete separation."
+        },
+        {
+          "item": "A laptop actively spreading malware during an incident",
+          "answer": "Isolation",
+          "rationale": "Cut the infected host off immediately to contain the spread."
+        },
+        {
+          "item": "Point-of-sale terminals that should run only the till software",
+          "answer": "Application allow list",
+          "rationale": "Fixed-function devices are ideal for allowing only approved programs."
+        },
+        {
+          "item": "Help desk staff with domain administrator rights they rarely need",
+          "answer": "Least privilege",
+          "rationale": "Remove standing rights beyond what the role requires."
+        },
+        {
+          "item": "A web server affected by a newly disclosed, actively exploited flaw for which the vendor has issued a fix",
+          "answer": "Patching",
+          "rationale": "A fix exists, so apply it as a priority."
+        },
+        {
+          "item": "Workstations whose screen lock and firewall settings keep drifting from the baseline",
+          "answer": "Configuration enforcement",
+          "rationale": "Automatically reapply the baseline and correct drift."
+        },
+        {
+          "item": "An old HR application server still running, unpatched, after its data was migrated to a new system",
+          "answer": "Decommissioning",
+          "rationale": "Securely retire the system, its accounts, rules and records."
+        },
+        {
+          "item": "Backup tapes collected weekly by an off-site storage courier",
+          "answer": "Encryption",
+          "rationale": "Protects the data if a tape is lost or stolen in transit or storage."
+        },
+        {
+          "item": "A legacy controller that cannot be changed, where the team must know quickly if it is attacked",
+          "answer": "Monitoring",
+          "rationale": "Detection is the requirement when prevention is limited."
+        },
+        {
+          "item": "New network printers still configured with the vendor's administrator credentials",
+          "answer": "Default password changes",
+          "rationale": "Replace published default credentials before use."
+        }
+      ],
+      "explanation": "Each situation contains a clue that points to one technique: must still talk to one system (segmentation) versus must be cut off (isolation); only approved programs (allow list); excess rights (least privilege); vendor fix available (patching); settings drifting (configuration enforcement); system no longer needed (decommissioning); data leaving your control (encryption); need to know quickly (monitoring); vendor credentials (default password changes).",
+      "teaching_point": "Match the mitigation to the specific weakness in the scenario rather than to security in general.",
+      "reinforcement_example": "A hotel chain finds that its old booking server is still online after migration (decommission it), its new door controllers use factory passwords (change them), and staff laptops travel widely (encrypt them).",
+      "refs": [
+        "official:2.5",
+        "guide:p18",
+        "guide:p19"
+      ]
+    }
+  ]
+}

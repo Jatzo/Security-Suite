@@ -1,0 +1,268 @@
+{
+  "id": "L2.4a",
+  "objective_id": "2.4",
+  "title": "Malware and physical attacks",
+  "order": 1,
+  "estimated_minutes": 45,
+  "topics": [
+    "2.4.malware",
+    "2.4.physical"
+  ],
+  "learning_objectives": [
+    "Classify malware as a virus, worm, trojan, ransomware, spyware, keylogger, logic bomb, rootkit or bloatware from how it spreads, hides and behaves.",
+    "Distinguish closely related pairs such as virus and worm, spyware and keylogger, and rootkit and logic bomb from the clues in a scenario.",
+    "Read endpoint and file server telemetry to recognise the indicators each malware type typically leaves.",
+    "Recognise physical brute force, RFID cloning and environmental attacks, and name the controls that counter each one."
+  ],
+  "sections": [
+    {
+      "heading": "Three questions that classify any malware",
+      "topics": [
+        "2.4.malware"
+      ],
+      "body": "Malware is any software written to act against the interests of the person or organisation running it. Malware attacks remain one of the most common ways organisations are compromised, and the first job of an analyst is to work out what kind of malware is involved, because that decides how it will spread and how to contain it. Security+ expects you to name the type of malware from a short description, and the quickest way to do that is to ask three questions about it:\n\n1. **How does it get onto, and spread between, systems?** (propagation)\n2. **How does it avoid being noticed?** (concealment)\n3. **What does it do once it is there, and when?** (payload and trigger)\n\nMost names in the objective describe one of these properties. *Virus*, *worm* and *trojan* describe how malware arrives and spreads. *Rootkit* describes how it hides. *Ransomware*, *spyware* and *keylogger* describe what it does, and *logic bomb* describes when it acts. *Bloatware* is the odd one out: it is usually not malicious at all, but it adds risk. Because the names describe different properties, one real sample can fit several at once. A trojan can deliver ransomware; a worm can carry a keylogger. When a question gives you a scenario, look for the property the scenario emphasises and answer that.\n\n### Virus, worm and trojan\n\nA **virus** attaches itself to a host, such as an executable file, a document macro or a disk boot sector, and runs when that host is opened or executed. It needs an action, usually by a user, to run and to spread: someone opens an infected spreadsheet, emails it to a colleague, and the colleague opens it too. Variants you may see named include macro viruses (inside office documents), boot sector viruses and program viruses.\n\nA **worm** is a standalone program that spreads by itself across a network, usually by exploiting a vulnerability in a network service or by abusing weak credentials. Nobody needs to click anything. WannaCry in 2017 is the classic example: it used an exploit for a flaw in Microsoft's SMBv1 file-sharing protocol to jump from machine to machine across networks, encrypting files on each one. Rapid spread and heavy scanning traffic on one port are typical clues.\n\nA **trojan** pretends to be something useful, such as a free PDF converter, a game cheat, a cracked application or a fake invoice viewer, so that the victim installs it willingly. Behind the disguise it does something harmful. A very common payload is a **remote access trojan (RAT)**, which gives the attacker a hidden remote control channel to the machine. Trojans do not replicate themselves.\n\n| Property | Virus | Worm | Trojan |\n|---|---|---|---|\n| Needs a host file or boot sector | Yes | No, it is standalone | No, it is the disguised program |\n| Needs user action to spread | Yes, opening or running the host | No, spreads automatically | Yes, the victim installs it |\n| Replicates itself | Yes, into other files | Yes, across networks | No |\n| Typical scenario clue | Infected documents spread through sharing | Many hosts infected in minutes through one vulnerable service | Software from an untrusted source that looked legitimate |\n\n> **Exam tip:** \"Without any user interaction\" or \"spread across the subnet within minutes\" points to a worm. \"Downloaded a free utility\" points to a trojan. \"Opened an attachment and the macro infected other documents\" points to a virus.\n\n> **Watch out:** Fileless malware runs in memory using legitimate tools such as PowerShell or WMI and leaves few files on disk. It is still malware; it simply changes where you look for evidence (memory, command-line and script logging rather than file scans)."
+    },
+    {
+      "heading": "Payload malware: ransomware, spyware and keyloggers",
+      "topics": [
+        "2.4.malware"
+      ],
+      "body": "### Ransomware\n\nRansomware denies the victim access to their data or systems and demands payment to restore it. Most modern ransomware is crypto-ransomware: it encrypts files with keys the attacker controls. Many criminal groups now practise **double extortion**: they copy data out before encrypting it and threaten to publish it if the ransom is not paid, so restoring from backup does not end the incident.\n\nHere is what ransomware typically looks like in the telemetry from a Windows file server:\n\n```\n14:02:11  EDR   process=svch0st.exe  cmd=\"vssadmin delete shadows /all /quiet\"\n14:02:15  FILE  \\\\FS01\\Finance\\Q3-forecast.xlsx  renamed  Q3-forecast.xlsx.locked\n14:02:15  FILE  \\\\FS01\\Finance\\Budget-2026.docx  renamed  Budget-2026.docx.locked\n14:02:16  FILE  created \\\\FS01\\Finance\\READ_ME_TO_RESTORE.txt\n14:02:16  PERF  file writes 1,840/min (baseline 12/min)\n```\n\nRead the exhibit as a story. A process named to look like a Windows service (`svch0st.exe`, with a zero) deletes the volume shadow copies, the local restore points that could otherwise be used to recover files. Files are then rewritten with a new extension at a rate far above normal, and a ransom note appears in each folder. Two of the official indicators that you will meet in lesson L2.4d are visible here: **resource consumption** (the spike in disk activity) and **resource inaccessibility** (files that no longer open).\n\nThe main defences are offline or immutable backups that are tested, segmentation to limit spread, patching of exposed services, application allow listing, endpoint detection and response (EDR) that recognises mass encryption behaviour, and multifactor authentication on remote access.\n\n### Spyware\n\nSpyware secretly gathers information about a user or device and sends it to someone else: browsing history, screenshots, documents, location, or microphone and camera input. It often arrives bundled with free software or as a trojan's payload. Stalkerware on mobile phones is a form of spyware. Clues include unexplained outbound uploads, unfamiliar browser extensions, and personal data appearing where it should not.\n\n### Keylogger\n\nA keylogger records keystrokes to capture passwords, card numbers and messages. It is effectively a specialised form of spyware, and it comes in two forms:\n\n- **Software keyloggers** hook the operating system's keyboard input functions or run as a malicious browser extension. Endpoint protection can detect many of them.\n- **Hardware keyloggers** are small inline devices fitted between a keyboard cable and the computer's USB port, or built into a modified keyboard. No software scan will find them; physical inspection will. Shared machines in libraries, hotel business centres and reception desks are typical targets.\n\nA typical indicator is a password being used from an unknown location shortly after the user typed it, even though the user did not click a phishing link. Multifactor authentication limits the damage of a captured password, because the password alone is no longer enough to log in.\n\n> **Watch out:** All keyloggers are a kind of spyware, but not all spyware is a keylogger. If the scenario is specifically about keystrokes, or a device on the keyboard cable, choose keylogger. If it describes broader monitoring (screenshots, browsing, location), choose spyware."
+    },
+    {
+      "heading": "Malware that hides or waits: rootkits and logic bombs",
+      "topics": [
+        "2.4.malware"
+      ],
+      "body": "### Rootkit\n\nA rootkit is malware designed to hide itself, and other malicious activity, while keeping privileged access to a system. The name comes from Unix, where *root* is the most privileged account. Rootkits work by intercepting the functions the operating system uses to report on itself, so that a process list, a directory listing or a list of network connections simply leaves the malicious items out.\n\n- **User-mode rootkits** replace or hook libraries and tools at application level. They are easier to write and easier to detect.\n- **Kernel-mode rootkits** load as drivers or modify the kernel itself, so every tool that asks the operating system is told a lie.\n- **Bootkits and firmware rootkits** infect the boot process or device firmware such as UEFI, so they load before the operating system and can survive a reinstallation of it.\n\nBecause an infected system cannot be trusted to report on itself, detection relies on looking from outside: scanning the disk after booting from trusted external media, comparing what the host reports with what a network sensor sees (traffic from a host that shows no matching process or connection), memory forensics, and file integrity checking. Secure Boot and measured boot help prevent bootkits from loading. Remediation is normally to rebuild the system from a known-good image, and to reflash firmware where a firmware rootkit is suspected, rather than to trust a cleaning tool.\n\n> **Exam tip:** If the host's own tools report nothing unusual but external evidence (a network sensor, an offline scan) shows malicious activity, think rootkit. Concealment is its defining feature.\n\n### Logic bomb\n\nA logic bomb is malicious code that stays dormant until a specific condition is met and then runs its payload. The trigger can be a date and time, an event (a particular file appearing, a user logging in) or the absence of something (an employee's ID disappearing from the payroll system). Logic bombs are strongly associated with insider threats, because planting one usually requires legitimate access to code, scripts or scheduled tasks.\n\n```\n# /etc/cron.daily/report-cleanup   owner: jdev   last modified: 3 months ago\nif ! grep -q \"E10442\" /srv/hr/active_staff.csv; then\n    rm -rf /srv/payroll/archive/*\nfi\n```\n\nThis script does nothing while employee E10442 stays on the active staff list. If that person is dismissed, the next daily run deletes the payroll archive. The controls that catch logic bombs are mostly procedural: code review, change management, separation of duties, and regular audits of scheduled tasks and scripts, especially when a privileged member of staff leaves.\n\n| Feature | Rootkit | Logic bomb |\n|---|---|---|\n| Defining property | Concealment and persistent privileged access | Delayed, conditional execution |\n| Typical author | External attacker after compromise | Often an insider with legitimate access |\n| Key scenario clue | Activity visible from outside but invisible on the host | Damage on a date or after an event such as a dismissal |\n| How it is found | Offline scans, integrity checks, memory forensics | Code review, change control, scheduled task audits |"
+    },
+    {
+      "heading": "Bloatware, and telling the quiet ones apart",
+      "topics": [
+        "2.4.malware"
+      ],
+      "body": "**Bloatware** is unwanted software that comes preinstalled on a device by the manufacturer, retailer or mobile network: trial security suites, vendor update agents, games, shopping shortcuts and toolbars. It is usually not malicious, but it matters to security because every extra program enlarges the attack surface. Preinstalled utilities have contained serious vulnerabilities over the years, including update services that run with high privileges or listen on a network port, and some have shipped with insecure root certificates that allowed encrypted traffic to be intercepted. Bloatware also wastes storage, memory and processing power.\n\nThe mitigation is simple: deploy devices from a clean image built by the organisation, or remove unnecessary software as part of hardening (lesson L2.5).\n\nRootkits, keyloggers, spyware and bloatware are easily confused because they all run quietly in the background:\n\n| Type | What it is | Malicious? | Main risk | Typical clue |\n|---|---|---|---|---|\n| Rootkit | Malware that hides itself and keeps privileged access | Yes | Long-term undetected control | Host tools show nothing; external evidence shows activity |\n| Keylogger | Records keystrokes (software or hardware device) | Yes | Stolen credentials and typed data | Inline device on a keyboard cable; passwords misused soon after being typed |\n| Spyware | Collects and sends user or device information | Yes | Privacy breach and data theft | Unexplained uploads, new extensions, tracking |\n| Bloatware | Unwanted preinstalled software | Usually not | Larger attack surface, wasted resources | Present on a new device before anyone installed anything |\n\n### Matching symptoms to malware\n\n| Observation | Most likely type |\n|---|---|\n| Many hosts infected within minutes through one network service, no clicks | Worm |\n| Infected macro spreads when documents are opened and shared | Virus |\n| User installed a free tool; now a persistent unknown outbound connection | Trojan (often a RAT) |\n| Files renamed with a new extension, ransom note, shadow copies deleted | Ransomware |\n| Damage on a specific date or after a staff member leaves | Logic bomb |\n| Host reports clean, but a network sensor sees regular beaconing | Rootkit |\n| Inline USB device between keyboard and PC | Keylogger (hardware) |\n| Browsing history and screenshots uploaded to an unknown server | Spyware |\n| Vendor trial software and update agents on brand-new laptops | Bloatware |\n\nScenario: a regional bank's service desk reports that a teller's PC is \"running slowly\". EDR shows nothing, yet the network detection system records the PC sending small encrypted packets to the same overseas address every 60 seconds. The analyst boots the PC from a trusted USB drive and scans the disk offline, finding an unsigned kernel driver that was hidden from the running system. The slowness was a red herring; the hiding is the key. This is a rootkit, and the bank rebuilds the PC from its gold image rather than attempting to clean it.\n\n> **Watch out:** Ransomware is defined by its payload (denial of access and extortion), not by how it arrived. Ransomware that spreads through a vulnerable network service is both a worm and ransomware. Answer the question the scenario is actually asking."
+    },
+    {
+      "heading": "Physical attacks: brute force, RFID cloning and environmental",
+      "topics": [
+        "2.4.physical"
+      ],
+      "body": "Not every attack arrives over a network. Security+ lists three physical attacks.\n\n### Brute force (physical)\n\nIn the physical sense, brute force means using force to get past a barrier: breaking a door or lock, smashing a window, forcing open a cabinet or server rack, or ramming a vehicle through a gate. It is noisy and leaves evidence, so the controls are about resisting, detecting and deterring: solid doors and frames, good-quality locks, bollards, intrusion alarms, door-forced-open sensors, cameras and guards. Do not confuse it with a *password* brute-force attack (lesson L2.4d). The objectives use the same words for both, and the context tells you which is meant.\n\n### Radio frequency identification (RFID) cloning\n\nMany building access badges are RFID cards. When the card is held near a reader, the reader's radio field powers it and the card transmits its data. Older low-frequency (125 kHz) proximity cards simply transmit a fixed identifier with no cryptographic challenge. Anyone with an inexpensive handheld reader can capture that identifier from a short distance, for example by standing close behind someone in a queue, and write it to a blank card. The door reader cannot tell the copy from the original. Some older high-frequency (13.56 MHz) cards rely on weak proprietary cryptography that has been broken, so they can be cloned too.\n\nIndicators of RFID cloning include badge records that do not fit the holder's movements (the card used at a rear door at 02:00 while the holder was at home with their card), or the same badge used at two distant doors within a minute. Mitigations:\n\n- Replace legacy cards with smart cards that use strong cryptographic challenge and response, so the card proves it holds a secret key rather than replaying a fixed number.\n- Require a second factor at sensitive doors, such as a PIN or biometric.\n- Issue RFID-shielding sleeves and train staff to keep badges covered in public places.\n- Correlate badge logs with other data, such as logon events, camera footage and leave records.\n\n> **Watch out:** Tailgating (following someone through a door) and RFID cloning both get an intruder inside, but tailgating creates no badge record for the intruder. If the access log shows a genuine employee's badge being used when that employee could not have used it, the badge was cloned.\n\n### Environmental attacks\n\nComputer systems depend on their environment: electrical power, heating, ventilation and air conditioning (HVAC), humidity control and fire suppression. An environmental attack targets these supporting systems rather than the computers themselves. Examples include cutting or disrupting power, tampering with cooling so that servers overheat and shut down, triggering a fire suppression system, or causing a flood in a plant room. Many building management systems (BMS) are networked, so an attacker may change HVAC set points remotely without entering the building. The effects look like an outage or equipment failure, so environmental monitoring (temperature and humidity sensors with alerting), physically protected plant rooms, segmentation of building management networks away from the corporate network, and redundant power and cooling all matter.\n\nScenario: at a manufacturer's data centre, temperature alarms fire at 03:10 and several hosts perform thermal shutdowns. The facilities team finds that the cooling set point was changed from 21 to 35 degrees Celsius through the BMS web interface, using an account that had never been changed from its default password. The servers themselves were never touched. This is an environmental attack, made possible by a hardening failure.\n\n| Attack | What the attacker does | Typical indicator | Key mitigations |\n|---|---|---|---|\n| Brute force | Physically forces entry | Damaged door or lock, alarm, door-forced sensor event | Robust barriers, alarms, cameras, guards |\n| RFID cloning | Copies a badge's data to a duplicate card | Badge use that does not fit the holder's location | Cryptographic smart cards, PIN at the door, shielding sleeves |\n| Environmental | Disrupts power, cooling or other supporting systems | Overheating, thermal shutdowns, power loss, changed set points | Environmental monitoring, secured plant rooms, segmented BMS, redundancy |\n\n> **Exam tip:** When servers shut down because the data centre became too hot after someone changed the HVAC settings, the category is an environmental attack, even though the outcome looks like a denial of service."
+    }
+  ],
+  "exam_relevance": "Objective 2.4 is a \"given a scenario, analyse\" objective, so expect short scenarios or log extracts where you must name the malware or attack rather than define it. The scenario usually contains one decisive clue:\n\n- **Spread without user action** separates a worm from a virus. **Disguised as useful software** marks a trojan.\n- **Concealment from the host's own tools** marks a rootkit; **a date or event trigger**, often linked to a departing insider, marks a logic bomb.\n- **Keystrokes or an inline device** means keylogger; broader monitoring means spyware; **preinstalled by the vendor** means bloatware.\n- **Files encrypted, renamed and a ransom note** means ransomware, whatever the delivery method.\n- For physical attacks, **badge use that does not fit the holder's movements** points to RFID cloning, **forced doors** to physical brute force, and **tampered power or cooling** to an environmental attack.\n\nCommonly confused pairs: virus and worm, spyware and keylogger, rootkit and spyware, physical brute force and password brute force, RFID cloning and tailgating.",
+  "misconceptions": [
+    {
+      "misconception": "Any malware that spreads is a virus.",
+      "correction": "A virus needs a host file and usually a user action to spread. Malware that spreads by itself across a network by exploiting a service is a worm."
+    },
+    {
+      "misconception": "A trojan replicates itself like a virus.",
+      "correction": "A trojan relies on the victim installing it because it looks legitimate. It does not self-replicate, although it may download other malware that does."
+    },
+    {
+      "misconception": "A clean antivirus scan on the running system proves there is no rootkit.",
+      "correction": "A rootkit subverts the operating system's own reporting. Scan from trusted external media, compare with network evidence, or use memory forensics."
+    },
+    {
+      "misconception": "Bloatware is a type of malicious software.",
+      "correction": "Bloatware is unwanted preinstalled software. It is usually not malicious, but it enlarges the attack surface and should be removed."
+    },
+    {
+      "misconception": "Restoring from backup fully resolves a modern ransomware incident.",
+      "correction": "Backups restore availability, but with double extortion the attacker may already hold a copy of the data and threaten to publish it."
+    },
+    {
+      "misconception": "Brute force in Security+ always means guessing passwords.",
+      "correction": "Physical brute force means forcing entry through a door, window, lock or cabinet. Read the context to decide which meaning applies."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Ransomware",
+      "definition": "Malware that denies access to data or systems, usually by encrypting files, and demands payment to restore access; often combined with data theft and a threat to publish (double extortion)."
+    },
+    {
+      "term": "Trojan",
+      "definition": "Malware disguised as legitimate software so that the victim installs it willingly. It does not replicate itself."
+    },
+    {
+      "term": "Remote access trojan (RAT)",
+      "definition": "A trojan whose payload gives the attacker hidden remote control of the infected system."
+    },
+    {
+      "term": "Worm",
+      "definition": "Standalone malware that spreads across networks by itself, typically by exploiting vulnerable services, without user interaction."
+    },
+    {
+      "term": "Spyware",
+      "definition": "Malware that secretly collects information about a user or device, such as browsing, screenshots or location, and sends it to a third party."
+    },
+    {
+      "term": "Bloatware",
+      "definition": "Unwanted software preinstalled by a manufacturer, retailer or carrier. Usually not malicious, but it increases the attack surface and consumes resources."
+    },
+    {
+      "term": "Virus",
+      "definition": "Malware that attaches to a host such as a file, macro or boot sector and spreads when the host is opened or run, usually needing user action."
+    },
+    {
+      "term": "Keylogger",
+      "definition": "Software or a hardware device that records keystrokes to capture credentials and other typed data."
+    },
+    {
+      "term": "Logic bomb",
+      "definition": "Malicious code that stays dormant until a trigger condition, such as a date, an event or the absence of something, is met."
+    },
+    {
+      "term": "Rootkit",
+      "definition": "Malware that hides its presence and other malicious activity, often at kernel, boot or firmware level, while keeping privileged access."
+    },
+    {
+      "term": "Fileless malware",
+      "definition": "Malware that runs in memory using legitimate system tools such as PowerShell, leaving few or no files on disk."
+    },
+    {
+      "term": "Brute force (physical)",
+      "definition": "Using physical force to defeat a barrier, such as breaking a lock, door, window or cabinet."
+    },
+    {
+      "term": "Radio frequency identification (RFID) cloning",
+      "definition": "Reading the data from an RFID access card, often covertly at short range, and copying it to another card that the reader accepts as genuine."
+    },
+    {
+      "term": "Environmental attack",
+      "definition": "An attack on the supporting environment of IT systems, such as power, HVAC, humidity or fire suppression, to cause damage or outages."
+    },
+    {
+      "term": "HVAC",
+      "definition": "Heating, ventilation and air conditioning: the systems that keep equipment rooms within safe temperature and humidity ranges."
+    },
+    {
+      "term": "Building management system (BMS)",
+      "definition": "A networked control system for building services such as HVAC, lighting and access; a route for environmental attacks if poorly secured."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Virus",
+        "Worm"
+      ],
+      "distinction": "A virus needs a host and usually a user action to spread; a worm is standalone and spreads automatically across networks.",
+      "tags": [
+        "virus-host-dependency",
+        "worm-self-propagation"
+      ]
+    },
+    {
+      "concepts": [
+        "Trojan",
+        "Virus"
+      ],
+      "distinction": "A trojan tricks the user into installing it and does not replicate; a virus replicates into other files.",
+      "tags": [
+        "trojan-disguise",
+        "virus-host-dependency"
+      ]
+    },
+    {
+      "concepts": [
+        "Rootkit",
+        "Spyware",
+        "Keylogger",
+        "Bloatware"
+      ],
+      "distinction": "A rootkit hides and keeps privileged access; spyware gathers information broadly; a keylogger captures keystrokes specifically; bloatware is unwanted preinstalled software that is usually not malicious.",
+      "tags": [
+        "rootkit-concealment",
+        "spyware-data-collection",
+        "keylogger-capture",
+        "bloatware-attack-surface"
+      ]
+    },
+    {
+      "concepts": [
+        "Logic bomb",
+        "Trojan"
+      ],
+      "distinction": "A logic bomb is defined by its trigger condition; a trojan is defined by its disguise. Code planted by an insider that waits for a date is a logic bomb.",
+      "tags": [
+        "logic-bomb-trigger",
+        "trojan-disguise"
+      ]
+    },
+    {
+      "concepts": [
+        "RFID cloning",
+        "Tailgating"
+      ],
+      "distinction": "RFID cloning produces badge records in the victim's name when they could not have been there; tailgating leaves no badge record for the intruder.",
+      "tags": [
+        "rfid-cloning",
+        "tailgating"
+      ]
+    },
+    {
+      "concepts": [
+        "Physical brute force",
+        "Password brute force"
+      ],
+      "distinction": "Physical brute force forces a barrier; password brute force tries many passwords against an account.",
+      "tags": [
+        "physical-brute-force",
+        "online-brute-force"
+      ]
+    }
+  ],
+  "summary": "- Classify malware by propagation (virus, worm, trojan), concealment (rootkit), payload (ransomware, spyware, keylogger) and trigger (logic bomb).\n- A virus needs a host and a user action; a worm spreads by itself; a trojan is disguised as legitimate software.\n- Ransomware denies access and extorts; double extortion adds data theft. Indicators include mass renames, ransom notes, shadow copy deletion and disk activity spikes.\n- Keyloggers capture keystrokes and may be hardware devices; spyware collects information more broadly.\n- Rootkits hide from the operating system's own tools; detect them from outside and rebuild from a known-good image.\n- Logic bombs wait for a date, event or absence, and are often planted by insiders.\n- Bloatware is preinstalled, usually not malicious, and should be removed to reduce attack surface.\n- Physical attacks: brute force (forcing barriers), RFID cloning (copying badges, countered by cryptographic smart cards and PINs) and environmental attacks (power, cooling, fire suppression).",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why a sample can be both a worm and ransomware at the same time.",
+      "model_answer": "The names describe different properties. Worm describes how it spreads (by itself across the network), and ransomware describes its payload (encrypting data and demanding payment). A sample that spreads automatically and then encrypts files has both properties."
+    },
+    {
+      "prompt": "In your own words, explain why antivirus running on an infected host may fail to find a rootkit, and how an analyst can find it instead.",
+      "model_answer": "A rootkit intercepts the operating system functions that report processes, files and connections, so tools that ask the operating system are given false answers. The analyst must look from outside: boot from trusted media and scan offline, compare network sensor data with what the host reports, or analyse memory."
+    },
+    {
+      "prompt": "A security officer says, 'Our access log shows Priya badged into the server room at 02:00, so she must have been there.' Explain why that conclusion may be wrong.",
+      "model_answer": "If the badges are cloneable, such as legacy 125 kHz proximity cards, someone may have copied Priya's card and used the copy. The log records the card's identifier, not the person. Checking where Priya and her card actually were, and camera footage, would show whether the badge was cloned."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        16,
+        17,
+        18
+      ],
+      "section": "2.4 Indicators of Malicious Activity, malware and attack techniques",
+      "coverage": "partial",
+      "note": "Covers virus, worm, trojan, ransomware, rootkit, spyware, logic bomb and keylogger briefly. Bloatware and all three physical attacks (brute force, RFID cloning, environmental) are not covered. The guide describes rootkits only as kernel-level; user-mode and firmware rootkits also exist."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-83 Rev. 1, Guide to Malware Incident Prevention and Handling for Desktops and Laptops",
+      "url": "https://csrc.nist.gov/pubs/sp/800/83/r1/final",
+      "used_for": "Malware categories, indicators and handling"
+    },
+    {
+      "title": "MITRE ATT&CK technique T1014, Rootkit",
+      "url": "https://attack.mitre.org/techniques/T1014/",
+      "used_for": "Rootkit behaviour and detection"
+    },
+    {
+      "title": "MITRE ATT&CK technique T1486, Data Encrypted for Impact",
+      "url": "https://attack.mitre.org/techniques/T1486/",
+      "used_for": "Ransomware behaviour and indicators"
+    },
+    {
+      "title": "CISA StopRansomware",
+      "url": "https://www.cisa.gov/stopransomware",
+      "used_for": "Ransomware indicators and defences, including double extortion"
+    }
+  ]
+}

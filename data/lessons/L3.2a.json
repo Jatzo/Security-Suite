@@ -1,0 +1,285 @@
+{
+  "id": "L3.2a",
+  "objective_id": "3.2",
+  "title": "Placing and configuring infrastructure: zones, failure modes, appliances and 802.1X",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "3.2.placement-zones",
+    "3.2.failure-modes-attributes",
+    "3.2.appliances",
+    "3.2.port-security"
+  ],
+  "learning_objectives": [
+    "Design security zones and place firewalls, WAFs, IDS/IPS sensors, load balancers, proxies and jump servers where they can see and control the right traffic.",
+    "Reduce attack surface and account for every connectivity path in a design.",
+    "Choose fail-open or fail-closed for a system based on its priorities, and explain active vs passive and inline vs tap/monitor.",
+    "Describe the purpose of jump servers, forward and reverse proxies, IDS/IPS, load balancers and sensors.",
+    "Explain 802.1X roles and compare EAP methods, and explain why MAC filtering is weak."
+  ],
+  "sections": [
+    {
+      "heading": "Security zones, device placement, attack surface and connectivity",
+      "topics": [
+        "3.2.placement-zones"
+      ],
+      "body": "Objective 3.2 is a \"given a scenario, apply\" objective. You will be handed a network, a requirement or an incident and asked where a device belongs, what it should do when it fails, or which appliance solves the problem. This lesson builds the vocabulary; the next adds firewalls and secure communication.\n\n### Security zones\n\nA **security zone** is a group of systems that share a trust level and a security policy. Traffic *between* zones passes through an enforcement point (usually a firewall) where rules decide what is allowed. Typical zones:\n\n| Zone | Trust | Contents | Typical rule |\n|---|---|---|---|\n| Untrusted (internet) | None | Everything outside | Only specific inbound services allowed, to the screened subnet |\n| Screened subnet (often called DMZ) | Low | Public web servers, mail gateways, reverse proxies, VPN endpoints | Internet may reach these services; they may reach only specific internal services |\n| Internal / trusted | Medium | User workstations, internal applications | Outbound via proxy; no direct inbound from the internet |\n| Restricted / high security | High | Databases, payment card environment, HR data | Only named application servers may connect, on named ports |\n| Management | High | Jump servers, monitoring, hypervisor and switch management interfaces | Admin protocols only from here |\n| Guest / IoT | Untrusted or low | Visitor Wi-Fi, smart devices | Internet only; no access to internal zones |\n\nThe principle is **least privilege for traffic**: a zone receives only the flows its role needs. Zero trust takes this further by not trusting any request because of its network location, but zones remain the foundation of most enterprise designs.\n\n### Device placement\n\n**Device placement** means putting each control where it can actually see and act on the traffic it is meant to protect. Typical placements:\n\n```\n Internet\n    |\n [Edge router]\n    |\n [NGFW] ----------------------- VPN concentrator (remote users)\n    |\n Screened subnet: [Load balancer] -> [WAF / reverse proxy] -> web servers\n    |\n [Internal firewall]\n    |\n Core switch ==SPAN/TAP==> [IDS sensor]\n    |            \\\n User VLANs      Management VLAN: [Jump server] [SIEM collector]\n (egress via forward proxy)\n    |\n [Firewall] -> Restricted zone: database servers\n```\n\n- **Firewalls** at every boundary between zones, not just the internet edge.\n- **WAF or reverse proxy** directly in front of the web servers it protects, so every HTTP request passes through it. Some designs place the load balancer first and the WAF behind it; others combine them in one device. What matters is that web traffic cannot reach the application without passing the WAF.\n- **IDS/IPS sensors** at chokepoints where the traffic of interest flows: behind the perimeter firewall (to see what got through), and on links into the data centre or restricted zones.\n- **Load balancers** in front of a pool of servers that provide the same service.\n- **Jump servers** in the management zone.\n- **Forward proxies** on the outbound path from users to the internet.\n- **VPN concentrators** at the edge or in the screened subnet, so remote traffic is decrypted where it can still be inspected before reaching internal systems.\n\n### Attack surface\n\nThe **attack surface** is every point where an attacker could try to get in, or get data out: open ports, exposed services, APIs, remote access paths, user accounts, wireless networks, physical ports and third-party connections. Architecture decisions should **reduce** it:\n\n- Remove or disable services and ports that are not needed.\n- Do not expose administrative protocols (RDP, SSH, database ports) to the internet; reach them through a VPN or jump server.\n- Segment so a compromised system can reach as little as possible.\n- Keep an inventory; unknown assets are unmanaged attack surface.\n\n### Connectivity\n\n**Connectivity** covers how sites, users, clouds and partners connect: internet links, private circuits such as MPLS, site-to-site VPNs, SD-WAN, cellular backup links, wireless bridges and partner connections. Every link is a path in and must be included in the security design. A common failure is a backup 4G router or a vendor's remote support modem that bypasses the perimeter firewall entirely. Each connection should be encrypted where it crosses untrusted networks, terminate on a controlled security stack, and be monitored.\n\n> **Exam tip:** For placement questions, trace the traffic. Ask \"does the traffic I need to protect or inspect actually pass this point?\" A WAF placed on the user network cannot protect a public web server, and an IDS sensor on a guest VLAN cannot see database traffic."
+    },
+    {
+      "heading": "Failure modes and device attributes",
+      "topics": [
+        "3.2.failure-modes-attributes"
+      ],
+      "body": "### Failure modes: fail-open and fail-closed\n\nEvery security device eventually fails: a crash, a power loss, an overloaded inspection engine, a lost connection to its authentication server. The **failure mode** decides what happens to traffic or access at that moment.\n\n- **Fail-open:** on failure, the device lets traffic or access through. Availability is preserved; security enforcement is temporarily lost.\n- **Fail-closed:** on failure, the device blocks traffic or denies access. Confidentiality and integrity are preserved; availability is lost.\n\nThe right choice depends on what the scenario says matters most:\n\n| System | Better failure mode | Why |\n|---|---|---|\n| Perimeter firewall protecting a bank's payment network | Fail-closed | An unprotected path to card data is worse than a short outage |\n| Inline IPS on a hospital's clinical systems link where the firewall still filters | Fail-open | Clinicians losing access to patient records is the bigger harm; the firewall still provides baseline protection |\n| VPN gateway when the RADIUS server is unreachable | Fail-closed | Letting unauthenticated users in would defeat the purpose |\n| Electronically locked doors on a fire escape route | Fail-open (unlock) | Life safety always comes first |\n| Server room door lock during a power cut | Fail-closed (stay locked) | Protects equipment; occupants can still leave via mechanical egress |\n\nMany inline appliances support **hardware bypass** modules that physically connect the two network ports if the device loses power, which is a fail-open design.\n\n> **Watch out:** Physical security uses the terms **fail-safe** (unlock, safe for people) and **fail-secure** (stay locked). Fail-safe corresponds to fail-open and fail-secure to fail-closed. Do not assume \"safe\" means \"secure\".\n\n### Device attributes: active vs. passive\n\n- An **active** device can take action on traffic: block a packet, drop a connection, reset a session, quarantine a host. An **IPS** is the classic active device.\n- A **passive** device only observes and reports: it generates alerts and logs but does not change traffic. An **IDS** is the classic passive device.\n\n### Device attributes: inline vs. tap/monitor\n\n- An **inline** device sits *in* the traffic path: every packet passes through it. Only an inline device can reliably block before delivery. The trade-offs are added latency and a new point of failure, which is why the failure mode matters.\n- A **tap/monitor** device receives a *copy* of traffic and is outside the path. If it fails, traffic is unaffected; but it cannot directly stop a packet that has already been delivered.\n\nCopies are obtained in two ways:\n\n- **SPAN (port mirroring):** the switch copies traffic from chosen ports or VLANs to a monitor port. Cheap and flexible, but the switch may drop mirrored packets under heavy load and may not copy malformed frames.\n- **Network TAP (test access point):** a hardware device inserted into a link that copies every frame passively. More reliable for full capture, but needs installation on the cable.\n\n| | Inline | Tap/monitor |\n|---|---|---|\n| Position | In the traffic path | Receives a copy |\n| Can block in real time | Yes | No (can only alert, or trigger another device) |\n| Effect if it fails | Outage or bypass, depending on failure mode | None on traffic |\n| Latency added | Yes | No |\n| Typical device | IPS, NGFW, WAF | IDS sensor, network forensics recorder |\n\n> **Exam tip:** Active usually goes with inline, and passive with tap/monitor, but the attributes are separate questions. \"Does it act?\" is active vs passive. \"Is it in the path?\" is inline vs tap. An IPS running in a detect-only mode inline is in the path but acting passively, which some organisations do while tuning rules."
+    },
+    {
+      "heading": "Network appliances",
+      "topics": [
+        "3.2.appliances"
+      ],
+      "body": "### Jump server\n\nA **jump server** (jump box, often a hardened bastion host) is the single, controlled system administrators connect to *first*, and from which they then connect to the servers or devices they manage.\n\n- It lives in the management zone, is heavily hardened, and requires MFA.\n- Managed servers accept administrative protocols (RDP, SSH, management web consoles) **only** from the jump server's address.\n- Sessions are logged and often recorded, giving a clear audit trail.\n- It reduces attack surface: instead of every admin laptop being able to reach every server, there is one path to watch.\n\n**Scenario.** A local council's IT staff RDP to servers directly from their laptops, including from home over the VPN. A phishing compromise of one laptop would give an attacker a direct path to every server. Introducing a jump server with MFA, and restricting RDP on the servers to the jump server only, closes that path. In cloud environments the same idea is delivered as a managed bastion service.\n\n### Proxy server\n\nA **proxy** makes requests on behalf of someone else, so the two ends never connect directly.\n\n| | Forward proxy | Reverse proxy |\n|---|---|---|\n| Acts on behalf of | Internal clients going out | Servers receiving requests from outside |\n| Placement | Between users and the internet | In front of web servers, often in the screened subnet |\n| Typical security uses | URL and content filtering, malware scanning, logging user activity, hiding internal addresses, caching | Hiding server details, TLS termination, load distribution, request filtering (WAF functions), caching |\n| Example | A school filters and logs student browsing | A retailer publishes its web shop through a reverse proxy so the servers are never directly reachable |\n\nA forward proxy can be **explicit** (browsers are configured to use it) or **transparent** (traffic is intercepted without client configuration).\n\n### IDS and IPS\n\nAn **intrusion detection system (IDS)** monitors and alerts; an **intrusion prevention system (IPS)** sits inline and can block. Both can be network-based (NIDS/NIPS, watching traffic) or host-based (HIDS/HIPS, on an endpoint). Detection methods:\n\n- **Signature-based:** matches known attack patterns. Accurate for known threats, blind to new ones.\n- **Anomaly or behaviour-based:** learns normal behaviour and flags deviations. Can catch new attacks but produces more false positives.\n\nTuning matters: a **false positive** is an alert (or block) on legitimate activity; a **false negative** is a missed attack. An IPS's false positives block real business traffic, which is why IPS deployments are usually tuned in detect-only mode first.\n\n### Load balancer\n\nA **load balancer** distributes incoming requests across several servers that provide the same service, presenting one virtual IP address to clients.\n\n- **Scheduling:** round robin, weighted, least connections, or based on response time.\n- **Health checks:** servers that stop responding are removed from the pool automatically, which supports high availability.\n- **Active-active vs active-passive:** load balancers themselves are usually deployed in pairs so they are not a single point of failure.\n- **Persistence (affinity):** sends a user's requests to the same server when the application needs it.\n- **Security roles:** TLS offloading (and re-encryption to the servers if required), absorbing some volumetric attacks, hiding the servers behind one address.\n\n### Sensors\n\n**Sensors** are the collection points that feed detection and monitoring: network sensors on taps or SPAN ports feeding an IDS or network detection platform, log and event collectors forwarding to a SIEM, and environmental sensors (temperature, power, door contacts). The key decisions are where to put them, so they see the traffic of interest, and how to protect the data they send. A sensor that cannot see encrypted traffic, or that sits on the wrong segment, provides false confidence."
+    },
+    {
+      "heading": "Port security: 802.1X and EAP",
+      "topics": [
+        "3.2.port-security"
+      ],
+      "body": "### Port security and why MAC filtering is not enough\n\n**Port security** means controlling what can connect to a network port, wired or wireless. The simplest switch feature limits which or how many MAC addresses may use a port (\"sticky MAC\"). It stops casual mistakes but is weak security: MAC addresses are visible on the network and **trivially spoofed**.\n\n> **Watch out:** Some study material suggests MAC filtering as part of the \"best\" wireless security. It adds very little, because any attacker can copy an allowed MAC address. Strong access control comes from **802.1X with RADIUS** authentication using WPA3-Enterprise on wireless (or WPA2-Enterprise where WPA3 is not available).\n\n### 802.1X: port-based network access control\n\n**IEEE 802.1X** keeps a port (or wireless association) in an *unauthorised* state until the device or user proves who it is. Until then, the only traffic allowed is authentication traffic. It has three roles:\n\n| Role | What it is | Example |\n|---|---|---|\n| **Supplicant** | The client software on the device asking to connect | The 802.1X client built into Windows, macOS or a phone |\n| **Authenticator** | The network device controlling the port; it relays authentication but does not decide | An access switch or wireless access point (or wireless controller) |\n| **Authentication server** | Checks the credentials and decides | A RADIUS server, often backed by a directory |\n\n```\n Supplicant            Authenticator              Authentication server\n (laptop)              (switch / AP)              (RADIUS)\n    |  EAPoL (EAP over LAN)  |   RADIUS carrying EAP      |\n    |<---------------------->|<-------------------------->|\n    |   port unauthorised    |                            |\n    |   until Access-Accept  |                            |\n```\n\nThe sequence: the device connects and the port allows only EAP over LAN (EAPoL); the authenticator asks for an identity; the supplicant answers; the authenticator wraps the EAP messages in RADIUS and forwards them; the supplicant and RADIUS server run the chosen EAP method through the authenticator; the server returns Access-Accept or Access-Reject; on acceptance, the port becomes authorised, sometimes with a VLAN assigned dynamically by the RADIUS server.\n\n### Extensible Authentication Protocol (EAP)\n\n**EAP** is a *framework*, not one method. It carries many different authentication methods between the supplicant and the authentication server. The ones to know:\n\n| Method | How it authenticates | Certificates needed | Notes |\n|---|---|---|---|\n| **EAP-TLS** | Mutual certificate authentication inside TLS | Server **and** every client | Strongest common option; needs a PKI to issue client certificates |\n| **PEAP** | Server certificate builds a TLS tunnel; user then authenticates inside it, usually with a password (MSCHAPv2) | Server only | Widely used with Windows domains; clients must validate the server certificate |\n| **EAP-TTLS** | Like PEAP: server certificate tunnel, flexible inner methods | Server only | Supports legacy inner protocols |\n| **EAP-FAST** | Tunnel built with a protected access credential (PAC) instead of certificates | Optional | Developed by Cisco as a lighter alternative |\n\n**Scenario.** A university finds students plugging personal devices into lecture theatre ports and joining the staff network. It enables 802.1X on the switches with RADIUS, issues certificates to university-managed laptops and uses EAP-TLS, and places devices that fail authentication into a restricted guest VLAN. MAC filtering was rejected because students could simply copy a staff PC's MAC address.\n\n> **Exam tip:** If a question asks for the strongest 802.1X method or mentions certificates on both client and server, choose EAP-TLS. If it mentions a server certificate and a username and password inside a tunnel, think PEAP (or EAP-TTLS). Remember the roles: the switch or access point is the *authenticator*, not the authentication server."
+    }
+  ],
+  "exam_relevance": "This material suits performance-based tasks such as placing devices on a network diagram, and scenario questions asking which device or setting meets a requirement.\n\n- **Placement:** trace the traffic. WAF in front of web servers, IDS sensor at a chokepoint, jump server in the management zone, forward proxy on the outbound path, load balancer in front of a server pool.\n- **Failure modes:** if the scenario stresses confidentiality, regulated data or authentication, fail-closed. If it stresses availability, patient care or life safety, fail-open.\n- **Active vs passive, inline vs tap:** \"must not affect production traffic\" points to passive monitoring on a tap or SPAN; \"must block in real time\" needs an inline, active device.\n- **Proxies:** protecting users going out is forward; protecting servers receiving requests is reverse.\n- **802.1X:** know supplicant, authenticator and authentication server, and that EAP-TLS uses certificates on both sides.\n\nEasily confused pairs: IDS vs IPS, SPAN vs TAP, forward vs reverse proxy, authenticator vs authentication server, PEAP vs EAP-TLS, fail-safe vs fail-secure.",
+  "misconceptions": [
+    {
+      "misconception": "Fail-closed is always the more secure and therefore always the right choice.",
+      "correction": "Fail-closed protects confidentiality but sacrifices availability; for life safety or critical services, fail-open may be the right decision with other controls compensating."
+    },
+    {
+      "misconception": "An IDS can block attacks if placed on a SPAN port.",
+      "correction": "A device on a SPAN port or tap sees only a copy of traffic; it can alert but cannot directly stop packets that are already delivered."
+    },
+    {
+      "misconception": "In 802.1X the switch checks the user's credentials.",
+      "correction": "The switch is the authenticator and only relays EAP messages; the RADIUS authentication server makes the decision."
+    },
+    {
+      "misconception": "MAC filtering is a strong way to stop unauthorised devices.",
+      "correction": "MAC addresses are easily observed and spoofed; 802.1X authentication with RADIUS provides real assurance."
+    },
+    {
+      "misconception": "A reverse proxy is used to filter employees' web browsing.",
+      "correction": "Filtering outbound browsing is a forward proxy's job; a reverse proxy sits in front of servers and handles inbound requests."
+    },
+    {
+      "misconception": "A jump server is just a convenient shortcut for administrators.",
+      "correction": "Its security value comes from being the only permitted, hardened, MFA-protected and logged path for administrative access."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Device placement",
+      "definition": "Positioning each security device where the traffic it must inspect or control actually flows."
+    },
+    {
+      "term": "Security zones",
+      "definition": "Groups of systems sharing a trust level and policy, with traffic between zones controlled at enforcement points."
+    },
+    {
+      "term": "Screened subnet",
+      "definition": "A zone, often called a DMZ, that hosts internet-facing services separately from internal networks."
+    },
+    {
+      "term": "Attack surface",
+      "definition": "All the points where an attacker could attempt to enter a system or extract data."
+    },
+    {
+      "term": "Connectivity",
+      "definition": "The links that join sites, users, clouds and partners; each is a potential path in and must be secured."
+    },
+    {
+      "term": "Fail-open",
+      "definition": "On failure, a device allows traffic or access, preserving availability at the cost of enforcement."
+    },
+    {
+      "term": "Fail-closed",
+      "definition": "On failure, a device blocks traffic or denies access, preserving security at the cost of availability."
+    },
+    {
+      "term": "Active vs. passive",
+      "definition": "Active devices can act on traffic (block, reset); passive devices only observe and alert."
+    },
+    {
+      "term": "Inline vs. tap/monitor",
+      "definition": "Inline devices sit in the traffic path; tap/monitor devices receive a copy from a TAP or SPAN port."
+    },
+    {
+      "term": "SPAN (port mirroring)",
+      "definition": "A switch feature copying traffic from chosen ports or VLANs to a monitoring port; may drop packets under load."
+    },
+    {
+      "term": "Network TAP",
+      "definition": "A hardware device on a network link that passively copies all traffic to a monitoring device."
+    },
+    {
+      "term": "Jump server",
+      "definition": "A hardened, monitored host that administrators must connect through to reach managed systems."
+    },
+    {
+      "term": "Proxy server",
+      "definition": "An intermediary that makes requests on behalf of clients (forward) or receives requests on behalf of servers (reverse)."
+    },
+    {
+      "term": "Intrusion prevention system (IPS)/intrusion detection system (IDS)",
+      "definition": "IDS monitors and alerts on suspicious activity; IPS sits inline and can block it."
+    },
+    {
+      "term": "Load balancer",
+      "definition": "A device that distributes requests across a pool of servers, using health checks to remove failed servers."
+    },
+    {
+      "term": "Sensors",
+      "definition": "Collection points such as network taps, IDS sensors and log collectors that feed monitoring and detection systems."
+    },
+    {
+      "term": "802.1X",
+      "definition": "IEEE standard for port-based network access control using a supplicant, an authenticator and an authentication server."
+    },
+    {
+      "term": "Extensible Authentication Protocol (EAP)",
+      "definition": "An authentication framework that carries methods such as EAP-TLS, PEAP, EAP-TTLS and EAP-FAST."
+    },
+    {
+      "term": "EAPoL",
+      "definition": "EAP over LAN: the encapsulation used between supplicant and authenticator in 802.1X."
+    },
+    {
+      "term": "RADIUS",
+      "definition": "Remote Authentication Dial-In User Service: the protocol and server type commonly used as the 802.1X authentication server."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Fail-open",
+        "Fail-closed"
+      ],
+      "distinction": "Fail-open keeps traffic flowing when the device fails (availability); fail-closed blocks it (security).",
+      "tags": [
+        "fail-open-vs-fail-closed"
+      ]
+    },
+    {
+      "concepts": [
+        "IDS",
+        "IPS"
+      ],
+      "distinction": "An IDS is passive and alerts; an IPS is active and inline and can block.",
+      "tags": [
+        "ids-vs-ips",
+        "passive-monitoring"
+      ]
+    },
+    {
+      "concepts": [
+        "Inline",
+        "Tap/monitor"
+      ],
+      "distinction": "Inline devices are in the path and can block but can cause outages; tap/monitor devices see a copy and cannot disrupt traffic.",
+      "tags": [
+        "inline-vs-tap",
+        "span-vs-tap"
+      ]
+    },
+    {
+      "concepts": [
+        "Forward proxy",
+        "Reverse proxy"
+      ],
+      "distinction": "A forward proxy represents internal clients going out; a reverse proxy represents servers receiving requests from outside.",
+      "tags": [
+        "reverse-proxy",
+        "forward-proxy"
+      ]
+    },
+    {
+      "concepts": [
+        "Authenticator",
+        "Authentication server"
+      ],
+      "distinction": "The authenticator (switch or AP) controls the port and relays EAP; the authentication server (RADIUS) makes the decision.",
+      "tags": [
+        "8021x-roles"
+      ]
+    },
+    {
+      "concepts": [
+        "EAP-TLS",
+        "PEAP"
+      ],
+      "distinction": "EAP-TLS uses certificates on both client and server; PEAP uses a server certificate to protect an inner password exchange.",
+      "tags": [
+        "eap-tls"
+      ]
+    }
+  ],
+  "summary": "- Security zones group systems by trust; enforce policy at the boundaries between them.\n- Place devices where the relevant traffic flows: WAF in front of web servers, IDS sensors at chokepoints, jump servers in the management zone.\n- Reduce attack surface: close unneeded ports, never expose admin protocols to the internet, segment.\n- Every connectivity path, including backup and vendor links, must pass through security controls.\n- Fail-open preserves availability; fail-closed preserves security. Choose from the scenario's priorities; life safety wins.\n- Active devices act, passive devices observe; inline devices are in the path, tap/monitor devices see a copy.\n- Forward proxies serve clients going out; reverse proxies front servers receiving requests.\n- 802.1X: supplicant, authenticator (switch/AP), authentication server (RADIUS). EAP is a framework; EAP-TLS is strongest.\n- MAC filtering is easily spoofed and is not strong security.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain to a non-technical manager why an inline IPS might be configured to fail-open on one link and a firewall to fail-closed on another.",
+      "model_answer": "When a device breaks we must choose between letting traffic through unchecked or stopping it. Where an outage would harm people or critical services and other controls still protect the link, we let it through (fail-open). Where letting traffic through unchecked could expose sensitive data such as payment records, we stop it (fail-closed) and accept the outage."
+    },
+    {
+      "prompt": "Describe the three 802.1X roles and what each does when a laptop is plugged into a wall port.",
+      "model_answer": "The laptop's supplicant software sends its identity and credentials using EAP. The switch, as authenticator, keeps the port closed except for EAP and relays the messages inside RADIUS. The RADIUS authentication server checks the credentials and tells the switch to accept or reject; on acceptance the switch opens the port, possibly into a specific VLAN."
+    },
+    {
+      "prompt": "Explain why a jump server reduces attack surface.",
+      "model_answer": "Instead of allowing administrative connections to servers from many laptops, servers accept them only from one hardened, MFA-protected and logged host. Attackers then have one well-defended path to target rather than many, and every admin session is recorded."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        23,
+        24
+      ],
+      "section": "3.2 Securing Enterprise Infrastructure",
+      "coverage": "partial",
+      "note": "Covers segmentation, DMZ, basic device placement and NAC. Omits failure modes, active vs passive, inline vs tap, jump servers, proxies and EAP."
+    },
+    {
+      "pages": [
+        25
+      ],
+      "section": "3.2 Securing Enterprise Infrastructure: wireless",
+      "coverage": "partial",
+      "note": "Recommends MAC filtering as part of the best wireless security; corrected here because MAC addresses are easily spoofed. 802.1X with RADIUS and WPA3 is the strong configuration."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-94, Guide to Intrusion Detection and Prevention Systems (IDPS)",
+      "url": "https://csrc.nist.gov/pubs/sp/800/94/final",
+      "used_for": "IDS/IPS types, detection methods, sensor placement, inline vs passive"
+    },
+    {
+      "title": "NIST SP 800-41 Rev. 1, Guidelines on Firewalls and Firewall Policy",
+      "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "used_for": "Zones, placement and proxies"
+    },
+    {
+      "title": "RFC 3748, Extensible Authentication Protocol (EAP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc3748",
+      "used_for": "EAP as a framework"
+    },
+    {
+      "title": "RFC 5216, The EAP-TLS Authentication Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc5216",
+      "used_for": "Mutual certificate authentication"
+    },
+    {
+      "title": "NIST SP 800-153, Guidelines for Securing Wireless Local Area Networks",
+      "url": "https://csrc.nist.gov/pubs/sp/800/153/final",
+      "used_for": "Correcting MAC filtering advice; enterprise WLAN authentication"
+    }
+  ]
+}

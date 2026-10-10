@@ -1,0 +1,545 @@
+{
+  "objective_id": "4.7",
+  "questions": [
+    {
+      "id": "4.7-001",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "user-provisioning",
+      "stem": "At a regional building society, new branch staff often wait three days for their accounts, and auditors found that staff who moved between departments kept access from their old roles. The IT manager wants accounts and group memberships to be created and changed automatically whenever HR records a new starter or a role change. Which automation use case is being described?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Resource provisioning",
+          "correct": false,
+          "rationale": "Resource provisioning builds infrastructure such as servers and storage, not user accounts.",
+          "misconception": "Confuses provisioning people with provisioning infrastructure.",
+          "concept": "resource-provisioning"
+        },
+        {
+          "key": "B",
+          "text": "Escalation",
+          "correct": false,
+          "rationale": "Escalation raises priority or involves senior staff when rules are met; nothing here is being escalated.",
+          "misconception": "Treats any workflow triggered by an event as escalation.",
+          "concept": "ticket-creation-escalation"
+        },
+        {
+          "key": "C",
+          "text": "User provisioning",
+          "correct": true,
+          "rationale": "Automating account creation and role-based access changes from the HR joiner and mover events is user provisioning.",
+          "concept": "user-provisioning"
+        },
+        {
+          "key": "D",
+          "text": "Guard rails",
+          "correct": false,
+          "rationale": "Guard rails block policy-breaking actions; this process creates and modifies access rather than blocking anything.",
+          "misconception": "Assumes any automated control relating to access is a guard rail.",
+          "concept": "guard-rails"
+        }
+      ],
+      "explanation": "The scenario describes the joiner and mover parts of the identity lifecycle being driven automatically from the HR system. That is user provisioning. Done well, it solves both problems in the stem: new starters get their accounts immediately, and when someone moves role the automation removes the old groups as well as adding the new ones, which prevents privilege creep. Resource provisioning is the infrastructure equivalent, guard rails stop bad actions, and escalation moves issues to more senior staff.",
+      "teaching_point": "User provisioning automates creating, changing and removing accounts and access, ideally driven by HR joiner, mover and leaver events.",
+      "reinforcement_example": "A university's student records system sends new enrolments to the identity provider each September, which creates 8,000 accounts and adds each student to the groups for their course without any manual tickets.",
+      "refs": [
+        "official:4.7",
+        "guide:p36"
+      ]
+    },
+    {
+      "id": "4.7-002",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "guard-rails",
+      "stem": "A media company's developers can deploy their own cloud resources. Twice this year a storage bucket containing customer data was created with public read access. The security architect wants any attempt to create a publicly accessible bucket to be refused automatically at the moment it is requested. Which approach BEST meets this requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Apply a guard rail policy that blocks public bucket settings",
+          "correct": true,
+          "rationale": "A guard rail enforces policy by refusing the non-compliant action before the resource exists.",
+          "concept": "guard-rails"
+        },
+        {
+          "key": "B",
+          "text": "Attach a restrictive security group to every new storage bucket",
+          "correct": false,
+          "rationale": "Security groups define traffic rules for instances; they do not stop someone configuring a bucket as public.",
+          "misconception": "Assumes security groups govern every kind of cloud configuration.",
+          "concept": "security-groups"
+        },
+        {
+          "key": "C",
+          "text": "Automatically create a ticket whenever a public bucket is discovered",
+          "correct": false,
+          "rationale": "A ticket records the problem after it exists; the requirement is to refuse the action up front.",
+          "misconception": "Confuses detecting and recording a problem with preventing it.",
+          "concept": "ticket-creation-escalation"
+        },
+        {
+          "key": "D",
+          "text": "Run a weekly script that reports every bucket with public access",
+          "correct": false,
+          "rationale": "A weekly report is detective and leaves data exposed for days.",
+          "misconception": "Treats periodic reporting as a preventive control.",
+          "concept": "enforcing-baselines"
+        }
+      ],
+      "explanation": "The key words are \"refused automatically at the moment it is requested\". That is a guard rail: an automated policy that keeps people within safe limits by blocking the non-compliant action. Cloud providers offer organisation-level policies that do exactly this. A ticket or weekly report only finds the problem after the data is already exposed, and security groups control network traffic to instances rather than storage configuration choices.",
+      "teaching_point": "Guard rails are automated checks that prevent or flag policy-breaking actions before they take effect.",
+      "reinforcement_example": "A CI pipeline refuses to deploy any infrastructure template that opens TCP 3389 to 0.0.0.0/0, returning an error to the engineer instead.",
+      "refs": [
+        "official:4.7"
+      ]
+    },
+    {
+      "id": "4.7-003",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "security-groups",
+      "stem": "An online retailer scales its web tier automatically during sales. Each new web server instance is launched with the same predefined set of rules: inbound TCP 443 only from the load balancer, and outbound only to the application tier on TCP 8443. No engineer configures these rules by hand. Which automation use case does this describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Guard rails",
+          "correct": false,
+          "rationale": "A guard rail would block a policy-breaking action; here a standard set of allow rules is being attached to each resource.",
+          "misconception": "Treats any automated restriction as a guard rail.",
+          "concept": "guard-rails"
+        },
+        {
+          "key": "B",
+          "text": "Continuous integration and testing",
+          "correct": false,
+          "rationale": "CI builds and tests code on every merge; nothing about code changes is described.",
+          "misconception": "Associates any automatic scaling or deployment with CI.",
+          "concept": "continuous-integration-testing"
+        },
+        {
+          "key": "C",
+          "text": "Escalation",
+          "correct": false,
+          "rationale": "Escalation involves raising priority or bringing in more senior staff, not applying network rules.",
+          "misconception": "Confuses automated reaction to load with escalation of an issue.",
+          "concept": "ticket-creation-escalation"
+        },
+        {
+          "key": "D",
+          "text": "Security groups",
+          "correct": true,
+          "rationale": "Applying a predefined set of virtual firewall rules to every new instance is the security group use case.",
+          "concept": "security-groups"
+        }
+      ],
+      "explanation": "The clue is a predefined set of inbound and outbound traffic rules attached automatically to each instance as it is launched. In cloud platforms that set of rules is a security group, which acts as a virtual firewall for the instance. Guard rails are close but different: they stop someone doing the wrong thing (for example, refusing a launch that would open SSH to the internet). Here nothing is being refused; the right rules are simply applied every time. This consistency is also what allows the retailer to scale in a secure manner.",
+      "teaching_point": "Automating security group assignment applies the same predefined access or traffic rules to every new resource or user.",
+      "reinforcement_example": "When a nurse joins a hospital trust's ward team, automation adds their account to the 'Ward-Clinical' directory security group, which already holds the correct permissions for the patient record system.",
+      "refs": [
+        "official:4.7"
+      ]
+    },
+    {
+      "id": "4.7-004",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "ticket-creation-escalation",
+      "stem": "A local council's SOAR platform is configured so that every high-severity SIEM alert opens a pre-filled incident record in the service desk system. If no analyst acknowledges the record within 15 minutes, the platform pages the duty security manager. Which TWO automation use cases are shown? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Ticket creation",
+          "correct": true,
+          "rationale": "Opening a pre-filled incident record automatically when an alert fires is ticket creation.",
+          "concept": "ticket-creation-escalation"
+        },
+        {
+          "key": "B",
+          "text": "Resource provisioning",
+          "correct": false,
+          "rationale": "No infrastructure is being created or removed.",
+          "misconception": "Confuses creating a record with creating a resource.",
+          "concept": "resource-provisioning"
+        },
+        {
+          "key": "C",
+          "text": "Escalation",
+          "correct": true,
+          "rationale": "Paging the duty manager when a time limit passes without acknowledgement is escalation.",
+          "concept": "ticket-creation-escalation"
+        },
+        {
+          "key": "D",
+          "text": "Guard rails",
+          "correct": false,
+          "rationale": "Nothing is being blocked or prevented.",
+          "misconception": "Assumes any rule-based automation is a guard rail.",
+          "concept": "guard-rails"
+        },
+        {
+          "key": "E",
+          "text": "User provisioning",
+          "correct": false,
+          "rationale": "No accounts are being created or changed.",
+          "misconception": "Thinks paging a person involves changing their account.",
+          "concept": "user-provisioning"
+        }
+      ],
+      "explanation": "Two separate automated actions are described. The first records and assigns the event: ticket creation. The second involves a more senior person because a time-based rule has been broken: escalation. They often appear together in SOAR playbooks, but they answer different questions. Ticket creation asks \"is this recorded and assigned?\"; escalation asks \"is the right level of person involved?\".",
+      "teaching_point": "Ticket creation records events automatically; escalation brings in more senior or specialist staff when time, severity or threshold rules are met.",
+      "reinforcement_example": "A bank's vulnerability scanner opens a remediation ticket for each critical finding; if the ticket is still open after seven days, it is automatically reassigned to the head of infrastructure.",
+      "refs": [
+        "official:4.7"
+      ]
+    },
+    {
+      "id": "4.7-005",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "continuous-integration-testing",
+      "stem": "A SaaS start-up's developers merge code into the main branch many times a day. Each merge automatically triggers a build, unit tests, a static code analysis scan and a check for secrets committed to the repository. The build fails if any security test fails. Which automation use case is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Resource provisioning",
+          "correct": false,
+          "rationale": "Resource provisioning creates infrastructure; this pipeline builds and tests code.",
+          "misconception": "Treats any pipeline as infrastructure provisioning.",
+          "concept": "resource-provisioning"
+        },
+        {
+          "key": "B",
+          "text": "Continuous integration and testing",
+          "correct": true,
+          "rationale": "Automatic build and test, including security tests, on every merge is continuous integration and testing.",
+          "concept": "continuous-integration-testing"
+        },
+        {
+          "key": "C",
+          "text": "User provisioning",
+          "correct": false,
+          "rationale": "No user accounts are being created or changed.",
+          "misconception": "Confuses developer activity with account management.",
+          "concept": "user-provisioning"
+        },
+        {
+          "key": "D",
+          "text": "Ticket creation",
+          "correct": false,
+          "rationale": "No service management record is being opened.",
+          "misconception": "Thinks any automated result must be recorded as a ticket.",
+          "concept": "ticket-creation-escalation"
+        }
+      ],
+      "explanation": "Frequent merges, each triggering an automated build and test run, is the definition of continuous integration. Adding static analysis and secret scanning to the pipeline is how security testing is built into development (DevSecOps). Failing the build stops insecure code moving towards production.",
+      "teaching_point": "Continuous integration runs automated builds and tests, including security tests, every time code is merged.",
+      "reinforcement_example": "A games studio's pipeline scans every new container image for known vulnerabilities and stops the release if a critical issue is found.",
+      "refs": [
+        "official:4.7",
+        "guide:p36"
+      ]
+    },
+    {
+      "id": "4.7-006",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "enabling-disabling-access",
+      "stem": "At 02:40, a manufacturer's identity provider flags impossible travel for an engineer's account. Within seconds, the SOAR playbook calls the identity provider to disable the account and revoke all active sessions, then calls the EDR tool to isolate the engineer's laptop from the network. Which automation use case BEST describes the actions taken against the account and the laptop?",
+      "options": [
+        {
+          "key": "A",
+          "text": "User provisioning",
+          "correct": false,
+          "rationale": "Provisioning creates or changes accounts as part of the joiner, mover, leaver lifecycle; this is an emergency response action.",
+          "misconception": "Treats any change to an account as provisioning.",
+          "concept": "user-provisioning"
+        },
+        {
+          "key": "B",
+          "text": "Guard rails",
+          "correct": false,
+          "rationale": "Guard rails stop a policy-breaking action from being performed; here access that already existed is being removed in response to a threat.",
+          "misconception": "Thinks any automated blocking is a guard rail.",
+          "concept": "guard-rails"
+        },
+        {
+          "key": "C",
+          "text": "Enabling/disabling services and access",
+          "correct": true,
+          "rationale": "The automation switched off the account, its sessions and the laptop's network access.",
+          "concept": "enabling-disabling-access"
+        },
+        {
+          "key": "D",
+          "text": "Continuous integration and testing",
+          "correct": false,
+          "rationale": "Nothing relates to code builds or test pipelines.",
+          "misconception": "Associates SOAR playbooks with development pipelines.",
+          "concept": "continuous-integration-testing"
+        }
+      ],
+      "explanation": "The playbook uses APIs to reach the identity provider and EDR tool, but the question asks what was done to the account and the laptop: access was disabled and the host was isolated. That is the enabling/disabling services and access use case. It is one of the strongest security reasons to automate, because it cuts reaction time from however long it takes to wake an analyst to a few seconds. User provisioning is the routine lifecycle process, not an incident response action.",
+      "teaching_point": "Automation can enable or disable accounts, sessions, services and network access in seconds, which is valuable during incident response.",
+      "reinforcement_example": "A school's network automation turns off the guest Wi-Fi SSID outside term time and turns it back on at 08:00 on the first day of term.",
+      "refs": [
+        "official:4.7"
+      ]
+    },
+    {
+      "id": "4.7-007",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "workforce-multiplier",
+      "stem": "A logistics firm's security team has three analysts. After automating alert enrichment, duplicate-alert suppression and routine phishing triage, the same three analysts now monitor 6,000 endpoints across 40 depots, work that the CISO estimates would otherwise need a team of twelve. Which benefit of automation does this BEST illustrate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Workforce multiplier",
+          "correct": true,
+          "rationale": "Each analyst now achieves what several people would do manually, multiplying the team's capacity.",
+          "concept": "workforce-multiplier"
+        },
+        {
+          "key": "B",
+          "text": "Enforcing baselines",
+          "correct": false,
+          "rationale": "Enforcing baselines checks and corrects configuration drift; the scenario is about team capacity.",
+          "misconception": "Assumes every security automation benefit is about configuration.",
+          "concept": "enforcing-baselines"
+        },
+        {
+          "key": "C",
+          "text": "Standard infrastructure configurations",
+          "correct": false,
+          "rationale": "This benefit concerns building resources identically, not analyst capacity.",
+          "misconception": "Confuses consistency of systems with capacity of people.",
+          "concept": "standard-configurations"
+        },
+        {
+          "key": "D",
+          "text": "Employee retention",
+          "correct": false,
+          "rationale": "Retention may improve as a side effect, but the scenario measures how much work a small team can cover.",
+          "misconception": "Picks a secondary effect instead of the outcome the scenario emphasises.",
+          "concept": "employee-retention"
+        }
+      ],
+      "explanation": "The scenario compares the output of three people with the output of twelve. Automation acting as a workforce multiplier means a small team can achieve far more than its headcount suggests. Employee retention is a related benefit (less tedious work reduces burnout), but nothing in the stem mentions staff leaving or morale. Efficiency would be the right word if the stem focused on one task taking less time; when it talks about team capacity or headcount, choose workforce multiplier.",
+      "teaching_point": "Workforce multiplier describes automation allowing a small team to achieve the output of a much larger one.",
+      "reinforcement_example": "A two-person IT team at a law firm manages patching for 900 laptops because patch deployment, reboot scheduling and compliance reporting are fully automated.",
+      "refs": [
+        "official:4.7"
+      ]
+    },
+    {
+      "id": "4.7-008",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 1,
+      "concept": "automation-vs-orchestration",
+      "stem": "Which of the following BEST describes orchestration, as distinct from automation, in security operations?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Writing a script that performs a single repetitive task",
+          "correct": false,
+          "rationale": "That is scripting, which is a building block of automation.",
+          "misconception": "Treats any scripted task as orchestration.",
+          "concept": "automation-vs-orchestration"
+        },
+        {
+          "key": "B",
+          "text": "Running a single task automatically on a schedule without any human involvement",
+          "correct": false,
+          "rationale": "That is automation of a single task.",
+          "misconception": "Thinks scheduling alone makes something orchestration.",
+          "concept": "automation-vs-orchestration"
+        },
+        {
+          "key": "C",
+          "text": "Manually following a documented runbook during an incident",
+          "correct": false,
+          "rationale": "A manual procedure is not automated at all.",
+          "misconception": "Confuses documented procedures with orchestration.",
+          "concept": "automation-vs-orchestration"
+        },
+        {
+          "key": "D",
+          "text": "Coordinating automated tasks across several tools into one workflow",
+          "correct": true,
+          "rationale": "Orchestration links many automated steps across different systems into a single process.",
+          "concept": "automation-vs-orchestration"
+        }
+      ],
+      "explanation": "Automation is about one task happening without a person. Orchestration is the coordination of many automated tasks, often across several tools and with decisions between steps, into one workflow. SOAR platforms are the typical orchestration tool in a SOC. A runbook may describe the steps, but if a person carries them out by hand, it is neither automation nor orchestration.",
+      "teaching_point": "Orchestration coordinates many automated tasks across different systems into a single workflow.",
+      "reinforcement_example": "A phishing playbook extracts URLs from a reported email, checks them against threat intelligence, deletes matching messages from every mailbox, resets the password of anyone who clicked and closes the ticket: several automated tasks orchestrated into one process.",
+      "refs": [
+        "official:4.7",
+        "guide:p36"
+      ]
+    },
+    {
+      "id": "4.7-009",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "technical-debt",
+      "stem": "A hospital trust's infrastructure team wrote a provisioning script in a hurry during a system migration. It contains hard-coded server names and passwords, copied blocks of code, and no error handling. Every time a server is renamed, someone must edit the script and fix whatever else breaks. The original author still works in the team and the script is documented. Which consideration BEST describes the problem?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ongoing supportability",
+          "correct": false,
+          "rationale": "The author is still available and the script is documented, so the ability to support it is not the core issue.",
+          "misconception": "Treats every maintenance burden as a supportability problem, ignoring that the cause is the original shortcuts.",
+          "concept": "ongoing-supportability"
+        },
+        {
+          "key": "B",
+          "text": "Technical debt",
+          "correct": true,
+          "rationale": "Past shortcuts have created rework that must be paid back each time something changes.",
+          "concept": "technical-debt"
+        },
+        {
+          "key": "C",
+          "text": "Single point of failure",
+          "correct": false,
+          "rationale": "Nothing in the scenario describes one component whose failure stops other services.",
+          "misconception": "Assumes any fragile script is a single point of failure.",
+          "concept": "single-point-of-failure"
+        },
+        {
+          "key": "D",
+          "text": "Cost",
+          "correct": false,
+          "rationale": "Licensing or purchase cost is not mentioned; the issue is the design of the script.",
+          "misconception": "Equates any extra effort with the cost consideration.",
+          "concept": "automation-cost"
+        }
+      ],
+      "explanation": "Hard-coded values, copied code and missing error handling are classic shortcuts, and the scenario shows the result: repeated rework each time the environment changes. That is technical debt. The stem deliberately rules out ongoing supportability by saying the author is still in the team and the script is documented. Supportability would be the better answer if the problem were that nobody can maintain the automation, for example because the only person who understood it had left or the vendor API it used was being retired. Note also that hard-coded passwords are a security problem in their own right; they should be moved to a secrets manager.",
+      "teaching_point": "Technical debt is the rework owed because of quick or poorly designed solutions, such as hard-coded values and missing error handling.",
+      "reinforcement_example": "A retailer's checkout integration was written with a 'temporary' fixed list of tax rates. Every time a rate changes, developers must patch and redeploy it, delaying other security work.",
+      "refs": [
+        "official:4.7"
+      ]
+    },
+    {
+      "id": "4.7-pbq01",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "automation-benefits-considerations",
+      "stem": "A bank's security operations manager is preparing a business case for expanding automation. Match each observation from the pilot to the benefit or consideration it BEST illustrates.",
+      "categories": [
+        "Efficiency/time saving",
+        "Enforcing baselines",
+        "Scaling in a secure manner",
+        "Employee retention",
+        "Reaction time",
+        "Complexity",
+        "Single point of failure",
+        "Ongoing supportability"
+      ],
+      "pairs": [
+        {
+          "item": "A compromised account was disabled 30 seconds after the alert instead of the previous average of 50 minutes.",
+          "answer": "Reaction time",
+          "rationale": "The outcome measured is how quickly the response happened after detection."
+        },
+        {
+          "item": "A nightly job found 14 servers where SMBv1 had been re-enabled and switched it off again.",
+          "answer": "Enforcing baselines",
+          "rationale": "The job detects and corrects drift from the approved configuration."
+        },
+        {
+          "item": "When the orchestration server was rebooted for patching, no automated containment actions could run for an hour.",
+          "answer": "Single point of failure",
+          "rationale": "One component's failure stopped everything that depended on it."
+        },
+        {
+          "item": "During the year-end peak, 300 new application servers were built, each automatically receiving logging, EDR and the correct firewall rules.",
+          "answer": "Scaling in a secure manner",
+          "rationale": "Capacity grew quickly without security settings falling behind."
+        },
+        {
+          "item": "Analysts reported less burnout and the team had no resignations, compared with three the previous year.",
+          "answer": "Employee retention",
+          "rationale": "Removing tedious work helps keep skilled staff."
+        },
+        {
+          "item": "The phishing playbook now has 70 branches and nobody can predict how it will treat an unusual email.",
+          "answer": "Complexity",
+          "rationale": "Interconnected workflows have become hard to understand, test and troubleshoot."
+        },
+        {
+          "item": "The vendor is retiring the API version used by the integrations, and only one contractor knows how they were built.",
+          "answer": "Ongoing supportability",
+          "rationale": "The future ability to keep the automation maintained is at risk."
+        },
+        {
+          "item": "Producing the monthly access-review report now takes ten minutes instead of two days.",
+          "answer": "Efficiency/time saving",
+          "rationale": "A task that people did by hand now takes far less time."
+        }
+      ],
+      "explanation": "Each observation matches the benefit or consideration that its outcome describes. Speed of response after detection is reaction time. Correcting drift is enforcing baselines, while building many new resources securely is scaling in a secure manner. Retaining staff is employee retention. On the risk side, a single server whose outage stops all automated actions is a single point of failure, a playbook nobody can predict is complexity, and a retiring API combined with knowledge held by one contractor is an ongoing supportability problem. A single task taking less time is efficiency.",
+      "teaching_point": "Automation brings measurable benefits (speed, consistency, capacity) but also complexity, cost, single points of failure, technical debt and supportability risks that must be managed.",
+      "reinforcement_example": "A university automates certificate renewal: renewals no longer expire unnoticed (efficiency and reaction time), but if the renewal service's credentials expire, every certificate renewal fails at once (single point of failure).",
+      "refs": [
+        "official:4.7"
+      ]
+    }
+  ]
+}

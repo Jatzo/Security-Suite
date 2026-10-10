@@ -1,0 +1,210 @@
+{
+  "id": "L4.8b",
+  "objective_id": "4.8",
+  "title": "Digital forensics: legal hold, chain of custody, acquisition, preservation, reporting and e-discovery",
+  "order": 2,
+  "estimated_minutes": 45,
+  "topics": [
+    "4.8.forensics"
+  ],
+  "learning_objectives": [
+    "Explain the purpose of digital forensics and why evidence handling must be defensible.",
+    "Distinguish legal hold, e-discovery and chain of custody.",
+    "Order evidence acquisition by volatility following RFC 3227, and explain why.",
+    "Use hashing to demonstrate that acquired evidence has not changed, and describe how evidence is preserved.",
+    "Describe what a forensic report should contain."
+  ],
+  "sections": [
+    {
+      "heading": "What digital forensics is for",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "body": "**Digital forensics** is the identification, collection, examination, analysis and reporting of digital evidence in a way that can withstand scrutiny, whether in a criminal court, a civil case, an employment tribunal, a regulator's investigation or an insurer's review. NIST SP 800-86 describes the process as four phases: collection, examination, analysis and reporting.\n\nThe underlying idea is simple. Anyone can look at a laptop and claim \"the employee copied the customer list\". Forensics is about proving it in a way the other side cannot easily challenge. That means being able to show:\n\n- **Integrity:** the evidence presented is exactly what was collected, with no changes.\n- **Authenticity:** it really came from the system and person claimed.\n- **Continuity:** every person who handled it is known, and it was secure at every moment.\n- **Repeatability:** another competent examiner using the same method on the same data would reach the same findings.\n\nForensics overlaps with incident response. During an incident, decisions taken in the first hour (power off or isolate? reinstall or image first?) decide whether evidence survives. That is why the IR plan should say when to involve forensic specialists and legal counsel, and why containment should preserve evidence where possible.\n\nIn the UK, long-standing police good practice for digital evidence (originally published by ACPO) includes a principle that no action should change data that may later be relied upon in court, and that where original data must be accessed, the person doing so must be competent and able to explain their actions. Commercial investigators follow the same spirit.\n\n> **Watch out:** Forensic work should be done on verified copies, never the original, except where the original must be accessed live (for example memory on a running system). When that happens, record every action."
+    },
+    {
+      "heading": "Legal hold, e-discovery and chain of custody",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "body": "These three terms all involve the law and evidence, so they are easy to mix up.\n\n### Legal hold\n\nA **legal hold** (litigation hold) is an instruction, usually from the legal team, to preserve all information that may be relevant to actual or reasonably anticipated litigation or investigation. It overrides normal retention and deletion policies. Practically, it means:\n\n- Identifying the custodians (the people whose data matters) and data sources: mailboxes, file shares, chat, mobile devices, databases, backups, cloud services.\n- Notifying custodians in writing that they must not delete or alter relevant data.\n- Suspending automatic deletion, such as mailbox retention policies or backup tape rotation, for the affected data.\n- Keeping the hold in place until the legal team formally releases it.\n\nFailing to preserve data once litigation is reasonably anticipated can lead to court sanctions and an inference that the destroyed material was damaging.\n\n### E-discovery\n\n**Electronic discovery** (e-discovery) is the process of identifying, preserving, collecting, processing, reviewing and producing electronically stored information (ESI) for use in legal proceedings. In England and Wales the equivalent civil process is called *disclosure*. E-discovery tools search large volumes of email and documents by custodian, date range and keyword, remove duplicates, and let lawyers review and tag material before it is produced to the other side. Legal hold is the preservation stage that comes early in e-discovery.\n\n### Chain of custody\n\n**Chain of custody** is the chronological documentation of who collected, handled, transferred, stored and analysed each item of evidence, when, where and why. A chain of custody form typically records the item's description and unique identifier, its hash value, where and when it was collected and by whom, and every subsequent transfer with signatures, dates and times. Evidence is sealed in tamper-evident bags and stored in a locked evidence store with access logging. A gap in the chain allows the other side to argue the evidence could have been altered or substituted.\n\n| | Legal hold | E-discovery | Chain of custody |\n|---|---|---|---|\n| Purpose | Stop relevant data being deleted or altered | Find and hand over relevant data for proceedings | Prove who handled evidence and that it was not tampered with |\n| Triggered by | Litigation or investigation reasonably anticipated | A legal request or court process | Collection of any item of evidence |\n| Scope | Broad: everything that might be relevant | The specific ESI requested or relevant | Each individual item of evidence |\n| Typical owner | Legal counsel | Legal team with IT and e-discovery specialists | Investigators and evidence custodians |\n| Example | Mailbox auto-deletion suspended for 12 sales staff | Searching 2 million emails for messages about a contract | Signed form tracking a seized laptop from desk to lab |\n\n> **Exam tip:** \"Do not delete\", \"suspend retention\", \"letter from solicitors anticipating a claim\": legal hold. \"Search, review and produce documents\": e-discovery. \"Who handled it and when\": chain of custody."
+    },
+    {
+      "heading": "Acquisition and the order of volatility",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "body": "**Acquisition** is the collection of evidence in a forensically sound way. Some data disappears within nanoseconds, some within minutes, and some lasts for years. The **order of volatility** says you should collect the most volatile (short-lived) evidence first, because it will be lost if you collect the durable evidence first. RFC 3227, *Guidelines for Evidence Collection and Archiving*, gives this order for a typical system:\n\n1. Registers and cache.\n1. Routing table, ARP cache, process table, kernel statistics and memory (RAM).\n1. Temporary file systems.\n1. Disk.\n1. Remote logging and monitoring data relevant to the system.\n1. Physical configuration and network topology.\n1. Archival media (for example backup tapes).\n\nMany study materials split the second line into \"RAM\" and then \"network state and running processes\", but they belong to the same tier: all of it lives in memory and is lost when the system is shut down or rebooted. In practice, CPU registers and cache are rarely captured directly; a full memory capture taken with a trusted tool is the realistic first step on a running machine.\n\n### Live and dead acquisition\n\n- **Live acquisition** collects data from a running system: a memory image, running processes, open network connections, logged-on users, and possibly encryption keys for drives that would be locked once the machine is powered down. It inevitably changes the system slightly (the collection tool must run), so use trusted tools from external media and document every command.\n- **Dead (static) acquisition** images storage from a powered-off system. The drive is connected through a **write blocker**, a hardware or software device that allows reading but prevents any write to the evidence, and a **bit-for-bit (physical) image** is taken, including unallocated space and slack space where deleted data may survive. Common image formats include raw (dd) and EnCase evidence files (E01).\n\n### Other acquisition points\n\n- Record the system time and its offset from a trusted time source, so timestamps can be correlated.\n- Photograph the scene, the screen and the cabling before touching anything.\n- Place mobile devices in a Faraday bag or isolate them from networks so they cannot be remotely wiped.\n- In cloud and virtualised environments you usually cannot seize the hardware; acquisition relies on snapshots of virtual machines and disks, exported logs and provider cooperation, which should be agreed in the contract before an incident.\n\n### Proving integrity with hashing\n\nA **hash** is a fixed-length value calculated from data; any change to the data, even one bit, produces a different hash. During acquisition the examiner hashes the original source and the image (SHA-256 is the usual choice; many tools record MD5 or SHA-1 as well, but those algorithms have known collision weaknesses). If the hashes match, the image is an exact copy. Re-hashing the image before analysis and before presenting evidence shows that nothing has changed since collection. The hash values are written on the chain of custody form.\n\n```\nSource drive SHA-256:  9f2c...e41a\nImage file  SHA-256:  9f2c...e41a   (match: image verified)\nRe-verified 14/03 before analysis:  9f2c...e41a   (match)\n```\n\n> **Watch out:** Hashing proves integrity, not confidentiality. An image can be stored with a matching hash and still be read by the wrong person, so it must also be access-controlled and usually encrypted."
+    },
+    {
+      "heading": "Preservation",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "body": "**Preservation** means keeping evidence in its original state from the moment it is identified until the case is closed and any retention period has ended. Acquisition is the act of collecting; preservation is protecting what you collected (and what you have not yet collected) from change, loss or contamination.\n\nPreservation measures include:\n\n- Working only on verified copies of images, keeping the original or master image untouched.\n- Storing originals and master images in write-protected form, in a locked, access-controlled evidence store with a log of every access.\n- Using tamper-evident bags and seals, anti-static bags for electronic components, and Faraday bags for mobile devices.\n- Keeping at least two verified copies on separate media, and re-checking hashes on a schedule.\n- Protecting evidence from environmental damage: heat, magnetism, moisture.\n- Preserving volatile and remote data before it is overwritten: requesting that cloud providers and ISPs keep logs, and exporting logs before rotation deletes them.\n- Following legal hold instructions so relevant data is not deleted by normal retention.\n\n### Scenario: insider data theft at a law firm\n\nThe HR director suspects a departing associate copied client files. The IT security lead (a) asks the legal team, who issue a legal hold covering the associate's mailbox, OneDrive and laptop; (b) collects the laptop at the exit interview, photographs it, records it on a chain of custody form and seals it; (c) images the drive through a write blocker and hashes source and image; (d) exports cloud audit logs showing file downloads before the 90-day log retention deletes them; (e) stores the original in the evidence safe and analyses only a working copy; and (f) writes a report of findings. Each step is a different official term: legal hold, chain of custody, acquisition, preservation and reporting. If the case reaches court, the firm's lawyers will use e-discovery tools to search and produce the relevant emails."
+    },
+    {
+      "heading": "Reporting",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "body": "The final product of a forensic investigation is the **report**. It may be read by managers, lawyers, a judge or a tribunal who are not technical, and it may be attacked by an opposing expert, so it must be clear, factual and defensible.\n\nA good forensic report typically contains:\n\n- An executive summary in plain language.\n- The scope and the questions the examiner was asked to answer.\n- A list of evidence examined, with unique identifiers and hash values, and reference to the chain of custody.\n- The tools used (with versions) and the methodology, in enough detail for another examiner to repeat the work.\n- Findings, usually with a timeline of events, supported by the artefacts found (for example: USB device connected at 16:02, 1,450 files accessed between 16:03 and 16:11, device removed at 16:14).\n- Conclusions that stay within what the evidence shows, clearly separating fact from opinion.\n- Appendices with supporting detail.\n\nThe examiner must remain objective. A report that ignores evidence pointing the other way, or overstates certainty (\"the employee definitely stole the files\" when the evidence only shows a USB device was connected while the account was logged on), is easily discredited. In court, the examiner may be called as a witness and must be able to explain every step.\n\n| Term | One-line meaning |\n|---|---|\n| Legal hold | Preserve everything potentially relevant; override deletion |\n| Chain of custody | Documented trail of who handled each item and when |\n| Acquisition | Forensically sound collection, most volatile first |\n| Preservation | Keep collected evidence unchanged and secure |\n| Reporting | Clear, factual, repeatable account of method and findings |\n| E-discovery | Identify, review and produce ESI for legal proceedings |\n\n> **Exam tip:** If the scenario asks how to *prove* an image is identical to the original, the answer involves hashing. If it asks how to prove *who had the evidence*, the answer is chain of custody."
+    }
+  ],
+  "exam_relevance": "Questions usually describe a legal or investigative situation and ask which forensic concept applies, or ask you to put evidence collection in order of volatility. Clues:\n\n- Anticipated lawsuit, suspend deletion, notify custodians: **legal hold**.\n- Searching, reviewing and producing documents for the other side: **e-discovery**.\n- Signatures, dates, transfers, evidence bags, \"who had it\": **chain of custody**.\n- Imaging, write blockers, memory capture, order of volatility: **acquisition**.\n- Keeping evidence unchanged, working on copies, secure storage: **preservation**.\n- Documenting method and findings for others: **reporting**.\n- Proving an image matches the original: **hashing**.\n\nFor ordering tasks, follow RFC 3227: registers and cache, then memory-resident data (routing table, ARP cache, process table, kernel statistics, RAM), then temporary file systems, disk, remote logs, physical configuration and topology, archival media.",
+  "misconceptions": [
+    {
+      "misconception": "A legal hold and e-discovery are the same thing.",
+      "correction": "A legal hold preserves potentially relevant data; e-discovery is the wider process of identifying, collecting, reviewing and producing that data for proceedings."
+    },
+    {
+      "misconception": "Disk evidence should be collected first because it holds the most data.",
+      "correction": "Collect in order of volatility: memory-resident data is lost at shutdown, so it is captured before the disk."
+    },
+    {
+      "misconception": "Encryption of an image proves it has not been altered.",
+      "correction": "Encryption protects confidentiality. Integrity is demonstrated by matching hash values taken at acquisition and later."
+    },
+    {
+      "misconception": "Investigators should analyse the original drive so nothing is lost in copying.",
+      "correction": "Analyse verified bit-for-bit copies. The original is preserved untouched so the work can be repeated and challenged."
+    },
+    {
+      "misconception": "Chain of custody only matters for criminal cases.",
+      "correction": "Civil claims, employment tribunals, regulators and insurers can all challenge evidence, so handling should always be documented."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Digital forensics",
+      "definition": "Collecting, examining, analysing and reporting on digital evidence in a way that preserves its integrity and can withstand legal scrutiny."
+    },
+    {
+      "term": "Legal hold",
+      "definition": "An instruction to preserve all information potentially relevant to anticipated or actual litigation, overriding normal deletion."
+    },
+    {
+      "term": "Chain of custody",
+      "definition": "Chronological documentation of every person who collected, handled, transferred or stored an item of evidence, with dates, times and purpose."
+    },
+    {
+      "term": "Acquisition",
+      "definition": "Forensically sound collection of evidence, such as memory capture or bit-for-bit disk imaging, in order of volatility."
+    },
+    {
+      "term": "Preservation",
+      "definition": "Protecting evidence from change, loss or contamination from identification until the case is closed."
+    },
+    {
+      "term": "Reporting",
+      "definition": "Producing a clear, factual, repeatable account of the evidence, methods, findings and conclusions of an investigation."
+    },
+    {
+      "term": "E-discovery",
+      "definition": "Identifying, preserving, collecting, processing, reviewing and producing electronically stored information for legal proceedings."
+    },
+    {
+      "term": "ESI",
+      "definition": "Electronically stored information: emails, documents, chat, databases and other digital data relevant to a case."
+    },
+    {
+      "term": "Order of volatility",
+      "definition": "The principle of collecting the shortest-lived evidence first, as set out in RFC 3227."
+    },
+    {
+      "term": "Write blocker",
+      "definition": "A hardware or software device that allows data to be read from storage while preventing any writes to it."
+    },
+    {
+      "term": "Bit-for-bit image",
+      "definition": "An exact copy of every bit on a storage device, including unallocated and slack space."
+    },
+    {
+      "term": "Hash value",
+      "definition": "A fixed-length digest calculated from data; matching hashes show that two copies are identical."
+    },
+    {
+      "term": "Live acquisition",
+      "definition": "Collecting evidence, especially memory and network state, from a system that is still running."
+    },
+    {
+      "term": "Faraday bag",
+      "definition": "A shielded bag that blocks radio signals so a mobile device cannot be remotely wiped or altered."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Legal hold",
+        "E-discovery",
+        "Chain of custody"
+      ],
+      "distinction": "Legal hold preserves potentially relevant data; e-discovery finds and produces it for proceedings; chain of custody documents who handled each item of evidence.",
+      "tags": [
+        "legal-hold",
+        "e-discovery",
+        "chain-of-custody"
+      ]
+    },
+    {
+      "concepts": [
+        "Acquisition",
+        "Preservation"
+      ],
+      "distinction": "Acquisition is the forensically sound act of collecting evidence; preservation keeps that evidence unchanged and secure afterwards.",
+      "tags": [
+        "forensic-acquisition",
+        "preservation"
+      ]
+    },
+    {
+      "concepts": [
+        "Hashing",
+        "Encryption"
+      ],
+      "distinction": "Hashing proves evidence has not changed (integrity); encryption stops unauthorised people reading it (confidentiality).",
+      "tags": [
+        "hashing-integrity"
+      ]
+    }
+  ],
+  "summary": "- Digital forensics must show integrity, authenticity, continuity and repeatability of evidence.\n- Legal hold preserves potentially relevant data and suspends normal deletion when litigation is reasonably anticipated.\n- E-discovery identifies, collects, reviews and produces electronically stored information; legal hold is its preservation stage.\n- Chain of custody documents every person who handled each item, when and why; gaps undermine the evidence.\n- Acquire in order of volatility (RFC 3227): registers and cache, memory-resident data, temporary file systems, disk, remote logs, physical configuration and topology, archival media.\n- Image disks through a write blocker and hash source and image; matching hashes prove integrity.\n- Preserve evidence by working on copies, sealing and locking originals, and re-verifying hashes.\n- Reports must be factual, repeatable and limited to what the evidence shows.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why memory is captured before the hard drive is imaged on a running server.",
+      "model_answer": "Memory holds running processes, network connections, encryption keys and malware that may never be written to disk, and it is lost as soon as the server is shut down. The disk will still be there after shutdown, so following the order of volatility means capturing memory first."
+    },
+    {
+      "prompt": "A defence lawyer claims a forensic image was altered after collection. Which two records would you use to rebut this, and how?",
+      "model_answer": "The hash values recorded at acquisition and at each later verification, which match the current hash of the image and so prove it is unchanged; and the chain of custody form, which shows every person who handled the evidence, when, and that it was sealed and stored securely throughout."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        37,
+        38
+      ],
+      "section": "4.8 Digital Forensics and Investigations",
+      "coverage": "partial",
+      "note": "Covers chain of custody, imaging, order of volatility and forensic analysis. Does not cover legal hold, e-discovery, preservation or reporting in depth, which this lesson teaches."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "RFC 3227, Guidelines for Evidence Collection and Archiving",
+      "url": "https://www.rfc-editor.org/rfc/rfc3227",
+      "used_for": "Order of volatility and evidence collection principles"
+    },
+    {
+      "title": "NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response",
+      "url": "https://csrc.nist.gov/pubs/sp/800/86/final",
+      "used_for": "Forensic process phases and data sources"
+    },
+    {
+      "title": "NIST Computer Forensics Tool Testing Program",
+      "url": "https://www.nist.gov/itl/ssd/software-quality-group/computer-forensics-tool-testing-program-cftt",
+      "used_for": "Write blockers and validated acquisition tools"
+    }
+  ]
+}

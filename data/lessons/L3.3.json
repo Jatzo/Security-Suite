@@ -1,0 +1,320 @@
+{
+  "id": "L3.3",
+  "objective_id": "3.3",
+  "title": "Protecting data: types, classifications, states and protection methods",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "3.3.data-types",
+    "3.3.classifications",
+    "3.3.considerations",
+    "3.3.methods"
+  ],
+  "learning_objectives": [
+    "Recognise the data types named in SY0-701 (regulated, trade secret, intellectual property, legal, financial, human- and non-human-readable) and explain why each needs protecting.",
+    "Apply the six SY0-701 classification labels (public, private, sensitive, confidential, restricted, critical) to realistic business data.",
+    "Identify whether data is at rest, in transit or in use, and choose a control that fits that state.",
+    "Distinguish data sovereignty, geolocation and geographic restrictions.",
+    "Select the most appropriate method to secure data: encryption, hashing, masking, tokenisation, obfuscation, segmentation, permission restrictions or geographic restrictions."
+  ],
+  "sections": [
+    {
+      "heading": "Start with what you hold: data types",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "body": "You cannot protect data properly until you know what kind of data it is, because the type tells you *why* it matters and *who* cares if it leaks. A list of customer email addresses, the secret recipe for a sauce and a set of board minutes are all \"data\", but each attracts different laws, different attackers and different consequences.\n\nSY0-701 names six data types. They are not mutually exclusive: one file can be several types at once. A payroll export, for example, is financial information and also regulated personal data.\n\n| Data type | Plain-English meaning | Typical examples | Why it matters |\n|---|---|---|---|\n| Regulated | Data whose handling is governed by law, regulation or a binding industry standard | Personal data under UK GDPR, health records, cardholder data under PCI DSS | Breaches can bring fines, enforcement action and mandatory breach notification |\n| Trade secret | Commercially valuable information that is protected *because it is kept secret* | An unpatented formula, a pricing algorithm, a manufacturing process | Once disclosed, the protection is largely lost; there is no registration to fall back on |\n| Intellectual property (IP) | Creations of the mind protected by legal rights such as patents, copyright, trademarks and design rights | Patented designs, software source code, brand logos, published books | Theft or copying undermines competitive advantage and licensing income |\n| Legal information | Material relating to legal matters, contracts and disputes | Contracts, litigation files, solicitor correspondence covered by legal privilege, evidence under legal hold | Disclosure can damage a court case, waive privilege or breach confidentiality terms |\n| Financial information | Data about money, accounts and transactions | Bank details, payroll, ledgers, management accounts, card numbers | Enables fraud and theft, and can move share prices or breach reporting rules |\n| Human- and non-human-readable | Whether a person can read the data directly, or it needs software to interpret it | Human: a Word document, an email. Non-human: binary files, database pages, barcodes, QR codes, Base64 or other encoded content | Controls such as DLP must decode non-human-readable formats or they will miss sensitive content |\n\n#### Trade secret versus intellectual property\n\nThese two are easy to confuse because a trade secret is, legally, a form of intellectual property. Security+ lists them separately, and the useful distinction is *how the protection works*:\n\n- A **patent** is published. In return for disclosure, the owner gets a time-limited legal monopoly. Security is about protecting the unpublished work in progress and enforcing the rights.\n- A **trade secret** is never published. Its value exists only while it remains secret, so confidentiality controls (need-to-know access, non-disclosure agreements, monitoring) are the protection.\n\n> **Exam tip:** If a scenario stresses that something has *never been patented or registered* and is known to only a few people, the answer is trade secret. If it mentions patents, copyright or trademarks, think intellectual property.\n\n#### Regulated data in practice\n\nRegulated data is defined by the rules that apply to it rather than by its content. In the UK, personal data is regulated by UK GDPR and the Data Protection Act 2018; health data is special category data with extra conditions. Cardholder data is governed by PCI DSS, which is a contractual industry standard enforced through card brands and acquiring banks rather than a law, but the effect is similar: mandatory controls and penalties for failure. In the United States you will meet HIPAA for health information and Sarbanes-Oxley for the financial reporting of listed companies.\n\n#### Human- and non-human-readable data\n\nA spreadsheet of names is human-readable: anyone who opens it understands it. The same data serialised into a binary file, compressed, Base64-encoded or printed as a QR code is non-human-readable: you need software to interpret it. This matters for two reasons. First, non-human-readable is **not** the same as protected; encoding is trivially reversed and offers no confidentiality. Second, security tools that look for patterns, such as a data loss prevention (DLP) rule looking for 16-digit card numbers, may miss sensitive content unless they decode the format first.\n\n> **Watch out:** Base64 is encoding, not encryption. Anyone can decode it without a key."
+    },
+    {
+      "heading": "Data classifications: labelling by impact",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "body": "Classification means attaching a label to data that reflects how much harm would follow if it were disclosed, altered or lost. The label then drives the handling rules: who may access it, whether it must be encrypted, whether it can be emailed externally and how it must be destroyed. Without classification, every file gets the same treatment, which means either everything is over-protected (expensive and frustrating) or sensitive data is under-protected.\n\nOrganisations choose their own schemes, and the names and ordering vary. SY0-701 lists six labels that you should be able to recognise and apply:\n\n| Label | Meaning | Example | Main concern |\n|---|---|---|---|\n| Public | Approved for release; disclosure causes no harm | Published prospectus, press release, marketing brochure | Integrity (no defacement), not secrecy |\n| Private | Information about individuals or internal matters that is not for outsiders | Staff home addresses, internal phone lists, personal records | Privacy of individuals |\n| Sensitive | Information whose disclosure could cause harm to people or the organisation; often used as an umbrella for PII and similar data | Customer PII, health information, financial details | Confidentiality and legal exposure |\n| Confidential | Restricted to authorised people with a business need; disclosure would damage the organisation | Business plans, unreleased product designs, contract pricing | Confidentiality |\n| Restricted | The most tightly controlled commercial category; strict need-to-know, often a named list of people | Merger negotiations, encryption keys, security investigation files | Severe damage if disclosed |\n| Critical | Data the organisation cannot operate without; the label stresses availability and integrity as much as secrecy | Production control recipes, core transaction database, patient medication records | Loss or corruption halts essential operations |\n\nIn many commercial schemes the rough order of sensitivity is public, then private or internal, then confidential, then restricted. **Critical** is different in kind: it is about how essential the data is, so a critical dataset needs strong backup, integrity checking and availability controls even if it is not secret.\n\nGovernment schemes use different words. The UK government uses OFFICIAL, SECRET and TOP SECRET; the US uses Unclassified, Confidential, Secret and Top Secret. You do not need to memorise government schemes for this objective, but recognise that \"confidential\" means different things in different schemes.\n\n#### A worked scenario\n\nA regional law firm introduces labels. Its published fee guide is **public**. The staff directory with mobile numbers is **private**. Client files containing identity documents are **sensitive**. The firm's three-year growth plan is **confidential**. Documents for a takeover being negotiated by a four-person deal team are **restricted**, held in a separate repository with named-user access. The case management system that every fee earner needs to function is **critical**, so it is replicated and backed up hourly.\n\n> **Exam tip:** When a scenario says the worry is that operations would stop if the data were unavailable or corrupted, the answer is critical. When the worry is a very small need-to-know group and severe harm from disclosure, the answer is restricted.\n\n> **Watch out:** The supplied study guide uses Public, Internal Use Only, Confidential and Highly Confidential. Those are valid in real organisations, but learn the six SY0-701 labels above for the exam.\n\nClassification is normally decided by the **data owner** (a senior business role accountable for the data), applied consistently through labelling tools or metadata, and reviewed periodically because sensitivity changes over time; a product design is restricted before launch and public afterwards."
+    },
+    {
+      "heading": "Data states: at rest, in transit and in use",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "body": "Data is always in one of three states, and each state needs different controls. Think of a payroll record. Overnight it sits in the HR database (**at rest**). At 9am it is sent to the payroll bureau over SFTP (**in transit**). At 10am a clerk opens it, and the application loads it into memory to calculate tax (**in use**).\n\n| State | Where the data is | Main threats | Typical controls |\n|---|---|---|---|\n| Data at rest | Stored on disks, SSDs, databases, backups, cloud object storage, USB drives | Theft of devices or media, unauthorised file access, cloud misconfiguration | Full-disk encryption, database or file encryption (for example AES), access control lists, permission restrictions |\n| Data in transit | Moving across a network, internal or external | Eavesdropping, interception, on-path (man-in-the-middle) attacks, tampering | TLS (for example HTTPS and FTPS), SSH and SSH-based SFTP, IPsec VPNs, WPA3 on wireless links |\n| Data in use | Being processed in memory (RAM), CPU registers or caches, or displayed on screen | Memory scraping malware, privileged insiders, compromised hypervisors, shoulder surfing | Secure enclaves and trusted execution environments (confidential computing), memory protection, least privilege, masking on screen |\n\nData in use is the hardest state to protect because most data must be decrypted to be processed. Technologies that help include **trusted execution environments** (TEEs) such as Intel SGX or AMD SEV, which isolate memory so that even the host operating system or cloud administrator cannot read it, and research approaches such as homomorphic encryption, which allows some calculations on encrypted data. At exam level, remember: *encryption at rest and in transit does nothing for data while it is being processed in memory*.\n\n> **Exam tip:** Match the control to the state. TLS answers a transit problem, full-disk encryption answers a stolen-laptop problem, and a secure enclave answers a \"the cloud host might read memory\" problem.\n\n> **Watch out:** A file on a laptop is at rest even when the laptop is switched on. It becomes data in use only when it is opened and processed."
+    },
+    {
+      "heading": "Data sovereignty, geolocation and geographic restrictions",
+      "topics": [
+        "3.3.considerations",
+        "3.3.methods"
+      ],
+      "body": "These three terms all involve geography, which is exactly why they are confused. Each answers a different question.\n\n**Data sovereignty** is a legal concept: data is subject to the laws of the country (or jurisdiction) where it is located, and sometimes also to the laws of the country where its subjects live or where the data was collected. If a UK retailer stores customer data in a data centre in another country, that country's courts and authorities may be able to compel access to it, and UK GDPR restricts transfers of personal data to countries without adequate protection unless safeguards are in place. Sovereignty drives decisions such as choosing a cloud region in the UK or EU.\n\n**Geolocation** is a technical capability: determining the physical location of a device or user, using GPS, Wi-Fi positioning, mobile network data or IP address lookups. Geolocation is an input. On its own it does not protect anything; it tells a system where something probably is. IP-based geolocation is approximate and can be misled by VPNs and proxies.\n\n**Geographic restrictions** are a security method that *uses* location to allow or deny something. Examples include blocking sign-ins from countries where the organisation has no staff, refusing to replicate data outside approved regions, and geofencing that disables a corporate app on a phone when it leaves a site.\n\n| Term | What kind of thing it is | Question it answers | Example |\n|---|---|---|---|\n| Data sovereignty | Legal and regulatory principle | Whose laws apply to this data? | A council insists contracted cloud storage stays in UK regions so UK law applies |\n| Geolocation | Technical capability to determine location | Where is this device or user? | The identity provider sees a login apparently coming from abroad |\n| Geographic restrictions | Control or method to secure data | Should we allow this, given where it is? | Conditional access blocks administrator logins from outside the UK |\n\n#### Scenario\n\nA building society is moving its mortgage platform to a public cloud. The compliance team's concern that customer data must remain under UK jurisdiction is **data sovereignty**. The cloud provider's ability to place a login request in a particular country is **geolocation**. The policy that denies any administrative sign-in originating outside the UK, and the storage policy that only permits UK regions, are **geographic restrictions**.\n\n> **Exam tip:** If the scenario is about *laws and jurisdiction*, choose sovereignty. If it is about *working out where something is*, choose geolocation. If it is about *blocking or permitting based on location*, choose geographic restrictions."
+    },
+    {
+      "heading": "Methods to secure data: encryption, hashing, masking, tokenisation and obfuscation",
+      "topics": [
+        "3.3.methods"
+      ],
+      "body": "These five methods all make data less useful to someone who should not see it, but they work differently and suit different jobs. The key questions are: *is it reversible, and if so how?* and *does the original data still exist somewhere?*\n\n**Encryption** transforms plaintext into ciphertext using an algorithm and a key. It is reversible by anyone with the correct key. Symmetric algorithms such as AES protect data at rest and bulk data in transit; asymmetric algorithms such as RSA and elliptic curve cryptography handle key exchange and digital signatures. The security of encrypted data depends entirely on key management: an encrypted backup with the key stored next to it is barely protected.\n\n**Hashing** runs data through a one-way function (for example SHA-256) to produce a fixed-length digest. The same input always gives the same output, but you cannot feasibly reverse a hash back to the input. Hashing is used for **integrity** (has this file changed?) and for **password storage**, where systems store a salted hash produced by a deliberately slow algorithm such as bcrypt, scrypt, Argon2 or PBKDF2, then hash the password typed at login and compare. Hashing is not encryption: there is no key and no decryption.\n\n**Masking** hides part or all of a value, usually for display or for non-production use. A call-centre screen showing `**** **** **** 4821` is masked. *Static masking* permanently replaces values in a copy of a database (for example, a test environment populated with realistic but fake names); *dynamic masking* hides values at query or display time according to the user's role while the real data stays intact in the database.\n\n**Tokenisation** replaces a sensitive value with a random substitute (a token) that has no mathematical relationship to the original. The mapping between tokens and real values is held in a separate, heavily protected **token vault**. Systems that only ever see tokens hold nothing useful to an attacker, which is why tokenisation is popular for card payments: it can significantly reduce the number of systems in PCI DSS scope. Authorised systems can *detokenise* by asking the vault.\n\n**Obfuscation** is the broad idea of making data or code hard to understand so that it is difficult to interpret or reverse-engineer. Examples include code obfuscation (renaming variables to meaningless strings, flattening control flow in a mobile app), steganography (hiding data inside an image) and, in a broad sense, masking and tokenisation. Obfuscation raises the effort for an attacker but, unlike strong encryption, it usually provides no mathematically guaranteed protection.\n\n| Method | Reversible? | How | Best suited to | Not suited to |\n|---|---|---|---|---|\n| Encryption | Yes, with the key | Algorithm plus secret key | Confidentiality at rest and in transit | Situations where you never need the original (use hashing) |\n| Hashing | No | One-way function, fixed-length output | Integrity checks, password verification | Anything where the original must be retrieved |\n| Masking | Static: no. Dynamic: original remains in source | Replaces or hides characters | Displaying partial values, test data | Protecting stored data from someone with database access (dynamic) |\n| Tokenisation | Only via the token vault | Random substitute plus lookup table | Card numbers, national identifiers, reducing compliance scope | Data that must be processed mathematically in its original form |\n| Obfuscation | Often yes, with effort | Making data or code confusing | Deterring reverse-engineering | Sole protection for regulated data |\n\n> **Exam tip:** \"Show only the last four digits\" points to masking. \"Replace the card number with a random value and keep the real one in a secure vault\" points to tokenisation. \"Verify without ever being able to recover\" points to hashing. \"Must be readable again by authorised staff with a key\" points to encryption.\n\n> **Watch out:** Encrypted cardholder data is still cardholder data for PCI DSS purposes, because it can be decrypted. Tokens from a properly isolated vault can be treated differently because they cannot be reversed without the vault. This is why tokenisation, not encryption, is the classic answer to \"reduce compliance scope\"."
+    },
+    {
+      "heading": "Segmentation and permission restrictions, and choosing a method",
+      "topics": [
+        "3.3.methods",
+        "3.3.considerations"
+      ],
+      "body": "The last two methods limit *who and what can reach* the data rather than transforming the data itself.\n\n**Segmentation** separates data and the systems holding it into distinct zones so that a compromise in one zone does not expose everything. At network level that means VLANs, subnets and firewalls between zones, for example placing the card-processing environment on its own segment. At data level it can mean storing sensitive datasets in separate databases or storage accounts rather than mixing them with general data. Segmentation reduces the blast radius of an incident and, like tokenisation, can shrink the scope of compliance assessments.\n\n**Permission restrictions** control which identities can read, change or delete data, using file system permissions, access control lists (ACLs), role-based access control (RBAC) and database privileges. The guiding principle is **least privilege**: each person or service gets the minimum access needed. Permission reviews (recertification) catch privilege creep as people change roles.\n\n#### Choosing a method: a short decision guide\n\n1. Must the original value be recoverable by authorised people? If no, consider hashing (or static masking for test data).\n2. If yes, do most systems need only a reference to it, not the value itself? If so, tokenisation keeps the real value in one protected place.\n3. Does someone only need to see part of it on screen? Use masking.\n4. Does it need full confidentiality at rest or in transit? Use encryption with sound key management.\n5. Is the risk that people or systems who should not reach it can do so? Use permission restrictions and segmentation.\n6. Is the risk tied to location or jurisdiction? Use geographic restrictions, guided by sovereignty requirements.\n\n#### Scenario: layering methods in an NHS-style trust\n\nA healthcare trust's patient record system holds regulated, sensitive and critical data. Its database files are encrypted at rest and all connections use TLS. The database sits in a segmented network zone that only the application servers can reach. Clinicians get role-based permissions, so a physiotherapist sees therapy notes but not mental health records. NHS-number fields shown to reception staff are partly masked. The research team receives a dataset where identifiers have been replaced with tokens, so analysts can link records without seeing who the patients are, and only the trust's data protection office can detokenise. Administrative access from outside the UK is blocked by geographic restrictions. No single method does everything; together they cover each state of the data and each type of risk.\n\n> **Analogy:** Encryption is a locked safe that opens with the right key. Tokenisation is a cloakroom ticket: the ticket is worthless on its own and the coat stays behind the counter. Masking is a frosted window that lets you see a shape but not the detail. Hashing is a fingerprint: it identifies something reliably but you cannot rebuild the person from it."
+    }
+  ],
+  "exam_relevance": "Objective 3.3 uses the verb *compare and contrast*, so expect questions that put two or three similar methods side by side and give a single requirement that only one satisfies. Useful clues:\n\n- \"last four digits\", \"partially hidden on screen\", \"test data that looks real\": masking.\n- \"random substitute\", \"token vault\", \"reduce PCI DSS scope\": tokenisation.\n- \"cannot be reversed\", \"verify integrity\", \"store passwords\": hashing.\n- \"must be decrypted by authorised staff\", \"stolen laptop\", \"intercepted traffic\": encryption.\n- \"laws of the country where data is stored\": data sovereignty; \"determine where a device is\": geolocation; \"block access from certain countries\": geographic restrictions.\n- \"operations stop if the data is unavailable\": critical; \"small named group, severe harm if disclosed\": restricted; \"approved for release\": public.\n- \"never patented, valuable because secret\": trade secret; \"patent, copyright, trademark\": intellectual property.\n\nBe ready to match a control to a data state, and remember that controls for data at rest and in transit do not protect data in use.",
+  "misconceptions": [
+    {
+      "misconception": "Hashing is a type of encryption.",
+      "correction": "Hashing is one-way and uses no key; encryption is reversible with the correct key. Hashing supports integrity and password verification, not confidentiality of recoverable data."
+    },
+    {
+      "misconception": "Encoded or binary data is safe because people cannot read it.",
+      "correction": "Non-human-readable formats such as Base64, QR codes or binary files are trivially decoded by software. They provide no confidentiality and can help sensitive data slip past pattern-based DLP."
+    },
+    {
+      "misconception": "Tokenisation and encryption are the same thing.",
+      "correction": "Encrypted values are mathematically derived from the original and can be decrypted with the key. Tokens are random substitutes with no mathematical link; the original can only be recovered through the token vault."
+    },
+    {
+      "misconception": "Geolocation is a control that blocks foreign access.",
+      "correction": "Geolocation only determines location. The control that allows or blocks based on location is a geographic restriction."
+    },
+    {
+      "misconception": "Critical simply means the most secret classification.",
+      "correction": "Critical describes data essential to operations; its main concern is availability and integrity. Restricted is the label for the tightest need-to-know confidentiality."
+    },
+    {
+      "misconception": "Full-disk encryption protects data while an application is processing it.",
+      "correction": "Full-disk encryption protects data at rest. Once data is loaded into memory it is decrypted, so data in use needs controls such as trusted execution environments and least privilege."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Regulated data",
+      "definition": "Data whose handling is governed by law, regulation or binding industry standard, such as personal data under UK GDPR or cardholder data under PCI DSS."
+    },
+    {
+      "term": "Trade secret",
+      "definition": "Commercially valuable information protected by being kept confidential rather than by registration, for example an unpatented formula."
+    },
+    {
+      "term": "Intellectual property (IP)",
+      "definition": "Creations of the mind protected by legal rights such as patents, copyright, trademarks and design rights."
+    },
+    {
+      "term": "Legal information",
+      "definition": "Contracts, litigation material, privileged legal advice and evidence subject to legal hold."
+    },
+    {
+      "term": "Financial information",
+      "definition": "Data about accounts, transactions, payroll and financial performance; a target for fraud and often regulated."
+    },
+    {
+      "term": "Human- and non-human-readable data",
+      "definition": "Data a person can read directly (documents, emails) versus data needing software to interpret (binary, encoded, barcodes, QR codes)."
+    },
+    {
+      "term": "Public",
+      "definition": "Classification for information approved for release where disclosure causes no harm."
+    },
+    {
+      "term": "Private",
+      "definition": "Classification for personal or internal information not intended for outsiders."
+    },
+    {
+      "term": "Sensitive",
+      "definition": "Classification for information, such as PII or health data, whose disclosure could harm individuals or the organisation."
+    },
+    {
+      "term": "Confidential",
+      "definition": "Classification for information limited to authorised people with a business need, where disclosure would damage the organisation."
+    },
+    {
+      "term": "Restricted",
+      "definition": "The most tightly controlled commercial classification, limited to a small named need-to-know group."
+    },
+    {
+      "term": "Critical",
+      "definition": "Classification for data essential to operations, where loss or corruption would halt key functions."
+    },
+    {
+      "term": "Data at rest",
+      "definition": "Data stored on any medium, such as disks, databases, backups or cloud storage."
+    },
+    {
+      "term": "Data in transit",
+      "definition": "Data moving across a network; also called data in motion."
+    },
+    {
+      "term": "Data in use",
+      "definition": "Data being processed in memory or by the CPU, or displayed to a user."
+    },
+    {
+      "term": "Data sovereignty",
+      "definition": "The principle that data is subject to the laws of the jurisdiction where it is located or collected."
+    },
+    {
+      "term": "Geolocation",
+      "definition": "Determining the physical location of a device or user using GPS, Wi-Fi, mobile network or IP data."
+    },
+    {
+      "term": "Geographic restrictions",
+      "definition": "Controls that permit or deny access, storage or processing based on location."
+    },
+    {
+      "term": "Encryption",
+      "definition": "Reversible transformation of plaintext to ciphertext using an algorithm and key."
+    },
+    {
+      "term": "Hashing",
+      "definition": "One-way function producing a fixed-length digest, used for integrity checks and password storage."
+    },
+    {
+      "term": "Masking",
+      "definition": "Hiding all or part of a data value, statically in a copy or dynamically at display time."
+    },
+    {
+      "term": "Tokenization",
+      "definition": "Replacing a sensitive value with a random token, with the mapping held in a protected token vault."
+    },
+    {
+      "term": "Obfuscation",
+      "definition": "Making data or code difficult to understand or reverse-engineer, for example code obfuscation or steganography."
+    },
+    {
+      "term": "Segmentation",
+      "definition": "Separating data and systems into isolated zones to limit access and the impact of compromise."
+    },
+    {
+      "term": "Permission restrictions",
+      "definition": "Access controls such as ACLs, RBAC and database privileges that apply least privilege to data."
+    },
+    {
+      "term": "TEE (trusted execution environment)",
+      "definition": "Hardware-isolated area of a processor that protects code and data in use, sometimes called a secure enclave."
+    },
+    {
+      "term": "DLP (data loss prevention)",
+      "definition": "Tools that detect and block sensitive data leaving approved locations."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Masking",
+        "Tokenization",
+        "Hashing",
+        "Encryption"
+      ],
+      "distinction": "Masking hides part of a value for display; tokenisation swaps the value for a random token with the original held in a vault; hashing is one-way and cannot be recovered; encryption is reversible with a key.",
+      "tags": [
+        "data-masking",
+        "tokenisation",
+        "hashing",
+        "encryption"
+      ]
+    },
+    {
+      "concepts": [
+        "Data sovereignty",
+        "Geolocation",
+        "Geographic restrictions"
+      ],
+      "distinction": "Sovereignty is about which laws apply; geolocation is working out where something is; geographic restrictions are controls that act on location.",
+      "tags": [
+        "data-sovereignty",
+        "geolocation",
+        "geographic-restrictions"
+      ]
+    },
+    {
+      "concepts": [
+        "Data at rest",
+        "Data in transit",
+        "Data in use"
+      ],
+      "distinction": "At rest is stored, in transit is moving across a network, in use is being processed in memory; each needs different controls.",
+      "tags": [
+        "data-states",
+        "data-in-use"
+      ]
+    },
+    {
+      "concepts": [
+        "Trade secret",
+        "Intellectual property"
+      ],
+      "distinction": "A trade secret is protected only while it stays secret; other IP such as patents and copyright is protected by legal rights even when published.",
+      "tags": [
+        "trade-secret",
+        "intellectual-property"
+      ]
+    },
+    {
+      "concepts": [
+        "Restricted",
+        "Critical"
+      ],
+      "distinction": "Restricted is about the tightest confidentiality; critical is about data the organisation cannot operate without.",
+      "tags": [
+        "restricted-classification",
+        "critical-classification"
+      ]
+    }
+  ],
+  "summary": "- Data types (regulated, trade secret, IP, legal, financial, human- and non-human-readable) tell you why data matters and which rules apply; one dataset can be several types.\n- Non-human-readable data is not protected data; encoding is trivially reversed.\n- SY0-701 classification labels: public, private, sensitive, confidential, restricted and critical. Restricted is tightest need-to-know; critical is about operational dependence.\n- Data at rest, in transit and in use each need their own controls; encryption at rest and in transit does not protect data in memory.\n- Data sovereignty is legal jurisdiction, geolocation is locating a device, geographic restrictions are controls based on location.\n- Encryption is reversible with a key, hashing is one-way, masking hides for display, tokenisation substitutes with a vaulted original, obfuscation makes things hard to interpret.\n- Segmentation and permission restrictions limit who and what can reach data, applying least privilege and reducing blast radius.\n- Real protection layers several methods across every state of the data.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain to a new developer why storing customer passwords with AES encryption is worse than storing salted hashes.",
+      "model_answer": "Encryption is reversible: anyone who obtains the key can recover every password. The system never needs the original password, only to check that the typed one matches, so a one-way salted hash from a slow algorithm such as bcrypt or Argon2 is appropriate. Even if the database is stolen, hashes cannot be reversed and salts stop precomputed lookups."
+    },
+    {
+      "prompt": "In your own words, explain the difference between data sovereignty, geolocation and geographic restrictions, using a cloud migration as the example.",
+      "model_answer": "Data sovereignty is the legal point that the data falls under the laws of the country where it is stored, so we may need UK regions. Geolocation is the technical ability to tell where a user or device is. Geographic restrictions are the controls we configure, such as blocking admin logins from outside the UK or allowing storage only in approved regions."
+    },
+    {
+      "prompt": "Why does tokenisation reduce PCI DSS scope when encryption usually does not?",
+      "model_answer": "Tokens are random values with no mathematical link to the card number, so systems holding only tokens hold nothing that can be turned back into card data without the separate vault. Encrypted card numbers can be decrypted with a key, so systems storing them are still treated as holding cardholder data."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        25,
+        26
+      ],
+      "section": "3.3 Data Protection Strategies",
+      "coverage": "partial",
+      "note": "Covers data states, encryption, hashing, masking, tokenisation, sovereignty and obfuscation. Uses different classification labels from SY0-701, and does not cover the data types, geolocation, geographic restrictions, segmentation or permission restrictions."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-122, Guide to Protecting the Confidentiality of Personally Identifiable Information",
+      "url": "https://csrc.nist.gov/pubs/sp/800/122/final",
+      "used_for": "Sensitivity of PII and protection methods including masking and de-identification"
+    },
+    {
+      "title": "NIST SP 800-111, Guide to Storage Encryption Technologies for End User Devices",
+      "url": "https://csrc.nist.gov/pubs/sp/800/111/final",
+      "used_for": "Encryption of data at rest"
+    },
+    {
+      "title": "PCI Security Standards Council document library",
+      "url": "https://www.pcisecuritystandards.org/document_library/",
+      "used_for": "Tokenisation and scope reduction for cardholder data"
+    },
+    {
+      "title": "GDPR Chapter 5, Transfers of personal data to third countries",
+      "url": "https://gdpr-info.eu/chapter-5/",
+      "used_for": "Legal background to data sovereignty and cross-border transfers"
+    },
+    {
+      "title": "ICO guidance for organisations",
+      "url": "https://ico.org.uk/for-organisations/",
+      "used_for": "UK GDPR context for regulated personal data"
+    }
+  ]
+}

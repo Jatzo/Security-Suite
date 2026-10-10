@@ -1,0 +1,287 @@
+{
+  "id": "L3.4a",
+  "objective_id": "3.4",
+  "title": "Resilience: high availability, recovery sites, diversity, continuity, capacity and power",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "3.4.high-availability",
+    "3.4.sites",
+    "3.4.diversity",
+    "3.4.continuity-capacity",
+    "3.4.power"
+  ],
+  "learning_objectives": [
+    "Explain why resilience is a security concern and use RTO and RPO to describe recovery requirements.",
+    "Distinguish load balancing from clustering and choose the right one for a scenario.",
+    "Select a hot, warm or cold site from cost, recovery time and data loss requirements, and explain geographic dispersion.",
+    "Explain how platform diversity and multi-cloud systems reduce single points of failure, and the trade-offs they bring.",
+    "Describe continuity of operations and capacity planning across people, technology and infrastructure.",
+    "Compare UPS and generators and explain why they are normally used together."
+  ],
+  "sections": [
+    {
+      "heading": "Why resilience is part of security",
+      "topics": [
+        "3.4.high-availability",
+        "3.4.sites"
+      ],
+      "body": "Security is often described with the CIA triad: confidentiality, integrity and availability. This lesson is about the third leg. A ransomware attack, a failed power supply, a flood and a cloud provider outage all have the same effect on the business: people cannot work and customers cannot be served. **Resilience** is the ability to keep operating, or to recover quickly, when something goes wrong.\n\nTwo related ideas run through the whole objective:\n\n- **Redundancy** means having more than one of something so that the failure of one does not stop the service: two power supplies, two internet links, two servers, two sites.\n- A **single point of failure (SPOF)** is any component whose failure on its own stops the service. Resilience design is largely the hunt for SPOFs and the decision about which ones are worth removing.\n\nRecovery requirements are expressed with two measures that come from the business impact analysis (covered more fully in objective 5.2):\n\n| Measure | Question it answers | Example | What it drives |\n|---|---|---|---|\n| Recovery time objective (RTO) | How long can this service be down before the impact is unacceptable? | Online banking: 30 minutes | Choice of high availability, site type, restore method |\n| Recovery point objective (RPO) | How much data, measured in time, can we afford to lose? | Payment records: near zero. Marketing file share: 24 hours | Backup frequency, replication, journaling |\n\nA low RTO pushes you towards automatic failover and hot sites. A low RPO pushes you towards frequent backups, replication and transaction journaling. Both cost more as they shrink, so resilience is always a trade-off between cost and acceptable risk.\n\n> **Exam tip:** RTO is about *time to restore service*; RPO is about *data loss measured backwards from the incident*. \"We can lose no more than 15 minutes of transactions\" is an RPO, not an RTO."
+    },
+    {
+      "heading": "High availability: load balancing versus clustering",
+      "topics": [
+        "3.4.high-availability"
+      ],
+      "body": "**High availability (HA)** means designing a service so that it stays up despite component failures, usually with automatic detection and switchover. Availability is often quoted as a percentage of uptime, such as 99.99 per cent, which allows roughly 53 minutes of downtime a year. Two techniques appear in SY0-701 and are easy to confuse.\n\n**Load balancing** puts a device or service (the load balancer) in front of a group of servers and distributes incoming requests across them. Each server can handle a request on its own. The load balancer runs health checks and stops sending traffic to any server that fails, so users barely notice. Load balancing gives both availability and **scalability**: you add more servers to handle more traffic. Scheduling methods include round robin, least connections and weighted distribution. If an application keeps user session data on one server, the load balancer may need **session persistence** (sticky sessions) to keep a user on the same server.\n\n**Clustering** joins two or more servers (nodes) so that they work together and present themselves as a **single logical system**, typically with a shared virtual IP address and shared or synchronised storage. Cluster software monitors the nodes with a **heartbeat**. In an **active/passive** cluster one node serves while the other waits; if the heartbeat stops, the passive node takes over the same service, IP address and data. In an **active/active** cluster all nodes serve at once and coordinate with each other. Clustering is the usual answer for stateful services such as databases and file servers, where every node must see the same data.\n\n| Feature | Load balancing | Clustering |\n|---|---|---|\n| Core idea | Spread independent requests across a pool of servers | Several nodes cooperate and appear as one system |\n| Awareness between servers | Servers usually do not know about each other | Nodes communicate (heartbeat) and share state or storage |\n| Typical workload | Web front ends, stateless application tiers, APIs | Databases, file services, stateful applications |\n| Failure handling | Health checks remove a failed server from the pool | Failover moves the service to a surviving node |\n| Scaling | Add servers behind the balancer (horizontal) | Limited by cluster design; mainly for availability |\n| Possible SPOF to watch | The load balancer itself, so deploy balancers in pairs | Shared storage, so make storage redundant too |\n\n#### Scenario\n\nAn online travel agent's booking site has six identical web servers behind a pair of load balancers. When one web server crashes during a sale, health checks remove it within seconds and customers carry on. Behind the web tier, the bookings database runs on a two-node active/passive cluster. When the active node's motherboard fails, the passive node detects the lost heartbeat, takes over the database and its virtual IP, and the application reconnects. The two techniques solve different problems in the same architecture.\n\n> **Exam tip:** \"Distribute traffic\", \"spread the load\", \"health checks\", \"scale out\" point to load balancing. \"Heartbeat\", \"shared storage\", \"failover to a standby node\", \"appear as a single server\" point to clustering.\n\n> **Watch out:** Redundancy at one layer does not help if another layer has a SPOF. Two clustered database nodes on a single storage array, or six web servers behind one load balancer, still have a single point of failure."
+    },
+    {
+      "heading": "Site considerations: hot, warm and cold sites, and geographic dispersion",
+      "topics": [
+        "3.4.sites"
+      ],
+      "body": "High availability handles component failures inside a site. If the whole site is lost to fire, flood, a long power failure or a building being sealed off, you need an **alternate site**. The three classic types differ in how ready they are, and therefore in how fast and how expensive they are.\n\n| Site | What is there | Typical recovery time | Data currency | Cost |\n|---|---|---|---|---|\n| Hot site | Fully equipped, running systems with near-real-time copies of data; staff can work almost immediately | Minutes to a few hours | Very current (replication) | Highest: effectively running a second data centre |\n| Warm site | Facilities, power, network and some or all hardware in place, but systems need configuring and data restoring from backups | Hours to a few days | As current as the last backup shipped or replicated | Moderate |\n| Cold site | Space with power, cooling and connectivity, but little or no IT equipment | Days to weeks, since hardware must be obtained and installed | Depends on restoring backups after equipment arrives | Lowest |\n\nThe choice follows the RTO and RPO. A payment processor with an RTO of minutes needs a hot site, or an active/active design across two data centres. A regional distributor that can tolerate two days of disruption may choose a warm site. A small charity whose systems can wait a fortnight may choose a cold site, or a contract that provides space when needed.\n\nCloud services have changed how many organisations achieve these levels: a \"warm standby\" design keeps a scaled-down but working copy of the environment running in a cloud region and scales it up during a disaster, behaving like a warm site, while full multi-region deployment behaves like a hot site. The vocabulary of hot, warm and cold still applies.\n\n#### Geographic dispersion\n\nAn alternate site only helps if it is unlikely to be affected by the same event as the primary site. **Geographic dispersion** means placing sites (or cloud regions) far enough apart that a single flood, storm, earthquake, regional power failure or telecoms outage cannot take out both. There is no fixed minimum distance; it depends on regional hazards. Consider:\n\n- natural hazards: flood plains, coastlines, seismic zones\n- shared infrastructure: the same power grid substation, the same fibre route, the same transport links for staff\n- latency: synchronous replication needs sites close enough for low latency, so very distant sites usually use asynchronous replication, which accepts a small RPO\n- legal factors: an alternate site in another country raises data sovereignty questions\n\n#### Scenario\n\nA building society keeps its hot site eight kilometres from head office. Both are in the same river valley and fed from the same grid supply point. A severe flood closes both buildings. The society had redundancy but not geographic dispersion. Its remediation moves the recovery capability to a cloud region 250 kilometres away, with asynchronous replication and an RPO of under five minutes.\n\n> **Exam tip:** Cost and speed move together: hot is fastest and most expensive, cold is slowest and cheapest. If the scenario stresses a tight budget and a tolerance of days or weeks, choose cold; if it stresses minutes of downtime, choose hot."
+    },
+    {
+      "heading": "Platform diversity and multi-cloud systems",
+      "topics": [
+        "3.4.diversity"
+      ],
+      "body": "Redundancy protects against a component failing. But if every redundant component is identical, a single flaw can hit all of them at once: one vulnerability, one faulty update, one vendor outage. **Platform diversity** reduces this common-mode risk by deliberately using different technologies, vendors or operating systems for the same function or at different layers.\n\nExamples of platform diversity:\n\n- perimeter firewalls from one vendor and internal segmentation firewalls from another, so a single vendor flaw cannot bypass both layers\n- a mix of operating systems for critical services, so a single OS zero-day or faulty patch does not take everything down at once\n- two internet service providers using physically separate routes into the building\n- endpoint protection on servers from a different vendor than on mail gateways, so malware evading one engine may be caught by another\n\nDiversity supports defence in depth, but it has costs: staff must be skilled in more products, configurations must be kept consistent across them, and more vendors means more patches and contracts to manage. More complexity can itself cause errors, so diversity is applied where the risk justifies it.\n\n#### Multi-cloud systems\n\nA **multi-cloud** strategy uses services from more than one cloud service provider, for example running the customer portal on two providers or keeping backups with a different provider from production. Benefits include:\n\n- resilience against a provider-wide outage, including failures of a provider's shared control plane or identity service that affect many regions at once\n- reduced **vendor lock-in**, making it easier to move workloads or negotiate\n- the option to meet data sovereignty needs where one provider lacks a suitable region\n\nThe trade-offs are significant. Each provider has its own identity model, security tooling, logging format and configuration options, so the attack surface and the chance of misconfiguration grow. Data transfer between providers costs money and adds latency. Organisations often use infrastructure as code and cloud security posture management tools to keep controls consistent.\n\n| Approach | Protects against | Does not protect against |\n|---|---|---|\n| Multiple availability zones in one provider | A single data centre failure | A provider-wide outage or account compromise |\n| Multiple regions in one provider | A regional disaster | A provider-wide control plane or identity failure |\n| Multi-cloud | Loss of an entire provider | Application bugs or bad data replicated to both |\n\n> **Exam tip:** If a scenario says \"the same vulnerability affected all our systems because they were identical\", the answer is platform diversity. If it says \"an outage at our cloud provider took us down\", the answer is multi-cloud.\n\n> **Watch out:** Multiple availability zones or regions of the *same* provider are not multi-cloud. They are valuable, but they share the provider's control plane, account and identity system."
+    },
+    {
+      "heading": "Continuity of operations and capacity planning",
+      "topics": [
+        "3.4.continuity-capacity"
+      ],
+      "body": "**Continuity of operations** (often called COOP, and closely related to business continuity planning) is about keeping an organisation's **essential functions** running during and after a disruption, even if normal systems, buildings or people are unavailable. Disaster recovery focuses on restoring IT systems; continuity of operations asks the broader question \"how do we keep delivering the things that matter while that happens?\"\n\nA continuity of operations plan typically identifies:\n\n- the essential functions and their priority order\n- alternate ways to perform them, including manual workarounds such as paper forms or phone-based processes\n- alternate facilities and remote working arrangements\n- orders of succession and delegations of authority, so decisions can still be made if key leaders are unavailable\n- communications plans for staff, customers, suppliers and regulators\n- vital records that must be available to operate\n\nFor example, a local council's housing benefit team keeps paper claim forms and a manual emergency payment process so that vulnerable residents can still receive payments during a prolonged system outage.\n\n#### Capacity planning\n\n**Capacity planning** makes sure the organisation has enough resources to meet normal demand, expected growth, peak periods and the extra load of a failure or recovery. If the remaining servers cannot carry the load when one fails, high availability fails in practice. SY0-701 groups capacity planning into three areas:\n\n| Area | What is planned | Examples of shortfall | Typical measures |\n|---|---|---|---|\n| People | Enough staff with the right skills, available when needed | Only one engineer knows how to restore the payment system; the whole team catches flu during an incident | Cross-training, documented procedures, succession planning, on-call rotas, contracts with external support |\n| Technology | Compute, storage, applications, licences and services | Web servers saturate during a seasonal sale; licence limits stop the recovery site starting extra instances | Performance monitoring, scalable cloud services, licence agreements that cover DR, load testing |\n| Infrastructure | The physical and network foundations: bandwidth, power, cooling, rack space, facilities | Internet links at 95 per cent utilisation; data centre cooling cannot support new racks | Bandwidth upgrades, redundant links, power and cooling headroom, facility expansion |\n\nCapacity planning uses trends from monitoring, business forecasts and the requirements of the continuity plan. It also considers *surge* capacity: after a disaster, systems may face a backlog of work, and the help desk may face a spike in calls.\n\n> **Exam tip:** \"Single person who knows how to...\" is a people capacity problem. \"Servers or licences cannot cope\" is technology. \"Bandwidth, power, cooling or space\" is infrastructure."
+    },
+    {
+      "heading": "Power: UPS and generators",
+      "topics": [
+        "3.4.power"
+      ],
+      "body": "Every system depends on electricity, so power is one of the most basic resilience concerns. Two technologies work together.\n\nAn **uninterruptible power supply (UPS)** contains batteries that take over instantly (or near instantly) when mains power fails or dips. It also protects equipment from sags, spikes and electrical noise. UPS runtime is usually measured in minutes, enough to ride through short interruptions, to allow a clean shutdown, or to bridge the gap until a generator is supplying stable power. Common designs are offline (standby), line-interactive and online (double-conversion); online units continuously power the load from the inverter, giving the cleanest power and no transfer time.\n\nA **generator** produces electricity from fuel, usually diesel or gas, and can run for hours or days as long as fuel lasts. Generators take time to start and stabilise, typically from a few seconds to around a minute, which is why the UPS must carry the load first. An **automatic transfer switch (ATS)** detects mains failure and switches the supply to the generator once it is ready. Generators need regular testing under load, maintenance and fuel supply contracts for long outages.\n\n| Feature | UPS | Generator |\n|---|---|---|\n| Energy source | Batteries | Fuel (diesel, gas) |\n| Response to outage | Immediate | Seconds to about a minute to start and stabilise |\n| Duration | Minutes (sometimes longer with large battery banks) | Hours to days, limited by fuel |\n| Main role | Bridge short gaps, condition power, allow clean shutdown | Sustain operations through long outages |\n| Key maintenance | Battery testing and replacement | Load testing, servicing, fuel management |\n\nOther power resilience measures include **dual power supplies** in servers, each connected to a separate **power distribution unit (PDU)** and ideally a separate electrical feed, and contracts for supply from more than one grid connection in large data centres.\n\n#### Scenario\n\nA hospital data centre loses mains power during a storm. The UPS carries the servers instantly. Twenty seconds later the generators have started and the transfer switch moves the load across. The storm damage keeps the grid down for two days; the estates team's fuel supply contract keeps the generators running. Without the UPS, servers would have crashed in the gap; without the generators, the UPS batteries would have run flat within minutes.\n\n> **Exam tip:** \"Brief outage\", \"instant\", \"power fluctuations\" or \"clean shutdown\" point to a UPS. \"Extended outage\", \"hours or days\" point to a generator. The best design uses both.\n\n> **Watch out:** A surge protector is not a UPS. It protects against spikes but supplies no power when the mains fails."
+    }
+  ],
+  "exam_relevance": "Objective 3.4 asks you to *explain* why resilience matters, so expect scenario questions where the business requirement points to one technique. Key clues:\n\n- Spreading requests across identical servers with health checks: load balancing. Nodes sharing storage with heartbeat failover: clustering.\n- Minutes of tolerated downtime and a large budget: hot site. Days and moderate cost: warm site. Weeks and minimal cost: cold site.\n- Both sites hit by the same flood or grid failure: missing geographic dispersion.\n- A single vulnerability or bad update hitting identical systems: platform diversity. A provider-wide outage: multi-cloud.\n- Keeping essential functions going even without IT: continuity of operations.\n- People, technology or infrastructure not sufficient for demand or recovery: capacity planning, and identify which of the three.\n- Instant but short power: UPS. Long but delayed: generator.\n\nWatch for answers that are true but solve a different layer of the problem, such as more availability zones when the scenario describes a provider-wide failure.",
+  "misconceptions": [
+    {
+      "misconception": "Load balancing and clustering are the same thing.",
+      "correction": "A load balancer distributes independent requests across servers that need not know about each other. A cluster's nodes coordinate, share state or storage and present as one system, with failover between nodes."
+    },
+    {
+      "misconception": "A hot site is always the right answer because it recovers fastest.",
+      "correction": "Site choice is a cost-benefit decision driven by RTO and RPO. If the business can tolerate days or weeks, a warm or cold site is more appropriate."
+    },
+    {
+      "misconception": "Using several availability zones of one cloud provider is multi-cloud.",
+      "correction": "Multi-cloud means more than one provider. Zones and regions of one provider still share its control plane, identity system and account."
+    },
+    {
+      "misconception": "A UPS can keep a data centre running through a long power cut.",
+      "correction": "UPS batteries usually last minutes. They bridge the gap until generators start or allow a clean shutdown."
+    },
+    {
+      "misconception": "Capacity planning is only about servers and storage.",
+      "correction": "SY0-701 capacity planning covers people, technology and infrastructure, including skills, staffing, bandwidth, power and cooling."
+    },
+    {
+      "misconception": "Having a second site always provides resilience.",
+      "correction": "Without geographic dispersion, both sites can be affected by the same flood, storm or regional outage."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "High availability",
+      "definition": "Design that keeps a service running despite component failures, usually with automatic detection and switchover."
+    },
+    {
+      "term": "Load balancing",
+      "definition": "Distributing incoming requests across a pool of servers, removing failed servers using health checks."
+    },
+    {
+      "term": "Clustering",
+      "definition": "Grouping servers so they cooperate as one logical system, with heartbeat monitoring and failover between nodes."
+    },
+    {
+      "term": "Hot site",
+      "definition": "Fully equipped alternate site with running systems and current data, able to take over in minutes to hours."
+    },
+    {
+      "term": "Warm site",
+      "definition": "Alternate site with facilities and some hardware ready, needing configuration and data restoration; recovery in hours to days."
+    },
+    {
+      "term": "Cold site",
+      "definition": "Alternate site with space, power and connectivity but little or no equipment; recovery in days to weeks."
+    },
+    {
+      "term": "Geographic dispersion",
+      "definition": "Placing sites or resources far enough apart that one regional event cannot affect them all."
+    },
+    {
+      "term": "Platform diversity",
+      "definition": "Using different vendors, technologies or operating systems so one flaw or failure cannot affect every system."
+    },
+    {
+      "term": "Multi-cloud systems",
+      "definition": "Using more than one cloud service provider to avoid dependence on a single provider."
+    },
+    {
+      "term": "Continuity of operations (COOP)",
+      "definition": "Planning to keep essential functions running during and after a disruption, including manual workarounds, alternate facilities and succession."
+    },
+    {
+      "term": "Capacity planning",
+      "definition": "Ensuring enough people, technology and infrastructure to meet demand, growth, peaks and recovery needs."
+    },
+    {
+      "term": "People (capacity)",
+      "definition": "Staff numbers, skills, cross-training and succession needed to operate and recover."
+    },
+    {
+      "term": "Technology (capacity)",
+      "definition": "Compute, storage, applications and licences sufficient for demand and failover."
+    },
+    {
+      "term": "Infrastructure (capacity)",
+      "definition": "Bandwidth, power, cooling, rack space and facilities supporting the technology."
+    },
+    {
+      "term": "Uninterruptible power supply (UPS)",
+      "definition": "Battery-based device that supplies power immediately when mains fails and conditions power; runtime usually minutes."
+    },
+    {
+      "term": "Generators",
+      "definition": "Fuel-powered sources that supply electricity for long outages after a short start-up delay."
+    },
+    {
+      "term": "ATS (automatic transfer switch)",
+      "definition": "Switches the electrical load from mains to generator when mains fails and back when it returns."
+    },
+    {
+      "term": "PDU (power distribution unit)",
+      "definition": "Distributes power to equipment in a rack; paired PDUs on separate feeds support dual power supplies."
+    },
+    {
+      "term": "RTO (recovery time objective)",
+      "definition": "Maximum acceptable time to restore a service after disruption."
+    },
+    {
+      "term": "RPO (recovery point objective)",
+      "definition": "Maximum acceptable data loss measured in time before the incident."
+    },
+    {
+      "term": "SPOF (single point of failure)",
+      "definition": "A component whose failure alone stops the service."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Load balancing",
+        "Clustering"
+      ],
+      "distinction": "Load balancing spreads independent requests across servers using health checks; clustering makes nodes cooperate as one system with heartbeat failover and shared state.",
+      "tags": [
+        "load-balancing",
+        "clustering"
+      ]
+    },
+    {
+      "concepts": [
+        "Hot site",
+        "Warm site",
+        "Cold site"
+      ],
+      "distinction": "Hot is ready to run with current data; warm has facilities and some equipment but needs configuration and restores; cold has space and utilities only.",
+      "tags": [
+        "hot-site",
+        "warm-site",
+        "cold-site"
+      ]
+    },
+    {
+      "concepts": [
+        "UPS",
+        "Generator"
+      ],
+      "distinction": "A UPS responds instantly but lasts minutes; a generator lasts hours or days but takes time to start.",
+      "tags": [
+        "ups",
+        "generator"
+      ]
+    },
+    {
+      "concepts": [
+        "Platform diversity",
+        "Multi-cloud"
+      ],
+      "distinction": "Platform diversity varies technologies and vendors to avoid common flaws; multi-cloud varies cloud providers to avoid dependence on one.",
+      "tags": [
+        "platform-diversity",
+        "multi-cloud"
+      ]
+    },
+    {
+      "concepts": [
+        "Continuity of operations",
+        "Capacity planning"
+      ],
+      "distinction": "Continuity keeps essential functions going during disruption; capacity planning ensures enough people, technology and infrastructure exist to do so.",
+      "tags": [
+        "continuity-of-operations",
+        "capacity-planning"
+      ]
+    }
+  ],
+  "summary": "- Resilience protects availability; remove single points of failure where the risk justifies the cost.\n- RTO is the tolerable downtime; RPO is the tolerable data loss measured in time.\n- Load balancing distributes requests across independent servers; clustering makes nodes act as one system with heartbeat failover.\n- Hot sites recover fastest at highest cost, warm sites in hours to days, cold sites in days to weeks at lowest cost.\n- Geographic dispersion stops one regional event from affecting primary and alternate sites together.\n- Platform diversity avoids common flaws across identical systems; multi-cloud avoids dependence on one provider, at the cost of complexity.\n- Continuity of operations keeps essential functions running, including manual workarounds and succession.\n- Capacity planning covers people, technology and infrastructure.\n- A UPS bridges short gaps instantly; generators sustain long outages; use both, with an automatic transfer switch.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain to a non-technical manager why the company's database uses a cluster while its web servers use a load balancer.",
+      "model_answer": "The web servers each handle requests independently, so a load balancer can simply share requests among them and stop using any that fail. The database must present one consistent set of data, so its servers are clustered: they share storage and watch each other's heartbeat, and if the active one fails the standby takes over the same database."
+    },
+    {
+      "prompt": "Why do data centres need both a UPS and a generator?",
+      "model_answer": "A UPS supplies power instantly from batteries but only for minutes. A generator can run for days but takes seconds to a minute to start and stabilise. The UPS covers the gap until the generator takes the load through the transfer switch."
+    },
+    {
+      "prompt": "A company has two data centres in the same city and believes it is resilient. What question would you ask, and why?",
+      "model_answer": "I would ask whether a single event, such as a flood, regional power failure or telecoms outage, could affect both sites. If so, they lack geographic dispersion, and the second site may fail at the same time as the first."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        27,
+        28
+      ],
+      "section": "3.4 Resilience and Redundancy",
+      "coverage": "partial",
+      "note": "Covers UPS, generators, clustering, RAID and hot, warm and cold sites. Does not distinguish load balancing from clustering or cover geographic dispersion, platform diversity, multi-cloud, continuity of operations or capacity planning."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "used_for": "Alternate site types, continuity planning and recovery objectives"
+    },
+    {
+      "title": "AWS whitepaper: Disaster Recovery of Workloads on AWS",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html",
+      "used_for": "Cloud equivalents of hot, warm and cold recovery strategies"
+    },
+    {
+      "title": "AWS Well-Architected Framework, Reliability Pillar",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html",
+      "used_for": "Load balancing, multi-zone and multi-region design"
+    },
+    {
+      "title": "NIST Cybersecurity Framework",
+      "url": "https://www.nist.gov/cyberframework",
+      "used_for": "Resilience and recovery outcomes"
+    }
+  ]
+}

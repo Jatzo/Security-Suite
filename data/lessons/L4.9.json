@@ -1,0 +1,244 @@
+{
+  "id": "L4.9",
+  "objective_id": "4.9",
+  "title": "Using logs and other data sources to support an investigation",
+  "order": 1,
+  "estimated_minutes": 45,
+  "topics": [
+    "4.9.log-data",
+    "4.9.data-sources"
+  ],
+  "learning_objectives": [
+    "Choose the data source that can answer a given investigation question.",
+    "Interpret extracts from firewall, network, OS security, application, endpoint and IDS/IPS logs.",
+    "Use metadata such as email headers and document properties to support an investigation.",
+    "Compare packet captures, flow data and metadata, and explain the role of vulnerability scans, automated reports and dashboards."
+  ],
+  "sections": [
+    {
+      "heading": "Matching the question to the data source",
+      "topics": [
+        "4.9.log-data",
+        "4.9.data-sources"
+      ],
+      "body": "An investigation is a series of questions: what happened, when, on which systems, by which account, and what left the network? Each data source answers some questions well and others not at all. The skill objective 4.9 tests is **choosing the source that can actually answer the question in front of you**, then reading it correctly.\n\n| Investigation question | Best first data source |\n|---|---|\n| Was this connection allowed or blocked at the perimeter? | Firewall logs |\n| Which account signed in to this server, and how? | OS-specific security logs |\n| Which process ran this command, and what did it spawn? | Endpoint logs (EDR) |\n| Which requests did the attacker send to our web application? | Application logs |\n| Did a known attack signature fire, and was it blocked? | IDS/IPS logs |\n| Which hosts talked to this external address, and how much data moved? | Network logs, especially flow data |\n| Who wrote this document, or which servers relayed this email? | Metadata |\n| Exactly what was inside the traffic? | Packet captures |\n| Was this server already known to be vulnerable? | Vulnerability scans |\n| What is the overall picture and trend right now? | Dashboards and automated reports |\n\nThree habits make log evidence trustworthy:\n\n- **Time synchronisation:** all sources should use NTP and record time zones (ideally UTC), or the timeline will not line up.\n- **Centralisation:** forward logs to a SIEM or log server, so an attacker who clears a local log cannot erase every copy.\n- **Retention and integrity:** keep logs long enough for investigations, protect them from modification, and record chain of custody when they become evidence."
+    },
+    {
+      "heading": "Firewall logs and network logs",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "body": "### Firewall logs\n\nFirewall logs record each connection decision: time, action (allow, deny, drop), protocol, source and destination addresses and ports, the rule that matched, and often NAT translations and byte counts.\n\n```\n2026-09-21T01:58:02Z fw01 DENY  TCP 203.0.113.66:44120 -> 198.51.100.10:22   rule=99\n2026-09-21T01:58:02Z fw01 DENY  TCP 203.0.113.66:44121 -> 198.51.100.10:23   rule=99\n2026-09-21T01:58:03Z fw01 DENY  TCP 203.0.113.66:44122 -> 198.51.100.10:445  rule=99\n2026-09-21T01:58:03Z fw01 ALLOW TCP 203.0.113.66:44123 -> 198.51.100.10:443  rule=12\n```\n\nOne external source tries many different ports on the same host within seconds: a **port scan**. Only 443 is allowed. Firewall logs also reveal **beaconing** (an internal host connecting to the same external address at regular intervals), connections to known-bad addresses, and whether a blocked attack was really blocked.\n\n### Network logs\n\n\"Network logs\" covers the records produced by network infrastructure:\n\n- **Flow data** (NetFlow, IPFIX, sFlow): one record per conversation with source, destination, ports, protocol, start time, duration, packets and bytes. No payload. Small enough to keep for months, so it is ideal for \"who talked to whom, when and how much\".\n- **Switch and router logs:** interface up and down events, port security violations, configuration changes, and MAC address tables that tie an IP address to a physical port.\n- **DHCP logs:** which device (MAC address) held which IP address at a given time, essential when addresses change.\n- **DNS logs:** which host looked up which domain name, revealing malware domains and DNS tunnelling.\n- **Proxy and VPN logs:** web requests by user and remote access sessions.\n\n```\nstart=2026-09-21T02:10:00Z src=10.40.6.21:50544 dst=192.0.2.200:443 proto=TCP\n  duration=3480s packets=402118 bytes=2147483648\n```\n\nA 2 GB outbound transfer from a finance workstation to an unfamiliar address in the early hours is a strong exfiltration lead, visible without decrypting anything.\n\n> **Exam tip:** \"How much data, to where, over the last month\" points to NetFlow or other flow logs. \"What exactly was sent\" points to a packet capture, if one exists for that time."
+    },
+    {
+      "heading": "OS-specific security logs",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "body": "Each operating system keeps its own security records, so the objective calls them **OS-specific security logs**.\n\n### Windows\n\nThe Windows **Security** event log records authentication, account management and policy changes according to the audit policy (usually set by Group Policy). Important event IDs:\n\n| Event ID | Meaning |\n|---|---|\n| 4624 | An account successfully logged on (the logon type shows how: 2 interactive, 3 network, 10 remote interactive/RDP) |\n| 4625 | An account failed to log on |\n| 4634 | An account logged off |\n| 4672 | Special privileges assigned to a new logon (an administrator-equivalent sign-in) |\n| 4688 | A new process was created (if process auditing is enabled) |\n| 4720 | A user account was created |\n| 4728 / 4732 | A member was added to a security-enabled global / local group |\n| 4740 | A user account was locked out |\n| 1102 | The audit log was cleared |\n\n```\n02:14:07  4625  Failure  Account: a.patel    Source: 203.0.113.9   Logon type: 3\n02:14:08  4625  Failure  Account: b.jones    Source: 203.0.113.9   Logon type: 3\n02:14:08  4625  Failure  Account: c.wright   Source: 203.0.113.9   Logon type: 3\n02:14:09  4625  Failure  Account: d.osei     Source: 203.0.113.9   Logon type: 3\n02:14:11  4624  Success  Account: e.murphy   Source: 203.0.113.9   Logon type: 3\n```\n\nOne source tries one password against many accounts (failures across different usernames, not many tries on one account), then one succeeds. That pattern is **password spraying**, and e.murphy's account is now compromised. Brute force against one account would show many 4625 events for the **same** username, often followed by a 4740 lockout.\n\n### Linux and macOS\n\nLinux distributions write authentication events to `/var/log/auth.log` (Debian and Ubuntu) or `/var/log/secure` (Red Hat family), and the systemd journal (`journalctl`). The Linux audit daemon (`auditd`) records detailed system calls and file access according to its rules, including SELinux denials. macOS uses the unified log.\n\n```\nSep 21 03:12:44 web02 sshd[2231]: Failed password for invalid user admin from 203.0.113.80 port 40122 ssh2\nSep 21 03:15:02 web02 sshd[2290]: Accepted publickey for deploy from 10.40.2.15 port 51200 ssh2\nSep 21 03:16:40 web02 sudo:   deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/bin/bash\n```\n\n> **Watch out:** Event 1102 (log cleared) is itself evidence of anti-forensic activity. The investigation then depends on copies already forwarded to a SIEM or log server, which is why centralised logging matters."
+    },
+    {
+      "heading": "Application, endpoint and IDS/IPS logs",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "body": "### Application logs\n\n**Application logs** are written by the software itself: web servers, databases, email servers, line-of-business applications and cloud services. They record events only the application understands: which page or API was requested, which record was changed, which user approved a payment, errors and exceptions.\n\n```\n198.51.100.23 - - [21/Sep/2026:03:21:10 +0000] \"GET /orders?id=7%27%20OR%20%271%27%3D%271 HTTP/1.1\" 200 48211 \"-\" \"sqlmap/1.8\"\n198.51.100.23 - - [21/Sep/2026:03:21:12 +0000] \"GET /orders?id=7%20UNION%20SELECT%20username,password%20FROM%20users HTTP/1.1\" 500 912 \"-\" \"sqlmap/1.8\"\n```\n\nThis web server access log shows SQL injection attempts (URL-encoded `' OR '1'='1` and a `UNION SELECT`) from an automated tool identified by its user agent. The unusually large 200 response to the first request suggests data may have been returned. Neither a firewall log nor a flow record would show the query string.\n\n### Endpoint logs\n\n**Endpoint logs** come from agents and security software on workstations, servers and mobile devices: EDR telemetry, anti-malware detections, host firewall and HIPS events, USB device connections, and DLP events. They answer \"what happened on this machine?\" in detail: process trees, command lines, files written, registry changes and network connections per process.\n\n```\n2026-09-21T09:02:41Z host=FIN-LT-042 user=CORP\\j.smith event=process_create\n  parent=WINWORD.EXE child=powershell.exe\n  cmdline=\"powershell.exe -NoP -W Hidden -EncodedCommand SQBFAFgAIAAoAE4AZQB3...\"\n2026-09-21T09:02:44Z host=FIN-LT-042 event=network_connect process=powershell.exe dst=192.0.2.77:443\n```\n\nA Word document launching hidden, encoded PowerShell which then connects out is a classic malicious macro chain. The OS Security log would show only that j.smith was logged on.\n\n### IDS/IPS logs\n\n**IDS/IPS logs** record signature or anomaly alerts: rule or signature ID, description, severity, source, destination, and the **action taken**.\n\n```\n2026-09-21T03:21:10Z ips01 sid=1000452 msg=\"SQL injection attempt in URI\" class=web-application-attack\n  priority=1 src=198.51.100.23:51811 dst=10.50.1.20:443 action=alert\n```\n\n`action=alert` means the device detected but **did not block** the request (it is an IDS or an IPS rule set to alert only). If the matching application log entry shows a 200 response with a large body, the attack may have succeeded. IDS/IPS alerts tell you something matched a pattern; other sources confirm impact."
+    },
+    {
+      "heading": "Metadata, packet captures and other data sources",
+      "topics": [
+        "4.9.log-data",
+        "4.9.data-sources"
+      ],
+      "body": "### Metadata\n\n**Metadata** is data about data. It often survives when the content itself is unavailable or encrypted.\n\n- **Email headers:** `Received:` lines show each relay and its IP address, plus `Return-Path`, `Message-ID` and `Authentication-Results` (SPF, DKIM, DMARC outcomes). They reveal spoofing and the real origin of a phishing message.\n- **Document and file metadata:** author, last modified by, creation and modification times, application used, revision count. File system timestamps (created, modified, accessed) help build a timeline.\n- **Image metadata (EXIF):** camera model, time taken and sometimes GPS location.\n- **Network metadata:** flow records, TLS server names and certificate details, DNS queries: information about a connection rather than its content.\n- **Mobile and cloud metadata:** call records, sharing history, access logs for a file.\n\n```\nReturn-Path: <billing@invoices-update.example>\nReceived: from mx.invoices-update.example ([203.0.113.99]) by mail.example.org\nAuthentication-Results: mail.example.org; spf=fail smtp.mailfrom=invoices-update.example;\n  dkim=none; dmarc=fail header.from=supplier.example\nFrom: \"Accounts\" <accounts@supplier.example>\n```\n\nThe From line claims to be the supplier, but the message came from an unrelated domain's server, failed SPF and DMARC, and carried no DKIM signature: a spoofed invoice email.\n\n### Packet captures\n\nA **packet capture (PCAP)**, taken with tools such as Wireshark or tcpdump or by a network sensor, records full packets including payload. It is the most detailed network evidence: you can reconstruct files, see commands sent over cleartext protocols and inspect exactly what an exploit contained. Limits: captures are very large, so they are usually short-term or targeted; encrypted payloads cannot be read without keys; and a capture only exists if someone was capturing at that point and time.\n\n| | Packet capture | Flow data (NetFlow) | Metadata |\n|---|---|---|---|\n| Contains | Full headers and payload | Summary per conversation: who, when, how long, how much | Descriptive attributes about content or communications |\n| Storage | Very large | Small | Small |\n| Typical retention | Hours to days | Months | Varies with source |\n| Answers | Exactly what was sent | Who talked to whom and volumes | Who created, sent or relayed something, and when |\n| Encrypted traffic | Payload unreadable without keys | Unaffected | Often still visible (for example DNS names, certificate details) |\n\n### Vulnerability scans\n\n**Vulnerability scan** results support investigations by showing what weaknesses existed **before** the incident. If last month's scan flagged the compromised server as missing a critical patch for the exploited service, that supports the theory of initial access and shows a remediation failure. Scans run after the incident can identify other systems exposed to the same weakness.\n\n### Automated reports and dashboards\n\n**Automated reports** are generated on a schedule or trigger by a SIEM or other tool, for example a daily report of failed administrator logons or a weekly report of new local accounts, and sent to the people who need them. They provide consistent, repeatable evidence and support compliance.\n\n**Dashboards** give a live, at-a-glance visual summary: alert counts by severity, top talkers, failed sign-ins over time, open incidents. They are excellent for spotting a spike or trend and deciding where to look, but they summarise: the analyst must then **drill down to the raw logs** to confirm what happened.\n\nA regional NHS-style trust's SOC dashboard shows a sudden spike in failed sign-ins to the remote access portal. The analyst pivots to the VPN and Windows Security logs to identify the source addresses and targeted accounts, checks the firewall logs to see whether the sources are still connecting, and confirms in the weekly automated report that this pattern is new.\n\n> **Exam tip:** Dashboards and automated reports are about **visibility and summary**; logs and packet captures are the **detailed evidence**. If the question asks for the source that shows exact content, the answer is a packet capture; if it asks what left the network last month, it is flow data or firewall logs."
+    }
+  ],
+  "exam_relevance": "Objective 4.9 is \"given a scenario, use data sources to support an investigation\". Expect two kinds of question:\n\n- **Which source?** A short investigation question and a list of sources. Match the question: allowed or blocked (firewall), who signed in (OS security log), what ran (endpoint), what requests (application), signature fired (IDS/IPS), who talked to whom and how much (network/flow), who wrote or sent it (metadata), exact content (packet capture), known weakness (vulnerability scan), overall picture (dashboard or report).\n- **What does this log show?** An extract followed by a conclusion. Look for patterns: many ports from one source is a scan; many usernames failing from one source then a success is password spraying; the same username failing repeatedly is brute force; regular connections to one address are beaconing; action=alert means not blocked; 1102 means the log was cleared.\n\nCommon traps: choosing a packet capture for something that happened weeks ago (captures are rarely kept that long), choosing a dashboard as evidence, and forgetting that encryption hides payload but not flow or metadata.",
+  "misconceptions": [
+    {
+      "misconception": "A packet capture is always the best source because it has the most detail.",
+      "correction": "Captures are large and short-lived, cannot read encrypted payloads without keys, and only exist if capture was running. Flow data and logs often answer the question better."
+    },
+    {
+      "misconception": "NetFlow shows the contents of the traffic.",
+      "correction": "Flow records contain only conversation metadata: addresses, ports, protocol, times and volumes."
+    },
+    {
+      "misconception": "A dashboard is sufficient evidence for an investigation report.",
+      "correction": "Dashboards summarise. Analysts must confirm findings in the underlying logs and preserve that evidence."
+    },
+    {
+      "misconception": "An IDS alert means the attack was stopped.",
+      "correction": "An IDS, or an IPS rule set to alert, only detects. Check the action field and corroborate impact with other logs."
+    },
+    {
+      "misconception": "Many failed logons for different usernames from one IP address indicate a brute-force attack on one account.",
+      "correction": "That pattern is password spraying. Brute force targets one account with many passwords."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Firewall logs",
+      "definition": "Records of connection decisions including action, addresses, ports, protocol and rule matched."
+    },
+    {
+      "term": "Application logs",
+      "definition": "Events written by software such as web servers and databases, including requests, transactions and errors."
+    },
+    {
+      "term": "Endpoint logs",
+      "definition": "Records from host agents such as EDR and anti-malware: processes, command lines, file and registry changes, device connections."
+    },
+    {
+      "term": "OS-specific security logs",
+      "definition": "Operating system security records such as the Windows Security event log, Linux auth.log or secure, auditd and the systemd journal."
+    },
+    {
+      "term": "IPS/IDS logs",
+      "definition": "Alerts from intrusion detection or prevention systems with signature, severity, source, destination and action taken."
+    },
+    {
+      "term": "Network logs",
+      "definition": "Records from network infrastructure: flow data, switch and router events, DHCP, DNS, proxy and VPN logs."
+    },
+    {
+      "term": "NetFlow / flow data",
+      "definition": "Per-conversation summaries of source, destination, ports, protocol, timing and volume, without payload."
+    },
+    {
+      "term": "Metadata",
+      "definition": "Data describing other data, such as email headers, document properties, file timestamps and EXIF information."
+    },
+    {
+      "term": "Vulnerability scans",
+      "definition": "Reports of known weaknesses on systems, used in investigations to show pre-existing exposure."
+    },
+    {
+      "term": "Automated reports",
+      "definition": "Scheduled or triggered reports produced by tools such as a SIEM to summarise defined events."
+    },
+    {
+      "term": "Dashboards",
+      "definition": "Live visual summaries of security data used to spot spikes and trends before drilling into raw logs."
+    },
+    {
+      "term": "Packet captures",
+      "definition": "Recordings of full network packets, including payload, made with tools such as Wireshark or tcpdump."
+    },
+    {
+      "term": "Password spraying",
+      "definition": "Trying one or a few common passwords against many accounts to avoid lockouts."
+    },
+    {
+      "term": "Beaconing",
+      "definition": "Regular, repeated connections from a compromised host to an attacker's command-and-control server."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Packet capture",
+        "NetFlow",
+        "Metadata"
+      ],
+      "distinction": "A packet capture holds full content; NetFlow summarises who talked to whom and how much; metadata describes content or communications without being the content.",
+      "tags": [
+        "pcap-vs-netflow",
+        "metadata"
+      ]
+    },
+    {
+      "concepts": [
+        "Dashboard",
+        "Automated report",
+        "Raw logs"
+      ],
+      "distinction": "Dashboards give a live summary, automated reports deliver scheduled summaries, raw logs provide the detailed evidence.",
+      "tags": [
+        "dashboards-vs-reports"
+      ]
+    },
+    {
+      "concepts": [
+        "Endpoint logs",
+        "OS security logs"
+      ],
+      "distinction": "OS security logs record sign-ins, account and policy events; endpoint (EDR) logs record detailed process, file and network behaviour on the host.",
+      "tags": [
+        "endpoint-logs",
+        "os-security-logs"
+      ]
+    },
+    {
+      "concepts": [
+        "Password spraying",
+        "Brute force"
+      ],
+      "distinction": "Spraying tries few passwords across many accounts; brute force tries many passwords against one account.",
+      "tags": [
+        "auth-log-analysis"
+      ]
+    }
+  ],
+  "summary": "- Start with the investigation question, then pick the data source that can answer it.\n- Firewall logs show allowed and blocked connections, scans and beaconing; network flow logs show who talked to whom and how much.\n- Windows Security events (4624, 4625, 4672, 4720, 4732, 4740, 1102) and Linux auth logs show sign-ins and account changes.\n- Application logs show requests and transactions; endpoint logs show process behaviour; IDS/IPS logs show signature matches and the action taken.\n- Metadata (email headers, document properties, timestamps) reveals origin, authorship and timing.\n- Packet captures give exact content but are large, short-lived and blind to encrypted payloads.\n- Vulnerability scans show prior exposure; automated reports and dashboards summarise and point you to the raw logs.\n- Synchronised time, centralised collection and protected retention make all of these usable as evidence.",
+  "explain_prompts": [
+    {
+      "prompt": "An analyst wants to know whether a workstation sent large volumes of data to an external address over the last 30 days. Which source would you use and why not a packet capture?",
+      "model_answer": "Flow data (NetFlow or similar), supported by firewall logs. It records source, destination, times and byte counts for every conversation and is small enough to retain for months. Packet captures are too large to keep for 30 days and would not normally exist for the whole period."
+    },
+    {
+      "prompt": "Explain how you would tell password spraying from brute force in a Windows Security log.",
+      "model_answer": "Spraying shows 4625 failures for many different usernames from one source within a short time, each tried once or twice, possibly followed by a 4624 success. Brute force shows many 4625 failures for the same username, often ending in a 4740 lockout."
+    },
+    {
+      "prompt": "Why should a dashboard not be the final evidence in an investigation?",
+      "model_answer": "A dashboard is a summary view that can hide detail or depend on how queries are built. It is useful to spot a spike, but the analyst must drill down to the raw logs, confirm what happened, and preserve that underlying evidence."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        33,
+        34
+      ],
+      "section": "4.4 Security Monitoring, Alerting, and Analysis",
+      "coverage": "partial",
+      "note": "Lists firewall logs, IDS/IPS alerts, OS logs, authentication logs and application logs as SIEM data sources. No endpoint logs, metadata, packet captures, dashboards or flow data."
+    },
+    {
+      "pages": [
+        38
+      ],
+      "section": "4.8 Digital Forensics and Investigations",
+      "coverage": "partial",
+      "note": "Lists firewall logs, server event logs, email headers, memory dumps and disk images as investigation data sources. Most official 4.9 data sources are not covered."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-92, Guide to Computer Security Log Management",
+      "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+      "used_for": "Log sources, centralisation, time synchronisation and retention"
+    },
+    {
+      "title": "NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response",
+      "url": "https://csrc.nist.gov/pubs/sp/800/86/final",
+      "used_for": "Using network, OS and application data in investigations"
+    },
+    {
+      "title": "MITRE ATT&CK Data Sources",
+      "url": "https://attack.mitre.org/datasources/",
+      "used_for": "Mapping data sources to detectable adversary behaviour"
+    },
+    {
+      "title": "Microsoft Learn, Event 4625: An account failed to log on",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625",
+      "used_for": "Windows Security event IDs and logon types"
+    },
+    {
+      "title": "RFC 7011, IP Flow Information Export (IPFIX) Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc7011",
+      "used_for": "Flow record contents"
+    }
+  ]
+}

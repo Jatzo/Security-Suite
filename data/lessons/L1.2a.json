@@ -1,0 +1,306 @@
+{
+  "id": "L1.2a",
+  "objective_id": "1.2",
+  "title": "Core principles: CIA, non-repudiation, AAA, gap analysis and Zero Trust",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "1.2.cia",
+    "1.2.non-repudiation",
+    "1.2.aaa",
+    "1.2.gap-analysis",
+    "1.2.zero-trust"
+  ],
+  "learning_objectives": [
+    "Identify which part of the CIA triad is affected in a scenario and choose controls that protect it.",
+    "Explain non-repudiation and why digital signatures provide it while shared keys and shared accounts do not.",
+    "Distinguish authentication, authorisation and accounting, including how systems (not only people) are authenticated.",
+    "Describe the steps and purpose of a gap analysis.",
+    "Explain Zero Trust and the role of each control plane and data plane component: adaptive identity, threat scope reduction, policy-driven access control, Policy Engine, Policy Administrator, implicit trust zones, subject/system and Policy Enforcement Point."
+  ],
+  "sections": [
+    {
+      "heading": "The CIA triad",
+      "topics": [
+        "1.2.cia"
+      ],
+      "body": "Almost every security decision protects one or more of three properties of information and systems. Together they are called the **CIA triad**.\n\n- **Confidentiality**: only authorised people, processes and systems can read the information. Threats include eavesdropping, data breaches, shoulder surfing and misdirected emails. Controls include encryption, access control, data classification and MFA.\n- **Integrity**: information is accurate and complete, and has not been changed in an unauthorised or undetected way. Threats include tampering, man-in-the-middle modification and accidental corruption. Controls include hashing, digital signatures, file integrity monitoring, input validation, version control and change management.\n- **Availability**: systems and data are accessible to authorised users when needed. Threats include denial-of-service attacks, ransomware, hardware failure, power cuts and natural disasters. Controls include redundancy, load balancing, backups, UPS and generators, patching and capacity planning.\n\n> **Exam tip:** When a question asks \"which principle is affected?\", look at *what went wrong for the victim*. Data seen by the wrong person is confidentiality. Data changed is integrity. Data or service not reachable is availability. Ransomware is mainly an **availability** attack (you cannot use your files), and becomes a confidentiality issue too when the attacker also steals data (double extortion).\n\n| Scenario | Principle primarily affected |\n|---|---|\n| Payroll spreadsheet emailed to the wrong external address | Confidentiality |\n| Attacker changes the bank details on a supplier invoice in transit | Integrity |\n| Online booking site down for six hours after a DDoS attack | Availability |\n| Downloaded installer's SHA-256 hash does not match the published value | Integrity |\n| Ransomware encrypts the file server; backups restore it the next day | Availability |\n\nThe three properties sometimes pull against one another. Strong encryption with a single key holder improves confidentiality but risks availability if the key is lost. Security design balances them according to what the business values most: a public news website cares most about availability and integrity, while a medical records system cares intensely about confidentiality and integrity."
+    },
+    {
+      "heading": "Non-repudiation",
+      "topics": [
+        "1.2.non-repudiation"
+      ],
+      "body": "**Non-repudiation** means a person cannot credibly deny an action they took, such as sending a message, approving a payment or signing a contract. It gives **proof of origin** (who did it) together with **proof of integrity** (what they did has not been altered since).\n\nThe main technical mechanism is the **digital signature**. The signer uses their **private key**, which only they hold, to sign a hash of the data. Anyone can verify the signature with the matching **public key**. Because only the holder of the private key could have produced a valid signature, and because any change to the data would break the verification, the signer cannot plausibly claim that someone else sent it or that the content was different.\n\nSupporting measures make non-repudiation stronger in practice: reliable **audit logs** with accurate time stamps, **trusted time-stamping**, individual (never shared) user accounts and strong authentication.\n\n> **Watch out:** A **message authentication code** such as HMAC proves integrity and that the message came from *someone who holds the shared secret key*. Because both sender and receiver hold the same key, either could have produced it, so an HMAC alone does **not** provide non-repudiation. Only asymmetric digital signatures do.\n\n#### Scenario: a procurement dispute\n\nA construction firm's site manager approves a £48,000 purchase order through the procurement portal and later claims he never approved it. If approvals are signed with a certificate-based key stored on his smart card, the firm can verify the signature with his public key and show the approval came from his key and has not been changed. If, instead, the site office shared one generic login, the firm cannot prove which person approved the order: the shared account has destroyed non-repudiation.\n\n| Mechanism | Integrity | Authentication of origin | Non-repudiation |\n|---|---|---|---|\n| Hash (for example SHA-256) on its own | Yes (detects change) | No | No |\n| HMAC with a shared key | Yes | Yes, to \"a key holder\" | No |\n| Digital signature with a private key | Yes | Yes | Yes |"
+    },
+    {
+      "heading": "Authentication, authorisation and accounting (AAA)",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "body": "AAA describes the three steps that control and track access.\n\n- **Authentication**: proving that an identity claim is true (\"who are you, and can you prove it?\"). Identification is the claim itself, for example typing a username; authentication is proving it.\n- **Authorisation**: deciding what an authenticated identity is permitted to do (\"what are you allowed to do?\").\n- **Accounting**: recording what the identity actually did (\"what did you do, and when?\"): logins, commands, data accessed, session duration and data transferred. Accounting supports auditing, investigations, billing and non-repudiation.\n\nAAA is often provided centrally by an AAA server using **RADIUS** or **TACACS+**. For example, a VPN concentrator or wireless controller passes a login to a RADIUS server, which authenticates the user against the directory, returns authorisation attributes (which VLAN or which access level), and receives accounting records about the session.\n\n### Authenticating people\n\nPeople prove identity using one or more **factors**: something you know (password, PIN), something you have (smart card, hardware token, authenticator app), something you are (fingerprint, face). Using two or more *different* factor types is multifactor authentication. Location and behaviour can be used as additional context.\n\n### Authenticating systems\n\nDevices, servers, services and applications also need to prove who they are, often without any human present. Common methods:\n\n- **Device certificates**: a laptop or server holds a private key and an X.509 certificate issued by the organisation's CA. Network access control using **802.1X** with EAP-TLS checks this certificate before letting the device onto the network.\n- **Mutual TLS**: both client and server present certificates, so each authenticates the other (common between microservices and for API clients).\n- **Machine accounts and service accounts**: a computer joined to a domain has its own account and credentials; services run under dedicated service accounts.\n- **API keys and tokens**: an application authenticates to a cloud API using a key, a signed token or a managed identity.\n- **Hardware-backed attestation**: a TPM can prove that the device is a known device and that it booted in a trusted state.\n\n> **Exam tip:** If a scenario asks how to ensure only *company-owned devices* can join the network, the answer involves authenticating the **system**, typically with device certificates and 802.1X, not just stronger user passwords.\n\n### Authorisation models\n\nAfter authentication, an **authorisation model** decides what the subject may do. Objective 4.6 covers these in depth; at this stage you should recognise them:\n\n| Model | How access is decided | Example |\n|---|---|---|\n| Discretionary (DAC) | The resource owner grants access at their discretion | A user shares a file with a colleague |\n| Mandatory (MAC) | The system compares security labels (clearance against classification) | Government \"Secret\" documents |\n| Role-based (RBAC) | Permissions are assigned to roles; users get roles | All \"Payroll Clerk\" staff can run payroll reports |\n| Rule-based | Administrator-defined rules apply to everyone | Firewall rules; no logins outside 07:00 to 19:00 |\n| Attribute-based (ABAC) | Policies evaluate attributes of user, resource, action and environment | Doctors may view records of patients in their own ward during their shift |\n\nAuthorisation should follow **least privilege**: grant only what is needed for the task.\n\n#### Scenario: a university VPN\n\nA lecturer connects to the university VPN. The VPN asks the RADIUS server to check her username, password and authenticator app code (**authentication**). RADIUS returns an attribute placing her in the staff network segment, not the research cluster (**authorisation**). RADIUS records her connection time, IP address and bytes transferred (**accounting**)."
+    },
+    {
+      "heading": "Gap analysis",
+      "topics": [
+        "1.2.gap-analysis"
+      ],
+      "body": "A **gap analysis** compares **where an organisation is now** (current state) with **where it wants or needs to be** (target state), and identifies the differences, or gaps, that must be closed.\n\nThe target state is usually defined by a recognised framework or requirement, such as the NIST Cybersecurity Framework, ISO/IEC 27001, the CIS Critical Security Controls, PCI DSS for card data, or an internal security standard.\n\nA typical gap analysis follows these steps:\n\n1. **Define the scope and choose the baseline**: which systems, sites and business units, and which framework or requirement set.\n2. **Assess the current state**: interview staff, review documents and configurations, examine people, processes and technology against each requirement.\n3. **Identify and document the gaps**: where practice falls short of the requirement, and by how much.\n4. **Prioritise**: rank gaps by risk, cost and effort, often using the organisation's risk appetite.\n5. **Create a remediation plan or roadmap**: actions, owners, budget and timelines; then track progress and repeat the analysis later.\n\nThe output is normally a **gap analysis report** for management, showing compliance against each requirement and the plan to close the gaps.\n\n| Activity | Main question it answers |\n|---|---|\n| Gap analysis | How far is our current posture from the target framework or requirement? |\n| Risk assessment | What could go wrong, how likely is it and how bad would it be? |\n| Vulnerability scan | Which known technical weaknesses exist on these systems right now? |\n| Penetration test | Can an attacker actually exploit weaknesses to achieve a goal? |\n| Audit | Do we demonstrably meet a defined standard, as judged by an independent party? |\n\n#### Scenario: a payments start-up\n\nA fintech start-up wants to process card payments directly. Before engaging an assessor, it compares its current controls against each PCI DSS requirement and finds that it has no formal log review process and no quarterly internal vulnerability scans. Those are gaps. It prioritises them, assigns owners and sets target dates. That entire exercise is a gap analysis.\n\n> **Watch out:** A gap analysis is a comparison against a defined target. If a scenario talks about measuring the current state against a framework to find what is missing, the answer is gap analysis, not risk assessment or penetration testing."
+    },
+    {
+      "heading": "Zero Trust: principles",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "body": "Traditional network security assumed that anything inside the perimeter was trustworthy: once you were on the corporate LAN or VPN, you could reach most systems. Attackers exploit this by compromising one device and moving laterally.\n\n**Zero Trust** removes that assumption. No user, device or network location is trusted by default. Every request to access a resource is **authenticated, authorised and evaluated against policy** each time, using as much context as possible, and access is granted only to that specific resource for that session. The short slogan is \"never trust, always verify\". NIST SP 800-207 is the reference architecture that the SY0-701 terminology follows.\n\nCore ideas:\n\n- Access is granted **per session and per resource**, not to whole networks.\n- **Least privilege** and **microsegmentation** limit what any one identity or device can reach.\n- Decisions use **dynamic context**: identity, device health, location, time, behaviour and threat intelligence.\n- All traffic is encrypted and monitored, whether it is internal or external.\n- Assume breach: design so that one compromised component cannot reach everything.\n\nSY0-701 divides Zero Trust into a **control plane**, which makes and manages access decisions, and a **data plane**, where the actual traffic flows and decisions are enforced.\n\n> **Analogy:** In an airport, the control plane is the security operations office that sets the rules and decides whether a passenger may board. The data plane is the gate where an agent scans the boarding pass and physically opens or closes the barrier. The agent does not decide policy; they enforce the decision."
+    },
+    {
+      "heading": "Zero Trust: control plane and data plane components",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "body": "### Control plane\n\n- **Adaptive identity**: authentication and authorisation that **adapt to context and risk**. Instead of a fixed password check, the system weighs signals such as device health, location, time, impossible travel or unusual behaviour and can step up authentication (ask for MFA), restrict access, or deny it. Example: a finance user logging in from a managed laptop in the office gets normal access, but the same account from an unknown device abroad must complete phishing-resistant MFA and receives read-only access.\n- **Threat scope reduction**: reducing the potential impact of a compromise by limiting what each subject can reach. Techniques include least privilege, microsegmentation, just-in-time access and removing standing administrative rights. It shrinks the **blast radius**.\n- **Policy-driven access control**: access decisions are made by evaluating **defined, centrally managed policies** (who, what device, which resource, under what conditions), rather than by network location or ad hoc rules.\n- **Policy Engine (PE)**: the component that **makes the decision**. It evaluates the request against policy and inputs such as identity data, device posture, threat intelligence and activity logs, using a trust algorithm, and decides to **grant, deny or revoke** access. It logs the decision.\n- **Policy Administrator (PA)**: the component that **acts on the PE's decision** by establishing or shutting down the communication path. It instructs the Policy Enforcement Point to allow or end the session and can generate session-specific credentials or tokens. NIST groups the PE and PA together as the **Policy Decision Point (PDP)**.\n\n### Data plane\n\n- **Subject/system**: the user, device, application or service **requesting access** to a resource.\n- **Policy Enforcement Point (PEP)**: the component **in the data path** that enables, monitors and terminates the connection between subject and resource, as instructed by the PA. Examples include an identity-aware proxy, a ZTNA gateway, a next-generation firewall or an agent on the endpoint.\n- **Implicit trust zones**: the area **behind** a PEP where entities are trusted to the same level because they have passed the enforcement point. Zero Trust aims to make these zones **as small as possible**, ideally just around the individual resource.\n\n| Component | Plane | One-line job |\n|---|---|---|\n| Policy Engine | Control | Decides grant, deny or revoke |\n| Policy Administrator | Control | Carries out the decision; sets up or tears down the session path and credentials |\n| Adaptive identity | Control | Adjusts authentication and access to real-time risk and context |\n| Threat scope reduction | Control | Limits what any subject can reach |\n| Policy-driven access control | Control | Uses central policy, not location, to decide |\n| Subject/system | Data | The requester |\n| Policy Enforcement Point | Data | Gatekeeper in the traffic path that allows or blocks |\n| Implicit trust zone | Data | Area behind the PEP; keep it small |\n\n#### Scenario: a logistics company's ZTNA rollout\n\nA driver-scheduling clerk opens the route-planning web app from home. The request reaches the **ZTNA gateway (PEP)**. The gateway asks the control plane. The **Policy Engine** checks the clerk's identity, the laptop's EDR status and patch level, and the time of day, and decides to grant access to the route-planning app only. The **Policy Administrator** tells the gateway to open a session for that app and issues a short-lived token. When the EDR later reports malware on the laptop, the PE revokes access and the PA instructs the gateway to terminate the session.\n\n> **Exam tip:** \"Makes the decision\" is the **Policy Engine**. \"Executes the decision, sets up or ends the session, issues the token\" is the **Policy Administrator**. \"Sits in the traffic path and allows or blocks\" is the **Policy Enforcement Point**. Questions that describe step-up MFA based on unusual location or device are pointing to **adaptive identity**.\n\n> **Watch out:** Zero Trust is not a single product. A ZTNA product, MFA or microsegmentation each implement parts of a Zero Trust architecture; none of them alone is Zero Trust."
+    }
+  ],
+  "exam_relevance": "Objective 1.2 uses the verb *summarize*, so most questions check recognition in short scenarios:\n\n- Which CIA property is affected, or which control best protects a given property (hashing for integrity, redundancy for availability, encryption for confidentiality).\n- Which mechanism provides non-repudiation (digital signatures), often contrasted with hashing, HMAC or encryption.\n- Whether a step is authentication, authorisation or accounting, and how devices are authenticated (certificates, 802.1X).\n- Recognising a gap analysis from a description of comparing current state against a framework.\n- Zero Trust components: matching Policy Engine, Policy Administrator and Policy Enforcement Point to what they do, and recognising adaptive identity, threat scope reduction and implicit trust zones.\n\nEasily confused: Policy Engine vs Policy Administrator, authentication vs authorisation, integrity vs non-repudiation, gap analysis vs risk assessment.",
+  "misconceptions": [
+    {
+      "misconception": "Hashing a message provides non-repudiation.",
+      "correction": "A hash detects changes but anyone can compute it. Non-repudiation needs a digital signature made with a private key that only the signer holds."
+    },
+    {
+      "misconception": "Ransomware is purely a confidentiality attack.",
+      "correction": "Encrypting the victim's files mainly attacks availability. It also affects confidentiality when the attacker steals data before encrypting it."
+    },
+    {
+      "misconception": "Authentication and authorisation are the same thing.",
+      "correction": "Authentication proves who you are; authorisation decides what you may do once your identity is proven."
+    },
+    {
+      "misconception": "The Policy Enforcement Point decides whether access should be granted.",
+      "correction": "The Policy Engine decides. The Policy Administrator carries out the decision, and the Policy Enforcement Point enforces it in the data path."
+    },
+    {
+      "misconception": "Once a user is on the corporate network, Zero Trust allows them to reach internal systems freely.",
+      "correction": "Zero Trust grants no trust based on network location; every request is evaluated, and implicit trust zones are kept as small as possible."
+    },
+    {
+      "misconception": "A gap analysis and a penetration test are interchangeable.",
+      "correction": "A gap analysis compares current controls with a target framework or requirement. A penetration test tries to exploit weaknesses to show real-world impact."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Confidentiality",
+      "definition": "Ensuring information is accessible only to those authorised to access it."
+    },
+    {
+      "term": "Integrity",
+      "definition": "Ensuring information is accurate and complete and has not been altered in an unauthorised or undetected way."
+    },
+    {
+      "term": "Availability",
+      "definition": "Ensuring systems and information are accessible to authorised users when needed."
+    },
+    {
+      "term": "Non-repudiation",
+      "definition": "Assurance that someone cannot deny an action they took, typically provided by digital signatures and reliable audit logs."
+    },
+    {
+      "term": "Authentication",
+      "definition": "Verifying that a claimed identity (of a person or a system) is genuine."
+    },
+    {
+      "term": "Authorisation",
+      "definition": "Determining what an authenticated subject is permitted to do. Spelt 'Authorization' in the official objectives."
+    },
+    {
+      "term": "Accounting",
+      "definition": "Recording what an identity did, such as session times, commands and data accessed, for audit and investigation."
+    },
+    {
+      "term": "Authenticating people",
+      "definition": "Verifying a human user's identity with one or more factors: something you know, have or are, plus contextual signals."
+    },
+    {
+      "term": "Authenticating systems",
+      "definition": "Verifying the identity of a device, server, service or application, for example with device certificates, 802.1X, mutual TLS, machine accounts or API tokens."
+    },
+    {
+      "term": "Authorisation model",
+      "definition": "The scheme used to make access decisions, such as DAC, MAC, RBAC, rule-based or ABAC."
+    },
+    {
+      "term": "RADIUS / TACACS+",
+      "definition": "Protocols used by central AAA servers to authenticate, authorise and account for network access."
+    },
+    {
+      "term": "802.1X",
+      "definition": "Port-based network access control that authenticates users or devices before granting network access, often with certificates via EAP-TLS."
+    },
+    {
+      "term": "Gap analysis",
+      "definition": "A comparison of the current security state against a target framework or requirement to identify and prioritise shortfalls."
+    },
+    {
+      "term": "Zero Trust",
+      "definition": "A security model in which no subject or network location is implicitly trusted and every access request is verified against policy."
+    },
+    {
+      "term": "Control plane",
+      "definition": "The Zero Trust layer that makes and manages access decisions (Policy Engine, Policy Administrator, adaptive identity, policy-driven access control, threat scope reduction)."
+    },
+    {
+      "term": "Data plane",
+      "definition": "The Zero Trust layer through which subjects communicate with resources and where decisions are enforced (subject/system, Policy Enforcement Point, implicit trust zones)."
+    },
+    {
+      "term": "Adaptive identity",
+      "definition": "Authentication and access that adjust to real-time risk signals such as device health, location and behaviour."
+    },
+    {
+      "term": "Threat scope reduction",
+      "definition": "Limiting what any subject can reach so that a compromise has a small blast radius."
+    },
+    {
+      "term": "Policy-driven access control",
+      "definition": "Making access decisions by evaluating centrally defined policies rather than network location."
+    },
+    {
+      "term": "Policy Engine (PE)",
+      "definition": "The Zero Trust component that decides whether to grant, deny or revoke access."
+    },
+    {
+      "term": "Policy Administrator (PA)",
+      "definition": "The Zero Trust component that executes the Policy Engine's decision by setting up or tearing down the session path and credentials."
+    },
+    {
+      "term": "Policy Enforcement Point (PEP)",
+      "definition": "The Zero Trust component in the data path that allows, monitors and terminates connections as instructed."
+    },
+    {
+      "term": "Implicit trust zone",
+      "definition": "The area behind a Policy Enforcement Point where entities share the same trust level; Zero Trust keeps it as small as possible."
+    },
+    {
+      "term": "Subject/system",
+      "definition": "The user, device or application requesting access to a resource in a Zero Trust architecture."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Policy Engine",
+        "Policy Administrator",
+        "Policy Enforcement Point"
+      ],
+      "distinction": "The Policy Engine decides, the Policy Administrator carries out the decision by setting up or ending the session, and the Policy Enforcement Point enforces it in the traffic path.",
+      "tags": [
+        "zt-policy-engine",
+        "zt-policy-administrator",
+        "zt-policy-enforcement-point"
+      ]
+    },
+    {
+      "concepts": [
+        "Authentication",
+        "Authorisation",
+        "Accounting"
+      ],
+      "distinction": "Authentication proves identity, authorisation grants permissions, accounting records activity.",
+      "tags": [
+        "aaa-authentication",
+        "aaa-authorisation",
+        "aaa-accounting"
+      ]
+    },
+    {
+      "concepts": [
+        "Integrity",
+        "Non-repudiation"
+      ],
+      "distinction": "Integrity shows data has not changed; non-repudiation also proves who originated it so they cannot deny it.",
+      "tags": [
+        "cia-integrity",
+        "non-repudiation"
+      ]
+    },
+    {
+      "concepts": [
+        "Gap analysis",
+        "Risk assessment"
+      ],
+      "distinction": "A gap analysis measures current state against a target framework; a risk assessment evaluates likelihood and impact of threats.",
+      "tags": [
+        "gap-analysis",
+        "risk-assessment"
+      ]
+    }
+  ],
+  "summary": "- **CIA**: confidentiality (no unauthorised reading), integrity (no unauthorised or undetected change), availability (accessible when needed).\n- **Non-repudiation** comes from digital signatures made with a private key, supported by reliable logs; hashes and HMACs alone do not provide it.\n- **AAA**: authentication proves identity, authorisation grants permissions, accounting records activity; RADIUS and TACACS+ provide central AAA.\n- Systems are authenticated with device certificates, 802.1X, mutual TLS, machine and service accounts, and API tokens.\n- Authorisation models include DAC, MAC, RBAC, rule-based and ABAC.\n- **Gap analysis** compares current state with a target framework and produces a prioritised remediation plan.\n- **Zero Trust**: never trust by location; verify every request with context and least privilege.\n- Control plane: Policy Engine decides, Policy Administrator executes, plus adaptive identity, threat scope reduction and policy-driven access control.\n- Data plane: subject/system requests, Policy Enforcement Point enforces, implicit trust zones are kept small.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why an HMAC can prove integrity but cannot provide non-repudiation, while a digital signature can.",
+      "model_answer": "An HMAC uses a secret key shared by sender and receiver, so either party could have produced it; it proves the message was not changed and came from a key holder, but not which one. A digital signature uses the signer's private key, which only the signer holds, and is verified with their public key, so it proves who signed and they cannot credibly deny it."
+    },
+    {
+      "prompt": "Describe, step by step, what the Policy Engine, Policy Administrator and Policy Enforcement Point each do when a user requests access to an application in a Zero Trust architecture.",
+      "model_answer": "The user's request reaches the Policy Enforcement Point in the data path. The Policy Engine evaluates the request against policy and context such as identity, device posture and threat intelligence and decides to grant or deny. The Policy Administrator acts on that decision by instructing the Policy Enforcement Point to open (or close) a session to that specific resource and may issue session credentials. The Policy Enforcement Point then allows, monitors and can later terminate the connection."
+    },
+    {
+      "prompt": "In your own words, explain what a gap analysis produces and how it differs from a vulnerability scan.",
+      "model_answer": "A gap analysis compares current people, processes and technology against a target framework and produces a list of prioritised shortfalls with a remediation plan. A vulnerability scan is a technical tool that finds specific known weaknesses on systems; it might feed into a gap analysis but does not measure overall posture against a framework."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        5,
+        6
+      ],
+      "section": "1.2 Core Security Principles (CIA triad, non-repudiation)",
+      "coverage": "full",
+      "note": "Good coverage of CIA and non-repudiation."
+    },
+    {
+      "pages": [
+        6,
+        7
+      ],
+      "section": "1.3 AAA: Authentication, Authorization, Accounting",
+      "coverage": "partial",
+      "note": "Covers authenticating people; authenticating systems and authorisation models are taught here from supplementary sources."
+    },
+    {
+      "pages": [
+        7,
+        8
+      ],
+      "section": "1.4 Security Posture Assessment (gap analysis, zero trust)",
+      "coverage": "partial",
+      "note": "Zero Trust principle only; the control plane and data plane components are taught here from NIST SP 800-207."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-207, Zero Trust Architecture",
+      "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+      "used_for": "Policy Engine, Policy Administrator, Policy Enforcement Point and implicit trust zones"
+    },
+    {
+      "title": "CISA Zero Trust Maturity Model",
+      "url": "https://www.cisa.gov/zero-trust-maturity-model",
+      "used_for": "Zero Trust principles and adaptive, policy-driven access"
+    },
+    {
+      "title": "NIST Cybersecurity Framework",
+      "url": "https://www.nist.gov/cyberframework",
+      "used_for": "Example target framework for gap analysis"
+    },
+    {
+      "title": "NIST Computer Security Resource Center Glossary",
+      "url": "https://csrc.nist.gov/glossary",
+      "used_for": "Definitions of confidentiality, integrity, availability and non-repudiation"
+    }
+  ]
+}

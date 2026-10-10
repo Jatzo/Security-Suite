@@ -1,0 +1,322 @@
+{
+  "id": "L4.6b",
+  "objective_id": "4.6",
+  "title": "Multifactor authentication, password concepts and privileged access management",
+  "order": 2,
+  "estimated_minutes": 45,
+  "topics": [
+    "4.6.mfa",
+    "4.6.passwords",
+    "4.6.pam"
+  ],
+  "learning_objectives": [
+    "Classify authentication methods by factor and decide whether a combination is genuine MFA.",
+    "Compare biometrics, hard and soft tokens, HOTP and TOTP, SMS, push and FIDO2 security keys.",
+    "Apply password best practice for length, complexity, reuse, expiration and age, including current NIST SP 800-63B guidance.",
+    "Explain the benefits of password managers and passwordless authentication.",
+    "Choose between just-in-time permissions, password vaulting and ephemeral credentials for privileged access."
+  ],
+  "sections": [
+    {
+      "heading": "Authentication factors and what makes MFA",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "body": "Authentication proves that the person (or device) signing in is the owner of an identity. Each proof falls into a **factor**: a category of evidence. **Multifactor authentication (MFA)** requires evidence from **two or more different factors**, so that stealing one kind of evidence is not enough.\n\n| Factor | Meaning | Examples |\n|---|---|---|\n| Something you know | A secret held in memory | Password, PIN, passphrase, answer to a security question |\n| Something you have | A physical or digital object in your possession | Smart card, hardware token, phone with an authenticator app, FIDO2 security key |\n| Something you are | A biological characteristic | Fingerprint, face, iris, voice |\n| Somewhere you are | Your location | GPS position, network or IP address range, country |\n\nBehavioural characteristics such as typing rhythm or gait are sometimes described as \"something you do\"; you may see them grouped with biometrics.\n\nThe key rule: **two items from the same factor are not MFA.** A password plus a security question is two things you know. A password plus a code from an authenticator app is MFA (know plus have). A smart card plus its PIN is MFA (have plus know).\n\n**Somewhere you are** is usually applied as a condition rather than a credential the user presents: a cloud sign-in policy might require MFA when a sign-in comes from outside the UK, or block it from countries where the company has no staff. Location can be spoofed with VPNs and proxies, so it supports other factors rather than replacing them.\n\n> **Exam tip:** The code from an authenticator app or SMS counts as **something you have**, because it proves possession of the device or the secret seed stored on it, even though you type it in."
+    },
+    {
+      "heading": "MFA implementations: biometrics, tokens and security keys",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "body": "### Biometrics\n\nBiometric systems measure a physical characteristic and compare it with an enrolled template. Because measurements vary, the system uses a threshold, which creates two error types:\n\n| Measure | Meaning | Security effect |\n|---|---|---|\n| False acceptance rate (FAR) | An impostor is wrongly accepted (a type II error) | The dangerous error for security |\n| False rejection rate (FRR) | A genuine user is wrongly rejected (a type I error) | Frustrates users, increases help desk calls |\n| Crossover error rate (CER), also called equal error rate | The point where FAR equals FRR | Lower CER means a more accurate system; used to compare products |\n\nRaising sensitivity lowers FAR but raises FRR, and the reverse. Good systems add **liveness detection** to resist photos, masks or fake fingerprints. Biometric data cannot be changed if it is stolen, so templates should be stored securely, ideally on the device (as with phone and laptop fingerprint and face sign-in) rather than in a central database.\n\n### Hard and soft authentication tokens\n\nA **token** generates or holds a secret that proves possession.\n\n- **Hard (hardware) tokens** are dedicated physical devices: a key fob showing a six-digit code, a smart card holding a certificate and private key, or a security key. They are hard to copy and do not depend on a phone, but must be bought, distributed and replaced when lost.\n- **Soft (software) tokens** are applications, usually an authenticator app on a smartphone that generates codes, or a push-notification app. They are cheap and easy to deploy, but share the phone's risks (malware, loss, theft, SIM or account takeover for SMS).\n\nMost code-generating tokens use one of two open algorithms:\n\n| | HOTP | TOTP |\n|---|---|---|\n| Name | HMAC-based One-Time Password | Time-based One-Time Password |\n| Moving factor | A counter that increases each time a code is generated | The current time, in steps (commonly 30 seconds) |\n| Code validity | Remains valid until used or until a later code is accepted | Expires at the end of its time step (plus any allowed clock drift) |\n| Synchronisation issue | Counter can drift if the button is pressed many times without use | Token and server clocks must be roughly in sync |\n| Standard | RFC 4226 | RFC 6238 |\n\nBecause an unused HOTP code can stay valid for a long time, TOTP's short lifetime makes captured codes less useful to an attacker.\n\n**SMS codes** are the weakest common second factor: they can be intercepted through SIM-swap fraud or phone-network weaknesses, and NIST treats SMS as a restricted authenticator. **Push notifications** are convenient but vulnerable to **MFA fatigue**, where an attacker who has the password sends repeated prompts until the user approves one. Number matching (the user types a number shown on the sign-in screen) reduces this.\n\n### Security keys\n\nA **security key** is a hardware authenticator, usually USB, NFC or Bluetooth, that implements the **FIDO2** standards (WebAuthn in the browser and CTAP between browser and key). At registration the key creates a unique key pair for that website; the private key never leaves the device. At sign-in the site sends a challenge, and the key signs it only if the website's origin matches the one it registered with. This makes security keys **phishing-resistant**: a look-alike phishing site has a different origin, so the key will not produce a valid response, and there is no code for the user to type into the fake page.\n\nA payments company targeted by adversary-in-the-middle phishing kits that relay TOTP codes in real time moves its finance staff and administrators to FIDO2 security keys. Codes can be relayed; origin-bound signatures cannot.\n\n> **Exam tip:** If a question asks for the MFA method that BEST resists phishing, the answer is a FIDO2 security key or other FIDO2/WebAuthn passkey, not SMS, email codes, TOTP or push."
+    },
+    {
+      "heading": "Password best practices",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "body": "Passwords remain common, so the objectives expect you to know the settings that make them stronger and the modern guidance that has changed some long-standing habits.\n\n### The five settings in the objectives\n\n| Setting | What it controls | Typical traditional setting | Modern guidance (NIST SP 800-63B) |\n|---|---|---|---|\n| Length | Minimum (and maximum) number of characters | 8 minimum | Length is the most important property. Revision 4 (2025) requires at least 15 characters where a password is the only factor and at least 8 when used within MFA, and recommends permitting a maximum of at least 64 |\n| Complexity | Required mix of upper case, lower case, digits, symbols | Three of four character types | Do not impose composition rules; instead block common, expected and breached passwords |\n| Reuse | Whether old passwords can be used again (password history) | Remember the last 24 passwords | Block reuse of known compromised passwords; users should never reuse passwords across sites |\n| Expiration | Maximum password age before a forced change | 60 to 90 days | Do not force periodic changes; require a change when there is evidence of compromise |\n| Age | Minimum password age before the password may be changed again | 1 day | Relevant where history is enforced, to stop users cycling straight back to an old password |\n\n**Why the change?** Forced complexity and frequent expiry push people towards predictable patterns (`Summer2026!` becoming `Autumn2026!`) and written-down passwords. Long passphrases, screening against breached-password lists, rate limiting failed attempts and MFA give better protection.\n\n**History and minimum age work together.** If the policy remembers the last 10 passwords but has no minimum age, a user can change their password 10 times in a minute and return to the original. A minimum age of one day prevents that cycling.\n\nIn Windows domains these settings live in Group Policy under the password policy: *Enforce password history*, *Maximum password age*, *Minimum password age*, *Minimum password length* and *Password must meet complexity requirements*. Account lockout or throttling after repeated failures limits online guessing.\n\n> **Watch out:** Exam questions may describe either the traditional or the modern approach. Read what the question asks: \"prevent users reusing their previous password immediately\" is about history plus minimum age; \"align with current NIST guidance\" is about length, blocklists and no forced periodic expiry."
+    },
+    {
+      "heading": "Password managers and passwordless authentication",
+      "topics": [
+        "4.6.passwords",
+        "4.6.mfa"
+      ],
+      "body": "### Password managers\n\nA **password manager** stores a user's passwords in an encrypted vault, unlocked by one strong master password (ideally with MFA or a device biometric). It can generate long, random, unique passwords for every site and fill them in automatically. This solves the reuse problem: if one website is breached, the stolen password does not work anywhere else. Autofill also helps against phishing, because the manager will not offer a saved password on a look-alike domain.\n\nEnterprise password managers add central policy, secure sharing of team credentials, and recovery when staff leave. Risks to manage: the master password and vault become a high-value target, so enforce MFA on the vault and keep the software updated.\n\n### Passwordless authentication\n\n**Passwordless** authentication removes the password entirely, so there is nothing to phish, reuse or spray. Common implementations:\n\n- **FIDO2 passkeys and security keys:** a key pair per site; the private key is held in a security key, a phone or the device's TPM, and is unlocked locally by a biometric or PIN.\n- **Platform authenticators** such as Windows Hello for Business or phone biometrics, where a local gesture unlocks a device-bound key. The PIN or fingerprint never leaves the device.\n- **Certificate-based smart cards**, with a PIN to unlock the card.\n- **Authenticator app sign-in** with number matching.\n\nMagic links sent by email are also called passwordless, but they only move the risk to the email account.\n\nPasswordless sign-in with a passkey is still multifactor in practice: the user needs the device (something you have) and must unlock it with a biometric or PIN (something you are or know).\n\nA university IT service that suffers constant password-spraying attacks against student accounts rolls out passkeys. Spraying fails because there are no passwords to guess, and phishing pages cannot reuse the origin-bound credentials.\n\n| | Password manager | Passwordless |\n|---|---|---|\n| Passwords still exist? | Yes, but unique and random | No |\n| Phishing resistance | Partial (autofill will not fill on a wrong domain) | Strong with FIDO2 |\n| Main benefit | Ends reuse and weak passwords | Removes the password attack surface |\n| Dependency | Strength of the vault and master password | Enrolled devices and recovery process |"
+    },
+    {
+      "heading": "Privileged access management tools",
+      "topics": [
+        "4.6.pam"
+      ],
+      "body": "Privileged accounts (domain administrators, root, database administrators, cloud owner accounts, service accounts) can change security settings, read everything and erase evidence. Attackers target them first. **Privileged access management (PAM)** tools reduce how many privileged credentials exist, how long they last, and who can see them.\n\n### Just-in-time (JIT) permissions\n\nWith **JIT permissions**, administrators have **no standing privileges**. When they need elevated rights, they request them for a specific task and time window; after approval (manual or policy-based), the rights are granted and **automatically removed** when the window ends. This shrinks the time in which a stolen administrator account is dangerous and creates a clear audit trail of who had what, when and why.\n\n```\n2026-09-18 21:02 REQUEST  user=d.okafor role=SQL-Prod-Admin duration=2h\n                          reason=\"CHG-4471 index rebuild\"\n2026-09-18 21:05 APPROVED by=m.lindqvist\n2026-09-18 23:05 EXPIRED  role removed automatically\n```\n\n### Password vaulting\n\n**Password vaulting** stores privileged and shared credentials in a hardened, encrypted vault. Users **check out** a credential (often without ever seeing it, because the PAM tool injects it into a brokered session), every use is logged and often **recorded**, and the vault **rotates** the password automatically after check-in or on a schedule. Vaulting is the answer for shared accounts that cannot be eliminated, such as a local administrator account on network appliances, break-glass accounts, and service account passwords.\n\n### Ephemeral credentials\n\n**Ephemeral credentials** are created on demand for a single session or task and **expire automatically** after a short time, typically minutes or hours. Examples include temporary security tokens issued by a cloud provider's security token service when a user or workload assumes a role, short-lived SSH certificates signed by an internal certificate authority, and dynamic database accounts issued by a secrets manager. Because the credential stops working soon after creation, leaking it (for example in a log file or a code repository) has limited impact, and there is no long-lived secret to rotate.\n\n| | Just-in-time permissions | Password vaulting | Ephemeral credentials |\n|---|---|---|---|\n| What is controlled | When a user holds elevated rights | Where long-lived privileged secrets are stored and who can use them | How long a credential exists |\n| Standing privilege | None; rights granted on approval | The account may be privileged permanently, but its password is locked away | None; credential expires quickly |\n| Typical use | Admin elevation for a change window | Shared, appliance and break-glass accounts | Cloud role sessions, automation, CI/CD pipelines |\n| Main benefit | Shrinks the exposure window | Stops credential sharing and reuse; rotation and recording | Leaked credentials soon become useless |\n\n> **Exam tip:** \"Administrators should have elevated rights only while performing approved work\" points to JIT. \"A shared administrator password is known by many staff\" points to password vaulting with rotation. \"Credentials embedded in scripts keep leaking\" points to ephemeral credentials (or a secrets manager issuing them)."
+    }
+  ],
+  "exam_relevance": "- Factor questions test whether a combination uses two different factors. Watch for two \"know\" items presented as MFA.\n- \"Most phishing-resistant MFA\" points to FIDO2 security keys or passkeys. \"Codes expire every 30 seconds\" is TOTP; \"counter-based\" is HOTP.\n- Biometric questions use FAR, FRR and CER; FAR is the security risk and CER compares systems.\n- Password questions may follow traditional policy (complexity, expiry, history, minimum age) or current NIST guidance (length, blocklists, no forced periodic changes). Read the wording.\n- \"Users cycle through passwords to reuse an old one\" points to minimum password age with history.\n- PAM questions: standing admin rights point to JIT; shared admin passwords point to vaulting; leaked long-lived keys in scripts point to ephemeral credentials.",
+  "misconceptions": [
+    {
+      "misconception": "A password plus a security question is two-factor authentication.",
+      "correction": "Both are something you know. MFA requires different factors."
+    },
+    {
+      "misconception": "A code typed from an authenticator app is something you know.",
+      "correction": "It proves possession of the device or seed, so it is something you have."
+    },
+    {
+      "misconception": "Forcing password changes every 30 days always improves security.",
+      "correction": "Current NIST guidance says not to require periodic changes, because it encourages predictable patterns; change passwords on evidence of compromise."
+    },
+    {
+      "misconception": "Any MFA stops phishing.",
+      "correction": "SMS, email, TOTP and push can be relayed or socially engineered. Origin-bound FIDO2 credentials are the phishing-resistant option."
+    },
+    {
+      "misconception": "Password vaulting and JIT are the same thing.",
+      "correction": "Vaulting secures and rotates long-lived privileged passwords; JIT removes standing privileges and grants them only for an approved time window."
+    },
+    {
+      "misconception": "A lower false rejection rate always means a more secure biometric system.",
+      "correction": "Lowering FRR usually raises FAR, letting impostors in. Compare systems by crossover error rate and choose thresholds by risk."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Multifactor authentication (MFA)",
+      "definition": "Authentication requiring evidence from two or more different factors."
+    },
+    {
+      "term": "Something you know",
+      "definition": "A knowledge factor such as a password or PIN."
+    },
+    {
+      "term": "Something you have",
+      "definition": "A possession factor such as a smart card, token, phone or security key."
+    },
+    {
+      "term": "Something you are",
+      "definition": "An inherence factor: a biometric characteristic such as fingerprint or face."
+    },
+    {
+      "term": "Somewhere you are",
+      "definition": "A location factor such as GPS position, IP address range or network."
+    },
+    {
+      "term": "Biometrics",
+      "definition": "Authentication by measured physical or behavioural characteristics, evaluated by FAR, FRR and CER."
+    },
+    {
+      "term": "FAR / FRR / CER",
+      "definition": "False acceptance rate, false rejection rate, and the crossover error rate where they are equal."
+    },
+    {
+      "term": "Hard/soft authentication tokens",
+      "definition": "Hardware devices (key fobs, smart cards) or software apps that generate or hold authentication secrets."
+    },
+    {
+      "term": "HOTP",
+      "definition": "HMAC-based one-time password using an incrementing counter (RFC 4226)."
+    },
+    {
+      "term": "TOTP",
+      "definition": "Time-based one-time password using the current time step, commonly 30 seconds (RFC 6238)."
+    },
+    {
+      "term": "Security keys",
+      "definition": "Hardware FIDO2/WebAuthn authenticators that sign origin-bound challenges with a private key that never leaves the device."
+    },
+    {
+      "term": "FIDO2 / WebAuthn",
+      "definition": "Standards for phishing-resistant public key authentication between browsers, authenticators and websites."
+    },
+    {
+      "term": "MFA fatigue",
+      "definition": "An attack that floods a user with push prompts until they approve one."
+    },
+    {
+      "term": "Password length",
+      "definition": "The number of characters; the most important property of a password in current guidance."
+    },
+    {
+      "term": "Password complexity",
+      "definition": "Rules requiring mixed character types; current NIST guidance advises against imposing them."
+    },
+    {
+      "term": "Password reuse",
+      "definition": "Using a previous or shared password again; controlled by password history and breached-password screening."
+    },
+    {
+      "term": "Password expiration",
+      "definition": "Maximum password age after which a change is forced."
+    },
+    {
+      "term": "Password age",
+      "definition": "Minimum password age before a password may be changed again, preventing rapid cycling through history."
+    },
+    {
+      "term": "Password managers",
+      "definition": "Encrypted vaults that generate, store and fill unique passwords for each site."
+    },
+    {
+      "term": "Passwordless",
+      "definition": "Authentication without a password, such as FIDO2 passkeys, platform biometrics or certificate smart cards."
+    },
+    {
+      "term": "Privileged access management (PAM)",
+      "definition": "Tools and processes that control, monitor and limit privileged accounts and credentials."
+    },
+    {
+      "term": "Just-in-time permissions",
+      "definition": "Temporary elevated rights granted for an approved task and removed automatically afterwards."
+    },
+    {
+      "term": "Password vaulting",
+      "definition": "Storing privileged credentials in a secure vault with check-out, logging, session recording and automatic rotation."
+    },
+    {
+      "term": "Ephemeral credentials",
+      "definition": "Short-lived credentials generated on demand that expire automatically after a session or task."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "HOTP",
+        "TOTP"
+      ],
+      "distinction": "HOTP codes advance with a counter and stay valid until used; TOTP codes are tied to a short time step and expire quickly.",
+      "tags": [
+        "hotp-vs-totp"
+      ]
+    },
+    {
+      "concepts": [
+        "Hard token",
+        "Soft token"
+      ],
+      "distinction": "A hard token is a dedicated physical device; a soft token is an app on a general-purpose device such as a phone.",
+      "tags": [
+        "hard-vs-soft-token"
+      ]
+    },
+    {
+      "concepts": [
+        "Security key (FIDO2)",
+        "OTP codes and push"
+      ],
+      "distinction": "FIDO2 keys sign origin-bound challenges and resist phishing; codes and push approvals can be relayed or socially engineered.",
+      "tags": [
+        "phishing-resistant-mfa"
+      ]
+    },
+    {
+      "concepts": [
+        "Password expiration",
+        "Minimum password age"
+      ],
+      "distinction": "Expiration (maximum age) forces a change after a period; minimum age stops a user changing again too soon to defeat password history.",
+      "tags": [
+        "password-age-history"
+      ]
+    },
+    {
+      "concepts": [
+        "Just-in-time permissions",
+        "Password vaulting",
+        "Ephemeral credentials"
+      ],
+      "distinction": "JIT limits when rights exist, vaulting protects and rotates long-lived secrets, ephemeral credentials limit how long a credential works.",
+      "tags": [
+        "jit-vs-vaulting",
+        "ephemeral-credentials"
+      ]
+    },
+    {
+      "concepts": [
+        "Password manager",
+        "Passwordless"
+      ],
+      "distinction": "A password manager makes passwords unique and strong; passwordless removes them altogether.",
+      "tags": [
+        "passwordless"
+      ]
+    }
+  ],
+  "summary": "- MFA needs two or more different factors: know, have, are, and somewhere you are.\n- App and SMS codes are something you have; two knowledge items are not MFA.\n- Biometrics: FAR is the security risk, FRR the usability cost, CER the comparison measure; add liveness detection.\n- Hard tokens are dedicated devices; soft tokens are apps. HOTP is counter-based, TOTP is time-based.\n- FIDO2 security keys and passkeys are the phishing-resistant MFA option; SMS is the weakest common factor.\n- NIST SP 800-63B favours length and breached-password screening over complexity rules and forced periodic expiry.\n- Password history plus minimum age stops users cycling back to old passwords.\n- Password managers end reuse; passwordless removes the password attack surface.\n- PAM: JIT removes standing privilege, vaulting protects and rotates shared secrets, ephemeral credentials expire quickly.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why a FIDO2 security key resists a phishing site that perfectly copies the company sign-in page.",
+      "model_answer": "The key holds a private key registered for the real site's origin. When the phishing page asks it to sign, the browser reports the fake origin, so the key will not produce a valid signature for the real site, and there is no code the user can type into the fake page for the attacker to relay."
+    },
+    {
+      "prompt": "Your manager wants 30-day password expiry and complex character rules. Summarise current NIST guidance in two or three sentences.",
+      "model_answer": "NIST SP 800-63B recommends long passwords or passphrases, screening new passwords against breached and common lists, and not imposing composition rules or forced periodic changes, which lead to predictable patterns. Passwords should be changed when there is evidence of compromise, and MFA should be used."
+    },
+    {
+      "prompt": "Compare just-in-time permissions with password vaulting for a team of database administrators.",
+      "model_answer": "With JIT, the administrators have no admin rights day to day and request them for an approved change window, after which they are removed automatically. With vaulting, the privileged account and password exist permanently but are stored in a vault, checked out with logging and recording, and rotated after use. Many organisations use both."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        6,
+        7
+      ],
+      "section": "1.3 AAA: Authentication, Authorization, Accounting",
+      "coverage": "partial",
+      "note": "Lists three MFA factors with examples. Somewhere you are, tokens, HOTP/TOTP and security keys are not covered."
+    },
+    {
+      "pages": [
+        34,
+        35,
+        36
+      ],
+      "section": "4.5 Identity and Access Management (IAM)",
+      "coverage": "partial",
+      "note": "Covers MFA, biometrics, password vaults for shared credentials and the NIST preference for length over forced changes. Missing passwordless, security keys, just-in-time permissions and ephemeral credentials."
+    },
+    {
+      "pages": [
+        50
+      ],
+      "section": "Terms and Definitions",
+      "coverage": "partial",
+      "note": "Glossary of authentication factors including somewhere you are."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-63B, Digital Identity Guidelines: Authentication and Authenticator Management",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
+      "used_for": "Password length, composition, expiry and blocklist guidance; authenticator types; phishing resistance"
+    },
+    {
+      "title": "RFC 4226, HOTP: An HMAC-Based One-Time Password Algorithm",
+      "url": "https://www.rfc-editor.org/rfc/rfc4226",
+      "used_for": "Counter-based one-time passwords"
+    },
+    {
+      "title": "RFC 6238, TOTP: Time-Based One-Time Password Algorithm",
+      "url": "https://www.rfc-editor.org/rfc/rfc6238",
+      "used_for": "Time-based one-time passwords"
+    },
+    {
+      "title": "W3C Web Authentication (WebAuthn) Level 2",
+      "url": "https://www.w3.org/TR/webauthn-2/",
+      "used_for": "Origin-bound public key credentials"
+    },
+    {
+      "title": "FIDO Alliance, FIDO2 overview",
+      "url": "https://fidoalliance.org/fido2/",
+      "used_for": "Security keys and passkeys"
+    },
+    {
+      "title": "AWS Identity and Access Management, Temporary security credentials",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html",
+      "used_for": "Example of ephemeral credentials"
+    }
+  ]
+}

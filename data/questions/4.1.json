@@ -1,0 +1,903 @@
+{
+  "objective_id": "4.1",
+  "questions": [
+    {
+      "id": "4.1-001",
+      "topics": [
+        "4.1.baselines"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "baseline-maintain",
+      "stem": "A manufacturing company built all of its Windows servers from a hardened image two years ago. A new compliance scan shows that 30% of the servers now have SMBv1 enabled, guest accounts active and audit logging reduced. Which baseline activity has the organisation neglected?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Establishing the baseline",
+          "correct": false,
+          "rationale": "The baseline was established: a hardened image existed and servers were built from it.",
+          "misconception": "Assumes any compliance problem means the standard was never defined.",
+          "concept": "baseline-establish"
+        },
+        {
+          "key": "B",
+          "text": "Deploying the baseline",
+          "correct": false,
+          "rationale": "The servers were originally built from the hardened image, so deployment happened.",
+          "misconception": "Confuses initial rollout with keeping systems compliant over time.",
+          "concept": "baseline-deploy"
+        },
+        {
+          "key": "C",
+          "text": "Maintaining the baseline",
+          "correct": true,
+          "rationale": "Systems have drifted from the approved configuration over time. Maintaining a baseline means detecting and correcting drift with regular compliance scans, automated re-application and change control.",
+          "concept": "baseline-maintain"
+        },
+        {
+          "key": "D",
+          "text": "Benchmarking the baseline",
+          "correct": false,
+          "rationale": "Comparing a baseline with an external benchmark is part of establishing it; the problem here is that live systems no longer match the baseline.",
+          "misconception": "Treats the external benchmark as the cure for configuration drift.",
+          "concept": "benchmark"
+        }
+      ],
+      "explanation": "The servers started compliant, so the baseline was established and deployed. Over two years, changes made outside the baseline caused configuration drift. Maintaining a baseline means regularly scanning for compliance, re-applying settings automatically (for example with Group Policy or configuration management), controlling changes, and reviewing the baseline itself.",
+      "teaching_point": "Configuration drift is a failure of baseline maintenance, detected with regular compliance scanning and corrected through automated enforcement and change control.",
+      "reinforcement_example": "A retailer's point-of-sale terminals were deployed with USB storage disabled, but a year later engineers have enabled it on many tills for troubleshooting. A monthly compliance report and automated policy re-application would catch and reverse the drift.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-002",
+      "topics": [
+        "4.1.baselines"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "benchmark",
+      "stem": "A security architect is establishing a secure baseline for a new Linux server build. Which resource is the MOST appropriate starting point for the recommended settings?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A CIS Benchmark published for that Linux distribution",
+          "correct": true,
+          "rationale": "Benchmarks are authoritative, consensus best-practice configuration guides and are the usual starting point; the organisation then tailors and tests them.",
+          "concept": "benchmark"
+        },
+        {
+          "key": "B",
+          "text": "The most recent vulnerability scan report for the existing servers",
+          "correct": false,
+          "rationale": "A scan report lists current weaknesses but does not define a complete secure configuration.",
+          "misconception": "Treats a list of findings as a full configuration standard.",
+          "concept": "vulnerability-scan"
+        },
+        {
+          "key": "C",
+          "text": "The default configuration supplied by the operating system installer",
+          "correct": false,
+          "rationale": "Defaults are designed for compatibility and ease of use, not security, and are exactly what hardening changes.",
+          "misconception": "Assumes vendor defaults are secure by design.",
+          "concept": "default-configuration"
+        },
+        {
+          "key": "D",
+          "text": "A penetration test report from a previous engagement",
+          "correct": false,
+          "rationale": "A penetration test shows how a specific environment was attacked; it is not a comprehensive configuration guide.",
+          "misconception": "Confuses an assessment of one environment with a reusable configuration standard.",
+          "concept": "penetration-test"
+        }
+      ],
+      "explanation": "Establishing a baseline normally starts from an authoritative benchmark (CIS Benchmarks, DISA STIGs, vendor security baselines or the NIST National Checklist Program). The organisation then tailors it, tests it, documents deviations and approves it. Scan and test reports help confirm the baseline later but are not the source of the settings.",
+      "teaching_point": "Secure baselines are usually established from external consensus benchmarks, then tailored and approved for the organisation.",
+      "reinforcement_example": "A bank adopting a new firewall model starts from the vendor's hardening guide and the relevant STIG, removes one rule that conflicts with its VPN design, and records that deviation in its approved baseline.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-003",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "ics-scada-hardening",
+      "stem": "A water treatment company's SCADA network uses PLCs running vendor-certified firmware that cannot be updated until an annual shutdown. Staff on the corporate network can currently reach the PLCs directly. Which action would BEST reduce the risk to these controllers?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Install endpoint detection and response agents on each PLC",
+          "correct": false,
+          "rationale": "PLCs generally cannot run third-party agents, and adding software may void vendor support or disrupt control timing.",
+          "misconception": "Applies workstation hardening to industrial controllers.",
+          "concept": "endpoint-hardening"
+        },
+        {
+          "key": "B",
+          "text": "Segment the SCADA network from the corporate IT network",
+          "correct": true,
+          "rationale": "When devices cannot be patched or run agents, isolating them limits who can reach them. Segmentation between IT and OT is the core ICS hardening control.",
+          "concept": "ics-scada-hardening"
+        },
+        {
+          "key": "C",
+          "text": "Run weekly intrusive vulnerability scans against the PLCs",
+          "correct": false,
+          "rationale": "Intrusive scans can crash fragile controllers and do not reduce exposure; they only report it.",
+          "misconception": "Believes scanning reduces risk by itself and ignores the fragility of ICS devices.",
+          "concept": "vulnerability-scan"
+        },
+        {
+          "key": "D",
+          "text": "Enable a login banner on the PLC management interface",
+          "correct": false,
+          "rationale": "A banner is a legal notice and mild deterrent; it does nothing to stop network access to the controllers.",
+          "misconception": "Mistakes a deterrent notice for a technical hardening control.",
+          "concept": "deterrent-control"
+        }
+      ],
+      "explanation": "ICS and SCADA devices prioritise safety and availability, often run vendor-certified software and cannot be patched freely. The most effective control is reducing reachability: segment the operational technology network from the corporate network, permit only required traffic, and control remote access. Monitoring the segment passively adds detection.",
+      "teaching_point": "For ICS/SCADA devices that cannot be patched or run agents, network segmentation is the primary hardening control.",
+      "reinforcement_example": "An airport's baggage-handling PLCs are placed behind an industrial firewall that allows only the supervisory server to communicate with them, while engineers connect through a monitored jump server.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-004",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "network-device-hardening",
+      "stem": "During an audit of a logistics firm, an auditor finds that branch switches are managed using Telnet with a shared admin account, and SNMPv2c uses the community string 'public'. Which change set BEST addresses these findings?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enable port security and DHCP snooping on all access ports",
+          "correct": false,
+          "rationale": "These protect edge ports from rogue devices but do not fix insecure management access or SNMP.",
+          "misconception": "Picks a valid switch control that does not address the stated findings.",
+          "concept": "port-security"
+        },
+        {
+          "key": "B",
+          "text": "Change the Telnet password and the community string to long random values",
+          "correct": false,
+          "rationale": "Stronger secrets help, but Telnet and SNMPv2c still send them in cleartext and the shared account still prevents accountability.",
+          "misconception": "Believes stronger passwords fix cleartext protocols.",
+          "concept": "insecure-protocols"
+        },
+        {
+          "key": "C",
+          "text": "Use SSH with TACACS+ or RADIUS accounts, and SNMPv3 with encryption",
+          "correct": true,
+          "rationale": "This removes the cleartext management protocol, adds per-person accountability through AAA, and secures SNMP with authentication and privacy.",
+          "concept": "network-device-hardening"
+        },
+        {
+          "key": "D",
+          "text": "Place a login banner on each switch and restrict the console port physically",
+          "correct": false,
+          "rationale": "Banners and console security do not address remote cleartext management or default SNMP settings.",
+          "misconception": "Addresses physical or legal aspects instead of the insecure remote protocols.",
+          "concept": "deterrent-control"
+        }
+      ],
+      "explanation": "Three hardening failures are present: a cleartext management protocol (Telnet), no individual accountability (shared account), and an insecure SNMP version with a default community string. The fix is SSH with individual accounts through centralised AAA (TACACS+ or RADIUS) and SNMPv3, which adds authentication and encryption.",
+      "teaching_point": "Network devices should be managed with secure protocols (SSH, HTTPS, SNMPv3) and individual AAA-backed accounts, never Telnet, shared logins or default community strings.",
+      "reinforcement_example": "A university router still serves its management page over HTTP with the default admin password. Hardening means HTTPS-only management from a management VLAN, individual accounts via RADIUS, and a changed default credential.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-005",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "type": "multi",
+      "select": 2,
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "cloud-hardening",
+      "stem": "A SaaS start-up's cloud posture tool reports the findings below. Which TWO changes would MOST reduce the start-up's exposure? (Select TWO.)\n\n```\n[HIGH] Security group sg-web allows TCP 22 from 0.0.0.0/0\n[HIGH] Root account has no MFA and an active access key\n[LOW]  Instance names do not follow naming convention\n[LOW]  Two unused tags on storage bucket\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Restrict SSH in the security group to the company's VPN or bastion address range",
+          "correct": true,
+          "rationale": "SSH open to the whole internet invites brute force and exploitation; limiting the source range removes that exposure.",
+          "concept": "cloud-hardening"
+        },
+        {
+          "key": "B",
+          "text": "Enable MFA on the root account and delete its access key",
+          "correct": true,
+          "rationale": "The root account has unlimited power. MFA and removing long-lived keys protect the most privileged identity.",
+          "concept": "cloud-iam"
+        },
+        {
+          "key": "C",
+          "text": "Rename instances to follow the naming convention",
+          "correct": false,
+          "rationale": "Naming hygiene helps operations but does not reduce attack exposure.",
+          "misconception": "Treats low-severity housekeeping findings as security priorities.",
+          "concept": "asset-management"
+        },
+        {
+          "key": "D",
+          "text": "Move the workloads to a different cloud region",
+          "correct": false,
+          "rationale": "Region choice does not change the open port or the unprotected root account.",
+          "misconception": "Believes location rather than configuration determines cloud security.",
+          "concept": "cloud-region"
+        },
+        {
+          "key": "E",
+          "text": "Ask the cloud provider to fix the security group under the shared responsibility model",
+          "correct": false,
+          "rationale": "Security groups are customer configuration; the provider does not manage them.",
+          "misconception": "Misunderstands the shared responsibility model.",
+          "concept": "shared-responsibility"
+        }
+      ],
+      "explanation": "In IaaS the customer is responsible for configuration. The two high findings are classic cloud misconfigurations: a management port exposed to 0.0.0.0/0 and an unprotected root account with a long-lived access key. Restricting the security group and securing the root identity directly reduce exposure. The low findings are housekeeping.",
+      "teaching_point": "Cloud hardening focuses on customer-controlled configuration: least-privilege IAM with MFA, no long-lived root keys, and network rules that expose only what is needed.",
+      "reinforcement_example": "A council finds a storage bucket of planning applications set to public read. Blocking public access at the account level and enabling posture monitoring are the hardening steps, because the customer controls bucket permissions.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-006",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "iot-hardening",
+      "stem": "A hotel chain is installing 600 smart thermostats and IP cameras across its sites. The devices run vendor firmware and cannot host additional software. Which proposed control would be LEAST effective for hardening these devices?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Change all default administrator passwords before the devices go live",
+          "correct": false,
+          "rationale": "Default credentials are the most common IoT weakness, so changing them is highly effective.",
+          "misconception": "Underestimates how often IoT compromise starts with default passwords.",
+          "concept": "default-credentials"
+        },
+        {
+          "key": "B",
+          "text": "Place the devices on a dedicated VLAN that cannot reach guest or corporate networks",
+          "correct": false,
+          "rationale": "Segmentation limits what a compromised device can reach and is a core IoT control.",
+          "misconception": "Overlooks segmentation as the key compensating control for IoT.",
+          "concept": "iot-hardening"
+        },
+        {
+          "key": "C",
+          "text": "Disable Universal Plug and Play and unused cloud remote-access features",
+          "correct": false,
+          "rationale": "Disabling unneeded features reduces the attack surface and is an effective hardening step.",
+          "misconception": "Assumes vendor features are harmless if unused.",
+          "concept": "attack-surface-reduction"
+        },
+        {
+          "key": "D",
+          "text": "Rely on MAC address filtering on the switches as the main access control",
+          "correct": true,
+          "rationale": "MAC addresses are easily observed and spoofed, so MAC filtering provides little real protection and should not be the main control.",
+          "concept": "mac-filtering"
+        }
+      ],
+      "explanation": "Effective IoT hardening: change defaults, disable unneeded features such as UPnP, keep firmware updated, keep an inventory, and segment the devices. MAC filtering is weak because MAC addresses are visible in traffic and can be cloned, so as the main access control it is the LEAST effective option.",
+      "teaching_point": "IoT devices are hardened by changing defaults, removing unneeded features, updating firmware and segmenting them; MAC filtering is easily bypassed.",
+      "reinforcement_example": "A retailer's smart shelf sensors are moved to an isolated network, their default passwords replaced, and their vendor support dates recorded so that unsupported devices are replaced on schedule.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-007",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "wpa3-sae",
+      "stem": "A penetration tester at a small accountancy firm captured a WPA2-Personal handshake from the car park and recovered the passphrase overnight on a laptop. The firm wants to keep a single shared passphrase. Which change would MOST directly defeat this attack?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hide the SSID so the network is not broadcast",
+          "correct": false,
+          "rationale": "Hidden SSIDs are revealed by client probes, and the handshake can still be captured.",
+          "misconception": "Believes hiding the network name hides the network.",
+          "concept": "ssid-hiding"
+        },
+        {
+          "key": "B",
+          "text": "Move the network to WPA3-Personal, which uses SAE",
+          "correct": true,
+          "rationale": "SAE prevents offline dictionary attacks: each password guess requires a live exchange with the AP, so a captured exchange cannot be cracked overnight.",
+          "concept": "wpa3-sae"
+        },
+        {
+          "key": "C",
+          "text": "Enable MAC filtering on the access point",
+          "correct": false,
+          "rationale": "MAC filtering does not stop handshake capture and is easily bypassed by spoofing.",
+          "misconception": "Treats MAC filtering as a strong control.",
+          "concept": "mac-filtering"
+        },
+        {
+          "key": "D",
+          "text": "Enable WPS so staff can join without typing the passphrase",
+          "correct": false,
+          "rationale": "WPS has a brute-forceable PIN method and adds risk.",
+          "misconception": "Confuses convenience features with security improvements.",
+          "concept": "wps"
+        }
+      ],
+      "explanation": "WPA2-Personal's pre-shared key handshake can be captured and attacked offline at high speed. WPA3-Personal replaces it with Simultaneous Authentication of Equals (SAE), which resists offline dictionary attacks and provides forward secrecy. Because the firm wants one shared passphrase, WPA3-Personal is the direct fix; Enterprise mode would remove the shared passphrase altogether.",
+      "teaching_point": "WPA3-Personal's SAE handshake defeats the offline dictionary attacks that work against captured WPA2-PSK handshakes.",
+      "reinforcement_example": "A cafe chain moving its staff network from WPA2-PSK to WPA3-Personal means that an attacker who records the connection exchange cannot take it home and crack the password offline.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-008",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "wireless-enterprise-radius",
+      "stem": "A university wants staff to join Wi-Fi with their existing directory credentials, wants leavers' access removed when their accounts are disabled, and wants a record of who connected and when. Which configuration BEST meets these requirements?",
+      "options": [
+        {
+          "key": "A",
+          "text": "WPA3-Personal with a passphrase changed every term",
+          "correct": false,
+          "rationale": "A shared passphrase cannot identify individuals or be revoked per user.",
+          "misconception": "Assumes rotating a shared secret gives per-user control.",
+          "concept": "wpa3-sae"
+        },
+        {
+          "key": "B",
+          "text": "An open network with a captive portal requesting an email address",
+          "correct": false,
+          "rationale": "A captive portal does not encrypt traffic or verify directory credentials securely.",
+          "misconception": "Mistakes a sign-in web page for authentication and encryption.",
+          "concept": "captive-portal"
+        },
+        {
+          "key": "C",
+          "text": "WPA2-Personal with MAC filtering for staff devices",
+          "correct": false,
+          "rationale": "Still a shared key, and MAC filtering is easily spoofed and does not link to user accounts.",
+          "misconception": "Treats device addresses as user identity.",
+          "concept": "mac-filtering"
+        },
+        {
+          "key": "D",
+          "text": "WPA3-Enterprise using 802.1X with directory-linked RADIUS",
+          "correct": true,
+          "rationale": "Enterprise mode authenticates each user through RADIUS against the directory, so disabling an account removes access, and RADIUS accounting records connections.",
+          "concept": "wireless-enterprise-radius"
+        }
+      ],
+      "explanation": "Per-user credentials, directory integration, instant revocation and accounting are exactly what AAA through RADIUS provides. In Enterprise mode the access point acts as the 802.1X authenticator and relays EAP to the RADIUS server, which checks the directory and logs accounting records.",
+      "teaching_point": "Enterprise mode (802.1X with RADIUS) provides per-user authentication, revocation and accounting that shared-key modes cannot.",
+      "reinforcement_example": "A hospital uses 802.1X with RADIUS so that clinical staff and contractors land on different VLANs according to their directory group, and every connection is logged.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-009",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "heat-map",
+      "stem": "After installing new access points, a network engineer produces a colour-coded floor plan showing signal strength in every room and revealing strong signal in the public car park. What is this output called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Channel plan",
+          "correct": false,
+          "rationale": "A channel plan assigns frequencies to APs; it is not a map of signal strength.",
+          "misconception": "Confuses frequency allocation with coverage visualisation.",
+          "concept": "channel-planning"
+        },
+        {
+          "key": "B",
+          "text": "Site survey",
+          "correct": false,
+          "rationale": "The site survey is the process of measuring; the colour-coded map is one of its outputs.",
+          "misconception": "Treats the process and its visual output as the same thing.",
+          "concept": "site-survey"
+        },
+        {
+          "key": "C",
+          "text": "Heat map",
+          "correct": true,
+          "rationale": "A heat map visualises signal strength across a floor plan, showing coverage, dead spots and signal bleed.",
+          "concept": "heat-map"
+        },
+        {
+          "key": "D",
+          "text": "Network topology diagram",
+          "correct": false,
+          "rationale": "A topology diagram shows how devices are connected, not radio coverage.",
+          "misconception": "Confuses logical network diagrams with RF coverage maps.",
+          "concept": "network-diagram"
+        }
+      ],
+      "explanation": "A site survey gathers radio data; a heat map presents it visually on a floor plan. Here the heat map reveals signal bleed into the car park, a security concern because attackers could operate from there. Reducing power or relocating APs reduces the bleed.",
+      "teaching_point": "A heat map is the visual representation of wireless signal strength; a site survey is the process that gathers the data.",
+      "reinforcement_example": "A warehouse heat map shows a dead spot behind metal racking, which explains why pickers' scanners keep disconnecting and why staff had plugged in an unauthorised AP.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-010",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "eap-tls",
+      "stem": "A defence contractor's wireless policy requires that both the network and every client device prove their identity with certificates, and that no user passwords are used for Wi-Fi authentication. Which EAP method meets this policy?",
+      "options": [
+        {
+          "key": "A",
+          "text": "EAP-TLS",
+          "correct": true,
+          "rationale": "EAP-TLS performs mutual certificate authentication: the server and each client present certificates, so no password is involved.",
+          "concept": "eap-tls"
+        },
+        {
+          "key": "B",
+          "text": "PEAP with MSCHAPv2",
+          "correct": false,
+          "rationale": "PEAP uses a server certificate to build a tunnel, but the user then authenticates with a password inside it.",
+          "misconception": "Assumes any TLS-tunnelled method uses client certificates.",
+          "concept": "peap"
+        },
+        {
+          "key": "C",
+          "text": "EAP-TTLS with PAP",
+          "correct": false,
+          "rationale": "EAP-TTLS needs only a server certificate; PAP inside the tunnel is a password method.",
+          "misconception": "Confuses a tunnel protected by a server certificate with mutual certificate authentication.",
+          "concept": "eap-ttls"
+        },
+        {
+          "key": "D",
+          "text": "EAP-FAST",
+          "correct": false,
+          "rationale": "EAP-FAST uses a Protected Access Credential to establish its tunnel and typically still authenticates the user with credentials inside it.",
+          "misconception": "Believes any modern EAP method is certificate-only.",
+          "concept": "eap-fast"
+        }
+      ],
+      "explanation": "The policy's two clues are mutual certificates and no passwords. EAP-TLS is the only common method that authenticates both sides with certificates. PEAP and EAP-TTLS require only a server certificate and authenticate users with an inner method that is usually password-based.",
+      "teaching_point": "EAP-TLS uses certificates on both the server and the client; PEAP and EAP-TTLS use a server certificate plus an inner, usually password-based, method.",
+      "reinforcement_example": "A bank issues device certificates through its internal PKI to every corporate laptop so that only managed laptops can join the corporate SSID using EAP-TLS, while staff passwords are never sent over Wi-Fi.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-011",
+      "topics": [
+        "4.1.mobile"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "byod",
+      "stem": "A charity allows staff to read work email on their personal phones. When a volunteer's phone is lost, the charity wants to remove its data without deleting the volunteer's personal photos and messages. Which MDM capability should it use?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Full device wipe",
+          "correct": false,
+          "rationale": "A full wipe erases all personal data, which is inappropriate on an employee-owned device.",
+          "misconception": "Applies the corporate-owned response to a personal device.",
+          "concept": "full-wipe"
+        },
+        {
+          "key": "B",
+          "text": "Selective wipe of the work container",
+          "correct": true,
+          "rationale": "Selective wipe removes only corporate apps and data from the managed container, leaving personal content untouched.",
+          "concept": "byod"
+        },
+        {
+          "key": "C",
+          "text": "Geofencing",
+          "correct": false,
+          "rationale": "Geofencing restricts features based on location; it does not remove data from a lost device.",
+          "misconception": "Confuses location-based policy with data removal.",
+          "concept": "geofencing"
+        },
+        {
+          "key": "D",
+          "text": "Jailbreak detection",
+          "correct": false,
+          "rationale": "Jailbreak detection checks device integrity; it does not remove data.",
+          "misconception": "Picks a compliance check instead of a response capability.",
+          "concept": "jailbreak-detection"
+        }
+      ],
+      "explanation": "On BYOD devices the organisation should control only its own data. Containerisation separates work apps and data, and selective wipe removes that container remotely while leaving personal content alone. This is normally set out in the acceptable use policy the employee agrees to when enrolling.",
+      "teaching_point": "BYOD relies on containerisation and selective wipe so that corporate data can be removed without touching personal data.",
+      "reinforcement_example": "A consultancy lets contractors use personal tablets for a project; when the contract ends, the MDM removes the work profile and its documents, and the contractor keeps everything else.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-012",
+      "topics": [
+        "4.1.mobile"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "mobile-cellular",
+      "stem": "A pharmaceutical company finds that sales staff use cellular data on company phones to reach cloud file services, bypassing the corporate web filter and network DLP. Staff must keep cellular access when travelling. Which control BEST restores visibility and policy enforcement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Disable cellular data on all company phones through MDM",
+          "correct": false,
+          "rationale": "This violates the stated requirement that staff keep cellular access while travelling.",
+          "misconception": "Ignores the business requirement in the scenario.",
+          "concept": "mobile-restrictions"
+        },
+        {
+          "key": "B",
+          "text": "Require WPA3 on the office wireless network",
+          "correct": false,
+          "rationale": "This protects the office Wi-Fi but does nothing for traffic sent over cellular networks.",
+          "misconception": "Applies a Wi-Fi control to a cellular problem.",
+          "concept": "wpa3-sae"
+        },
+        {
+          "key": "C",
+          "text": "Enforce an always-on VPN through MDM for all traffic",
+          "correct": true,
+          "rationale": "An always-on VPN sends traffic from any connection, including cellular, back through the corporate filter and DLP, restoring inspection without removing connectivity.",
+          "concept": "mobile-cellular"
+        },
+        {
+          "key": "D",
+          "text": "Disable Bluetooth to prevent bluesnarfing",
+          "correct": false,
+          "rationale": "Bluetooth attacks are a separate risk; the scenario is about cellular traffic bypassing controls.",
+          "misconception": "Chooses a control for a different connection method.",
+          "concept": "bluetooth-security"
+        }
+      ],
+      "explanation": "Cellular traffic leaves the device through the carrier, outside the organisation's network, so on-premises controls never see it. An always-on VPN (or an equivalent cloud security service) enforced by MDM tunnels the traffic back through corporate inspection while staff keep connectivity anywhere.",
+      "teaching_point": "Cellular connections bypass corporate network controls; an MDM-enforced always-on VPN restores inspection without removing connectivity.",
+      "reinforcement_example": "A field engineering company enforces an always-on VPN on rugged tablets so that, whether they connect over 5G or hotel Wi-Fi, all traffic passes through the company's secure web gateway.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-013",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "input-validation",
+      "stem": "An online retailer's checkout page uses JavaScript to ensure the quantity field is between 1 and 10. A tester intercepts the request with a proxy, changes the quantity to -5 and receives a refund. What is the MOST appropriate fix?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Obfuscate the JavaScript so attackers cannot read the validation code",
+          "correct": false,
+          "rationale": "Obfuscation does not stop an attacker sending any request they like directly to the server.",
+          "misconception": "Believes hiding client code makes client-side validation enforceable.",
+          "concept": "security-through-obscurity"
+        },
+        {
+          "key": "B",
+          "text": "Add the HttpOnly attribute to the session cookie",
+          "correct": false,
+          "rationale": "HttpOnly protects the session cookie from scripts; it does not validate business input.",
+          "misconception": "Confuses cookie protection with input validation.",
+          "concept": "cookie-httponly"
+        },
+        {
+          "key": "C",
+          "text": "Sign the JavaScript file with a code signing certificate",
+          "correct": false,
+          "rationale": "Signing shows who published the script but does not stop requests that bypass it.",
+          "misconception": "Assumes integrity of client code ensures server receives valid data.",
+          "concept": "code-signing"
+        },
+        {
+          "key": "D",
+          "text": "Enforce server-side allow-list validation (integers 1 to 10)",
+          "correct": true,
+          "rationale": "Server-side allow-list validation cannot be bypassed by the client and rejects the negative value.",
+          "concept": "input-validation"
+        }
+      ],
+      "explanation": "Client-side validation runs on a device the attacker controls, so it is only a usability aid. The server must validate every input against an allow list (type integer, range 1 to 10) and reject anything else.",
+      "teaching_point": "Input validation is only a security control when enforced on the server, ideally with allow lists.",
+      "reinforcement_example": "A council's parking permit form checks vehicle registration format in the browser, but an attacker submits a 5,000-character string directly to the API. Server-side validation of format and length would reject it.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-014",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "cookie-httponly",
+      "stem": "A bank's web application has a stored cross-site scripting flaw that developers will fix in next week's release. Meanwhile, attackers are using injected script to read session cookies through document.cookie and hijack sessions. Which cookie attribute would BEST limit this specific attack until the fix is released?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Secure",
+          "correct": false,
+          "rationale": "Secure stops the cookie being sent over HTTP; the theft here is by script, which Secure does not prevent.",
+          "misconception": "Believes Secure encrypts or hides the cookie from scripts.",
+          "concept": "cookie-secure"
+        },
+        {
+          "key": "B",
+          "text": "HttpOnly",
+          "correct": true,
+          "rationale": "HttpOnly stops client-side script reading the cookie through document.cookie, which blocks this method of session theft.",
+          "concept": "cookie-httponly"
+        },
+        {
+          "key": "C",
+          "text": "SameSite=Strict",
+          "correct": false,
+          "rationale": "SameSite limits cross-site sending of the cookie (mainly a CSRF defence), but injected script on the bank's own site can still read it.",
+          "misconception": "Confuses CSRF protection with protection against script access.",
+          "concept": "cookie-samesite"
+        },
+        {
+          "key": "D",
+          "text": "A longer Max-Age value",
+          "correct": false,
+          "rationale": "A longer lifetime makes stolen cookies useful for longer, increasing the risk.",
+          "misconception": "Misreads cookie lifetime as a security strength.",
+          "concept": "cookie-expiry"
+        }
+      ],
+      "explanation": "The attack reads the cookie with script. HttpOnly instructs the browser not to expose the cookie to client-side scripts, which blocks this theft route. The XSS still needs fixing with input validation and output encoding, but HttpOnly limits the damage.",
+      "teaching_point": "HttpOnly prevents scripts reading cookies (XSS session theft); Secure restricts cookies to HTTPS; SameSite limits cross-site sending (CSRF).",
+      "reinforcement_example": "A webmail provider sets its session cookie as Secure; HttpOnly; SameSite=Lax so that it never travels over HTTP, cannot be read by injected script, and is not sent on cross-site form posts.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-015",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "sandboxing",
+      "stem": "A law firm receives many document attachments from unknown parties. It wants each attachment opened automatically in an isolated virtual environment, with its behaviour observed, before the email is delivered. Which technique is being described?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sandboxing",
+          "correct": true,
+          "rationale": "A sandbox runs untrusted content in isolation so malicious behaviour is contained and can be observed before delivery.",
+          "concept": "sandboxing"
+        },
+        {
+          "key": "B",
+          "text": "Code signing",
+          "correct": false,
+          "rationale": "Code signing verifies publisher and integrity; it does not execute content to observe behaviour.",
+          "misconception": "Confuses verifying origin with testing behaviour.",
+          "concept": "code-signing"
+        },
+        {
+          "key": "C",
+          "text": "Static code analysis",
+          "correct": false,
+          "rationale": "Static analysis examines code without running it, whereas this scenario runs the attachment.",
+          "misconception": "Misses that the scenario involves execution.",
+          "concept": "static-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Input validation",
+          "correct": false,
+          "rationale": "Input validation checks data entering an application; it does not detonate files in isolation.",
+          "misconception": "Treats all content checking as input validation.",
+          "concept": "input-validation"
+        }
+      ],
+      "explanation": "Detonating an attachment in an isolated, instrumented environment and watching for malicious actions (spawning PowerShell, contacting unknown domains, modifying files) is sandboxing. Many email security gateways offer it so that malicious attachments are blocked before reaching users.",
+      "teaching_point": "Sandboxing runs untrusted code in an isolated environment so its behaviour is contained and can be analysed.",
+      "reinforcement_example": "Mobile operating systems sandbox every app so a malicious game cannot read the banking app's data without permissions the user grants.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-016",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "type": "multi",
+      "select": 2,
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "code-signing",
+      "stem": "A manufacturer's development team wants to (1) find coding flaws such as hard-coded credentials before each release, and (2) let factory robots verify that firmware updates came from the manufacturer and were not altered. Which TWO techniques meet these goals? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Static code analysis in the build pipeline",
+          "correct": true,
+          "rationale": "Static analysis inspects source code without running it and flags flaws such as hard-coded credentials before release.",
+          "concept": "static-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Code signing of firmware images",
+          "correct": true,
+          "rationale": "A digital signature lets the robots verify the publisher and that the image is unchanged before installing it.",
+          "concept": "code-signing"
+        },
+        {
+          "key": "C",
+          "text": "Sandboxing the robots' controllers",
+          "correct": false,
+          "rationale": "Sandboxing contains untrusted code but does not verify origin or find flaws in source code.",
+          "misconception": "Assumes isolation proves authenticity.",
+          "concept": "sandboxing"
+        },
+        {
+          "key": "D",
+          "text": "Secure cookie attributes",
+          "correct": false,
+          "rationale": "Cookie attributes protect web sessions, not firmware or source code.",
+          "misconception": "Applies a web session control to an unrelated problem.",
+          "concept": "cookie-secure"
+        },
+        {
+          "key": "E",
+          "text": "Heat mapping the factory floor",
+          "correct": false,
+          "rationale": "Heat maps show wireless coverage and have no bearing on code quality or firmware integrity.",
+          "misconception": "Confuses wireless installation with software assurance.",
+          "concept": "heat-map"
+        }
+      ],
+      "explanation": "Static code analysis examines source code early, before execution, finding issues such as hard-coded secrets and unsafe functions. Code signing uses the publisher's private key to sign the firmware so that devices can verify integrity and origin with the public key in the publisher's certificate.",
+      "teaching_point": "Static code analysis finds flaws in source before release; code signing lets recipients verify software integrity and publisher.",
+      "reinforcement_example": "A mobile banking app team runs a SAST scan on every pull request and signs the released app so the app store and devices can confirm it is genuine and unmodified.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-pbq01",
+      "topics": [
+        "4.1.hardening-targets",
+        "4.1.baselines"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "hardening-misconfiguration",
+      "stem": "You are reviewing a hardening checklist for an NHS-style trust's new site before go-live. For each observed setting, decide whether it MEETS the secure baseline or is a MISCONFIGURATION that must be fixed.",
+      "categories": [
+        "Meets secure baseline",
+        "Misconfiguration: fix before go-live"
+      ],
+      "pairs": [
+        {
+          "item": "Core switch: management via SSH only, from the management VLAN, with TACACS+ accounts",
+          "answer": "Meets secure baseline",
+          "rationale": "Encrypted management, restricted source and individual AAA accounts are all baseline practice."
+        },
+        {
+          "item": "Edge router: SNMPv2c enabled with community string 'private' for read-write",
+          "answer": "Misconfiguration: fix before go-live",
+          "rationale": "SNMPv2c sends a well-known default community string in cleartext and allows configuration changes; use SNMPv3 with authentication and encryption."
+        },
+        {
+          "item": "File server: Telnet service installed and running for 'emergency access'",
+          "answer": "Misconfiguration: fix before go-live",
+          "rationale": "Telnet is cleartext and unnecessary; remove it and use SSH or a secured console."
+        },
+        {
+          "item": "Clinical workstations: BitLocker enabled, users without local admin rights",
+          "answer": "Meets secure baseline",
+          "rationale": "Disk encryption and least privilege are core workstation hardening."
+        },
+        {
+          "item": "IP cameras: on the general staff VLAN with default admin passwords",
+          "answer": "Misconfiguration: fix before go-live",
+          "rationale": "IoT devices need changed defaults and a segregated network segment."
+        },
+        {
+          "item": "Infusion pumps (RTOS): on a dedicated medical device VLAN reachable only from the pump management server",
+          "answer": "Meets secure baseline",
+          "rationale": "Segmentation is the appropriate control for RTOS devices that cannot run agents."
+        },
+        {
+          "item": "Cloud storage for scanned letters: public read access enabled for convenience",
+          "answer": "Misconfiguration: fix before go-live",
+          "rationale": "Public storage exposes patient data; block public access and grant least-privilege access."
+        },
+        {
+          "item": "Unused switch ports: administratively shut down and assigned to an unused VLAN",
+          "answer": "Meets secure baseline",
+          "rationale": "Disabling unused ports prevents unauthorised devices being plugged in."
+        }
+      ],
+      "explanation": "Compare each setting with the common hardening principles: remove unnecessary services, change defaults, use secure management protocols, apply least privilege, encrypt, and segment devices that cannot be hardened directly. Telnet, SNMPv2c with default strings, default IoT passwords on a shared VLAN and public cloud storage all break those principles.",
+      "teaching_point": "Misconfigurations usually show up as insecure protocols, unchanged defaults, unnecessary services, excessive exposure or missing segmentation.",
+      "reinforcement_example": "A retailer's pre-opening checklist flags an EPOS server with RDP open to the internet and a back-office printer with its factory password, while confirming that unused network ports are disabled.",
+      "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-pbq02",
+      "topics": [
+        "4.1.mobile"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "mobile-deployment-model",
+      "stem": "Several organisations describe their mobile requirements. Match each requirement to the deployment model that BEST fits it.",
+      "categories": [
+        "BYOD",
+        "COPE",
+        "CYOD"
+      ],
+      "pairs": [
+        {
+          "item": "A start-up has no budget for devices; staff will use their own phones with a work container.",
+          "answer": "BYOD",
+          "rationale": "Employee-owned devices with containerisation is BYOD."
+        },
+        {
+          "item": "A bank buys and fully manages phones, and staff choose an iPhone or an Android model from an approved list.",
+          "answer": "CYOD",
+          "rationale": "Organisation-owned and managed, with employee choice from a list, is CYOD."
+        },
+        {
+          "item": "A courier firm issues the same rugged handset to every driver and lets them use it for personal calls.",
+          "answer": "COPE",
+          "rationale": "Organisation-issued, fully managed, with personal use permitted, is COPE."
+        },
+        {
+          "item": "A university lets academics read email on their personal tablets after enrolling in MAM.",
+          "answer": "BYOD",
+          "rationale": "The tablets are personally owned; MAM protects only university data."
+        },
+        {
+          "item": "A council wants to own all devices and offers staff a choice of three approved laptop-tablet models.",
+          "answer": "CYOD",
+          "rationale": "Ownership stays with the council and staff choose from approved models."
+        },
+        {
+          "item": "A law firm issues a standard corporate phone to each solicitor, retains full wipe rights, and allows personal apps in a separate profile.",
+          "answer": "COPE",
+          "rationale": "Corporate-owned and issued with personal use enabled is COPE."
+        }
+      ],
+      "explanation": "Decide ownership first: employee-owned is BYOD. If the organisation owns the device, decide whether the employee chooses from an approved list (CYOD) or is issued a device that they may also use personally (COPE).",
+      "teaching_point": "BYOD is employee-owned; CYOD is organisation-owned and chosen from an approved list; COPE is organisation-owned, issued and personally enabled.",
+      "reinforcement_example": "A hospital trust that issues identical managed phones to ward staff, allowing personal messaging apps in a separate profile, runs a COPE model.",
+      "objective_id": "4.1"
+    }
+  ]
+}

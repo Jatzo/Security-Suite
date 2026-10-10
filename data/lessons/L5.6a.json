@@ -1,0 +1,217 @@
+{
+  "id": "L5.6a",
+  "objective_id": "5.6",
+  "title": "Phishing awareness and recognising anomalous behaviour",
+  "order": 1,
+  "estimated_minutes": 40,
+  "topics": [
+    "5.6.phishing",
+    "5.6.anomalous-behaviour"
+  ],
+  "learning_objectives": [
+    "Recognise the indicators of a phishing attempt by email, SMS, voice and QR code.",
+    "Plan a phishing campaign, including simulations, metrics and a fair response to staff who click.",
+    "Describe how users should report suspicious messages and how the security team should respond to reports.",
+    "Classify user behaviour as risky, unexpected or unintentional and choose an appropriate response."
+  ],
+  "sections": [
+    {
+      "heading": "Why awareness matters",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "body": "Attackers target people because people can be persuaded, rushed and tricked in ways that firewalls cannot. A convincing email that persuades one finance assistant to change a supplier's bank details can cost more than a year's security budget. Technical controls (email filtering, SPF, DKIM and DMARC, link rewriting, sandboxing, MFA) stop most attacks, but some will always get through. The aim of security awareness is to turn every employee from a weakness into an extra sensor: someone who recognises an attack, does not act on it, and reports it quickly.\n\nThree related terms are worth separating:\n\n- **Awareness** focuses attention on security: posters, short videos, intranet stories, reminders. It tells people *what* to look out for.\n- **Training** builds skills for a role: how a service desk analyst verifies a caller, how a developer handles secrets.\n- **Education** builds deeper understanding over a longer period, such as a certification course.\n\nA good programme combines all three, and objective 5.6 asks you to *implement* it: choose the right action in a scenario."
+    },
+    {
+      "heading": "Recognising a phishing attempt",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "body": "**Phishing** is a social engineering attack that uses a message to trick someone into revealing information, handing over credentials, paying money or running malware. Variants include **spear phishing** (targeted at a specific person or group), **whaling** (targeting senior executives), **smishing** (SMS), **vishing** (voice calls), QR code phishing, and **business email compromise** (BEC), where an attacker uses a compromised or lookalike account to request payments or data.\n\nUsers should look for these indicators:\n\n| Indicator | What to check | Example |\n|---|---|---|\n| Sender mismatch | Display name versus actual address; lookalike domains | \"IT Service Desk\" from servicedesk@northfie1d-council.co instead of the real domain |\n| Urgency or threat | Deadlines, account closure, legal action, missed delivery | \"Your mailbox will be deleted in 2 hours\" |\n| Unusual request | Credentials, MFA codes, gift cards, changes to bank details, secrecy | \"Please update our bank details before Friday's payment run and keep this confidential\" |\n| Link mismatch | Hover over links; the visible text and the real destination differ | Text says the HR portal, link goes to an unfamiliar domain |\n| Unexpected attachment | Invoices you did not expect, macro-enabled documents, archives, HTML files | \"Remittance_advice.html\" from an unknown sender |\n| Generic or odd context | \"Dear user\", wrong job title, a reply in a thread you were never part of | A \"reply\" from a known supplier to a conversation that never happened |\n| Emotional pressure | Fear, curiosity, greed, helpfulness, authority | \"This is the CEO. I need this done now, I'm boarding a plane\" |\n| External warnings | Banners added by the mail system | \"[EXTERNAL] This message came from outside the organisation\" on a supposed internal message |\n\n> **Watch out:** Spelling mistakes are a weak indicator. Attackers increasingly use well-written, personalised messages, and a perfectly written email is not proof of legitimacy. Teach people to judge the *request* and the *pressure*, not the grammar.\n\nThe single most useful habit is **out-of-band verification**: if a message asks for something unusual, confirm it through a channel you already trust (call the supplier on the number in your records, not the number in the email; message the colleague on the internal chat system).\n\nOther channels follow the same principles. A vishing caller claiming to be from the bank's fraud team uses urgency and authority; a smishing text about a missed parcel uses curiosity and a short link; a QR code sticker on a car park payment machine sends the phone to a fake payment site. MFA fatigue attacks bombard a user with push approvals hoping they will tap \"approve\": unexpected MFA prompts must be denied and reported."
+    },
+    {
+      "heading": "Phishing campaigns and simulations",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "body": "In awareness work, a **campaign** is a planned series of activities around a theme. A phishing awareness campaign might combine a short video, posters about the report button, a lunchtime talk and a run of **phishing simulations**: realistic but harmless fake phishing emails sent to staff to measure and improve their ability to spot and report them.\n\n### Designing simulations well\n\n- **Base lures on real threats** the organisation sees, and vary the difficulty (easy, moderate, targeted).\n- **Coordinate** with the SOC and service desk so reports are handled correctly, and allow-list the simulation platform in mail filters so the test measures people rather than the filter.\n- **Measure more than clicks:** click rate, credential submission rate, attachment open rate, **report rate** and **time to first report**. A rising report rate is often the best sign of a healthy culture.\n- **Teach at the moment of failure:** someone who clicks is shown a short \"just-in-time\" page explaining the clues they missed.\n- **Avoid blame and humiliation:** naming and shaming makes people hide mistakes, which is the opposite of what you need during a real attack. Repeated failures lead to extra support and targeted training, with disciplinary routes reserved for wilful disregard of policy.\n- **Be careful with lures** that could cause real distress or damage trust (for example, fake pay rises or bonuses); agree sensitive themes with HR and leadership.\n\n### Scenario\n\nA logistics company's first simulation produces a 24 per cent click rate and a 6 per cent report rate. Over the next year, monthly simulations of varying difficulty, a one-click report button and just-in-time training bring the click rate down to 7 per cent and the report rate up to 55 per cent. During a real credential-phishing attack, the first report arrives within four minutes and the SOC removes the message from all mailboxes before most staff have opened it.\n\n> **Exam tip:** When a scenario asks for the BEST response to an employee who failed a simulation, choose immediate, supportive training. Public shaming and punishment for a first failure are wrong answers."
+    },
+    {
+      "heading": "Responding to reported suspicious messages",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "body": "Reporting only works if it is easy and if people get a response. Users need one simple route, typically a **report phishing button** in the mail client, plus a phone number for the service desk if they have already clicked.\n\n### What users should be told\n\n- Do not click links, open attachments, reply or forward the message to colleagues (\"is this real?\").\n- Report it using the button or the agreed channel.\n- If you have already clicked, entered a password or approved an MFA prompt, report it **immediately**. Speed matters more than embarrassment, and you will not be blamed for reporting.\n\n### What the security team should do\n\n1. **Acknowledge** the report so the user knows it arrived.\n1. **Triage and analyse** the message: headers (sender, return path, SPF, DKIM and DMARC results), links (reputation, detonation in a sandbox), attachments (sandbox analysis, hashes).\n1. **Scope** the attack: who else received it, who clicked, who submitted credentials.\n1. **Contain** if malicious: remove the message from all mailboxes, block the sender, domain and URLs, reset passwords and revoke sessions for anyone who submitted credentials, isolate any host that ran an attachment.\n1. **Feed back** to the reporter (thank them and say whether it was malicious) and, if widespread, warn staff.\n1. **Learn:** add indicators to detection tools and use the example in future awareness material.\n\nMany organisations automate the early steps with SOAR: the reported message is analysed automatically, and if it matches a known simulation the user is congratulated instantly.\n\n> **Watch out:** Deleting the reported message from the reporter's mailbox and closing the ticket is not a response. The same message may be sitting in 400 other mailboxes, and someone may already have clicked."
+    },
+    {
+      "heading": "Anomalous behaviour recognition: risky, unexpected and unintentional",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "body": "Not every security problem arrives as a message. Staff, managers and monitoring tools (such as user and entity behaviour analytics, UEBA) also need to recognise behaviour that does not fit. SY0-701 groups anomalous behaviour into three kinds.\n\n| Category | Meaning | Examples | Typical response |\n|---|---|---|---|\n| **Risky** | The person knowingly does something unsafe, usually for convenience rather than malice | Disabling endpoint protection because it is slow; sharing a password with a colleague; emailing work files to a personal account; using an unapproved file-sharing app | Explain the risk, reinforce policy, provide a safe alternative; escalate if it continues |\n| **Unexpected** | Behaviour that deviates from the person's normal pattern or role | Logging in at 03:00 from another country; a developer downloading the whole HR document library; sudden use of administrator tools; large uploads to personal cloud storage | Investigate: it may indicate a compromised account or an insider threat |\n| **Unintentional** | An honest mistake with no intent to break rules | Sending a spreadsheet to the wrong recipient via autocomplete; accidentally committing a cloud key to a public repository; misconfiguring a sharing link | Report promptly, contain the impact, support the person; fix the process that made the mistake easy |\n\nThe key questions are **did the person know** and **is this normal for them**:\n\n- Knew it was unsafe but did it anyway, without malice: **risky**.\n- Out of character for that user or role, whatever the reason: **unexpected**.\n- Did not mean to do it at all: **unintentional**.\n\n### What staff should do\n\nStaff are not investigators. They should report concerns through the agreed channel (line manager, security team, confidential reporting line), not confront the person or start digging into systems themselves. Organisations must make it safe to report one's own mistakes: an unintentional data leak reported in five minutes can often be contained; one hidden for a week cannot.\n\n### Scenario\n\nAt a hospital trust, the security team receives three alerts in one week. A ward clerk has been forwarding rota spreadsheets with patient initials to her personal email so she can plan at home (risky: she knows it breaks policy but sees it as harmless). A pharmacy technician's account, normally used on day shifts, accesses 900 records of celebrities overnight (unexpected: investigate as possible compromise or misuse). A consultant sends a referral letter to a patient with the same name as the intended recipient (unintentional: contain, notify as required, and review how recipients are selected).\n\n> **Exam tip:** Unexpected behaviour is defined by deviation from a baseline, not by intent. The same action (logging in at 03:00) is unremarkable for a night-shift nurse and unexpected for a nine-to-five payroll clerk."
+    }
+  ],
+  "exam_relevance": "Expect scenarios asking which indicator reveals a phishing attempt, how a user or the SOC should respond to a suspicious message, how to run a simulation fairly, and how to classify a user's behaviour. Clues:\n\n- Lookalike domains, urgency, unusual requests, mismatched links: **phishing indicators**. Fluent writing or a logo does not make a message safe.\n- The FIRST thing a user should do with a suspicious message is report it through the agreed channel without interacting with it.\n- The SOC analyses a report, scopes who else received it, contains, and gives feedback.\n- A simulated click is best answered with immediate, supportive training, not shaming.\n- Knowingly unsafe for convenience: **risky**. Deviation from the norm: **unexpected**. Honest mistake: **unintentional**.",
+  "misconceptions": [
+    {
+      "misconception": "A well-written email with the correct logo is probably legitimate.",
+      "correction": "Logos are easy to copy and attackers write fluent, personalised messages. Judge the sender, the request and the pressure, and verify out of band."
+    },
+    {
+      "misconception": "Forwarding a suspicious email to colleagues to ask their opinion is a sensible check.",
+      "correction": "Forwarding spreads the threat. Report it through the agreed channel instead."
+    },
+    {
+      "misconception": "Staff who fail phishing simulations should be publicly named to encourage others.",
+      "correction": "Shaming discourages reporting. Use just-in-time training and targeted support; reserve discipline for wilful disregard of policy."
+    },
+    {
+      "misconception": "Unexpected behaviour always means the user is malicious.",
+      "correction": "It means behaviour deviates from the norm. It may be a compromised account, a change in duties or an insider; it needs investigation, not assumption."
+    },
+    {
+      "misconception": "If a user did not click a phishing link, the reported email can simply be deleted.",
+      "correction": "Other staff may have received and clicked the same message. The team must analyse, scope and contain across the organisation."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Phishing",
+      "definition": "A social engineering attack using messages to trick people into revealing information, handing over credentials, paying money or running malware."
+    },
+    {
+      "term": "Spear phishing",
+      "definition": "Phishing targeted at a specific individual or group, using personalised details."
+    },
+    {
+      "term": "Whaling",
+      "definition": "Spear phishing aimed at senior executives."
+    },
+    {
+      "term": "Smishing",
+      "definition": "Phishing by SMS text message."
+    },
+    {
+      "term": "Vishing",
+      "definition": "Phishing by voice call."
+    },
+    {
+      "term": "Business email compromise (BEC)",
+      "definition": "Fraud in which an attacker uses a compromised or lookalike business email account to request payments or data."
+    },
+    {
+      "term": "Campaigns",
+      "definition": "Planned, themed series of awareness activities, often including phishing simulations, run over a period."
+    },
+    {
+      "term": "Phishing simulation",
+      "definition": "A realistic but harmless fake phishing message sent to staff to measure and improve their ability to recognise and report phishing."
+    },
+    {
+      "term": "Recognizing a phishing attempt",
+      "definition": "Identifying indicators such as sender mismatch, urgency, unusual requests, mismatched links and unexpected attachments."
+    },
+    {
+      "term": "Responding to reported suspicious messages",
+      "definition": "The process of acknowledging, analysing, scoping, containing and giving feedback on messages reported by users."
+    },
+    {
+      "term": "Report rate",
+      "definition": "The proportion of recipients who report a (simulated or real) phishing message; a key indicator of security culture."
+    },
+    {
+      "term": "Out-of-band verification",
+      "definition": "Confirming a request through a separate, trusted channel rather than replying to the message that made it."
+    },
+    {
+      "term": "Risky behaviour",
+      "definition": "A user knowingly doing something unsafe, usually for convenience rather than malice."
+    },
+    {
+      "term": "Unexpected behaviour",
+      "definition": "Behaviour that deviates from a user's normal pattern or role, which may indicate compromise or insider activity."
+    },
+    {
+      "term": "Unintentional behaviour",
+      "definition": "An honest mistake with security consequences and no intent to break rules."
+    },
+    {
+      "term": "UEBA",
+      "definition": "User and entity behaviour analytics: tools that baseline normal behaviour and flag anomalies."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Risky",
+        "Unexpected",
+        "Unintentional"
+      ],
+      "distinction": "Risky is knowingly unsafe for convenience; unexpected deviates from the user's normal pattern; unintentional is an honest mistake.",
+      "tags": [
+        "risky-behaviour",
+        "unexpected-behaviour",
+        "unintentional-behaviour"
+      ]
+    },
+    {
+      "concepts": [
+        "Deleting a reported message",
+        "Responding to a reported message"
+      ],
+      "distinction": "Deleting one copy ignores other recipients; a proper response analyses, scopes, contains across all mailboxes and gives feedback.",
+      "tags": [
+        "responding-to-reports"
+      ]
+    },
+    {
+      "concepts": [
+        "Supportive training",
+        "Punishment"
+      ],
+      "distinction": "Simulation failures are met with just-in-time training and support; punishment for honest mistakes discourages reporting.",
+      "tags": [
+        "phishing-campaigns"
+      ]
+    }
+  ],
+  "summary": "- Awareness turns staff into sensors who recognise, resist and report attacks.\n- Phishing indicators: sender mismatch and lookalike domains, urgency, unusual requests, mismatched links, unexpected attachments, emotional pressure.\n- Verify unusual requests out of band; spelling and logos are weak indicators.\n- Campaigns combine awareness activities with realistic simulations; measure report rate and time to report as well as clicks.\n- Respond to simulation failures with just-in-time training, not shaming.\n- Users report suspicious messages through one easy channel and report clicks immediately.\n- The SOC acknowledges, analyses, scopes, contains, feeds back and learns.\n- Risky behaviour is knowingly unsafe, unexpected behaviour deviates from the norm, unintentional behaviour is an honest mistake.",
+  "explain_prompts": [
+    {
+      "prompt": "A colleague says 'I can always spot phishing because of the bad spelling.' Explain why this is unreliable and what they should look for instead.",
+      "model_answer": "Attackers often write fluent, personalised messages, so good spelling proves nothing. Better indicators are a sender address or domain that does not match the display name or organisation, urgency or threats, unusual requests such as credentials or bank detail changes, links whose real destination differs from the text, and unexpected attachments. Unusual requests should be verified through a trusted separate channel."
+    },
+    {
+      "prompt": "Explain the difference between risky, unexpected and unintentional behaviour, giving one workplace example of each.",
+      "model_answer": "Risky behaviour is knowingly unsafe for convenience, such as sharing a password with a colleague covering a shift. Unexpected behaviour deviates from a person's normal pattern, such as a payroll clerk logging in at 03:00 from abroad. Unintentional behaviour is an honest mistake, such as sending a file to the wrong recipient through email autocomplete."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        46,
+        47
+      ],
+      "section": "5.6 Security Awareness and Training",
+      "coverage": "partial",
+      "note": "Covers recognising phishing, reporting and phishing simulations as an effectiveness measure. Does not cover anomalous behaviour recognition (risky, unexpected, unintentional) or the response process for reported messages."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NCSC guidance: Phishing attacks, defending your organisation",
+      "url": "https://www.ncsc.gov.uk/guidance/phishing",
+      "used_for": "Phishing indicators, reporting and layered defences"
+    },
+    {
+      "title": "NIST SP 800-50 Rev. 1, Building a Cybersecurity and Privacy Learning Program",
+      "url": "https://csrc.nist.gov/pubs/sp/800/50/r1/final",
+      "used_for": "Awareness, training and campaign design"
+    },
+    {
+      "title": "CISA: Recognize and Report Phishing",
+      "url": "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing",
+      "used_for": "User-facing phishing recognition and reporting advice"
+    }
+  ]
+}

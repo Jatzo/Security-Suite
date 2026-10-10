@@ -1,0 +1,838 @@
+{
+  "objective_id": "5.3",
+  "questions": [
+    {
+      "id": "5.3-001",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.assessment"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "right-to-audit",
+      "stem": "A building society is negotiating a contract with a small firm that will host its mortgage document archive. The CISO insists on a clause allowing the society, or an auditor it appoints, to inspect the firm's security controls and records with 30 days' notice. What is this clause called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Non-disclosure clause",
+          "correct": false,
+          "rationale": "An NDA clause protects confidential information; it does not grant inspection rights.",
+          "misconception": "Assumes any security clause in a contract is about confidentiality.",
+          "concept": "nda"
+        },
+        {
+          "key": "B",
+          "text": "Right-to-audit clause",
+          "correct": true,
+          "rationale": "It gives the customer the contractual right to audit the vendor's controls.",
+          "concept": "right-to-audit"
+        },
+        {
+          "key": "C",
+          "text": "Service-level agreement",
+          "correct": false,
+          "rationale": "An SLA defines measurable service levels such as availability, not audit rights.",
+          "misconception": "Treats every contractual commitment as an SLA.",
+          "concept": "sla"
+        },
+        {
+          "key": "D",
+          "text": "Independent assessment",
+          "correct": false,
+          "rationale": "An independent assessment is performed by an external qualified party; the clause is what lets the customer audit.",
+          "misconception": "Confuses the right to audit with a type of evidence.",
+          "concept": "independent-assessment"
+        }
+      ],
+      "explanation": "A right-to-audit clause gives the customer, or its appointed auditor, the contractual right to examine the vendor's security controls, records and sometimes facilities. Without it, the vendor can refuse access. It should be negotiated before signing; it is very difficult to add later. Large cloud providers often offer independent audit reports instead of individual customer audits.",
+      "teaching_point": "A right-to-audit clause contractually allows the customer to verify a vendor's controls directly.",
+      "reinforcement_example": "A council's contract with its waste management software provider allows the council's internal audit team to review the provider's access logs annually.",
+      "refs": [
+        "official:5.3",
+        "guide:p44"
+      ]
+    },
+    {
+      "id": "5.3-002",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.assessment"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "independent-assessment",
+      "stem": "A logistics company asks a prospective cloud HR provider for evidence of its security. The provider supplies a SOC 2 Type II report prepared by an external audit firm, covering the last 12 months and the HR service being purchased. Which assessment method does this BEST represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Evidence of internal audits",
+          "correct": false,
+          "rationale": "Internal audits are performed by the vendor's own staff; this report came from an external audit firm.",
+          "misconception": "Treats any audit report supplied by the vendor as internal.",
+          "concept": "internal-audit-evidence"
+        },
+        {
+          "key": "B",
+          "text": "Right-to-audit clause",
+          "correct": false,
+          "rationale": "No contractual audit by the customer is involved; the customer is reviewing a report produced for the vendor.",
+          "misconception": "Confuses receiving an audit report with exercising audit rights.",
+          "concept": "right-to-audit"
+        },
+        {
+          "key": "C",
+          "text": "Vendor questionnaire",
+          "correct": false,
+          "rationale": "A questionnaire is self-reported; this is a third-party attestation.",
+          "misconception": "Groups all vendor-supplied documents as questionnaires.",
+          "concept": "vendor-questionnaire"
+        },
+        {
+          "key": "D",
+          "text": "Independent assessment",
+          "correct": true,
+          "rationale": "An external, qualified auditor assessed the controls, making it independent evidence.",
+          "concept": "independent-assessment"
+        }
+      ],
+      "explanation": "Independent assessments are performed by qualified external parties and give the most objective evidence about a vendor's controls. A SOC 2 Type II report tests whether controls operated effectively over a period, so it is stronger than a Type I report, which only assesses design at a point in time. The buyer should still confirm the report's scope matches the service and review any exceptions noted by the auditor.",
+      "teaching_point": "Independent assessments, such as SOC 2 Type II reports and ISO/IEC 27001 certification, are performed by external qualified parties.",
+      "reinforcement_example": "A UK council requires its IT support supplier to hold a current Cyber Essentials Plus certificate, which includes independent technical verification.",
+      "refs": [
+        "official:5.3",
+        "guide:p44"
+      ]
+    },
+    {
+      "id": "5.3-003",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.assessment"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "supply-chain-analysis",
+      "stem": "Before renewing a contract, a hospital trust asks its electronic prescribing software vendor for a list of every subcontractor that handles patient data, the countries they operate in, and a software bill of materials (SBOM) for the application. Which assessment activity is the trust performing?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Supply chain analysis",
+          "correct": true,
+          "rationale": "It examines the vendor's own suppliers, sub-processors and software components.",
+          "concept": "supply-chain-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Penetration testing",
+          "correct": false,
+          "rationale": "No attempt is made to exploit vulnerabilities.",
+          "misconception": "Treats any technical scrutiny of software as penetration testing.",
+          "concept": "vendor-penetration-testing"
+        },
+        {
+          "key": "C",
+          "text": "Evidence of internal audits",
+          "correct": false,
+          "rationale": "The trust is not asking for the vendor's internal audit reports.",
+          "misconception": "Assumes any request for documents is an audit review.",
+          "concept": "internal-audit-evidence"
+        },
+        {
+          "key": "D",
+          "text": "Due diligence on conflict of interest",
+          "correct": false,
+          "rationale": "Conflict of interest concerns bias among decision-makers, not the vendor's subcontractors.",
+          "misconception": "Confuses selection integrity with vendor dependencies.",
+          "concept": "conflict-of-interest"
+        }
+      ],
+      "explanation": "Supply chain analysis looks beyond the vendor to its own suppliers (fourth parties), sub-processors, components and dependencies. Sub-processor lists reveal who else handles the data and where; an SBOM reveals third-party and open-source components that may carry vulnerabilities. Together they expose hidden and concentrated risks that a review of the vendor alone would miss.",
+      "teaching_point": "Supply chain analysis examines a vendor's suppliers, sub-processors and components, not just the vendor itself.",
+      "reinforcement_example": "A manufacturer checks where its industrial control vendor's circuit boards are produced and how firmware is signed to reduce tampering risk.",
+      "refs": [
+        "official:5.3"
+      ]
+    },
+    {
+      "id": "5.3-004",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.assessment",
+        "5.3.monitoring"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "vendor-penetration-testing",
+      "stem": "A retailer's security team wants to penetration test the customer portal that a third-party vendor hosts on its behalf. The contract allows testing with the vendor's agreement. What should the team do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Begin an unannounced test to see how the vendor responds",
+          "correct": false,
+          "rationale": "Unauthorised testing may be unlawful and breach the contract, and could disrupt the service.",
+          "misconception": "Believes surprise testing is acceptable because it is more realistic.",
+          "concept": "vendor-penetration-testing"
+        },
+        {
+          "key": "B",
+          "text": "Run a vulnerability scan against the vendor's whole network range",
+          "correct": false,
+          "rationale": "Scanning beyond the agreed scope is still unauthorised activity.",
+          "misconception": "Thinks scanning is harmless and needs no permission."
+        },
+        {
+          "key": "C",
+          "text": "Obtain written authorisation and agree rules of engagement with the vendor",
+          "correct": true,
+          "rationale": "Testing must be authorised in writing, with scope, timing, techniques and contacts agreed before any activity.",
+          "concept": "rules-of-engagement"
+        },
+        {
+          "key": "D",
+          "text": "Send the vendor a security questionnaire instead",
+          "correct": false,
+          "rationale": "A questionnaire is a different, self-reported method; the team still needs authorisation before testing.",
+          "misconception": "Replaces the required step with a different assessment method.",
+          "concept": "vendor-questionnaire"
+        }
+      ],
+      "explanation": "Before any testing of a vendor's systems, the parties must agree in writing what is in scope, which techniques are allowed, when testing will take place, who the contacts are, how to stop in an emergency and how findings will be handled. These are the rules of engagement. Testing without authorisation can be a criminal offence (for example under the UK Computer Misuse Act 1990) and a breach of contract.",
+      "teaching_point": "Never test a third party's systems without written authorisation and agreed rules of engagement.",
+      "reinforcement_example": "A university commissioning a test of its outsourced student portal agrees with the provider that testing will run overnight on two named hosts, with an emergency contact on call.",
+      "refs": [
+        "official:5.3"
+      ]
+    },
+    {
+      "id": "5.3-005",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.selection"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "conflict-of-interest",
+      "stem": "A housing association is choosing a new IT support supplier. One member of the evaluation panel is married to the managing director of one of the bidding companies. Which issue does this create?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Supply chain risk",
+          "correct": false,
+          "rationale": "Supply chain risk concerns the vendor's own suppliers and components, not the buyer's panel.",
+          "misconception": "Applies a vendor-side risk to a selection-integrity problem.",
+          "concept": "supply-chain-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Breach of a non-disclosure agreement",
+          "correct": false,
+          "rationale": "Nothing indicates confidential information has been disclosed.",
+          "misconception": "Assumes any procurement problem involves confidentiality.",
+          "concept": "nda"
+        },
+        {
+          "key": "C",
+          "text": "Conflict of interest",
+          "correct": true,
+          "rationale": "A personal relationship with a bidder could bias, or appear to bias, the panel member's judgement.",
+          "concept": "conflict-of-interest"
+        },
+        {
+          "key": "D",
+          "text": "Lack of a right-to-audit clause",
+          "correct": false,
+          "rationale": "Audit rights are contract terms with the vendor, unrelated to panel membership.",
+          "misconception": "Picks a contract issue for a people issue.",
+          "concept": "right-to-audit"
+        }
+      ],
+      "explanation": "A conflict of interest exists when someone involved in a decision has a personal or financial interest that could influence their judgement. It does not prove wrongdoing, but it must be declared and managed, typically by removing the person from the decision and documenting the process, so the selection is fair and defensible.",
+      "teaching_point": "Personal or financial links between a decision-maker and a bidder create a conflict of interest that must be declared and managed.",
+      "reinforcement_example": "An IT manager offered a paid advisory role by a firewall vendor must declare it before taking part in a firewall procurement.",
+      "refs": [
+        "official:5.3"
+      ]
+    },
+    {
+      "id": "5.3-006",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.selection"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "vendor-due-diligence",
+      "stem": "Before signing with a payroll provider, a manufacturer reviews the provider's financial accounts, breach history, pending litigation, data storage locations, independent audit reports and customer references. What is this process called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Due diligence",
+          "correct": true,
+          "rationale": "Investigating a prospective vendor thoroughly before contracting is due diligence.",
+          "concept": "vendor-due-diligence"
+        },
+        {
+          "key": "B",
+          "text": "Vendor monitoring",
+          "correct": false,
+          "rationale": "Monitoring happens throughout the relationship after contracting; this is pre-contract.",
+          "misconception": "Confuses pre-contract investigation with ongoing oversight.",
+          "concept": "vendor-monitoring"
+        },
+        {
+          "key": "C",
+          "text": "Supply chain analysis",
+          "correct": false,
+          "rationale": "Supply chain analysis focuses on the vendor's own suppliers and components; this review is much broader.",
+          "misconception": "Treats any review of a vendor as supply chain analysis.",
+          "concept": "supply-chain-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Rules of engagement",
+          "correct": false,
+          "rationale": "Rules of engagement govern how the parties interact during testing or service delivery.",
+          "misconception": "Confuses investigating a vendor with agreeing how to work with it.",
+          "concept": "rules-of-engagement"
+        }
+      ],
+      "explanation": "Due diligence is the investigation carried out before entering a relationship so that the decision is informed and defensible. It covers security posture, financial stability, legal and regulatory standing, operational capability, data locations and subcontractors, and reputation. Its depth should be proportionate to the risk the vendor introduces.",
+      "teaching_point": "Vendor due diligence is thorough, risk-proportionate investigation before contracting.",
+      "reinforcement_example": "Before choosing a cloud backup provider, a law firm checks the provider's ISO/IEC 27001 certificate scope, data centre locations and financial stability.",
+      "refs": [
+        "official:5.3",
+        "guide:p44"
+      ]
+    },
+    {
+      "id": "5.3-007",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.selection"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "conflict-of-interest",
+      "stem": "During a council's procurement of a parking enforcement system, an evaluator declares that her brother is a senior engineer at one of the three shortlisted suppliers. The process is otherwise well advanced. What is the BEST course of action?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Disqualify her brother's company from the procurement",
+          "correct": false,
+          "rationale": "Excluding a bidder because of the evaluator's relationship is unfair; the conflict lies with the evaluator.",
+          "misconception": "Believes the vendor is at fault for the buyer's conflict."
+        },
+        {
+          "key": "B",
+          "text": "Allow her to continue, since she declared the relationship",
+          "correct": false,
+          "rationale": "Declaration alone does not remove the potential bias; the conflict must also be managed.",
+          "misconception": "Thinks disclosure by itself resolves a conflict of interest."
+        },
+        {
+          "key": "C",
+          "text": "Cancel the procurement and restart it from the beginning with a new evaluation panel",
+          "correct": false,
+          "rationale": "This is disproportionate when the conflict can be managed by recusal.",
+          "misconception": "Assumes any conflict invalidates the entire process."
+        },
+        {
+          "key": "D",
+          "text": "Record the declaration and replace her with an independent evaluator",
+          "correct": true,
+          "rationale": "Disclosure, recusal and documentation manage the conflict while allowing a fair procurement to continue.",
+          "concept": "conflict-of-interest"
+        }
+      ],
+      "explanation": "Conflicts of interest are managed rather than ignored or over-corrected. The standard approach is to record the declaration, remove the conflicted person from the decision (recusal), bring in an independent reviewer, and document what was done. This protects the integrity of the process without unfairly penalising a bidder or wasting the work already done.",
+      "teaching_point": "Manage a conflict of interest by declaration, recusal and documentation.",
+      "reinforcement_example": "A university research grant reviewer who has published research with an applicant steps out of that application's review, and the panel chair records it.",
+      "refs": [
+        "official:5.3"
+      ]
+    },
+    {
+      "id": "5.3-008",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.agreements"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "sla",
+      "stem": "A SaaS start-up's contract with its hosting provider states that the platform will be available 99.95% of each month, critical incidents will receive a response within 30 minutes, and service credits will be paid if these levels are missed. Which agreement type contains these terms?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Memorandum of understanding (MOU)",
+          "correct": false,
+          "rationale": "An MOU records shared intent and generally carries no measurable, enforceable service levels.",
+          "misconception": "Thinks any agreement between organisations is an MOU.",
+          "concept": "mou"
+        },
+        {
+          "key": "B",
+          "text": "Service-level agreement (SLA)",
+          "correct": true,
+          "rationale": "SLAs define measurable service levels and remedies such as service credits.",
+          "concept": "sla"
+        },
+        {
+          "key": "C",
+          "text": "Statement of work (SOW)",
+          "correct": false,
+          "rationale": "A SOW defines deliverables and timelines for a specific project, not ongoing service levels.",
+          "misconception": "Confuses project deliverables with ongoing service performance.",
+          "concept": "sow"
+        },
+        {
+          "key": "D",
+          "text": "Business partners agreement (BPA)",
+          "correct": false,
+          "rationale": "A BPA governs a partnership's shared responsibilities and profits, not service availability targets.",
+          "misconception": "Treats a customer-supplier relationship as a partnership.",
+          "concept": "bpa"
+        }
+      ],
+      "explanation": "A service-level agreement sets measurable performance commitments, how they are measured and what happens if they are missed. Availability percentages, response and resolution times and service credits are its hallmarks. SLAs may sit within a larger contract such as an MSA.",
+      "teaching_point": "Measurable service targets with remedies indicate an SLA.",
+      "reinforcement_example": "An internal SLA between a hospital's IT department and its pathology lab commits to restoring the lab system within 2 hours of a fault.",
+      "refs": [
+        "official:5.3",
+        "guide:p44"
+      ]
+    },
+    {
+      "id": "5.3-009",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.agreements"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "mou",
+      "stem": "Two neighbouring county councils want to record their shared intention to cooperate on cyber security incident response, such as sharing threat information and lending staff in emergencies. They do not want to create legally binding obligations at this stage. Which document BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Memorandum of understanding (MOU)",
+          "correct": true,
+          "rationale": "An MOU records shared intent and expectations and is generally not legally binding.",
+          "concept": "mou"
+        },
+        {
+          "key": "B",
+          "text": "Memorandum of agreement (MOA)",
+          "correct": false,
+          "rationale": "An MOA sets out specific responsibilities more formally and may create binding obligations, which they want to avoid for now.",
+          "misconception": "Treats MOU and MOA as interchangeable.",
+          "concept": "moa"
+        },
+        {
+          "key": "C",
+          "text": "Master service agreement (MSA)",
+          "correct": false,
+          "rationale": "An MSA is a binding commercial contract setting terms for future work.",
+          "misconception": "Assumes cooperation between bodies needs a commercial contract.",
+          "concept": "msa"
+        },
+        {
+          "key": "D",
+          "text": "Service-level agreement (SLA)",
+          "correct": false,
+          "rationale": "An SLA sets measurable, enforceable service levels; nothing here is a service with targets.",
+          "misconception": "Thinks any cooperation needs performance targets.",
+          "concept": "sla"
+        }
+      ],
+      "explanation": "An MOU expresses the parties' shared understanding and intent to cooperate in good faith, without generally creating legal obligations. If the councils later agree specific, formal responsibilities, for example who funds a shared analyst and how data will be handled, they might move to an MOA or a formal contract. The clue here is the explicit wish to avoid binding obligations.",
+      "teaching_point": "An MOU records non-binding shared intent; an MOA formalises specific responsibilities.",
+      "reinforcement_example": "A university and a regional police force sign an MOU expressing their intent to collaborate on cyber skills training before agreeing any specific terms.",
+      "refs": [
+        "official:5.3",
+        "guide:p44"
+      ]
+    },
+    {
+      "id": "5.3-010",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.agreements"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "sow",
+      "stem": "A law firm already has a master service agreement with an IT consultancy covering liability, confidentiality and payment terms. It now needs the consultancy to migrate its email to a new platform, with defined deliverables, milestones, acceptance criteria and a fixed price. Which document should define this piece of work?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A new master service agreement",
+          "correct": false,
+          "rationale": "The general terms are already agreed; the MSA does not need renegotiating for each project.",
+          "misconception": "Thinks each project needs its own master contract.",
+          "concept": "msa"
+        },
+        {
+          "key": "B",
+          "text": "Service-level agreement (SLA)",
+          "correct": false,
+          "rationale": "An SLA sets ongoing service levels, not the deliverables of a one-off project.",
+          "misconception": "Confuses project scope with service performance.",
+          "concept": "sla"
+        },
+        {
+          "key": "C",
+          "text": "Statement of work (SOW)",
+          "correct": true,
+          "rationale": "A SOW, issued under the MSA, defines the scope, deliverables, timelines and cost of a specific project.",
+          "concept": "sow"
+        },
+        {
+          "key": "D",
+          "text": "Memorandum of understanding (MOU)",
+          "correct": false,
+          "rationale": "An MOU is a non-binding statement of intent and is unsuitable for defining paid deliverables.",
+          "misconception": "Uses an informal document for a commercial commitment.",
+          "concept": "mou"
+        }
+      ],
+      "explanation": "The MSA sets the overarching legal terms once. Each specific job is then defined in a statement of work (or a work order for smaller tasks) that references the MSA. This lets the firm commission new projects quickly while keeping each one precisely scoped.",
+      "teaching_point": "Under an MSA, each specific project is defined by its own SOW or work order.",
+      "reinforcement_example": "A retailer with an MSA with a security firm issues a separate SOW for each annual penetration test, specifying scope, dates and report deliverables.",
+      "refs": [
+        "official:5.3"
+      ]
+    },
+    {
+      "id": "5.3-011",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.agreements"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "bpa",
+      "stem": "A regional bus operator and a mobile ticketing company form a joint venture to sell a combined travel app. They need a document defining each partner's contributions, decision-making authority, share of profits and responsibilities for protecting shared customer data. Which agreement type fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Non-disclosure agreement (NDA)",
+          "correct": false,
+          "rationale": "An NDA covers confidentiality only, not profit sharing or decision-making.",
+          "misconception": "Thinks the most important partnership issue is confidentiality.",
+          "concept": "nda"
+        },
+        {
+          "key": "B",
+          "text": "Business partners agreement (BPA)",
+          "correct": true,
+          "rationale": "A BPA defines the terms of a business partnership, including shared responsibilities and data protection.",
+          "concept": "bpa"
+        },
+        {
+          "key": "C",
+          "text": "Service-level agreement (SLA)",
+          "correct": false,
+          "rationale": "An SLA sets service levels between a provider and a customer, not partnership terms.",
+          "misconception": "Treats any formal relationship as a service relationship.",
+          "concept": "sla"
+        },
+        {
+          "key": "D",
+          "text": "Work order (WO)",
+          "correct": false,
+          "rationale": "A work order defines a specific task, not an ongoing partnership.",
+          "misconception": "Confuses partnership terms with a task request.",
+          "concept": "sow"
+        }
+      ],
+      "explanation": "A business partners agreement governs a partnership such as a joint venture: who contributes what, how decisions are made, how profits and losses are shared, and how shared data, systems and customers are protected. From a security perspective, it should address shared data handling, interconnections and incident responsibilities.",
+      "teaching_point": "A BPA governs a business partnership's contributions, responsibilities and shared data protection.",
+      "reinforcement_example": "Two engineering firms bidding together for a rail contract sign a BPA that sets out who owns the design data and who secures the shared project portal.",
+      "refs": [
+        "official:5.3",
+        "guide:p44"
+      ]
+    },
+    {
+      "id": "5.3-012",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.monitoring"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "vendor-questionnaire",
+      "stem": "A bank sends a standardised security questionnaire to a vendor that will process customer data. The vendor answers \"yes\" to every control, including encryption at rest and quarterly access reviews. What should the bank do BEST next, given the vendor is high risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Accept the answers as accurate and proceed to sign the contract",
+          "correct": false,
+          "rationale": "Relying solely on self-reported answers for a high-risk vendor leaves the claims unverified.",
+          "misconception": "Treats a completed questionnaire as proof of security."
+        },
+        {
+          "key": "B",
+          "text": "Reject the vendor because perfect answers are suspicious",
+          "correct": false,
+          "rationale": "Perfect answers warrant verification, not automatic rejection.",
+          "misconception": "Over-reacts instead of validating."
+        },
+        {
+          "key": "C",
+          "text": "Send the same questionnaire again in a year to confirm the answers",
+          "correct": false,
+          "rationale": "Repeating the questionnaire does not verify the current answers.",
+          "misconception": "Confuses periodic monitoring with validation.",
+          "concept": "vendor-monitoring"
+        },
+        {
+          "key": "D",
+          "text": "Validate key answers with evidence such as independent reports or audits",
+          "correct": true,
+          "rationale": "Questionnaire answers are self-reported, so high-risk vendors' claims should be verified.",
+          "concept": "vendor-questionnaire"
+        }
+      ],
+      "explanation": "Security questionnaires, such as SIG or CAIQ, are efficient and scale to many vendors, but the answers are self-reported. For higher-risk vendors, organisations validate critical answers with evidence: independent assessments such as SOC 2 Type II reports or ISO/IEC 27001 certificates, policy documents, configuration screenshots, or audits under a right-to-audit clause.",
+      "teaching_point": "Questionnaires are self-reported; validate high-risk vendors' answers with evidence.",
+      "reinforcement_example": "A hospital asks a telehealth vendor that claims MFA for all administrators to provide a recent independent report confirming it.",
+      "refs": [
+        "official:5.3",
+        "guide:p44"
+      ]
+    },
+    {
+      "id": "5.3-013",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.monitoring"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "vendor-monitoring",
+      "stem": "Two years after contracting, a university learns that its student records SaaS provider has been acquired by a larger company and is moving hosting to a different region. The university schedules a reassessment, checks the provider's certifications are still in scope and reviews the latest SLA reports. Which activity is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vendor selection due diligence",
+          "correct": false,
+          "rationale": "Due diligence happens before contracting; this is two years into the relationship.",
+          "misconception": "Thinks investigating a vendor is always due diligence regardless of timing.",
+          "concept": "vendor-due-diligence"
+        },
+        {
+          "key": "B",
+          "text": "Vendor monitoring",
+          "correct": true,
+          "rationale": "Ongoing oversight that responds to changes during the relationship is vendor monitoring.",
+          "concept": "vendor-monitoring"
+        },
+        {
+          "key": "C",
+          "text": "Rules of engagement",
+          "correct": false,
+          "rationale": "Rules of engagement define how parties interact; this is reassessing risk.",
+          "misconception": "Confuses oversight with interaction rules.",
+          "concept": "rules-of-engagement"
+        },
+        {
+          "key": "D",
+          "text": "Conflict of interest review",
+          "correct": false,
+          "rationale": "No decision-maker has a personal interest here.",
+          "misconception": "Treats ownership changes as a conflict of interest.",
+          "concept": "conflict-of-interest"
+        }
+      ],
+      "explanation": "Vendor monitoring is the ongoing oversight of suppliers throughout the relationship. Acquisitions, changes of hosting location or subcontractors, lapsed certifications and breaches are all triggers for reassessment. Regular reviews of SLA performance, certification status and questionnaire updates keep the risk picture current.",
+      "teaching_point": "Vendor risk must be monitored throughout the relationship, with reassessment when the vendor changes.",
+      "reinforcement_example": "A retailer reassesses its payment gateway provider after news reports of a breach at one of the provider's subcontractors.",
+      "refs": [
+        "official:5.3",
+        "guide:p44"
+      ]
+    },
+    {
+      "id": "5.3-014",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.monitoring"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "rules-of-engagement",
+      "stem": "A building society's agreement with its managed SOC provider includes a section stating that the provider may access systems only through a monitored privileged access gateway, must contact the named incident manager within one hour of detecting a suspected breach, and may not change configurations outside approved change windows. Which concept BEST describes this section?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Service-level agreement",
+          "correct": false,
+          "rationale": "SLAs measure service performance such as availability; this section sets conduct and interaction rules.",
+          "misconception": "Focuses on the one-hour figure and misses that the section governs conduct.",
+          "concept": "sla"
+        },
+        {
+          "key": "B",
+          "text": "Non-disclosure agreement",
+          "correct": false,
+          "rationale": "Nothing here concerns confidentiality of information.",
+          "misconception": "Assumes every security clause is about confidentiality.",
+          "concept": "nda"
+        },
+        {
+          "key": "C",
+          "text": "Memorandum of understanding",
+          "correct": false,
+          "rationale": "An MOU records non-binding intent; this section sets specific operational rules within a contract.",
+          "misconception": "Treats any description of cooperation as an MOU.",
+          "concept": "mou"
+        },
+        {
+          "key": "D",
+          "text": "Rules of engagement",
+          "correct": true,
+          "rationale": "It defines how the parties interact: permitted access methods, communication and escalation, and limits on actions.",
+          "concept": "rules-of-engagement"
+        }
+      ],
+      "explanation": "Rules of engagement define how two organisations interact during an activity: what is permitted, through which channels, who to contact, how to escalate, and what is off limits. In vendor relationships they cover access methods, notification and escalation paths, and boundaries on what the vendor may do. Although one element has a time limit, the section as a whole governs conduct rather than measuring service levels, which is the job of an SLA.",
+      "teaching_point": "Rules of engagement define permitted actions, access, communication and escalation between parties.",
+      "reinforcement_example": "Before a vendor runs a red team exercise, the rules of engagement state the in-scope sites, banned techniques such as denial of service, testing hours and the emergency stop contact.",
+      "refs": [
+        "official:5.3"
+      ]
+    },
+    {
+      "id": "5.3-pbq01",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.agreements"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "agreement-type-classification",
+      "stem": "A healthcare technology company is organising its supplier and partner documents. Match each situation to the MOST appropriate agreement type.",
+      "categories": [
+        "SLA",
+        "MOU",
+        "MOA",
+        "MSA",
+        "SOW/WO",
+        "NDA",
+        "BPA"
+      ],
+      "pairs": [
+        {
+          "item": "Overarching contract with an IT consultancy setting liability, IP, confidentiality and payment terms for all future projects",
+          "answer": "MSA",
+          "rationale": "General terms governing the whole relationship."
+        },
+        {
+          "item": "Document defining deliverables, milestones and price for migrating the patient portal to a new platform",
+          "answer": "SOW/WO",
+          "rationale": "Specific piece of work under the MSA."
+        },
+        {
+          "item": "Commitment from the hosting provider to 99.9% monthly availability with service credits for misses",
+          "answer": "SLA",
+          "rationale": "Measurable service levels and remedies."
+        },
+        {
+          "item": "Signed before showing a potential acquirer the company's unreleased product designs",
+          "answer": "NDA",
+          "rationale": "Protects confidential information."
+        },
+        {
+          "item": "Non-binding statement with a university expressing intent to collaborate on future research",
+          "answer": "MOU",
+          "rationale": "Shared intent without binding obligations."
+        },
+        {
+          "item": "Formal document with an NHS body specifying each party's responsibilities for a defined data-sharing pilot",
+          "answer": "MOA",
+          "rationale": "Specific, formal responsibilities for cooperation."
+        },
+        {
+          "item": "Joint venture with a device manufacturer defining contributions, profit sharing and protection of shared customer data",
+          "answer": "BPA",
+          "rationale": "Terms of a business partnership."
+        },
+        {
+          "item": "Request for a single small task: replace the expiring TLS certificates on three servers by Friday",
+          "answer": "SOW/WO",
+          "rationale": "A work order defines a specific, small task."
+        }
+      ],
+      "explanation": "Identify the purpose of each document. Ongoing measurable service levels: SLA. Intent only: MOU. Formal, specific responsibilities for cooperation: MOA. General terms for the whole relationship: MSA. A specific project or task: SOW/WO. Confidentiality: NDA. A commercial partnership: BPA.",
+      "teaching_point": "Each agreement type has a distinct purpose; match the document to what it governs.",
+      "reinforcement_example": "A council signs an MSA with a cleaning contractor, issues a work order for a one-off deep clean, sets an SLA for response to spills, and has contractors sign an NDA before entering the records office.",
+      "refs": [
+        "official:5.3",
+        "guide:p44"
+      ]
+    },
+    {
+      "id": "5.3-pbq02",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.selection",
+        "5.3.assessment",
+        "5.3.monitoring"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "vendor-risk-lifecycle",
+      "stem": "A university is engaging a new cloud provider to host student records. Place the third-party risk management activities in the order they should normally occur.",
+      "steps": [
+        {
+          "text": "Tier the vendor by criticality and data sensitivity to decide how much scrutiny is needed",
+          "rationale": "Tiering first makes the rest of the process proportionate."
+        },
+        {
+          "text": "Perform due diligence, including a questionnaire validated with independent assessments, and check for conflicts of interest",
+          "rationale": "Investigation before any commitment informs the selection decision."
+        },
+        {
+          "text": "Sign the MSA and data processing terms, including a right-to-audit clause and breach notification requirements",
+          "rationale": "Security requirements must be in the contract before work begins."
+        },
+        {
+          "text": "Agree rules of engagement for access and communication, then onboard the vendor",
+          "rationale": "Interaction and access rules are set before the vendor touches systems or data."
+        },
+        {
+          "text": "Monitor the vendor continuously and reassess when significant changes occur",
+          "rationale": "Risk changes during the relationship, so oversight continues."
+        },
+        {
+          "text": "At contract end, revoke access and obtain confirmation that data has been returned or securely destroyed",
+          "rationale": "Exit closes off remaining risk."
+        }
+      ],
+      "explanation": "Third-party risk management follows a lifecycle: decide how critical the vendor is, investigate before committing, write security into the contract, agree how the parties will work together, monitor throughout the relationship, and exit cleanly. Skipping the contract stage is especially costly because rights such as audit and breach notification are hard to obtain after signing.",
+      "teaching_point": "Vendor risk is managed across a lifecycle: tier, assess, contract, onboard, monitor, exit.",
+      "reinforcement_example": "A retailer selecting a new courier tiers it as medium risk, checks references and certifications, signs a contract with data protection terms, agrees access rules for its warehouse systems, reviews performance quarterly and removes access when the contract ends.",
+      "refs": [
+        "official:5.3"
+      ]
+    }
+  ]
+}

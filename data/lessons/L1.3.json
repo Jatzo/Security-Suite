@@ -1,0 +1,246 @@
+{
+  "id": "L1.3",
+  "objective_id": "1.3",
+  "title": "Change management and its impact on security",
+  "order": 1,
+  "estimated_minutes": 45,
+  "topics": [
+    "1.3.business-processes",
+    "1.3.technical-implications",
+    "1.3.documentation"
+  ],
+  "learning_objectives": [
+    "Explain why uncontrolled change is a security risk and how a formal change management process reduces it.",
+    "Describe the business elements of change management: approval process, ownership, stakeholders, impact analysis, test results, backout plan, maintenance window and standard operating procedures.",
+    "Anticipate technical implications of a change, including allow and deny lists, restricted activities, downtime, service and application restarts, legacy applications and dependencies.",
+    "Explain why documentation, diagrams, policies and procedures must be updated after a change, and how version control supports this.",
+    "Put the stages of a typical change management process in a defensible order."
+  ],
+  "sections": [
+    {
+      "heading": "Why change management is a security topic",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "body": "Every system an organisation runs is constantly changing: patches, firewall rules, new features, configuration tweaks, hardware swaps, cloud settings. Each change can introduce a vulnerability, break a security control, or cause an outage. Many serious incidents start with an innocent change that nobody reviewed: a firewall rule opened \"temporarily\" and never closed, a storage bucket made public for testing, a patch that disabled logging.\n\n**Change management** is the formal process for proposing, assessing, approving, implementing, verifying and documenting changes, so that they happen in a **controlled, predictable and reversible** way. From a security point of view it delivers:\n\n- **Fewer self-inflicted incidents**: changes are reviewed and tested before they reach production.\n- **Preserved integrity and availability**: planned timing, testing and rollback reduce downtime.\n- **Accountability**: every change has an owner and an approval record.\n- **Accurate documentation**: diagrams, baselines and procedures match reality, which helps incident responders and auditors.\n- **Detection of unauthorised change**: if all legitimate changes are recorded, anything that was not recorded is suspicious.\n\n> **Exam tip:** A scenario that describes an outage or security hole caused by someone making an unreviewed change, or by a change with no way to undo it, is pointing to a **lack of change management** or a specific missing element such as a backout plan or impact analysis.\n\nMany organisations classify changes, a convention from IT service management practice: **standard changes** are low-risk, routine and pre-approved (often run from a standard operating procedure); **normal changes** go through full assessment and approval; **emergency changes** follow an expedited path to fix an urgent problem, with review afterwards."
+    },
+    {
+      "heading": "Business processes that shape every change",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "body": "### Approval process\n\nA defined **approval process** ensures that changes are reviewed by people with the authority and knowledge to accept the risk. Many organisations use a **change advisory board (CAB)** of representatives from IT operations, security, the business and service owners. The approver reviews the request, impact analysis, test results and backout plan, and approves, rejects or asks for more information. Small, low-risk changes may be approved by a line manager or pre-approved as standard changes.\n\n### Ownership\n\nEvery change needs a named **owner**: the person accountable for the change, who requests it, ensures it is planned and tested, coordinates implementation and confirms the outcome. Ownership is about accountability. It also matters that the **owner of the affected system or data** agrees, because they bear the business risk.\n\n### Stakeholders\n\n**Stakeholders** are everyone affected by, or with an interest in, the change: users of the service, other IT teams, the service desk, security, suppliers, customers and sometimes regulators. They need to be identified, consulted where their input is needed, and **informed** about timing and impact. A change that is technically perfect can still cause chaos if the service desk is not told that the VPN will be unavailable on Saturday morning.\n\n### Impact analysis\n\n**Impact analysis** asks what could go wrong, what the change will affect, and what happens if we **do not** make it. It covers risk to security, availability, performance, users, connected systems and compliance, and helps decide the timing, level of approval and testing needed. A security patch for an actively exploited vulnerability might have some risk of breaking an application, but not applying it carries far greater risk.\n\n### Test results\n\nChanges should be **tested in a non-production environment** (test or staging) that mirrors production as closely as practical. The **test results**, including any failures and how they were resolved, are evidence for the approval process. Testing should check both that the change works and that **security controls still work** afterwards (for example, logging still flows to the SIEM, and access controls still apply).\n\n### Backout plan\n\nA **backout plan** (rollback plan) is the documented, tested way to **return to the previous known-good state** if the change fails or causes problems. Examples: restoring the previous configuration file, reverting to a VM snapshot, redeploying the previous release from version control, or restoring a database from the backup taken just before the change. A backout plan should state when to trigger it (for example, if verification fails within 30 minutes) and who decides.\n\n> **Watch out:** A backout plan is not the same as a backup. A backup is one *tool* a backout plan might use; the plan is the documented procedure and decision criteria for reversing the change.\n\n### Maintenance window\n\nA **maintenance window** is a pre-agreed period, usually when business impact is lowest (nights, weekends, or a quiet period in the business cycle), during which changes and associated downtime are permitted. It gives stakeholders predictability and allows time to back out within the window if something goes wrong. Different services have different windows: a retailer avoids changes during peak trading, while a payroll system avoids the days before payday.\n\n### Standard operating procedure (SOP)\n\nA **standard operating procedure** is a documented, step-by-step method for carrying out a routine task consistently, for example applying monthly patches to Windows servers or adding a new user to the finance system. SOPs reduce errors, make results repeatable and allow low-risk, frequent changes to be treated as **standard changes** that do not need full CAB review each time.\n\n| Element | Question it answers |\n|---|---|\n| Approval process | Who has authorised this change, based on what evidence? |\n| Ownership | Who is accountable for it succeeding? |\n| Stakeholders | Who is affected and who needs to know? |\n| Impact analysis | What could this break, and what is the risk of not doing it? |\n| Test results | Has it been shown to work safely outside production? |\n| Backout plan | How do we get back to where we were if it fails? |\n| Maintenance window | When can we do this with least disruption? |\n| Standard operating procedure | What are the exact repeatable steps? |"
+    },
+    {
+      "heading": "Technical implications of a change",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "body": "Changes interact with the technical environment in ways that can undermine security or availability. SY0-701 names several that you should anticipate during impact analysis.\n\n### Allow lists and deny lists\n\nMany security controls rely on **allow lists** (only listed items are permitted) or **deny lists** (listed items are blocked). Application allow lists, firewall rules, email filters and web proxies all work this way. A change can collide with them:\n\n- Updating an application may change its file hash or code-signing certificate, so an **application allow list** blocks the new version until the list is updated.\n- A new service listening on a new port will be blocked by a firewall rule unless the rule is changed, and the rule change itself needs review so it is no broader than necessary.\n- Moving a service to a new IP address may require updating partner allow lists.\n\n### Restricted activities\n\nA change request approves a **specific scope**. Implementers must perform **only** the approved activities. Making extra, unapproved \"while I'm in there\" changes, such as tweaking an unrelated firewall rule, is a **restricted activity** and bypasses the review that protects the organisation. Some activities may also be restricted during the change, for example no other deployments to the same system during the window.\n\n### Downtime\n\nMany changes require **downtime**, a period when the service is unavailable. Impact analysis estimates how long, the maintenance window schedules it, and stakeholders are told in advance. Where downtime is unacceptable, techniques such as clustering, load balancing and rolling updates allow changes without a full outage.\n\n### Service restart and application restart\n\nConfiguration changes often take effect only after a **service restart** (for example, restarting a web server or DNS service) or an **application restart**. Restarts can interrupt users, drop sessions, clear caches and occasionally fail to come back cleanly, especially if the service has been running for a long time. Plan restarts, check that the service starts correctly, and verify that dependent services reconnect.\n\n### Legacy applications\n\n**Legacy applications** are older systems that may be unsupported, poorly documented, dependent on outdated operating systems or libraries, and understood by very few people. They are often fragile: a patch to the underlying operating system or a change to TLS settings can break them. Changes affecting legacy systems need extra testing, careful backout plans and sometimes compensating controls rather than direct changes.\n\n### Dependencies\n\n**Dependencies** are relationships where one component relies on another. Restarting a database server affects every application that uses it; changing a certificate on a load balancer affects every service behind it; patching a library affects every application that includes it. Impact analysis must map dependencies so that the right stakeholders are informed, the right order of restarts is planned and the full effect is tested.\n\n#### Scenario: an online retailer's TLS change\n\nA retailer's security team schedules a change to disable TLS 1.0 and 1.1 on its payment API gateway. Impact analysis reveals a **dependency**: a **legacy** warehouse scanner application still uses TLS 1.0 to post stock updates. The change is approved with a condition: the scanner software is upgraded first, tested in staging (**test results**), and the change is made in the Sunday 02:00 to 04:00 **maintenance window** with a **backout plan** to re-enable the old protocols if order processing fails. The **service restart** of the gateway is expected to cause about two minutes of **downtime**, and the customer service team (a **stakeholder**) is told in advance.\n\n> **Exam tip:** If a question asks why a change that worked in testing broke something in production, look for an **unidentified dependency** or a difference between test and production (often an allow list, firewall rule or legacy system that was not present in test)."
+    },
+    {
+      "heading": "Documentation and version control",
+      "topics": [
+        "1.3.documentation"
+      ],
+      "body": "A change is not finished until the documentation reflects it. Out-of-date documentation is a real security risk: incident responders working from an old network diagram may miss a path an attacker used, auditors may judge controls on a configuration that no longer exists, and new staff may follow procedures that no longer work.\n\n### Updating diagrams\n\nNetwork diagrams, data flow diagrams and architecture diagrams must be **updated after changes** to show new systems, removed systems, new connections, changed firewall zones and new data flows. Accurate diagrams are essential for threat modelling, incident response, audits and future impact analysis.\n\n### Updating policies and procedures\n\nIf a change alters how a process works, the related **policies and procedures** (including SOPs and runbooks) must be updated. For example, introducing a new VPN product means the remote access procedure, the user guide and the incident response playbook for VPN compromise all need revising. Configuration baselines must also be updated so that monitoring tools compare systems against the new expected state.\n\n### Version control\n\n**Version control** records every change to a file or set of files over time: what changed, who changed it, when and why. Tools such as Git are used for source code, infrastructure as code, configuration files, scripts and policy documents. Version control provides:\n\n- **History and accountability**: every revision is attributed and time-stamped.\n- **Rollback**: a previous known-good version can be restored quickly, which directly supports the backout plan.\n- **Review**: changes can be peer-reviewed (for example via pull requests) before being merged.\n- **Consistency**: everyone works from the current approved version, avoiding conflicting copies such as `firewall_rules_FINAL_v3_new.txt`.\n\nDocuments also benefit from simple version control: a version number, date, author, approver and change history table at the front of a policy.\n\n#### Scenario: a local council's network change\n\nA council moves its housing benefits system to a new network segment. The network team updates the **network diagram** and the **data flow diagram**, revises the **SOP** for adding new benefit officers, updates the firewall configuration in the **version-controlled** repository with a commit message referencing the change ticket, and updates the incident response playbook. Six months later, when an alert fires on that segment, the analyst finds an accurate picture of what should be there.\n\n> **Watch out:** Updating documentation is part of the change, not an optional extra afterwards. In ordering questions, documentation updates come after implementation and verification, and before the change is closed."
+    },
+    {
+      "heading": "Putting the process in order",
+      "topics": [
+        "1.3.business-processes",
+        "1.3.documentation"
+      ],
+      "body": "Organisations vary, but a defensible sequence for a normal change looks like this:\n\n1. **Request**: the change owner submits a request (often called an RFC) describing the change, reason, scope and affected systems.\n2. **Impact analysis**: assess risks, dependencies, downtime and stakeholders, including the risk of not making the change.\n3. **Testing**: test in a non-production environment; record test results and confirm the backout plan works.\n4. **Approval**: the CAB or authorised approver reviews the request, impact analysis, test results and backout plan, and approves or rejects.\n5. **Scheduling and communication**: book a maintenance window and notify stakeholders.\n6. **Implementation**: carry out only the approved steps, following the SOP or implementation plan.\n7. **Verification**: confirm the change works and security controls still function; trigger the backout plan if verification fails.\n8. **Documentation and closure**: update diagrams, policies, procedures, baselines and version control, then close the change record.\n\nSome organisations approve the change for testing first and then seek final approval for production. Either way, the CAB should not approve a production change without evidence such as test results and a backout plan.\n\n> **Analogy:** Change management is like a pilot's pre-flight routine. There is a checklist (SOP), a flight plan filed with air traffic control (request and approval), a check of weather and other traffic (impact analysis), a planned departure slot (maintenance window), a diversion airport in case of trouble (backout plan) and a logbook entry afterwards (documentation).\n\n#### Emergency changes\n\nWhen a critical vulnerability is being actively exploited, waiting a week for the next CAB meeting may be riskier than acting. **Emergency change** procedures allow a smaller group (for example an emergency CAB) to approve quickly, with documentation completed and a full review held **after** implementation. Emergency procedures should not become a routine way to avoid scrutiny."
+    }
+  ],
+  "exam_relevance": "Objective 1.3 asks you to *explain the importance* of change management, so questions usually describe a change that went wrong (or could) and ask which element was missing or which step should come next.\n\n- Outage with no way to revert: missing **backout plan**.\n- Change during peak hours disrupting users: no **maintenance window**.\n- Unexpected breakage in a connected system: **dependencies** not identified in **impact analysis**.\n- Updated application blocked by security software: **allow list** not updated.\n- Engineer makes extra unapproved changes: **restricted activities** breached.\n- Incident responders misled by an old diagram: **documentation** not updated.\n- Need to see who changed a configuration file and restore the old version: **version control**.\n\nOrdering tasks may ask you to sequence request, impact analysis, testing, approval, scheduling, implementation, verification and documentation.",
+  "misconceptions": [
+    {
+      "misconception": "A backout plan just means having a backup.",
+      "correction": "A backout plan is the documented procedure and trigger criteria for reversing a change; a backup or snapshot is one tool it might use."
+    },
+    {
+      "misconception": "If a change passes testing, it cannot cause problems in production.",
+      "correction": "Production often has dependencies, allow lists, legacy systems and load that test environments lack, so verification and a backout plan are still required."
+    },
+    {
+      "misconception": "Updating documentation is optional once the change works.",
+      "correction": "Documentation, diagrams, baselines and procedures must reflect the change; outdated documentation misleads incident responders, auditors and future changes."
+    },
+    {
+      "misconception": "Emergency changes can skip documentation and review.",
+      "correction": "Emergency changes use an expedited approval path, but they are documented and reviewed after implementation."
+    },
+    {
+      "misconception": "Stakeholders are only the managers who approve the change.",
+      "correction": "Stakeholders include anyone affected or interested: users, service desk, other IT teams, suppliers and customers."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Change management",
+      "definition": "The formal process for requesting, assessing, approving, implementing, verifying and documenting changes in a controlled way."
+    },
+    {
+      "term": "Approval process",
+      "definition": "The defined route by which authorised people, often a change advisory board, review and accept or reject a change."
+    },
+    {
+      "term": "Change advisory board (CAB)",
+      "definition": "A group of representatives from IT, security and the business that reviews and approves changes."
+    },
+    {
+      "term": "Ownership",
+      "definition": "Named accountability for a change, held by the change owner, with agreement from the owner of the affected system."
+    },
+    {
+      "term": "Stakeholders",
+      "definition": "Everyone affected by or interested in a change, who must be identified, consulted where needed and informed."
+    },
+    {
+      "term": "Impact analysis",
+      "definition": "Assessment of what a change could affect and what could go wrong, including the risk of not making the change."
+    },
+    {
+      "term": "Test results",
+      "definition": "Evidence from testing a change in a non-production environment, used to support approval."
+    },
+    {
+      "term": "Backout plan",
+      "definition": "A documented, tested procedure for reverting to the previous known-good state if a change fails."
+    },
+    {
+      "term": "Maintenance window",
+      "definition": "A pre-agreed period of low business impact during which changes and downtime are permitted."
+    },
+    {
+      "term": "Standard operating procedure (SOP)",
+      "definition": "A documented, step-by-step method for performing a routine task consistently."
+    },
+    {
+      "term": "Allow list / deny list",
+      "definition": "Controls that permit only listed items, or block listed items; changes may require these lists to be updated."
+    },
+    {
+      "term": "Restricted activities",
+      "definition": "Actions outside the approved scope of a change, which implementers must not perform."
+    },
+    {
+      "term": "Downtime",
+      "definition": "A period during which a service is unavailable, often required to apply a change."
+    },
+    {
+      "term": "Service restart / application restart",
+      "definition": "Restarting a service or application so a change takes effect, which can interrupt users and dependent systems."
+    },
+    {
+      "term": "Legacy application",
+      "definition": "An older, often unsupported and fragile application that may break when its environment changes."
+    },
+    {
+      "term": "Dependencies",
+      "definition": "Relationships in which one system or component relies on another, so changing one affects the other."
+    },
+    {
+      "term": "Documentation",
+      "definition": "The records that describe systems and processes, which every change must keep accurate."
+    },
+    {
+      "term": "Updating diagrams",
+      "definition": "Revising network, data flow and architecture diagrams so they show the environment as it is after a change."
+    },
+    {
+      "term": "Updating policies/procedures",
+      "definition": "Revising policies, SOPs, runbooks and baselines affected by a change so staff and tools work from the current state."
+    },
+    {
+      "term": "Version control",
+      "definition": "A system that records every revision of files with author, time and reason, allowing review and rollback."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Backout plan",
+        "Backup"
+      ],
+      "distinction": "A backout plan is the procedure and decision criteria for reversing a change; a backup is data that may be used by that plan.",
+      "tags": [
+        "backout-plan",
+        "backup"
+      ]
+    },
+    {
+      "concepts": [
+        "Ownership",
+        "Stakeholders"
+      ],
+      "distinction": "The owner is accountable for the change; stakeholders are everyone affected or interested who must be consulted or informed.",
+      "tags": [
+        "change-ownership",
+        "change-stakeholders"
+      ]
+    },
+    {
+      "concepts": [
+        "Impact analysis",
+        "Test results"
+      ],
+      "distinction": "Impact analysis predicts effects and risks before the change; test results show what actually happened when it was tried outside production.",
+      "tags": [
+        "impact-analysis",
+        "test-results"
+      ]
+    },
+    {
+      "concepts": [
+        "Maintenance window",
+        "Downtime"
+      ],
+      "distinction": "A maintenance window is the agreed time slot for changes; downtime is the period the service is actually unavailable, which should fall inside the window.",
+      "tags": [
+        "maintenance-window",
+        "downtime"
+      ]
+    }
+  ],
+  "summary": "- Uncontrolled change causes outages and security holes; change management makes changes controlled, predictable and reversible.\n- Business processes: **approval process** (often a CAB), **ownership**, **stakeholders**, **impact analysis**, **test results**, **backout plan**, **maintenance window** and **SOPs**.\n- Technical implications: **allow/deny lists** may block changed software, **restricted activities** must be avoided, plan **downtime** and **service/application restarts**, take care with **legacy applications** and map **dependencies**.\n- After implementation, verify, then update **diagrams**, **policies and procedures** and baselines.\n- **Version control** gives history, accountability, review and rollback.\n- Typical order: request, impact analysis, test, approve, schedule and communicate, implement, verify, document and close.\n- Emergency changes are expedited, but still documented and reviewed afterwards.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the difference between a backout plan and a maintenance window, and why a good change needs both.",
+      "model_answer": "A maintenance window is the agreed low-impact time slot when the change and any downtime are allowed. A backout plan is the documented way to reverse the change if it fails. Both are needed so that the change happens when disruption is least and, if it goes wrong, the service can be restored within that window."
+    },
+    {
+      "prompt": "A patch worked perfectly in the test environment but stopped a production application from starting. Give two technical reasons this might happen.",
+      "model_answer": "Production may contain a dependency not present in test, such as an older library or a legacy system that relies on the patched component. Or an application allow list in production may block the updated binaries because their hash or signature changed. Differences in configuration, data or load are also possible."
+    },
+    {
+      "prompt": "Why is version control useful for firewall configurations as well as for source code?",
+      "model_answer": "It records every change with who, when and why, allows peer review before changes are applied, and lets the team restore a previous known-good configuration quickly if a change causes problems, which supports both accountability and the backout plan."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        9,
+        10
+      ],
+      "section": "1.7 Change Management",
+      "coverage": "partial",
+      "note": "Gives a generic change process. Technical implications (allow and deny lists, restricted activities, downtime, restarts, legacy applications, dependencies) and version control are taught here from supplementary sources."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-128, Guide for Security-Focused Configuration Management of Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final",
+      "used_for": "Configuration change control, impact analysis and baselines"
+    },
+    {
+      "title": "NIST SP 800-53 Rev. 5 (CM-3 Configuration Change Control, CM-4 Impact Analyses)",
+      "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+      "used_for": "Change control and security impact analysis requirements"
+    }
+  ]
+}

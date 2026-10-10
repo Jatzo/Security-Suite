@@ -1,0 +1,307 @@
+{
+  "id": "L4.1b",
+  "objective_id": "4.1",
+  "title": "Wireless security and mobile solutions",
+  "order": 2,
+  "estimated_minutes": 45,
+  "topics": [
+    "4.1.wireless",
+    "4.1.mobile"
+  ],
+  "learning_objectives": [
+    "Explain how site surveys and heat maps support secure wireless installation.",
+    "Compare WPA2-Personal, WPA3-Personal (SAE) and Enterprise mode with 802.1X and RADIUS.",
+    "Describe the main EAP authentication methods and when each is appropriate.",
+    "Choose between BYOD, COPE and CYOD for a given set of requirements and explain the MDM controls each needs.",
+    "Identify the security risks and controls for cellular, Wi-Fi and Bluetooth connections."
+  ],
+  "sections": [
+    {
+      "heading": "Installation considerations: site surveys and heat maps",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "body": "Wireless security starts before a single access point (AP) is configured. Radio signals ignore walls and property lines, so *where* you put APs and *how strongly* they transmit decide who can see your network, how reliable it is, and whether a rogue device would stand out.\n\n### Site surveys\n\nA **site survey** is the process of assessing a location's radio environment to plan, validate or troubleshoot a wireless network. A surveyor (with specialist software and a laptop or handheld analyser) looks at building layout and materials, sources of interference (microwave ovens, lift shafts, metal shelving, neighbouring networks), user density and coverage requirements. There are three common approaches:\n\n- **Predictive survey:** done in software from floor plans before installation, modelling how signals will propagate.\n- **Passive survey:** walking the site and *listening* to every AP in range, recording signal strength, noise and channels, including neighbours and possible rogue APs.\n- **Active survey:** connecting to the network while walking, measuring real throughput, latency and roaming behaviour.\n\nSurvey outputs drive AP placement, channel plans (on 2.4 GHz the non-overlapping channels 1, 6 and 11 are the classic choice) and transmit power settings. Surveys are repeated after building changes and periodically, because the radio environment changes.\n\n### Heat maps\n\nA **heat map** is a *visual output* of a survey: a floor plan overlaid with colours showing signal strength (or noise, or throughput) at each point. Strong coverage might show as green, weak as red. Security teams use heat maps to spot:\n\n- Coverage gaps that tempt staff to plug in their own unauthorised APs.\n- **Signal bleed** into car parks, neighbouring offices or the street, where an attacker could sit and attempt attacks out of sight.\n- Unexpected strong signals from devices that are not on the AP inventory (possible rogue APs).\n\n| | Site survey | Heat map |\n|---|---|---|\n| What it is | The *process* of measuring and analysing the radio environment | A *visual representation* of measured or predicted signal data on a floor plan |\n| Used for | Planning AP numbers, placement, channels, power; finding interference and rogue devices | Communicating coverage, identifying gaps and signal leakage at a glance |\n| Relationship | Produces data | Is usually produced *from* survey data |\n\n**Scenario.** A law firm moves into a shared office building. The heat map from the post-installation survey shows strong signal in the public reception area two floors down. The engineer reduces transmit power on the APs nearest the outer walls and relocates one AP towards the centre of the floor. Reducing signal bleed does not replace encryption and authentication, but it shrinks the area from which attacks can be launched.\n\n> **Exam tip:** If the question asks how to *determine* the best AP locations, choose a site survey. If it asks what *shows* coverage and dead spots visually, choose a heat map."
+    },
+    {
+      "heading": "Wireless encryption: from WEP to WPA3",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "body": "Wi-Fi protection has evolved through several generations. You need to know why each older option is weak and what WPA3 adds.\n\n| Standard | Encryption | Status |\n|---|---|---|\n| WEP | RC4 with a short initialisation vector | Broken; keys can be recovered in minutes. Never use. |\n| WPA | TKIP (RC4-based) | Interim fix; deprecated. |\n| WPA2 | AES with CCMP | Still widely used. Secure encryption, but WPA2-Personal (PSK) is vulnerable to offline password guessing. |\n| WPA3 | AES with CCMP (128-bit) as a minimum; GCMP-256 in the WPA3-Enterprise 192-bit mode | Current standard. Adds SAE, mandatory management frame protection and stronger enterprise options. |\n\n### The problem with WPA2-Personal\n\nIn **WPA2-Personal**, every user shares a **pre-shared key (PSK)**, a passphrase. When a device joins, it performs a four-way handshake with the AP. An attacker who captures that handshake (or certain other key material) can take it away and run an **offline dictionary or brute-force attack** at full speed, never touching the network again. A weak passphrase falls quickly. Shared keys also cause practical problems: when an employee leaves, the passphrase should be changed on every device.\n\n### What WPA3 adds\n\n- **SAE (Simultaneous Authentication of Equals)** replaces the PSK exchange in **WPA3-Personal**. SAE is based on the Dragonfly key exchange: both sides prove knowledge of the password without exposing anything that can be attacked offline. Each guess requires a fresh live interaction with the AP, so offline dictionary attacks are defeated, and each session gets unique keys, providing **forward secrecy** (capturing traffic today and learning the password later does not decrypt the old traffic).\n- **Protected Management Frames (PMF, 802.11w)** are mandatory, making it much harder to forge deauthentication frames used to knock clients off and capture handshakes.\n- **WPA3-Enterprise** uses 802.1X authentication and offers an optional **192-bit security mode** with GCMP-256 and stronger hashing for high-security environments.\n- **Wi-Fi Enhanced Open** (based on Opportunistic Wireless Encryption, OWE) is a companion Wi-Fi Alliance certification that encrypts traffic on open networks such as cafes, even though there is no password.\n\n**Transition mode** lets WPA2 and WPA3 clients share one network during migration, but older clients still use the weaker WPA2 handshake, so plan to retire it. The Wi-Fi Alliance requires WPA3 (or Enhanced Open) for networks in the 6 GHz band.\n\n> **Watch out:** Some study materials summarise WPA3 simply as \"uses GCMP\". More precisely, WPA3-Personal still uses AES-CCMP as its baseline cipher and GCMP-256 appears in the 192-bit Enterprise mode. For the exam, the headline improvements to remember are **SAE**, **forward secrecy**, **resistance to offline dictionary attacks**, and **mandatory PMF**.\n\n### Other settings to get right\n\n- **Disable WPS** (Wi-Fi Protected Setup). Its PIN method can be brute-forced, exposing the network key.\n- **MAC filtering** adds almost no security because MAC addresses are visible in traffic and easily spoofed. Treat it as an inventory aid, not an access control.\n- **Hiding the SSID** does not hide the network; clients reveal it when they probe. It is not a security control.\n- Use strong, long passphrases where PSK or SAE is used, and change them when staff leave.\n- Keep AP and controller firmware patched, and use wireless intrusion detection to find rogue and evil twin APs."
+    },
+    {
+      "heading": "Enterprise wireless: AAA, RADIUS, 802.1X and EAP",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "body": "For an organisation of any size, a shared Wi-Fi password is the wrong design. **Enterprise mode** (WPA2-Enterprise or WPA3-Enterprise) gives every user or device its own credentials, checked centrally through **IEEE 802.1X** and a **RADIUS** server.\n\n### AAA and RADIUS\n\n**AAA** stands for authentication (who are you?), authorisation (what may you do?) and accounting (what did you do, and when?). **RADIUS (Remote Authentication Dial-In User Service)** is the most common AAA protocol for network access. A RADIUS server typically checks credentials against a directory such as Active Directory, returns policy (for example which VLAN to place the user in), and records accounting data such as session start and stop times.\n\nKey facts: RADIUS uses UDP (1812 for authentication and 1813 for accounting are the standard ports). Classic RADIUS encrypts only the user's password in the request, protected using a shared secret between the AP or switch and the server; the rest of the exchange is not confidential. **TACACS+**, often used for administrator access to network devices, uses TCP port 49 and encrypts the whole payload.\n\n### How 802.1X works\n\n802.1X is **port-based network access control**. It has three roles:\n\n| Role | What it is | Wi-Fi example |\n|---|---|---|\n| Supplicant | The client software requesting access | The laptop's Wi-Fi client |\n| Authenticator | The device controlling the \"port\" | The access point or wireless controller (or a switch for wired 802.1X) |\n| Authentication server | Decides whether to grant access | The RADIUS server |\n\nThe supplicant and authenticator exchange **EAP** (Extensible Authentication Protocol) messages; the authenticator relays them to the RADIUS server. Until authentication succeeds, the AP passes only authentication traffic. On success, the server and client derive keys, so every user's session has its own encryption keys, and disabling one account removes only that user's access.\n\n### Authentication protocols: the EAP family\n\nEAP is a *framework*, so you choose an **EAP method**. Know these at a high level:\n\n| Method | How it authenticates | Certificates needed | Notes |\n|---|---|---|---|\n| EAP-TLS | Mutual certificate authentication in a TLS handshake | Server **and** every client | Strongest common option; no passwords to phish; needs a PKI to issue device or user certificates |\n| PEAP | Server certificate builds a TLS tunnel; user then authenticates inside it, commonly with a username and password (MSCHAPv2) | Server only | Very common with Active Directory; clients must validate the server certificate or an evil twin can harvest credentials |\n| EAP-TTLS | Server certificate builds a tunnel; supports many inner methods, including older ones | Server only | Flexible; similar security model to PEAP |\n| EAP-FAST | Uses a Protected Access Credential (PAC) to build the tunnel instead of relying on certificates | Optional | Developed by Cisco as a replacement for the weak LEAP |\n\nOlder point-to-point authentication protocols such as **PAP** (sends the password in cleartext) and **CHAP / MS-CHAPv2** (challenge-response) still appear as *inner* methods; on their own they are weak and should only run inside a protected tunnel.\n\n**Scenario.** A university wants staff and students to use their normal university credentials on Wi-Fi, to place staff and students in different VLANs, and to revoke a leaver's access instantly. A shared PSK cannot do any of that. The answer is WPA3-Enterprise with 802.1X, a RADIUS server linked to the directory, and PEAP or EAP-TLS. The RADIUS server returns the VLAN assignment based on group membership, and accounting records show who connected where.\n\n> **Exam tip:** \"Each user has unique credentials\", \"integrate with the directory\", \"certificates on each device\" or \"no shared password\" all point to **Enterprise mode with 802.1X and RADIUS**. \"Mutual certificate-based authentication\" points specifically to **EAP-TLS**.\n\n> **Watch out:** A captive portal (the web page you click through at a hotel) is an *acceptance and sign-in page*, not wireless encryption. Traffic on an open network with only a captive portal is not protected unless something else, such as Enhanced Open or a VPN, encrypts it."
+    },
+    {
+      "heading": "Mobile device management and deployment models",
+      "topics": [
+        "4.1.mobile"
+      ],
+      "body": "**Mobile device management (MDM)** is software that lets an organisation enrol, configure, monitor and control phones and tablets centrally. Modern products often manage laptops too and are then called unified endpoint management (UEM), but the exam term is MDM.\n\nCommon MDM capabilities:\n\n| Capability | What it does | Why it matters |\n|---|---|---|\n| Enrolment and inventory | Registers each device, its owner, model and OS version | You cannot protect what you do not know about |\n| Policy enforcement | Requires passcode length, biometrics, screen lock, encryption, minimum OS version | Turns the secure baseline into enforced settings |\n| Application management | Pushes required apps, blocks or allow lists apps, prevents sideloading | Stops untrusted apps; often called mobile application management (MAM) when it focuses on apps rather than the whole device |\n| Containerisation | Separates corporate apps and data into an encrypted work profile or container | Protects company data and the user's privacy on mixed-use devices |\n| Remote lock and wipe | Locks a lost device; **full wipe** erases everything, **selective wipe** removes only corporate data | Selective wipe is essential on personally owned devices |\n| Configuration profiles | Pushes Wi-Fi, VPN, email and certificate settings | Users connect securely without handling secrets |\n| Compliance checks | Detects jailbroken or rooted devices, out-of-date OS, disabled encryption, and can block access to corporate resources | Prevents compromised devices reaching data |\n| Location services and geofencing | Finds lost devices; enables or restricts features based on location (for example disable the camera inside a laboratory) | Supports physical security and recovery |\n| Feature restrictions | Disables camera, screen capture, USB file transfer, Bluetooth file sharing or personal cloud backup of work data | Reduces data leakage |\n\nJailbreaking (iOS) and rooting (Android) remove the operating system's built-in restrictions, which defeats the app sandbox and many MDM controls, so detecting them is a standard compliance rule.\n\n### Deployment models\n\nWho owns the device, and who chose it, decides how much control the organisation can reasonably exercise.\n\n| Model | Who owns it | Who chooses it | Personal use | Organisational control | Typical trade-off |\n|---|---|---|---|---|---|\n| **BYOD** (bring your own device) | Employee | Employee | Yes, it is their device | Lowest; usually a work container and selective wipe only | Cheap and popular with staff, but many device types, privacy concerns and limited control |\n| **CYOD** (choose your own device) | Organisation | Employee picks from an approved list | Often allowed | High; organisation manages the whole device | Gives some choice while keeping a supportable, standard set of models |\n| **COPE** (corporate-owned, personally enabled) | Organisation | Organisation issues it | Allowed, within policy | High; full management, often with a separated personal area | Strong control and full wipe rights, while staff can use it personally |\n\nYou may also meet **COBO** (corporate-owned, business only), where personal use is not permitted. It is useful context for the most locked-down environments.\n\n**Scenario 1.** A charity has a small budget and staff who already own smartphones. They want email on phones without buying devices. **BYOD** fits, with MDM or MAM providing a work container, a passcode requirement and selective wipe.\n\n**Scenario 2.** A bank's compliance team insists that the bank owns every device handling customer data and can fully wipe it, but staff want to choose between two phone brands. **CYOD** fits: the bank buys and fully manages the device, and staff pick from the approved list.\n\n**Scenario 3.** A logistics company issues the same rugged phone model to every driver, manages it fully, and allows drivers to use it for personal calls and messages. That is **COPE**.\n\n> **Exam tip:** Read for two clues: **ownership** (employee vs organisation) and **choice** (employee chooses from a list vs organisation issues a set model). Employee-owned is BYOD; organisation-owned with a choice list is CYOD; organisation-owned, issued, and personal use permitted is COPE.\n\n> **Watch out:** With BYOD, a full device wipe would destroy the employee's personal photos and data and raises legal and privacy problems. The correct control is usually **containerisation with selective wipe**, set out in an acceptable use policy the employee agrees to."
+    },
+    {
+      "heading": "Mobile connection methods: cellular, Wi-Fi and Bluetooth",
+      "topics": [
+        "4.1.mobile"
+      ],
+      "body": "Mobile devices connect in several ways, and each connection method has its own risks and controls.\n\n### Cellular\n\nCellular data (4G and 5G) is encrypted between the handset and the mobile operator, but it is **outside the organisation's network and control**. Traffic sent over cellular bypasses the corporate web proxy, firewall and data loss prevention tools unless you force it back through them, usually with an **always-on VPN** or a cloud security service. Related risks include:\n\n- **SIM swapping**, where an attacker persuades a carrier to move a victim's number to a new SIM and then receives SMS one-time codes. Prefer authenticator apps or security keys to SMS codes.\n- **Rogue base stations** (sometimes called IMSI catchers or fake cell towers) that can track devices or attempt to downgrade connections to weaker older standards.\n- **Personal hotspot or tethering**, which can bridge a laptop around corporate network controls. MDM can restrict it.\n\n### Wi-Fi\n\nMobile devices constantly look for known networks, which makes them vulnerable to **evil twin** and **rogue AP** attacks, where an attacker broadcasts a familiar network name to capture traffic or credentials. Controls: configure corporate Wi-Fi through MDM profiles using 802.1X with server certificate validation, disable auto-joining of open networks, use an always-on VPN on untrusted networks, and prefer WPA3 networks.\n\n### Bluetooth\n\nBluetooth is a short-range personal area network used for headsets, watches and car kits. Classic attacks include **bluejacking** (sending unsolicited messages), **bluesnarfing** (stealing data such as contacts or files) and **bluebugging** (taking control of device functions). Several serious Bluetooth stack vulnerabilities have also allowed attacks without user interaction. Controls: keep devices patched, turn Bluetooth off or set it to non-discoverable when not needed, pair only with known devices in private places, reject unexpected pairing requests, and use MDM to restrict Bluetooth file transfer where data loss is a concern.\n\n| Connection | Main risks | Key controls |\n|---|---|---|\n| Cellular | Traffic bypasses corporate controls; SIM swapping; rogue base stations; hotspot bridging | Always-on VPN, non-SMS MFA, MDM restrictions on tethering |\n| Wi-Fi | Evil twins, rogue APs, unencrypted public networks | 802.1X with certificate validation, WPA3, VPN, disable auto-join of open networks |\n| Bluetooth | Bluejacking, bluesnarfing, bluebugging, stack vulnerabilities | Patch, non-discoverable mode, careful pairing, disable when unused, MDM restrictions |\n\n**Scenario.** Sales staff at a pharmaceutical company work from airports and hotels. The security team enforces an always-on VPN through MDM, removes saved open networks from devices, and blocks Bluetooth file transfer from the work container. Each control addresses a specific connection method's risk."
+    }
+  ],
+  "exam_relevance": "Wireless and mobile questions are usually short scenarios with one decisive clue.\n\n- **Survey vs heat map:** planning or measuring the radio environment is a site survey; a coloured map of signal strength is a heat map.\n- **Personal vs Enterprise:** a shared passphrase (even with WPA3) is Personal mode; unique per-user credentials, directory integration or certificates on devices means Enterprise mode with 802.1X and RADIUS.\n- **WPA3 benefits:** SAE, resistance to offline dictionary attacks, forward secrecy and mandatory protected management frames. If a question says attackers captured a handshake and cracked the passphrase offline, the improvement is WPA3 SAE (or Enterprise mode).\n- **EAP methods:** certificates on both sides means EAP-TLS; server certificate plus username and password in a tunnel means PEAP (or EAP-TTLS).\n- **Deployment models:** decide on ownership first, then choice. BYOD is employee-owned; CYOD is organisation-owned from an approved list; COPE is organisation-owned and issued, with personal use allowed.\n- **MDM:** selective wipe and containerisation for personal devices; jailbreak/root detection; geofencing for location-based restrictions.\n- Common distractors: MAC filtering and SSID hiding presented as strong controls; captive portals presented as encryption; full wipe on BYOD.",
+  "misconceptions": [
+    {
+      "misconception": "WPA3-Personal and WPA3-Enterprise both give each user unique credentials.",
+      "correction": "WPA3-Personal still uses one shared password (protected by SAE). Only Enterprise mode with 802.1X and RADIUS gives per-user or per-device credentials."
+    },
+    {
+      "misconception": "MAC filtering and hidden SSIDs are strong wireless controls.",
+      "correction": "MAC addresses are easily observed and spoofed, and hidden SSIDs are revealed by client probes. Strong security comes from WPA3 and 802.1X authentication."
+    },
+    {
+      "misconception": "A heat map and a site survey are the same thing.",
+      "correction": "A site survey is the process of gathering and analysing radio data; a heat map is a visual representation of that data on a floor plan."
+    },
+    {
+      "misconception": "With BYOD, the organisation should be able to wipe the whole device if it is lost.",
+      "correction": "On employee-owned devices the usual control is containerisation with selective wipe of corporate data only, agreed in policy; full wipe is normal for corporate-owned (COPE, CYOD) devices."
+    },
+    {
+      "misconception": "CYOD means the employee brings a device of their choice from home.",
+      "correction": "In CYOD the organisation owns the device; the employee only chooses a model from an approved list. Bringing a personal device is BYOD."
+    },
+    {
+      "misconception": "Cellular connections are safe because they are encrypted by the carrier.",
+      "correction": "Carrier encryption protects the radio link, but traffic bypasses corporate security controls, and SIM swapping and rogue base stations remain risks. Use an always-on VPN and non-SMS MFA."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Site survey",
+      "definition": "Assessment of a location's radio environment (predictive, passive or active) to plan AP placement, channels and power and to find interference and rogue devices."
+    },
+    {
+      "term": "Heat map",
+      "definition": "A floor-plan visualisation of measured or predicted wireless signal strength, used to show coverage, dead spots and signal bleed."
+    },
+    {
+      "term": "WPA3",
+      "definition": "Wi-Fi Protected Access 3: the current Wi-Fi security certification, adding SAE, forward secrecy, mandatory protected management frames and a 192-bit Enterprise mode."
+    },
+    {
+      "term": "SAE",
+      "definition": "Simultaneous Authentication of Equals: the WPA3-Personal password-based key exchange (Dragonfly) that resists offline dictionary attacks and provides forward secrecy."
+    },
+    {
+      "term": "PSK",
+      "definition": "Pre-shared key: a single passphrase shared by all users of a WPA2-Personal network."
+    },
+    {
+      "term": "CCMP",
+      "definition": "Counter Mode with Cipher Block Chaining Message Authentication Code Protocol: the AES-based encryption protocol used by WPA2 and as the WPA3 baseline."
+    },
+    {
+      "term": "GCMP",
+      "definition": "Galois/Counter Mode Protocol: an AES-based authenticated encryption protocol used (as GCMP-256) in WPA3-Enterprise 192-bit mode."
+    },
+    {
+      "term": "TKIP",
+      "definition": "Temporal Key Integrity Protocol: the RC4-based interim protocol used by the original WPA; deprecated."
+    },
+    {
+      "term": "PMF",
+      "definition": "Protected Management Frames (802.11w): protection against forged management frames such as deauthentication; mandatory in WPA3."
+    },
+    {
+      "term": "AAA",
+      "definition": "Authentication, authorisation and accounting: the framework for verifying identity, granting permissions and recording activity."
+    },
+    {
+      "term": "RADIUS",
+      "definition": "Remote Authentication Dial-In User Service: a UDP-based AAA protocol (ports 1812 and 1813) used to authenticate network access, including 802.1X Wi-Fi."
+    },
+    {
+      "term": "TACACS+",
+      "definition": "A TCP-based AAA protocol (port 49) that encrypts the whole payload, commonly used for network device administration."
+    },
+    {
+      "term": "802.1X",
+      "definition": "IEEE port-based network access control standard using a supplicant, an authenticator and an authentication server."
+    },
+    {
+      "term": "EAP",
+      "definition": "Extensible Authentication Protocol: a framework carrying different authentication methods, such as EAP-TLS, PEAP, EAP-TTLS and EAP-FAST."
+    },
+    {
+      "term": "EAP-TLS",
+      "definition": "EAP method using mutual certificate authentication; requires certificates on the server and on every client."
+    },
+    {
+      "term": "PEAP",
+      "definition": "Protected EAP: a server certificate creates a TLS tunnel inside which the user authenticates, usually with MSCHAPv2."
+    },
+    {
+      "term": "WPS",
+      "definition": "Wi-Fi Protected Setup: a convenience feature whose PIN method can be brute-forced; should be disabled."
+    },
+    {
+      "term": "MDM",
+      "definition": "Mobile device management: central enrolment, configuration, monitoring and control of mobile devices, including remote wipe."
+    },
+    {
+      "term": "BYOD",
+      "definition": "Bring your own device: employees use personally owned devices for work."
+    },
+    {
+      "term": "COPE",
+      "definition": "Corporate-owned, personally enabled: the organisation issues and manages the device and allows personal use."
+    },
+    {
+      "term": "CYOD",
+      "definition": "Choose your own device: the organisation owns and manages the device, and the employee picks it from an approved list."
+    },
+    {
+      "term": "Containerisation",
+      "definition": "Separating corporate apps and data into an isolated, encrypted area on a mobile device."
+    },
+    {
+      "term": "Selective wipe",
+      "definition": "Remote removal of only corporate data and apps from a device, leaving personal data intact."
+    },
+    {
+      "term": "Geofencing",
+      "definition": "Using a device's location to trigger or restrict functions when it enters or leaves a defined area."
+    },
+    {
+      "term": "Bluesnarfing",
+      "definition": "Unauthorised access to data on a device over Bluetooth."
+    },
+    {
+      "term": "Bluejacking",
+      "definition": "Sending unsolicited messages to nearby devices over Bluetooth."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Site survey",
+        "Heat map"
+      ],
+      "distinction": "A site survey is the process of measuring and analysing the radio environment; a heat map is the visual output showing signal strength on a floor plan.",
+      "tags": [
+        "site-survey",
+        "heat-map"
+      ]
+    },
+    {
+      "concepts": [
+        "WPA2-Personal (PSK)",
+        "WPA3-Personal (SAE)"
+      ],
+      "distinction": "Both use a shared password, but a captured WPA2 handshake can be attacked offline, while SAE forces every guess to be made live and adds forward secrecy.",
+      "tags": [
+        "wpa2-psk",
+        "wpa3-sae"
+      ]
+    },
+    {
+      "concepts": [
+        "Personal mode",
+        "Enterprise mode (802.1X/RADIUS)"
+      ],
+      "distinction": "Personal mode uses one shared password; Enterprise mode authenticates each user or device individually through RADIUS, enabling per-user revocation, accounting and policy.",
+      "tags": [
+        "wpa3-sae",
+        "wireless-enterprise-radius"
+      ]
+    },
+    {
+      "concepts": [
+        "EAP-TLS",
+        "PEAP"
+      ],
+      "distinction": "EAP-TLS needs certificates on both server and clients; PEAP needs only a server certificate and authenticates the user with a password inside a TLS tunnel.",
+      "tags": [
+        "eap-tls",
+        "peap"
+      ]
+    },
+    {
+      "concepts": [
+        "BYOD",
+        "CYOD",
+        "COPE"
+      ],
+      "distinction": "BYOD is employee-owned; CYOD is organisation-owned and chosen by the employee from an approved list; COPE is organisation-owned and issued with personal use permitted.",
+      "tags": [
+        "byod",
+        "cyod",
+        "cope"
+      ]
+    }
+  ],
+  "summary": "- Site surveys (predictive, passive, active) plan and validate AP placement, channels and power; heat maps visualise the results, revealing dead spots and signal bleed.\n- WEP and WPA (TKIP) are obsolete; WPA2 uses AES-CCMP but its PSK handshake can be cracked offline.\n- WPA3-Personal uses SAE: resistant to offline dictionary attacks, with forward secrecy and mandatory protected management frames.\n- Enterprise mode uses 802.1X (supplicant, authenticator, authentication server) and RADIUS to give every user or device unique credentials.\n- EAP-TLS uses certificates on both sides; PEAP and EAP-TTLS use a server certificate and a tunnel; EAP-FAST uses a PAC.\n- Disable WPS; do not rely on MAC filtering or SSID hiding.\n- MDM enforces passcodes, encryption, app control, containerisation, compliance checks, geofencing and remote or selective wipe.\n- BYOD is employee-owned, CYOD is organisation-owned from an approved list, COPE is organisation-owned and issued with personal use allowed.\n- Cellular bypasses corporate controls (use always-on VPN); Wi-Fi faces evil twins (use 802.1X with certificate validation); Bluetooth faces bluesnarfing and bluejacking (patch, non-discoverable, disable when unused).",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why WPA3-Personal is more resistant to password cracking than WPA2-Personal, even when both use the same passphrase.",
+      "model_answer": "With WPA2-Personal an attacker can capture the four-way handshake and then guess passphrases offline as fast as their hardware allows. WPA3-Personal uses SAE, which never exposes material that can be tested offline, so every guess requires a live exchange with the access point, which is slow and noticeable. SAE also gives forward secrecy, so learning the password later does not decrypt previously captured traffic."
+    },
+    {
+      "prompt": "A hospital wants staff to choose between two phone models, wants to own the devices, and wants to be able to wipe them completely. Which deployment model fits and why?",
+      "model_answer": "CYOD, because the organisation owns and fully manages the device, which allows a full wipe, while staff choose from an approved list of models. BYOD would be employee-owned, and COPE normally means the organisation issues a set model rather than offering a choice."
+    },
+    {
+      "prompt": "Describe the three roles in 802.1X using a wireless network as the example.",
+      "model_answer": "The supplicant is the client device's software asking to connect. The authenticator is the access point or wireless controller, which blocks all but authentication traffic until access is granted. The authentication server is the RADIUS server, which checks the credentials (often against a directory) and tells the authenticator whether to allow access, possibly with a VLAN assignment."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        25
+      ],
+      "section": "3.2 Securing Enterprise Infrastructure (wireless security)",
+      "coverage": "partial",
+      "note": "Recommends WPA3, 802.1X with RADIUS and disabling WPS. Lists MAC filtering as part of the best wireless security, which is corrected here: MAC filtering is easily bypassed. Does not cover site surveys, heat maps, SAE or EAP methods."
+    },
+    {
+      "pages": [
+        31
+      ],
+      "section": "4.1 Hardening mobile devices",
+      "coverage": "partial",
+      "note": "Covers MDM basics (encryption, PINs, remote wipe, containerisation). Omits BYOD, COPE and CYOD and the connection methods."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-153, Guidelines for Securing Wireless Local Area Networks",
+      "url": "https://csrc.nist.gov/pubs/sp/800/153/final",
+      "used_for": "WLAN security configuration and monitoring"
+    },
+    {
+      "title": "NIST SP 800-124 Rev. 2, Guidelines for Managing the Security of Mobile Devices in the Enterprise",
+      "url": "https://csrc.nist.gov/pubs/sp/800/124/r2/final",
+      "used_for": "MDM capabilities and deployment models"
+    },
+    {
+      "title": "Wi-Fi Alliance, Wi-Fi CERTIFIED WPA3",
+      "url": "https://www.wi-fi.org/discover-wi-fi/security",
+      "used_for": "WPA3 features: SAE, forward secrecy, 192-bit mode, Enhanced Open"
+    },
+    {
+      "title": "RFC 2865, Remote Authentication Dial In User Service (RADIUS)",
+      "url": "https://www.rfc-editor.org/rfc/rfc2865",
+      "used_for": "RADIUS behaviour and password hiding"
+    },
+    {
+      "title": "RFC 5216, The EAP-TLS Authentication Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc5216",
+      "used_for": "EAP-TLS mutual certificate authentication"
+    }
+  ]
+}

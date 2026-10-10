@@ -1,0 +1,261 @@
+{
+  "id": "L3.1a",
+  "objective_id": "3.1",
+  "title": "Architecture models: cloud, IaC, serverless, microservices, on-premises and virtualisation",
+  "order": 1,
+  "estimated_minutes": 45,
+  "topics": [
+    "3.1.cloud",
+    "3.1.iac-serverless-microservices",
+    "3.1.onprem-centralisation",
+    "3.1.virtualisation-containers"
+  ],
+  "learning_objectives": [
+    "Use the responsibility matrix to say who secures each layer in on-premises, IaaS, PaaS and SaaS.",
+    "Explain the security considerations of hybrid architectures and third-party cloud vendors.",
+    "Describe the security benefits and risks of infrastructure as code, serverless and microservices, and tell serverless and microservices apart.",
+    "Compare centralised and decentralised architectures, and on-premises with cloud, in terms of control, attack surface and failure.",
+    "Contrast virtual machines with containers and choose controls for each."
+  ],
+  "sections": [
+    {
+      "heading": "Comparing architectures: on-premises and centralised vs. decentralised",
+      "topics": [
+        "3.1.onprem-centralisation"
+      ],
+      "body": "Every system has to run somewhere and be built in some shape. Objective 3.1 asks you to *compare and contrast* those choices, which means the exam is less interested in definitions on their own and more interested in what each choice changes for security: who does which job, what new risks appear, and which controls still belong to you.\n\nA useful way to think about any architecture model is to ask four questions:\n\n1. **Who controls the layers?** Hardware, network, hypervisor, operating system, runtime, application, data and identities.\n2. **Where does the attack surface move?** New models rarely remove risk; they move it, for example from an unpatched server to an over-permissive API.\n3. **What fails, and what happens when it does?** Single points of failure, blast radius, recovery.\n4. **What can no longer be done?** For example, you cannot install your own agent on a provider's hypervisor, and you cannot patch a SaaS application yourself.\n\n### On-premises\n\n**On-premises** means the organisation owns or leases the facility and the equipment, and runs everything itself: power, cooling, physical access, network, servers, operating systems, applications and data.\n\n- **Security advantages:** complete control and visibility; you decide physical security, hardware disposal, patch timing and exactly where data lives (useful for data sovereignty and some contractual or classified work).\n- **Security disadvantages:** you carry every responsibility. There is no provider to absorb hardware failures or to patch the platform. Capacity is limited to what you bought, so scaling and geographic redundancy are slow and expensive. Skills gaps are your problem.\n- **Cost profile:** high capital expenditure up front, plus ongoing staff and maintenance.\n\n### Centralised vs. decentralised\n\nThis pair describes *where control and resources sit*, not whether you use cloud.\n\n- A **centralised** architecture concentrates processing, data, management or decision-making in one place: one main data centre, one identity directory, one SIEM, one firewall management console.\n- A **decentralised** architecture spreads them across many nodes or sites: branch offices that run their own servers and firewall rules, edge computing nodes in shops or factories, or peer-to-peer systems such as blockchain ledgers where no single party holds the authoritative copy.\n\n| Aspect | Centralised | Decentralised |\n|---|---|---|\n| Policy consistency | Easier: one place to set and audit rules | Harder: many places to drift out of line |\n| Visibility and monitoring | Easier to collect and correlate logs | Logs scattered; blind spots likely |\n| Single point of failure | Yes: the centre is critical | Reduced: loss of one node is contained |\n| Attractiveness as a target | High-value target: compromise the centre, control everything | Each node is smaller, but there are many more of them |\n| Attack surface | Smaller, concentrated | Larger, distributed |\n| Latency for remote users | Can be higher | Lower, processing is close to users |\n\n**Scenario.** A retail chain lets each of its 300 shops manage its own router and firewall rules. An audit finds 300 slightly different rule sets, several with remote administration open to the internet. That is the classic weakness of decentralised *management*. The fix is usually to centralise management and policy (one console that pushes standard rules) while keeping the resilience benefit of decentralised *operation* (each shop still has its own device and survives if head office is offline).\n\n> **Exam tip:** If a question stresses consistency, central audit or simpler monitoring, centralised is the better fit. If it stresses resilience, no single point of failure or local processing close to users, decentralised is the better fit. Neither is \"more secure\" in every case.\n\n> **Watch out:** Some study material equates centralised with \"a single data centre\" and nothing else. Centralisation can describe management, identity, logging or decision-making too. Read what is being centralised in the scenario."
+    },
+    {
+      "heading": "Cloud, the responsibility matrix, hybrid and third parties",
+      "topics": [
+        "3.1.cloud"
+      ],
+      "body": "### What cloud changes\n\nCloud computing (NIST SP 800-145) gives on-demand, self-service access to a shared pool of resources over the network, with rapid elasticity and metered billing. The security consequence is simple to state and easy to get wrong: **the provider takes over some layers, and you keep the rest.** The written description of who does what is the **responsibility matrix** (often called the shared responsibility model).\n\nThe provider is always responsible for the physical data centres, the hardware and the virtualisation layer it runs. The customer is always responsible for its **data**, for **who has access** (identities, accounts, permissions, MFA) and for how it **configures** the services it consumes. Everything in between depends on the service model.\n\n| Layer | On-premises | IaaS | PaaS | SaaS |\n|---|---|---|---|---|\n| Physical facility, power, hardware | Customer | Provider | Provider | Provider |\n| Hypervisor / virtualisation | Customer | Provider | Provider | Provider |\n| Guest operating system and its patches | Customer | **Customer** | Provider | Provider |\n| Runtime, middleware, database engine | Customer | Customer | Provider | Provider |\n| Application code | Customer | Customer | **Customer** | Provider |\n| Network controls you configure (security groups, firewall rules) | Customer | Customer | Shared | Mostly provider |\n| Identities, access and MFA settings | Customer | Customer | Customer | **Customer** |\n| Data, classification, sharing settings | Customer | Customer | Customer | **Customer** |\n\nExamples to anchor the models: a virtual machine you build and log in to (IaaS), a managed web app platform or managed database where you upload code or schemas (PaaS), and a finished email, CRM or document service you simply sign in to (SaaS).\n\n**Scenario.** A logistics company runs its route planner on IaaS virtual machines. The guest operating system has not been patched for eight months and is compromised through a published vulnerability. The company argues the provider should have patched it. Under IaaS the guest operating system belongs to the customer, so this failure is the customer's. Had the same application been on a PaaS platform, operating system patching would have been the provider's job, but a flaw in the company's own code would still have been the company's.\n\n**Scenario.** A law firm uses a SaaS document management service. The service supports MFA but the firm never switched it on, and a partner's reused password is used to download client files. The provider has kept its side of the matrix; enabling MFA and managing accounts sits with the customer in every model.\n\n> **Exam tip:** \"Security *of* the cloud\" is the provider's job; \"security *in* the cloud\" is yours. When a question asks who is responsible for data, user accounts, or a storage bucket left public, the answer is the customer, whatever the service model.\n\n> **Watch out:** Responsibility can be handed over; accountability for the data cannot. If a SaaS provider loses your customers' personal data, regulators still expect you, as the organisation that collected it, to have chosen and managed that provider properly.\n\n### Hybrid considerations\n\nA **hybrid** architecture combines on-premises and cloud (or private and public cloud) and connects them. Hybrid is common because few organisations can move everything at once, but it creates specific problems:\n\n- **Identity:** two separate account stores mean leavers can be removed on-premises but stay active in the cloud. Federate or synchronise identity so one authoritative directory controls both, and apply MFA everywhere.\n- **Consistent policy:** firewall rules, encryption standards, logging and patching must be equivalent on both sides; attackers look for the weaker side.\n- **Visibility:** logs must flow from both environments into one place (for example a SIEM) or investigations stall at the boundary.\n- **Connectivity:** the link between environments (site-to-site VPN or a dedicated private circuit) is now critical and must be encrypted, monitored and resilient.\n- **Data location and movement:** know which data is allowed in which environment, and protect it in transit between them.\n\n### Third-party vendors\n\nCloud always involves at least one third party, and often several: the provider, managed service providers (MSPs) who administer your tenant, marketplace images, SaaS integrations and the provider's own subcontractors. Each is part of your supply chain. Good practice:\n\n- Due diligence before contract: security questionnaires, independent assurance reports, certifications.\n- Contract terms: a right-to-audit clause, breach notification timescales, data location commitments, SLAs and exit arrangements.\n- Least privilege for vendor access: named individual accounts (never shared administrator credentials), MFA, time-bound access and full logging of what the vendor does.\n- Ongoing monitoring, not a one-off check."
+    },
+    {
+      "heading": "Infrastructure as code, serverless and microservices",
+      "topics": [
+        "3.1.iac-serverless-microservices"
+      ],
+      "body": "### Infrastructure as code (IaC)\n\n**Infrastructure as code** means describing servers, networks, firewall rules, storage and permissions in machine-readable files (for example Terraform, AWS CloudFormation or Azure Bicep templates) and letting tooling build the environment from those files. Most IaC is *declarative*: you state the desired end state and the tool works out how to reach it.\n\nSecurity benefits:\n\n- **Consistency and repeatability:** every build is identical, which reduces *configuration drift* (environments slowly diverging because of manual changes).\n- **Version control and review:** changes go through the same pull request, peer review and audit trail as application code.\n- **Automated checking:** templates can be scanned for misconfigurations before anything is deployed (\"policy as code\").\n- **Ease of recovery:** a destroyed environment can be rebuilt quickly from known-good templates.\n\nSecurity risks:\n\n- **Mistakes scale instantly:** a template that makes a storage bucket public will make it public in every environment built from it.\n- **Secrets in code:** passwords and keys written into templates end up in repositories and history. Use a secrets manager instead.\n- **Sensitive state files and pipelines:** the IaC tool's state and the CI/CD pipeline that runs it hold privileged access, so they must be protected like administrator accounts.\n\n> **Watch out:** One unofficial guide links IaC misconfiguration with configuration drift. The two are different problems. Drift comes from *manual* changes that bypass the code; IaC is one of the main cures for drift. The risk IaC introduces is that one flawed template replicates the flaw everywhere, quickly.\n\n### Serverless\n\n**Serverless** (often delivered as functions as a service) lets developers upload small pieces of code that run only when triggered by an event: an HTTP request, a file upload, a queue message or a timer. Servers still exist, but the provider runs, patches and scales them, and you are billed per execution.\n\n| Provider handles | Customer still handles |\n|---|---|\n| Servers, operating system and runtime patching | The function code and its third-party dependencies |\n| Scaling and availability of the platform | The permissions (role) given to each function |\n| Physical and hypervisor security | Validating event input (injection is still possible) |\n| | Secrets, logging and monitoring configuration |\n\nSecurity implications: there is no long-running host to install an agent on, so visibility depends on the provider's logging; each trigger is an entry point, so the attack surface becomes many small doors; an over-permissive function role is a common route to wider compromise; and unexpected invocation floods can create large bills (\"denial of wallet\") as well as outages.\n\n### Microservices\n\n**Microservices** is an *application architecture*: instead of one large application (a monolith), the system is broken into small, independently deployable services, each doing one job and talking to the others through APIs.\n\nSecurity implications:\n\n- **More internal attack surface:** dozens of APIs and service-to-service calls (\"east-west\" traffic) that a perimeter firewall never sees.\n- **Service identity matters:** each service should authenticate the others (for example mutual TLS) and be authorised only for the calls it needs. A service mesh or API gateway often enforces this.\n- **Blast radius can be smaller:** if each service has least-privilege access to only its own data, compromising one does not hand over everything. This benefit only exists if you design for it.\n- **Resilience and scaling:** one failing service need not take the whole application down, and busy services can scale independently.\n\n| | Microservices | Serverless |\n|---|---|---|\n| What it describes | How an application is *divided* | How code is *hosted and run* |\n| Unit | Independent service with its own API | Event-triggered function |\n| Typical hosting | Containers, VMs or serverless functions | Provider-managed function platform |\n| Who patches the OS | Depends on hosting choice | Provider |\n| Key security focus | Service-to-service authentication, API security | Function permissions, event input validation, dependencies |\n\n> **Exam tip:** Microservices and serverless are not synonyms. A microservices application can run in containers on your own servers; a single serverless function can be part of a monolithic design. If the question is about decomposition and APIs, think microservices; if it is about not managing servers and paying per execution, think serverless."
+    },
+    {
+      "heading": "Virtualisation and containerisation",
+      "topics": [
+        "3.1.virtualisation-containers"
+      ],
+      "body": "### Virtualisation\n\n**Virtualisation** runs several virtual machines (VMs) on one physical host. A **hypervisor** shares out CPU, memory, storage and network and keeps the VMs apart.\n\n- **Type 1 (bare metal)** hypervisors run directly on the hardware and are used in data centres and clouds.\n- **Type 2 (hosted)** hypervisors run as an application on a normal operating system, typically on desktops for testing.\n\nEach VM has its **own full operating system and kernel**, so isolation between VMs is strong. Security concerns:\n\n- **VM escape:** an attacker in one guest exploits the hypervisor to reach the host or other guests. Patch hypervisors promptly and do not mix workloads of very different trust levels on the same host where you can avoid it.\n- **VM sprawl:** VMs are easy to create and easy to forget, leaving unpatched, unmonitored machines.\n- **Resource reuse:** memory or storage previously used by one VM must be cleared before another receives it (this is the platform's job, and a reason to trust only well-maintained hypervisors).\n- **Snapshots and images:** useful for recovery, but they contain copies of data and can reintroduce old, unpatched states.\n\n### Containerisation\n\n**Containerisation** packages an application with its libraries and settings into an **image**, and runs it as an isolated process on a host. Containers **share the host's operating system kernel**; isolation comes from kernel features such as namespaces (what a process can see) and control groups (what resources it can use). An orchestrator such as Kubernetes schedules and manages large numbers of containers.\n\nSecurity concerns and controls (NIST SP 800-190 is the standard reference):\n\n- **Image risk:** public images can contain vulnerabilities or malware. Use minimal base images from trusted, private registries; scan images; sign them and verify signatures before deployment.\n- **Privilege:** running containers as root or in privileged mode makes a container escape far more damaging. Run as a non-root user, drop unnecessary capabilities, use read-only file systems.\n- **Shared kernel:** a kernel vulnerability can affect every container on the host. Patch hosts and use a minimal, container-optimised host OS.\n- **Immutability:** containers should be replaced from a new image rather than patched in place. This is a strength for consistency and recovery.\n- **Orchestrator security:** the orchestration API and its secrets are high-value targets and need strong authentication and RBAC.\n\n```\n  Virtual machines                     Containers\n+--------+ +--------+ +--------+     +------+ +------+ +------+\n| App A  | | App B  | | App C  |     |App A | |App B | |App C |\n| Libs   | | Libs   | | Libs   |     |Libs  | |Libs  | |Libs  |\n| Guest  | | Guest  | | Guest  |     +------+ +------+ +------+\n| OS+kern| | OS+kern| | OS+kern|     |   Container runtime    |\n+--------+ +--------+ +--------+     +------------------------+\n|        Hypervisor           |     | Host OS (ONE shared kernel)|\n+-----------------------------+     +----------------------------+\n|        Hardware             |     |        Hardware            |\n+-----------------------------+     +----------------------------+\n```\n\n| | Virtual machine | Container |\n|---|---|---|\n| Kernel | Own kernel per VM | Shares the host kernel |\n| Isolation strength | Stronger (hypervisor boundary) | Weaker (kernel features) |\n| Size and start time | Gigabytes, minutes | Megabytes, seconds |\n| Main escape risk | Hypervisor vulnerability (VM escape) | Kernel or runtime vulnerability, privileged containers |\n| Typical patching approach | Patch the guest OS in place | Rebuild and redeploy the image |\n| Good fit | Mixed operating systems, strong separation between tenants | Microservices, rapid scaling, consistent deployment |\n\n**Scenario.** A SaaS start-up's developers pull a popular database image from a public registry and run it as root with the host's Docker socket mounted. A vulnerability in the image gives an attacker code execution, and the mounted socket lets them start a privileged container and take over the host. The right controls are trusted and scanned images, non-root containers, no privileged mode and no socket mounts, not abandoning containers altogether.\n\n> **Exam tip:** If a scenario needs the strongest separation between workloads that do not trust each other, VMs (or separate physical hosts) beat containers. If it needs fast, consistent, lightweight deployment, containers win, provided images and privileges are controlled."
+    }
+  ],
+  "exam_relevance": "Questions on this part of 3.1 usually describe an organisation's setup and ask who is responsible, which model fits a requirement, or which control addresses the new risk the model creates.\n\n- **Responsibility questions:** find the service model first (IaaS, PaaS, SaaS), then the layer (OS, code, data, identity). Data, identities and configuration are always the customer's.\n- **IaC clues:** templates, pipelines, \"deployed across every region\", \"identical environments\". The best control is usually scanning and review *before* deployment.\n- **Serverless clues:** functions, triggers, pay per execution, no servers to manage. Focus on function permissions and input validation.\n- **Microservices clues:** many small services, APIs, east-west traffic. Focus on service-to-service authentication and least privilege.\n- **Container vs VM clues:** shared kernel, images, registries, orchestrators point to containers; hypervisor, guest OS and VM escape point to virtualisation.\n- **Centralised vs decentralised:** decide whether the scenario values consistency and visibility (centralise) or resilience and locality (decentralise).\n\nCommonly confused pairs: serverless vs microservices, PaaS vs SaaS responsibilities, configuration drift vs template misconfiguration, VM escape vs container escape.",
+  "misconceptions": [
+    {
+      "misconception": "Moving to the cloud makes the provider responsible for security.",
+      "correction": "The provider secures the cloud platform; the customer always secures its data, identities and configuration, and in IaaS also the guest operating system and applications."
+    },
+    {
+      "misconception": "Serverless and microservices mean the same thing.",
+      "correction": "Microservices is a way of dividing an application into services; serverless is a hosting model where the provider runs the servers. Either can exist without the other."
+    },
+    {
+      "misconception": "Containers isolate workloads as strongly as virtual machines.",
+      "correction": "Containers share the host kernel, so a kernel or runtime flaw can affect every container. VMs each have their own kernel behind a hypervisor."
+    },
+    {
+      "misconception": "Infrastructure as code causes configuration drift.",
+      "correction": "IaC reduces drift by rebuilding from a single source of truth. Its main risk is that a flawed template spreads the same flaw everywhere very quickly."
+    },
+    {
+      "misconception": "A decentralised design is always more secure because there is no single target.",
+      "correction": "Decentralisation removes single points of failure but increases attack surface and makes consistent policy and monitoring harder."
+    },
+    {
+      "misconception": "Signing a contract with a cloud vendor transfers accountability for the data.",
+      "correction": "Contracts can transfer tasks and some financial risk, but the organisation remains accountable for choosing and overseeing the vendor and for the data it collected."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Responsibility matrix",
+      "definition": "A document or model stating which security tasks the cloud provider performs and which the customer performs for each service."
+    },
+    {
+      "term": "Infrastructure as a service (IaaS)",
+      "definition": "Cloud model providing virtual machines, storage and networking; the customer manages the guest OS, applications and data."
+    },
+    {
+      "term": "Platform as a service (PaaS)",
+      "definition": "Cloud model providing a managed runtime or database platform; the customer manages its code, data and access."
+    },
+    {
+      "term": "Software as a service (SaaS)",
+      "definition": "Cloud model providing a complete application; the customer manages its data, users and configuration settings."
+    },
+    {
+      "term": "Hybrid considerations",
+      "definition": "The security issues of combining on-premises and cloud: identity integration, consistent policy, central visibility, secure interconnection and data location."
+    },
+    {
+      "term": "Third-party vendors",
+      "definition": "External suppliers such as cloud providers, MSPs and SaaS integrations whose security affects yours; managed through due diligence, contracts, least privilege and monitoring."
+    },
+    {
+      "term": "Infrastructure as code (IaC)",
+      "definition": "Defining and deploying infrastructure from machine-readable, version-controlled templates instead of manual configuration."
+    },
+    {
+      "term": "Configuration drift",
+      "definition": "Gradual divergence of systems from their intended baseline, usually through untracked manual changes."
+    },
+    {
+      "term": "Serverless",
+      "definition": "Hosting model in which event-triggered code runs on provider-managed infrastructure; the customer does not manage servers or operating systems."
+    },
+    {
+      "term": "Microservices",
+      "definition": "Application architecture made of small, independently deployable services that communicate through APIs."
+    },
+    {
+      "term": "On-premises",
+      "definition": "Infrastructure owned and operated by the organisation in its own facilities, with full control and full responsibility."
+    },
+    {
+      "term": "Centralized vs. decentralized",
+      "definition": "Whether control, processing or data is concentrated in one place (consistent, single point of failure) or spread across many nodes (resilient, larger attack surface)."
+    },
+    {
+      "term": "Virtualization",
+      "definition": "Running multiple virtual machines, each with its own operating system, on one physical host under a hypervisor."
+    },
+    {
+      "term": "Hypervisor",
+      "definition": "Software that creates and isolates virtual machines; Type 1 runs on bare metal, Type 2 runs on a host operating system."
+    },
+    {
+      "term": "VM escape",
+      "definition": "An attack in which code in a guest VM breaks out to the hypervisor or other guests."
+    },
+    {
+      "term": "Containerization",
+      "definition": "Packaging an application and its dependencies into an image that runs as an isolated process sharing the host operating system kernel."
+    },
+    {
+      "term": "Container image",
+      "definition": "A read-only template from which containers are started; should come from a trusted registry and be scanned and signed."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "IaaS",
+        "PaaS",
+        "SaaS"
+      ],
+      "distinction": "IaaS: customer patches the guest OS. PaaS: provider patches OS and runtime, customer owns code. SaaS: provider owns the application, customer owns data, users and settings.",
+      "tags": [
+        "responsibility-matrix-iaas",
+        "responsibility-matrix-saas",
+        "responsibility-matrix-paas"
+      ]
+    },
+    {
+      "concepts": [
+        "Serverless",
+        "Microservices"
+      ],
+      "distinction": "Serverless is how code is hosted (provider-run, event-triggered); microservices is how an application is divided (independent services with APIs).",
+      "tags": [
+        "microservices-vs-serverless"
+      ]
+    },
+    {
+      "concepts": [
+        "Virtual machine",
+        "Container"
+      ],
+      "distinction": "A VM has its own kernel behind a hypervisor; a container shares the host kernel, so its isolation is weaker but it is lighter and faster.",
+      "tags": [
+        "container-shared-kernel",
+        "vm-vs-container"
+      ]
+    },
+    {
+      "concepts": [
+        "Centralised",
+        "Decentralised"
+      ],
+      "distinction": "Centralised gives consistency and visibility but a single point of failure; decentralised gives resilience and locality but a larger, harder-to-manage attack surface.",
+      "tags": [
+        "centralised-vs-decentralised"
+      ]
+    },
+    {
+      "concepts": [
+        "Configuration drift",
+        "Template misconfiguration"
+      ],
+      "distinction": "Drift is divergence through manual change; a template misconfiguration is a flaw in the code that IaC faithfully replicates.",
+      "tags": [
+        "iac-misconfiguration-scale"
+      ]
+    }
+  ],
+  "summary": "- The responsibility matrix says who secures each layer; data, identities and configuration are always the customer's.\n- IaaS: customer patches the guest OS. PaaS: customer owns code. SaaS: customer owns data, accounts and settings.\n- Hybrid architectures need unified identity, consistent policy, central logging and secure interconnection.\n- Manage third-party vendors with due diligence, contracts (right to audit), least-privilege named access and monitoring.\n- IaC gives consistency, review and fast rebuilds, but a flawed template spreads at scale; scan templates before deployment and keep secrets out of code.\n- Serverless removes server management but leaves code, dependencies, function permissions and input validation with you.\n- Microservices increase east-west API traffic; use service-to-service authentication and least privilege.\n- On-premises means full control and full responsibility; centralised vs decentralised trades consistency against resilience.\n- VMs have their own kernels; containers share one. Use trusted, scanned, signed images and non-root containers.",
+  "explain_prompts": [
+    {
+      "prompt": "A colleague says: 'We moved our payroll to SaaS, so security is the vendor's problem now.' Explain what is still your organisation's responsibility.",
+      "model_answer": "The vendor secures the application and the platform beneath it, but we still own our data, decide who has accounts and what they can see, must enable and enforce MFA and other settings, and remain accountable for choosing and overseeing the vendor through contracts and monitoring."
+    },
+    {
+      "prompt": "Explain why a container escape can be more damaging than a single compromised container, and two controls that reduce the risk.",
+      "model_answer": "Containers share the host kernel, so escaping one container can give access to the host and every other container on it. Running containers as non-root without privileged mode, and keeping the host kernel patched with trusted, scanned images, reduce both the chance and the impact."
+    },
+    {
+      "prompt": "In your own words, explain the difference between microservices and serverless.",
+      "model_answer": "Microservices is about splitting an application into small independent services that talk through APIs. Serverless is about running code without managing servers, triggered by events. You can build microservices in containers without serverless, or write a serverless function that is not part of a microservices design."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        21,
+        22
+      ],
+      "section": "3.1 Architecture Models and Concepts",
+      "coverage": "partial",
+      "note": "Covers deployment models, shared responsibility, virtualisation, containers, IaC and serverless briefly. Omits hybrid considerations, third-party vendors and the serverless vs microservices distinction. Its tip linking IaC misconfiguration to configuration drift is corrected in this lesson."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-145, The NIST Definition of Cloud Computing",
+      "url": "https://csrc.nist.gov/pubs/sp/800/145/final",
+      "used_for": "Cloud characteristics and service models"
+    },
+    {
+      "title": "Microsoft Learn: Shared responsibility in the cloud",
+      "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+      "used_for": "Responsibility matrix by service model"
+    },
+    {
+      "title": "AWS Shared Responsibility Model",
+      "url": "https://aws.amazon.com/compliance/shared-responsibility-model/",
+      "used_for": "Security of the cloud vs security in the cloud"
+    },
+    {
+      "title": "NIST SP 800-190, Application Container Security Guide",
+      "url": "https://csrc.nist.gov/pubs/sp/800/190/final",
+      "used_for": "Container risks and countermeasures"
+    },
+    {
+      "title": "NIST SP 800-125, Guide to Security for Full Virtualization Technologies",
+      "url": "https://csrc.nist.gov/pubs/sp/800/125/final",
+      "used_for": "Hypervisor and VM security"
+    },
+    {
+      "title": "NIST SP 800-204, Security Strategies for Microservices-based Application Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/204/final",
+      "used_for": "Service-to-service authentication and API security"
+    }
+  ]
+}

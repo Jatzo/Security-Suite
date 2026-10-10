@@ -1,0 +1,247 @@
+{
+  "id": "L2.2b",
+  "objective_id": "2.2",
+  "title": "Human vectors and social engineering",
+  "order": 2,
+  "estimated_minutes": 40,
+  "topics": [
+    "2.2.social-engineering"
+  ],
+  "learning_objectives": [
+    "Explain why people are an attack surface and which psychological levers social engineers use.",
+    "Distinguish phishing, vishing and smishing by channel, and recognise business email compromise from its payment and account clues.",
+    "Separate impersonation from pretexting, and brand impersonation from typosquatting and watering hole attacks.",
+    "Distinguish misinformation from disinformation and explain why both matter to security teams.",
+    "Recommend practical controls that reduce the success of each technique."
+  ],
+  "sections": [
+    {
+      "heading": "People as an attack surface",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "body": "**Social engineering** is manipulating people into doing something that helps an attacker: revealing a password, approving a payment, opening a file, holding a door. It works because it targets human instincts rather than technical flaws, and those instincts are hard to patch. A well-defended network can be bypassed by one convinced employee who types their credentials into a fake page.\n\nSocial engineers rely on a small set of psychological levers. You will see these in almost every scenario:\n\n| Lever | How it is used | Example phrase |\n|---|---|---|\n| Authority | Pose as someone with power over the victim | \"This is the chief executive; I need this done now.\" |\n| Urgency | Leave no time to think or check | \"Your account will be closed in 30 minutes.\" |\n| Fear or intimidation | Threaten consequences | \"HMRC will issue a penalty unless you pay today.\" |\n| Trust and familiarity | Pose as a colleague, supplier or known brand | \"Hi, it's Sam from the IT service desk.\" |\n| Scarcity | Make an offer seem limited | \"Only five upgrade slots left.\" |\n| Social proof (consensus) | Suggest others have already complied | \"The rest of your team has already re-registered.\" |\n\n> **Exam tip:** When two answers seem possible, ask which *channel* was used (email, SMS, voice, website) and what the attacker *pretended* to be. Most SY0-701 social engineering terms are defined by one of those two things."
+    },
+    {
+      "heading": "Phishing, vishing and smishing: the channel decides",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "body": "**Phishing** is a fraudulent message, usually email, that tries to trick the recipient into clicking a link, opening an attachment or handing over information. Mass phishing goes to thousands of people with a generic lure (parcel delivery, password expiry). Two targeted forms are useful to know even though they are not listed separately in the objectives:\n\n- **Spear phishing**: tailored to a specific person or group using researched details (their manager's name, a real project).\n- **Whaling**: spear phishing aimed at senior executives.\n\n**Vishing** (voice phishing) uses phone or VoIP calls. The attacker may spoof caller ID to show the bank's or the IT service desk's real number, use a recorded automated message, or use synthetic voice to imitate a known person. Live conversation lets the attacker adapt, answer objections and apply pressure.\n\n**Smishing** (SMS phishing) uses text messages: fake parcel redelivery fees, bank fraud alerts, tax refunds. Short links and small screens make it hard to inspect the destination.\n\n| Technique | Channel | Typical lure | Clue in a scenario |\n|---|---|---|---|\n| Phishing | Email (also generic term) | \"Verify your account\", fake invoice | A message with a link or attachment |\n| Vishing | Voice call | \"Fraud team here, we need to move your money to a safe account\" | A phone call, spoofed number, synthetic voice |\n| Smishing | SMS text | \"Your parcel is held; pay 1.45 GBP to release\" | A text message with a short link |\n\n*Scenario:* A building society customer service agent receives a call apparently from the internal IT desk (the caller ID shows the real extension). The caller says there is a fault with her login and asks her to read out the one-time code that has just arrived on her phone. That is **vishing**, and it is also an attempt to defeat multifactor authentication by having the victim hand over the code.\n\n> **Watch out:** \"Phishing\" is also used loosely for all of these. In an exam question that offers phishing, vishing and smishing together, choose the one that matches the channel."
+    },
+    {
+      "heading": "Impersonation, pretexting and business email compromise",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "body": "**Impersonation** is pretending to be someone else: a colleague, an IT technician, an auditor, a courier, a police officer, a senior manager. It can be done in person, by phone, by email or in chat. The goal is to borrow that person's trust or authority.\n\n**Pretexting** is building a *fabricated scenario*, the pretext, that makes the attacker's request seem reasonable. The pretext supplies the who, what and why: \"I'm from the payroll provider; we're migrating systems this weekend and I need to confirm the bank details for three staff whose records failed to import.\" Pretexting usually involves impersonation, but the defining element is the invented story and the context it creates.\n\n| | Impersonation | Pretexting |\n|---|---|---|\n| Core idea | Pretend to be a particular person or role | Invent a believable situation that justifies the request |\n| Question to ask | *Who* is the attacker pretending to be? | *What story* makes the request seem legitimate? |\n| Example | Wearing a hi-vis jacket and claiming to be the fire alarm engineer | Phoning HR as \"an auditor finishing the annual payroll review\" who needs a list of new starters by 5 pm |\n\n**Business email compromise (BEC)** is a fraud in which the attacker uses a **compromised or convincingly spoofed business email account** to trick staff into sending money or sensitive data. BEC often contains no malware and no links, so technical filters struggle. Common forms:\n\n- **Invoice or supplier fraud:** a supplier's real mailbox is compromised and the attacker replies within a genuine email thread, announcing new bank details for future payments.\n- **CEO fraud:** an email that appears to come from the chief executive asks finance to make an urgent, confidential transfer.\n- **Payroll diversion:** an \"employee\" asks HR to change the account their salary is paid into.\n\n*Scenario:* An accounts payable clerk at a construction firm receives a reply in an existing email thread with a long-standing supplier. The message, sent from the supplier's genuine address, says the supplier has changed bank and attaches a letter with new account details. Three payments totalling 180,000 GBP go to the attacker. The supplier's mailbox had been compromised weeks earlier. That is BEC: a real business mailbox used to redirect payments.\n\nControls for BEC are mostly procedural: verify any change of bank details by calling the supplier on a number already held (never one in the email), require dual approval for payments and payee changes, enforce MFA on mailboxes, and use sender authentication (SPF, DKIM, DMARC) to make spoofing your own domain harder.\n\n> **Exam tip:** Payment redirection, changes of bank details and executives requesting urgent transfers by email are the giveaways for BEC. If the scenario stresses that the email came from a *real, compromised* account, BEC is a better answer than generic phishing."
+    },
+    {
+      "heading": "Watering holes, brand impersonation and typosquatting",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "body": "These three all involve websites or online identities, so they are easy to confuse. Focus on *whose* site or name is being abused.\n\n**Watering hole attack.** Rather than attack the target directly, the attacker compromises a **legitimate third-party website the target group is known to visit**, such as an industry association, a local supplier's portal or a specialist forum, and plants malicious code there. Visitors from the target organisations are then infected or redirected. The name comes from predators waiting at a water source their prey must visit. The attacker may filter visitors so that only those from the target's IP ranges receive the malicious content, which makes the attack hard to spot.\n\n**Brand impersonation.** The attacker pretends to be a **well-known brand**: copying its logos, email templates and web pages, creating fake social media support accounts, fake mobile apps or lookalike login pages. Victims trust the brand they recognise. Brand impersonation is the dressing used in much phishing.\n\n**Typosquatting** (also called URL hijacking). The attacker registers a **domain name that is a likely mistake or close lookalike** of a real one: a missing or swapped letter, a different top-level domain, or characters that look alike, for example `northbrigde-bank.co.uk` instead of `northbridge-bank.co.uk`, or `rn` in place of `m`. Users who mistype or do not look closely land on the attacker's site, which often uses brand impersonation to look genuine.\n\n| Technique | What the attacker controls | Victim's journey | Key clue |\n|---|---|---|---|\n| Watering hole | A real, trusted third-party site they have compromised | Visits a site they genuinely use every week | The legitimate site itself serves malware |\n| Typosquatting | A newly registered, misspelt or lookalike domain | Mistypes or misreads the address | One character different from the real domain |\n| Brand impersonation | Copied branding on fake emails, sites, apps or social accounts | Trusts a familiar logo or design | Look and feel of a well-known company |\n\n*Scenario:* Engineers at several water utilities are infected after visiting the website of a trade association they all belong to. The association's site had been compromised and served malicious script only to visitors from utility company IP ranges. That is a **watering hole**. If instead they had mistyped the association's address and landed on a lookalike site, it would be typosquatting.\n\n> **Watch out:** A watering hole uses a *genuine* site that has been compromised. Typosquatting uses a *fake* domain that resembles the genuine one."
+    },
+    {
+      "heading": "Misinformation and disinformation",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "body": "**Misinformation** is false or inaccurate information shared **without intent to deceive**: a member of staff forwards a fake \"virus warning\" chain message believing it is genuine. **Disinformation** is false information created and spread **deliberately** to deceive, manipulate or cause harm: a coordinated network of fake accounts posting that a bank is about to collapse, or a forged statement claiming a company has suffered a data breach.\n\n| | Misinformation | Disinformation |\n|---|---|---|\n| Is the content false? | Yes | Yes |\n| Intent to deceive? | No; the sharer believes it | Yes; created or spread deliberately |\n| Example | An employee forwards a hoax warning about a new virus to all staff | A competitor's bot network spreads a fabricated story that a product causes illness |\n\nWhy does a security professional care? Influence campaigns can damage an organisation's reputation and share price, trigger panic (for example a run on a bank), and support other attacks: a false outage notice can push customers to a fake \"status\" site, and a hoax security alert can make staff install fake \"protection\" software. Defences include monitoring for brand misuse, having a communications plan for responding quickly with accurate information, and training staff to verify alarming messages through official channels before acting or forwarding.\n\n> **Exam tip:** The single word that separates the two is *intent*. Deliberate means **dis**information; mistaken means **mis**information."
+    },
+    {
+      "heading": "Reducing the human attack surface",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "body": "No single control stops social engineering, so organisations layer people, process and technology:\n\n- **Security awareness training and phishing simulations** that teach staff to recognise the levers (urgency, authority) and to report suspicious messages quickly. A culture where reporting is praised, not punished, matters more than catching people out.\n- **Verification procedures**: call-back on a known number before changing bank details or resetting passwords; dual authorisation for payments; a code word or ticket reference for service desk requests.\n- **Technical controls**: email filtering and sandboxing, SPF, DKIM and DMARC, link rewriting, flagging external senders, blocking newly registered and lookalike domains, and phishing-resistant MFA (for example FIDO2 security keys) so that stolen passwords and one-time codes are less useful.\n- **Brand protection**: registering common misspellings of your own domain, monitoring for lookalike domains and fake social accounts, and requesting takedowns.\n\n*Scenario:* A SaaS start-up's finance lead receives an email from the \"CEO\" asking for an urgent transfer while the CEO is at a conference. The company's payment policy requires a second approver and a voice confirmation on a known number, so the fraud fails even though the email looked convincing. Process, not technology, stopped this BEC attempt."
+    }
+  ],
+  "exam_relevance": "This topic is tested heavily through short scenarios and matching tasks. Decide by channel for phishing (email), vishing (voice) and smishing (SMS). Choose BEC when a real or spoofed business mailbox is used to redirect payments or request transfers. Choose pretexting when the scenario emphasises an invented story, and impersonation when it emphasises pretending to be a specific person or role. Separate watering hole (a genuine site the targets visit is compromised), typosquatting (a misspelt or lookalike domain) and brand impersonation (copied branding of a well-known company). Misinformation versus disinformation turns entirely on intent. Expect questions on the best control as well: call-back verification and dual approval for BEC, awareness training and reporting for phishing.",
+  "misconceptions": [
+    {
+      "misconception": "Phishing, vishing and smishing are interchangeable terms.",
+      "correction": "They are separated by channel: email (phishing), voice call (vishing) and SMS text (smishing)."
+    },
+    {
+      "misconception": "BEC always involves malware or a malicious link.",
+      "correction": "BEC is often just a convincing request from a compromised or spoofed business mailbox, with no attachment or link at all."
+    },
+    {
+      "misconception": "A watering hole attack uses a fake website.",
+      "correction": "A watering hole compromises a genuine website the target group already trusts and visits; fake lookalike domains are typosquatting."
+    },
+    {
+      "misconception": "Misinformation and disinformation mean the same thing.",
+      "correction": "Both are false, but disinformation is spread deliberately to deceive, while misinformation is shared in good faith."
+    },
+    {
+      "misconception": "Pretexting and impersonation are identical.",
+      "correction": "Impersonation is pretending to be someone; pretexting is the invented scenario that justifies the request. They often appear together."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Social engineering",
+      "definition": "Manipulating people into performing actions or revealing information that benefits an attacker."
+    },
+    {
+      "term": "Phishing",
+      "definition": "Fraudulent messages, usually email, designed to trick recipients into clicking links, opening attachments or revealing information."
+    },
+    {
+      "term": "Spear phishing / whaling",
+      "definition": "Phishing targeted at specific individuals using researched details / targeted at senior executives."
+    },
+    {
+      "term": "Vishing",
+      "definition": "Voice phishing: social engineering conducted by phone or VoIP call."
+    },
+    {
+      "term": "Smishing",
+      "definition": "SMS phishing: social engineering conducted through text messages."
+    },
+    {
+      "term": "Misinformation",
+      "definition": "False or inaccurate information shared without intent to deceive."
+    },
+    {
+      "term": "Disinformation",
+      "definition": "False information deliberately created or spread to deceive or cause harm."
+    },
+    {
+      "term": "Impersonation",
+      "definition": "Pretending to be another person or role to gain trust or access."
+    },
+    {
+      "term": "Business email compromise (BEC)",
+      "definition": "Fraud using a compromised or spoofed business email account to trick staff into sending money or sensitive data."
+    },
+    {
+      "term": "Pretexting",
+      "definition": "Creating a fabricated scenario that makes an attacker's request appear legitimate."
+    },
+    {
+      "term": "Watering hole",
+      "definition": "Compromising a legitimate website that a target group regularly visits in order to infect those visitors."
+    },
+    {
+      "term": "Brand impersonation",
+      "definition": "Imitating a well-known brand's identity in emails, websites, apps or social accounts to deceive victims."
+    },
+    {
+      "term": "Typosquatting",
+      "definition": "Registering misspelt or lookalike domain names to catch users who mistype or misread a legitimate address; also called URL hijacking."
+    },
+    {
+      "term": "DMARC",
+      "definition": "Domain-based Message Authentication, Reporting and Conformance: an email policy that uses SPF and DKIM results to tell receivers how to handle mail that fails authentication for a domain."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Phishing",
+        "Vishing",
+        "Smishing"
+      ],
+      "distinction": "Same goal, different channel: email, voice call, SMS text.",
+      "tags": [
+        "phishing",
+        "vishing",
+        "smishing"
+      ]
+    },
+    {
+      "concepts": [
+        "Impersonation",
+        "Pretexting"
+      ],
+      "distinction": "Impersonation is who the attacker pretends to be; pretexting is the invented story that justifies the request.",
+      "tags": [
+        "impersonation",
+        "pretexting"
+      ]
+    },
+    {
+      "concepts": [
+        "Watering hole",
+        "Typosquatting",
+        "Brand impersonation"
+      ],
+      "distinction": "A watering hole compromises a genuine site; typosquatting uses a lookalike domain; brand impersonation copies a known brand's look.",
+      "tags": [
+        "watering-hole",
+        "typosquatting",
+        "brand-impersonation"
+      ]
+    },
+    {
+      "concepts": [
+        "Misinformation",
+        "Disinformation"
+      ],
+      "distinction": "Both are false; disinformation is deliberate, misinformation is shared in good faith.",
+      "tags": [
+        "misinformation",
+        "disinformation"
+      ]
+    },
+    {
+      "concepts": [
+        "Business email compromise",
+        "Phishing"
+      ],
+      "distinction": "BEC uses a compromised or spoofed business mailbox to request payments or data, often with no link or malware; phishing usually relies on a link or attachment.",
+      "tags": [
+        "business-email-compromise",
+        "phishing"
+      ]
+    }
+  ],
+  "summary": "- Social engineering exploits authority, urgency, fear, trust, scarcity and social proof.\n- Phishing (email), vishing (voice) and smishing (SMS) differ by channel.\n- BEC uses a real or spoofed business mailbox to redirect payments or request data, often with no malware.\n- Impersonation is who the attacker pretends to be; pretexting is the invented story.\n- Watering hole: a genuine site the targets visit is compromised.\n- Typosquatting: a misspelt or lookalike domain. Brand impersonation: copied branding of a known company.\n- Misinformation is false but innocent; disinformation is false and deliberate.\n- Defend with awareness and reporting, call-back verification and dual approval, email authentication, and phishing-resistant MFA.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the difference between a watering hole attack and typosquatting, and say which one a user who types the address correctly could still fall victim to.",
+      "model_answer": "A watering hole compromises a genuine site the victims already use, so typing the address correctly does not help. Typosquatting relies on a fake lookalike domain that the user reaches by mistyping or misreading the address. The user who types correctly can still be hit by a watering hole."
+    },
+    {
+      "prompt": "Explain why business email compromise often gets past technical email filters and which process control stops it.",
+      "model_answer": "BEC messages often come from a genuine compromised account, contain no links or attachments, and read like normal business correspondence, so filters see nothing malicious. Verifying payment or bank detail changes by calling the requester on a number already held, plus dual approval, stops the fraud."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        14,
+        15
+      ],
+      "section": "2.2 Threat Vectors (Attack Paths)",
+      "coverage": "partial",
+      "note": "Mentions phishing, smishing, vishing and watering hole attacks only. BEC, pretexting, impersonation, brand impersonation, typosquatting and misinformation/disinformation are taught here from supplementary sources."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "CISA, Avoiding Social Engineering and Phishing Attacks",
+      "url": "https://www.cisa.gov/news-events/news/avoiding-social-engineering-and-phishing-attacks",
+      "used_for": "Definitions of social engineering and phishing and user guidance"
+    },
+    {
+      "title": "MITRE ATT&CK T1566 Phishing",
+      "url": "https://attack.mitre.org/techniques/T1566/",
+      "used_for": "Phishing sub-techniques including spearphishing via service"
+    },
+    {
+      "title": "MITRE ATT&CK T1189 Drive-by Compromise",
+      "url": "https://attack.mitre.org/techniques/T1189/",
+      "used_for": "Watering hole style compromise of legitimate websites"
+    },
+    {
+      "title": "RFC 7489, Domain-based Message Authentication, Reporting, and Conformance (DMARC)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7489",
+      "used_for": "Email sender authentication as a control against spoofing"
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "id": "L5.3",
+  "objective_id": "5.3",
+  "title": "Third-party risk: vendor assessment, selection, agreements and monitoring",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "5.3.assessment",
+    "5.3.selection",
+    "5.3.agreements",
+    "5.3.monitoring"
+  ],
+  "learning_objectives": [
+    "Explain why third parties create risk and describe the vendor risk management lifecycle.",
+    "Describe the vendor assessment methods: penetration testing, right-to-audit clauses, evidence of internal audits, independent assessments and supply chain analysis.",
+    "Explain due diligence and conflict of interest in vendor selection.",
+    "Choose the correct agreement type (SLA, MOA, MOU, MSA, WO/SOW, NDA, BPA) for a situation.",
+    "Describe ongoing vendor monitoring, security questionnaires and rules of engagement."
+  ],
+  "sections": [
+    {
+      "heading": "Why third parties are a security risk",
+      "topics": [
+        "5.3.assessment",
+        "5.3.monitoring"
+      ],
+      "body": "Almost every organisation depends on others: cloud providers, software vendors, managed service providers, payroll bureaux, logistics partners, cleaners with building access. Each of these **third parties** may hold your data, connect to your network or supply code that runs in your environment. Their weaknesses can become your incidents. You can outsource a service, but you cannot outsource accountability: if a supplier loses your customers' personal data, regulators and customers will still look to you.\n\nReal-world supply chain incidents show the pattern. Attackers compromise a widely used software update mechanism and reach thousands of downstream customers at once; a managed service provider's remote management tool is abused to deploy ransomware to its clients; a payroll provider's breach exposes employee data for many employers. The attacker chose the supplier because it was the easier route into many targets.\n\nThird-party risk management (TPRM) is a lifecycle:\n\n1. **Plan and tier:** decide how critical the service is and how much access to data and systems the vendor will have. A vendor processing sensitive personal data deserves far more scrutiny than one supplying office stationery.\n2. **Select:** perform due diligence, check for conflicts of interest, and assess security before signing.\n3. **Contract:** use the right agreement types and include security requirements, audit rights, breach notification and exit terms.\n4. **Monitor:** reassess regularly, track performance against agreed service levels, and watch for changes and incidents.\n5. **Exit:** at the end of the relationship, recover or securely destroy data, revoke access and confirm in writing.\n\n> **Exam tip:** \"Vendor\", \"supplier\", \"third party\" and \"service provider\" are used almost interchangeably in exam scenarios. A vendor's own suppliers are sometimes called **fourth parties**."
+    },
+    {
+      "heading": "Vendor assessment methods",
+      "topics": [
+        "5.3.assessment"
+      ],
+      "body": "**Vendor assessment** gathers evidence about how well a supplier protects the data and services it provides. SY0-701 names five methods. They differ mainly in *who* performs the work and *how independent and direct* the evidence is.\n\n#### Penetration testing\nA penetration test actively attempts to exploit vulnerabilities to show what an attacker could achieve. In a vendor context this can mean reviewing the results of a test the vendor commissioned, or, where the contract allows, commissioning your own test of the service you use. You must **never** test a vendor's systems without explicit written authorisation that sets out scope and rules of engagement; unauthorised testing may be a criminal offence (for example under the UK Computer Misuse Act 1990) and breaches the contract. Cloud providers publish their own testing policies, which define what customers may test in their own tenancy.\n\n#### Right-to-audit clause\nA contract clause giving the customer (or an auditor it appoints) the right to audit the vendor's security controls, records and facilities, often with defined notice periods and frequency. Without this clause, the vendor can simply refuse. Large cloud providers often do not allow individual customer audits and instead provide independent audit reports; for smaller or higher-risk vendors, a right-to-audit clause is a powerful lever. It should be negotiated *before* signing, because it is very hard to add later.\n\n#### Evidence of internal audits\nThe vendor's own internal audit function (or compliance team) checks its controls and reports findings to its management. Asking for evidence, such as internal audit reports, remediation plans and tracking of findings, shows whether the vendor actively looks for and fixes its own weaknesses. It is useful but less independent, because the vendor is marking its own homework.\n\n#### Independent assessments\nAssessments performed by a qualified external party, giving the most objective evidence. Common examples:\n\n- **SOC 2 reports** (in the AICPA framework), produced by an independent auditor. A **Type I** report assesses whether controls are suitably designed at a point in time; a **Type II** report also tests whether they operated effectively over a period, typically 6 to 12 months, so Type II is stronger evidence.\n- **ISO/IEC 27001 certification** from an accredited certification body, showing the vendor runs a certified information security management system. Always check the certificate's **scope** covers the service you are buying.\n- **PCI DSS** Attestation of Compliance for service providers that handle card data.\n- In the UK, **Cyber Essentials** and **Cyber Essentials Plus** (the Plus level includes hands-on technical verification), often required in public sector contracts.\n\n#### Supply chain analysis\nLooking beyond the vendor to *its* suppliers, components and dependencies. Questions include: which subcontractors (sub-processors) will handle our data, and where? Which open-source and third-party components are in the software, and are they maintained? Can the vendor provide a **software bill of materials (SBOM)**? Where is hardware manufactured, and how is tampering prevented? What single points of failure exist, such as one hosting provider behind many of our suppliers? Supply chain analysis reveals concentration risk and hidden fourth-party exposure.\n\n| Method | Who performs it | Independence | Typical evidence |\n|---|---|---|---|\n| Penetration testing | Vendor-commissioned testers or, with authorisation, the customer's testers | Varies; high if independent testers | Test report, remediation evidence |\n| Right-to-audit clause | The customer or its appointed auditor | High, and directed by the customer | Audit findings |\n| Evidence of internal audits | The vendor's own internal audit team | Lower (the vendor checks itself) | Internal audit reports, issue trackers |\n| Independent assessments | Accredited external auditors or assessors | High | SOC 2 Type II, ISO/IEC 27001 certificate, PCI DSS AOC |\n| Supply chain analysis | The customer, often with vendor input | Depends on sources | Sub-processor lists, SBOMs, component provenance |\n\n> **Watch out:** A certificate is only as useful as its scope and date. An ISO/IEC 27001 certificate covering a vendor's head office does not prove anything about the data centre that will host your data."
+    },
+    {
+      "heading": "Vendor selection: due diligence and conflict of interest",
+      "topics": [
+        "5.3.selection"
+      ],
+      "body": "**Due diligence** in vendor selection means investigating a potential supplier thoroughly *before* entering a contract, so that the decision is informed and defensible. For a security professional, due diligence typically covers:\n\n- **Security posture:** certifications, independent reports, questionnaire responses, breach history, vulnerability management and incident response capabilities.\n- **Financial stability:** a supplier that goes bankrupt can leave your data stranded and your service down.\n- **Legal and regulatory standing:** pending litigation, regulatory actions, sanctions screening, and the ability to meet your own obligations (for example acting as a compliant processor under UK GDPR).\n- **Operational capability:** capacity, business continuity and disaster recovery arrangements, and key-person dependencies.\n- **Data location and subcontractors:** where data will be stored and processed, and who else will touch it.\n- **Reputation and references:** what existing customers report.\n\nThe depth of due diligence should match the risk tier. A supplier hosting patient records demands the full set; a supplier of printer paper needs very little.\n\n**Conflict of interest** arises when someone involved in the selection has a personal or financial interest that could bias, or appear to bias, their judgement. Examples: a procurement manager whose spouse is a director of a bidding company; an IT manager who has been offered a paid advisory role by a vendor; a security consultant recommending a product sold by their own firm. Conflicts do not automatically mean wrongdoing, but they must be **declared** and **managed**, typically by excluding the conflicted person from the decision (recusal), adding independent reviewers and documenting the process. Undeclared conflicts can lead to poor vendor choices, legal exposure under anti-bribery laws such as the UK Bribery Act 2010, and reputational damage.\n\n> **Exam tip:** If a scenario describes a relationship between a decision-maker and a bidder, the issue is a **conflict of interest**, and the best action is usually disclosure and recusal rather than cancelling the procurement outright.\n\n#### Scenario: a district council selecting a parking app provider\nThe council shortlists three providers. Due diligence shows one has an expired ISO/IEC 27001 certificate and no SOC 2 report; another stores data in an unknown overseas location through an undisclosed subcontractor; the third provides a current SOC 2 Type II report, a sub-processor list and a Cyber Essentials Plus certificate. During evaluation, a panel member declares that her brother works for the third provider. She is removed from the scoring panel, an independent officer replaces her, and the declaration is recorded. The selection can proceed with integrity."
+    },
+    {
+      "heading": "Agreement types",
+      "topics": [
+        "5.3.agreements"
+      ],
+      "body": "Contracts and agreements turn expectations into enforceable (or at least documented) commitments. SY0-701 lists seven types. The trick is to recognise which one fits a situation.\n\n**Service-level agreement (SLA).** Defines measurable service levels a provider commits to, such as 99.9% monthly availability, a 1-hour response time for priority incidents, or 4-hour hardware replacement, along with how performance is measured and reported and what remedies apply (often service credits) when levels are missed. SLAs can be part of a larger contract or stand alone, and can be internal (between departments) as well as external.\n\n**Memorandum of understanding (MOU).** A document recording a shared understanding and intent to cooperate between parties, often used between public bodies, universities or partner organisations. An MOU is generally **not legally binding**; it sets out goals, roles and expectations in good faith.\n\n**Memorandum of agreement (MOA).** More formal and specific than an MOU. It documents the agreed responsibilities and terms under which parties will cooperate to achieve a defined objective, and depending on its wording it can create binding obligations. Government agencies often use MOAs, for example to define how two agencies will share specific data and who is responsible for what.\n\n**Master service agreement (MSA).** An overarching contract that sets the general terms for an ongoing relationship: confidentiality, liability, intellectual property, data protection, security requirements, payment terms, dispute resolution and termination. Once the MSA is signed, individual pieces of work can be agreed quickly without renegotiating the legal terms every time.\n\n**Work order (WO) / statement of work (SOW).** A document, usually issued under an MSA, that defines a specific piece of work: scope, deliverables, milestones, timelines, acceptance criteria, resources and cost. A SOW tends to describe a larger project in detail; a work order is often used for a smaller or single task. CompTIA groups them together.\n\n**Non-disclosure agreement (NDA).** Obliges one or both parties to keep specified information confidential and restricts how it may be used. A **unilateral** NDA protects one party's information; a **mutual** NDA protects both. NDAs are commonly signed before sharing details during vendor evaluation, with employees and contractors, and with penetration testers.\n\n**Business partners agreement (BPA).** An agreement between organisations that are working together as business partners, such as in a joint venture or a reseller relationship. It defines each partner's contributions, responsibilities, decision-making authority, profit and loss sharing, and how shared data, systems and customers will be protected. In security terms, a BPA should cover how the partners will secure interconnections and shared data and how they will handle incidents.\n\n| Agreement | Core purpose | Binding? | Typical clue in a scenario |\n|---|---|---|---|\n| SLA | Measurable service levels and remedies | Yes (usually part of a contract) | \"99.95% uptime\", \"response within 1 hour\", \"service credits\" |\n| MOU | Shared intent and understanding | Generally not | \"Statement of intent\", \"good faith\", \"informal cooperation\" |\n| MOA | Specific agreed responsibilities for cooperation | Can be, depending on wording | \"Defines each agency's responsibilities\", \"formal cooperation terms\" |\n| MSA | Overarching terms for a long-term relationship | Yes | \"Framework for future projects\", \"general terms\", \"liability and IP\" |\n| WO/SOW | Specific scope, deliverables and timescales for a piece of work | Yes, under the MSA | \"Deliverables\", \"milestones\", \"this project\" |\n| NDA | Confidentiality of information | Yes | \"Keep confidential\", \"before sharing designs\" |\n| BPA | Terms of a business partnership | Yes | \"Joint venture\", \"partners share profits\", \"each partner's responsibilities\" |\n\n> **Watch out:** MOU versus MOA is a favourite comparison. An MOU expresses intent and understanding; an MOA formalises specific responsibilities and is more likely to be enforceable. MSA versus SOW is the other: the MSA sets the general legal terms once; each SOW defines one specific job under it.\n\n#### Scenario: a hospital trust and a technology partner\nA hospital trust and a university sign an **MOU** expressing their intent to collaborate on cyber security research. When they agree on a specific data-sharing project, they sign an **MOA** setting out who does what. Both parties sign a mutual **NDA** before discussing unpublished research. Separately, the trust signs an **MSA** with an IT services company, and each project (for example, migrating the radiology archive) is defined in its own **SOW**. The archive hosting service has an **SLA** guaranteeing 99.9% availability and 30-minute response for critical incidents. When the trust later forms a joint venture with a medical device company to sell a remote monitoring service, the two sign a **BPA**."
+    },
+    {
+      "heading": "Vendor monitoring, questionnaires and rules of engagement",
+      "topics": [
+        "5.3.monitoring"
+      ],
+      "body": "Assessment at the start of a relationship is not enough. Vendors change: they are acquired, cut costs, change subcontractors, suffer breaches, or let certificates lapse.\n\n#### Vendor monitoring\n**Vendor monitoring** is the ongoing oversight of suppliers throughout the relationship. Typical activities:\n\n- periodic reassessment, with frequency based on the vendor's risk tier (for example, annually for critical vendors, every two or three years for low-risk ones);\n- reviewing SLA performance reports and service reviews;\n- checking that certifications and independent reports remain current and in scope;\n- tracking security ratings, news, breach notifications and threat intelligence about the vendor;\n- monitoring vendor access to your systems (privileged sessions, VPN logs) and removing it when no longer needed;\n- confirming that contractual obligations, such as breach notification within an agreed time, are being met.\n\n#### Questionnaires\nA **security questionnaire** asks the vendor structured questions about its controls: governance, access control, encryption, logging, incident response, business continuity, subcontractors and so on. Industry-standard questionnaires exist, such as the Shared Assessments Standardized Information Gathering (SIG) questionnaire and the Cloud Security Alliance's Consensus Assessments Initiative Questionnaire (CAIQ), which reduce the burden on vendors answering many customers. Questionnaires are efficient and scale well, but they are **self-reported**, so high-risk answers should be validated with evidence such as policies, screenshots, independent reports or audits.\n\n#### Rules of engagement\n**Rules of engagement** define how the parties will interact during an activity, so that both sides know what is permitted and expected. In third-party management they apply in two common ways:\n\n- **Assessments and testing of a vendor:** scope (which systems and addresses), permitted techniques, testing windows, data handling, points of contact, how to stop testing in an emergency, and how findings will be reported. These must be agreed in writing before any testing starts.\n- **Day-to-day engagement:** how and through whom the organisation and the vendor communicate, escalation paths, how the vendor may access systems (for example only through a monitored jump server), notification timeframes for incidents, and what the vendor may and may not do in your environment.\n\n| Activity | Purpose | Strength | Limitation |\n|---|---|---|---|\n| Questionnaire | Collect structured information on controls efficiently | Scales to many vendors; standardised | Self-reported; must be validated for high-risk vendors |\n| Vendor monitoring | Keep the risk picture current over time | Catches change and drift | Requires ongoing effort and tiering |\n| Rules of engagement | Agree how parties interact during testing or service delivery | Prevents misunderstandings, legal problems and unsafe testing | Must be agreed before activity starts |\n\n#### Scenario: a building society's managed SOC provider\nA building society uses a managed security operations provider with privileged access to its SIEM. It reviews the provider's monthly SLA report, re-runs a SIG-based questionnaire every year and asks for the latest SOC 2 Type II report. Rules of engagement state that the provider may only access systems through a monitored privileged access gateway, must notify the society's incident manager within one hour of detecting a suspected breach affecting society data, and may not make configuration changes outside agreed change windows. When the provider is acquired by a larger company, monitoring triggers a reassessment to check that controls, subcontractors and data locations have not changed."
+    }
+  ],
+  "exam_relevance": "Most questions in this objective are \"which agreement\" or \"which assessment method\" scenarios:\n\n- Uptime percentages and response times: **SLA**. Statement of intent between organisations: **MOU**. Formal, specific responsibilities between agencies: **MOA**. General terms covering future projects: **MSA**. Deliverables and timelines for one project: **SOW/WO**. Confidentiality: **NDA**. Partnership or joint venture terms: **BPA**.\n- Contractual ability to inspect the vendor: **right-to-audit clause**. External auditor's report or certification: **independent assessment**. Vendor's own audit team: **evidence of internal audits**. Looking at the vendor's subcontractors and components: **supply chain analysis**.\n- Investigating a vendor before signing: **due diligence**. A selector with a link to a bidder: **conflict of interest**, managed by disclosure and recusal.\n- Ongoing oversight: **vendor monitoring**; self-reported control information: **questionnaire** (validate with evidence); agreed scope and conduct of testing or interaction: **rules of engagement**.",
+  "misconceptions": [
+    {
+      "misconception": "Outsourcing a service also outsources accountability for its security.",
+      "correction": "The organisation remains accountable to customers and regulators. Contracts can allocate responsibilities and liabilities, but oversight must continue."
+    },
+    {
+      "misconception": "An MOU is a binding contract.",
+      "correction": "An MOU generally records shared intent and is not legally binding. An MOA is more specific and can be binding depending on its terms; formal contracts such as MSAs are binding."
+    },
+    {
+      "misconception": "A completed security questionnaire proves a vendor is secure.",
+      "correction": "Questionnaires are self-reported. For higher-risk vendors, validate answers with evidence such as independent reports, documentation or audits."
+    },
+    {
+      "misconception": "You can run a penetration test against a vendor's service whenever you like because you are a paying customer.",
+      "correction": "Testing requires explicit written authorisation and agreed rules of engagement. Unauthorised testing can be unlawful and a breach of contract."
+    },
+    {
+      "misconception": "A SOC 2 Type I report shows controls worked throughout the year.",
+      "correction": "Type I assesses control design at a point in time. Type II tests operating effectiveness over a period, so it is stronger evidence."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Third-party risk management (TPRM)",
+      "definition": "The lifecycle of identifying, assessing, contracting, monitoring and exiting supplier relationships to manage the risks they introduce."
+    },
+    {
+      "term": "Penetration testing (vendor context)",
+      "definition": "Authorised attempts to exploit a vendor's systems or reviewing the vendor's independent test results, under written rules of engagement."
+    },
+    {
+      "term": "Right-to-audit clause",
+      "definition": "Contract clause allowing the customer or its appointed auditor to audit the vendor's controls, records and facilities."
+    },
+    {
+      "term": "Evidence of internal audits",
+      "definition": "Reports and remediation records from the vendor's own internal audit function showing it checks and fixes its controls."
+    },
+    {
+      "term": "Independent assessment",
+      "definition": "Assessment by a qualified external party, such as a SOC 2 Type II report or ISO/IEC 27001 certification."
+    },
+    {
+      "term": "Supply chain analysis",
+      "definition": "Examining a vendor's own suppliers, sub-processors, components and dependencies to find hidden and concentrated risk."
+    },
+    {
+      "term": "Software bill of materials (SBOM)",
+      "definition": "An inventory of the components, including open-source libraries, that make up a piece of software."
+    },
+    {
+      "term": "Due diligence (vendor selection)",
+      "definition": "Thorough investigation of a prospective vendor's security, financial, legal and operational standing before contracting."
+    },
+    {
+      "term": "Conflict of interest",
+      "definition": "A personal or financial interest that could bias, or appear to bias, a decision; must be declared and managed, usually by recusal."
+    },
+    {
+      "term": "Service-level agreement (SLA)",
+      "definition": "Agreement defining measurable service levels, how they are measured and remedies when they are missed."
+    },
+    {
+      "term": "Memorandum of understanding (MOU)",
+      "definition": "Document recording shared intent and understanding between parties; generally not legally binding."
+    },
+    {
+      "term": "Memorandum of agreement (MOA)",
+      "definition": "More formal document setting out specific agreed responsibilities for cooperation; can be binding depending on its terms."
+    },
+    {
+      "term": "Master service agreement (MSA)",
+      "definition": "Overarching contract setting general terms for an ongoing relationship, under which individual work is agreed."
+    },
+    {
+      "term": "Work order (WO)/statement of work (SOW)",
+      "definition": "Document defining the scope, deliverables, timelines and cost of a specific piece of work, usually under an MSA."
+    },
+    {
+      "term": "Non-disclosure agreement (NDA)",
+      "definition": "Agreement obliging one or both parties to keep specified information confidential."
+    },
+    {
+      "term": "Business partners agreement (BPA)",
+      "definition": "Agreement between business partners defining contributions, responsibilities, profit sharing and protection of shared data and systems."
+    },
+    {
+      "term": "Vendor monitoring",
+      "definition": "Ongoing oversight of a vendor's performance, security posture, certifications and incidents throughout the relationship."
+    },
+    {
+      "term": "Security questionnaire",
+      "definition": "Structured set of questions about a vendor's controls, such as SIG or CAIQ; self-reported and validated with evidence where risk is high."
+    },
+    {
+      "term": "Rules of engagement",
+      "definition": "Agreed terms defining scope, permitted actions, timing, contacts and communication for testing or for interaction between organisations."
+    },
+    {
+      "term": "SOC 2 Type I and Type II",
+      "definition": "Independent attestation reports on controls: Type I covers design at a point in time; Type II also covers operating effectiveness over a period."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "MOU",
+        "MOA"
+      ],
+      "distinction": "An MOU records shared intent and is generally not binding; an MOA sets specific responsibilities and can be binding.",
+      "tags": [
+        "mou",
+        "moa"
+      ]
+    },
+    {
+      "concepts": [
+        "MSA",
+        "SOW/WO"
+      ],
+      "distinction": "The MSA sets general legal terms for the whole relationship; each SOW or work order defines one specific piece of work under it.",
+      "tags": [
+        "msa",
+        "sow"
+      ]
+    },
+    {
+      "concepts": [
+        "SLA",
+        "SOW"
+      ],
+      "distinction": "An SLA sets ongoing measurable service levels; a SOW defines the deliverables and timelines of a project.",
+      "tags": [
+        "sla",
+        "sow"
+      ]
+    },
+    {
+      "concepts": [
+        "Independent assessment",
+        "Evidence of internal audits"
+      ],
+      "distinction": "Independent assessments are performed by external qualified parties; internal audits are performed by the vendor's own staff and are less independent.",
+      "tags": [
+        "independent-assessment",
+        "internal-audit-evidence"
+      ]
+    },
+    {
+      "concepts": [
+        "Questionnaire",
+        "Right-to-audit clause"
+      ],
+      "distinction": "A questionnaire collects the vendor's self-reported answers; a right-to-audit clause lets the customer verify controls directly.",
+      "tags": [
+        "vendor-questionnaire",
+        "right-to-audit"
+      ]
+    },
+    {
+      "concepts": [
+        "BPA",
+        "MOU"
+      ],
+      "distinction": "A BPA governs a commercial partnership with shared responsibilities and profits; an MOU only records intent to cooperate.",
+      "tags": [
+        "bpa",
+        "mou"
+      ]
+    }
+  ],
+  "summary": "- Third parties extend your attack surface; you cannot outsource accountability.\n- Assessment methods: penetration testing (authorised only), right-to-audit clauses, evidence of internal audits, independent assessments (SOC 2 Type II, ISO/IEC 27001) and supply chain analysis (sub-processors, SBOMs, fourth parties).\n- Selection requires due diligence proportionate to risk, and conflicts of interest must be declared and managed by recusal.\n- SLA: service levels; MOU: intent; MOA: specific responsibilities; MSA: general terms; SOW/WO: specific work; NDA: confidentiality; BPA: partnership terms.\n- Monitor vendors continuously, tiered by risk; questionnaires are self-reported and need validation for high-risk vendors.\n- Rules of engagement define scope, conduct and communication for vendor testing and day-to-day interaction.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the relationship between an MSA and a SOW, and why organisations use both.",
+      "model_answer": "The MSA sets the general legal terms of the relationship once, such as liability, confidentiality, security requirements and payment terms. Each SOW defines a specific project's scope, deliverables, timeline and cost under those terms. Using both avoids renegotiating legal terms for every project while keeping each piece of work precisely defined."
+    },
+    {
+      "prompt": "Why should a security questionnaire not be the only evidence used to assess a high-risk vendor?",
+      "model_answer": "Because the answers are self-reported and may be optimistic or inaccurate. For high-risk vendors the answers should be validated with independent assessments such as SOC 2 Type II reports or certifications, supporting documentation, or audits under a right-to-audit clause."
+    },
+    {
+      "prompt": "A procurement panel member discovers her partner works for a bidder. What should happen and why?",
+      "model_answer": "She should declare the conflict of interest, be removed from the evaluation (recusal), be replaced by an independent reviewer, and the declaration should be documented. This protects the integrity and defensibility of the selection and reduces legal and reputational risk."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        43,
+        44
+      ],
+      "section": "5.3 Third-Party Risk Management",
+      "coverage": "partial",
+      "note": "Covers due diligence activities, SLA, MOU/MOA, NDA, BPA and ongoing monitoring. Does not cover MSA, SOW/WO, conflict of interest, supply chain analysis or rules of engagement; these are taught here. The guide's description of MOU/MOA as 'friendly cooperation agreements' is refined here: an MOA is more formal and can be binding."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-161 Rev. 1, Cybersecurity Supply Chain Risk Management Practices",
+      "url": "https://csrc.nist.gov/pubs/sp/800/161/r1/final",
+      "used_for": "Supplier assessment and supply chain analysis"
+    },
+    {
+      "title": "NIST Cyber Supply Chain Risk Management project",
+      "url": "https://csrc.nist.gov/projects/cyber-supply-chain-risk-management",
+      "used_for": "C-SCRM concepts and vendor monitoring"
+    },
+    {
+      "title": "CISA: Software Bill of Materials (SBOM)",
+      "url": "https://www.cisa.gov/topics/information-communications-technology-supply-chain-security/sbom",
+      "used_for": "SBOM in supply chain analysis"
+    },
+    {
+      "title": "NIST SP 800-115, Technical Guide to Information Security Testing and Assessment",
+      "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+      "used_for": "Rules of engagement for testing"
+    }
+  ]
+}

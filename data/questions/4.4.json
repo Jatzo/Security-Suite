@@ -1,0 +1,710 @@
+{
+  "objective_id": "4.4",
+  "questions": [
+    {
+      "id": "4.4-001",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "log-aggregation",
+      "stem": "After compromising a web server at a recruitment agency, an attacker cleared the server's local logs, leaving investigators with no record of the intrusion. Which monitoring activity would MOST likely have preserved the evidence?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Archiving the server's logs to tape once a year",
+          "correct": false,
+          "rationale": "Annual archiving would not capture recent events before the attacker deleted them.",
+          "misconception": "Confuses long-term retention with timely central collection.",
+          "concept": "archiving"
+        },
+        {
+          "key": "B",
+          "text": "Log aggregation to a central SIEM",
+          "correct": true,
+          "rationale": "Logs forwarded centrally as they are generated survive even if the attacker wipes the local copies.",
+          "concept": "log-aggregation"
+        },
+        {
+          "key": "C",
+          "text": "Running a weekly vulnerability scan of the server",
+          "correct": false,
+          "rationale": "Scanning reports weaknesses; it does not record the attacker's actions.",
+          "misconception": "Confuses assessing exposure with recording activity.",
+          "concept": "vulnerability-scanner"
+        },
+        {
+          "key": "D",
+          "text": "Alert tuning to reduce false positives from the server",
+          "correct": false,
+          "rationale": "Tuning improves alert quality but does not preserve log data.",
+          "misconception": "Confuses detection quality with evidence retention.",
+          "concept": "alert-tuning"
+        }
+      ],
+      "explanation": "Log aggregation collects logs from many sources into a central platform, normalised and time-synchronised. Because events are forwarded as they occur, an attacker who later deletes local logs cannot remove the central copies, which also support correlation and investigation.",
+      "teaching_point": "Central log aggregation protects evidence and enables correlation across sources.",
+      "reinforcement_example": "A school trust forwards domain controller security logs to its SIEM, so when a compromised admin account clears the local event log, the record of the account's actions remains available.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-002",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "alert-tuning",
+      "stem": "Every night a council's SIEM raises hundreds of 'port scan detected' alerts. Investigation shows they all come from the council's authorised vulnerability scanner at a fixed IP address, and analysts have started ignoring the alert type entirely. Which action is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Disable the port scan detection rule so analysts can focus on other alerts",
+          "correct": false,
+          "rationale": "This would also hide real scanning by attackers, creating false negatives.",
+          "misconception": "Treats removing noise as the same as tuning.",
+          "concept": "false-negative"
+        },
+        {
+          "key": "B",
+          "text": "Stop running vulnerability scans",
+          "correct": false,
+          "rationale": "Scanning is a necessary monitoring activity; the problem is the alert rule, not the scan.",
+          "misconception": "Removes a control to fix an alerting problem.",
+          "concept": "vulnerability-scanner"
+        },
+        {
+          "key": "C",
+          "text": "Deploy SOAR to close each alert automatically",
+          "correct": false,
+          "rationale": "Automating the closure of a noisy rule leaves the underlying rule untuned and risks closing real alerts with the same signature.",
+          "misconception": "Uses automation to hide a detection quality problem.",
+          "concept": "soar"
+        },
+        {
+          "key": "D",
+          "text": "Exclude only the scanner's IP, during its scan window",
+          "correct": true,
+          "rationale": "A specific, documented exclusion removes known benign noise while keeping detection for any other source.",
+          "concept": "alert-tuning"
+        }
+      ],
+      "explanation": "Alert tuning adjusts rules so they are accurate and actionable. Exclusions should be as narrow as possible (one source, one schedule, one rule), documented and reviewed. Disabling the rule or ignoring the alert type would leave real attacker scanning undetected and is a sign of alert fatigue.",
+      "teaching_point": "Tune alerts narrowly to remove known benign activity without creating false negatives.",
+      "reinforcement_example": "A bank's DLP generates alerts every time its payroll system emails payslips to staff; the team adds an exception for that specific system and recipient domain rather than turning off the personal data rule.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-003",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "quarantine",
+      "stem": "An EDR alert shows that a finance laptop at a logistics company is encrypting files on a shared network drive. The analyst has confirmed the alert is genuine. What should the analyst do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Network-isolate (quarantine) the laptop",
+          "correct": true,
+          "rationale": "Isolating the host immediately stops it encrypting more shared files while preserving it for investigation.",
+          "concept": "quarantine"
+        },
+        {
+          "key": "B",
+          "text": "Reimage the laptop from the standard build",
+          "correct": false,
+          "rationale": "Reimaging destroys evidence and, if done before containment is confirmed, may not stop the damage already in progress elsewhere.",
+          "misconception": "Jumps to recovery before containing the threat.",
+          "concept": "eradication"
+        },
+        {
+          "key": "C",
+          "text": "Tune the EDR rule so it does not alert on file encryption",
+          "correct": false,
+          "rationale": "The alert is a true positive; tuning it away would hide real ransomware.",
+          "misconception": "Treats a genuine alert as noise.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "D",
+          "text": "Archive the EDR logs for long-term retention",
+          "correct": false,
+          "rationale": "Retention matters later, but the urgent need is to stop ongoing damage.",
+          "misconception": "Prioritises record keeping over containment.",
+          "concept": "archiving"
+        }
+      ],
+      "explanation": "Once an alert is validated as a true positive and harm is ongoing, containment comes first. Quarantine through EDR network isolation keeps the host connected only to the management console, stopping further encryption while allowing investigation. Eradication and recovery follow.",
+      "teaching_point": "Quarantine isolates a suspicious file or host so it cannot cause further harm while it is investigated.",
+      "reinforcement_example": "An email gateway quarantines a message with a malicious attachment so that it never reaches the user's inbox but remains available for the analyst to examine.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-004",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "archiving",
+      "stem": "A payments company must keep security logs for several years to satisfy regulators and to support investigations of incidents discovered late. Keeping them all in the SIEM's fast storage is too expensive. Which approach BEST meets the requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Delete logs older than 90 days to control costs",
+          "correct": false,
+          "rationale": "This breaches the retention requirement and removes evidence for late-discovered incidents.",
+          "misconception": "Puts cost ahead of legal and investigative needs.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "B",
+          "text": "Keep logs only on the originating devices",
+          "correct": false,
+          "rationale": "Local logs are easily lost, overwritten or deleted by attackers and are hard to search.",
+          "misconception": "Assumes source devices are reliable long-term evidence stores.",
+          "concept": "log-aggregation"
+        },
+        {
+          "key": "C",
+          "text": "Archive older logs to immutable, lower-cost storage",
+          "correct": true,
+          "rationale": "Archiving keeps logs retrievable and trustworthy for the required period at lower cost.",
+          "concept": "archiving"
+        },
+        {
+          "key": "D",
+          "text": "Summarise old logs into monthly management reports and then discard the raw data",
+          "correct": false,
+          "rationale": "Reports cannot replace raw evidence needed for investigations and compliance.",
+          "misconception": "Confuses reporting with retention.",
+          "concept": "reporting"
+        }
+      ],
+      "explanation": "Archiving moves older data from expensive hot storage to cheaper long-term storage while keeping it available. Immutable (write-once) storage, hashing and restricted access preserve integrity so archived logs remain credible evidence, and the retention period should match legal, regulatory and policy requirements.",
+      "teaching_point": "Archiving retains logs long term at lower cost while protecting their integrity and availability for investigations and compliance.",
+      "reinforcement_example": "A hospital trust keeps 90 days of logs searchable in its SIEM and moves older logs to write-once cloud storage for the period its records policy requires.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-005",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "multi",
+      "select": 2,
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "alert-tuning",
+      "stem": "A university SOC receives about 9,000 'possible brute force' alerts a week, mostly students mistyping passwords on the Wi-Fi portal. Analysts are missing real incidents. Which TWO actions are appropriate alert tuning? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Raise the failure threshold for the Wi-Fi portal and add a separate rule for failures across many different accounts from one source",
+          "correct": true,
+          "rationale": "This reduces benign noise while adding a rule that detects password spraying.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "B",
+          "text": "Include asset criticality in alert severity so failures against administrator and finance systems rank higher",
+          "correct": true,
+          "rationale": "Adding context makes alerts more actionable and helps analysts focus on what matters.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "C",
+          "text": "Disable all authentication failure alerts",
+          "correct": false,
+          "rationale": "This removes visibility of real brute force and spraying attacks, creating false negatives.",
+          "misconception": "Equates tuning with switching off detection.",
+          "concept": "false-negative"
+        },
+        {
+          "key": "D",
+          "text": "Forward every alert to all IT staff by email",
+          "correct": false,
+          "rationale": "Spreading noise to more people worsens alert fatigue without improving accuracy.",
+          "misconception": "Believes more recipients fixes poor alert quality.",
+          "concept": "alert-fatigue"
+        },
+        {
+          "key": "E",
+          "text": "Reduce log retention to one day so fewer alerts are generated",
+          "correct": false,
+          "rationale": "Retention does not change how many alerts rules generate and harms investigations.",
+          "misconception": "Confuses archiving and retention with detection logic.",
+          "concept": "archiving"
+        }
+      ],
+      "explanation": "Good tuning reduces false positives while preserving or improving detection: adjust thresholds per source, add rules for the real threat pattern, and enrich alerts with context such as asset criticality. Disabling detection or spreading noise more widely makes the problem worse.",
+      "teaching_point": "Alert tuning improves signal quality through thresholds, context and narrowly scoped rules, not by turning detection off.",
+      "reinforcement_example": "A retailer's SIEM rule for large file downloads is tuned to exclude the nightly backup job's service account and to rate downloads of customer data higher than downloads of marketing images.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-006",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "siem",
+      "stem": "Which tool collects logs from firewalls, servers, applications and cloud services, normalises them, and correlates events across sources to generate security alerts?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SIEM",
+          "correct": true,
+          "rationale": "A SIEM aggregates, normalises and correlates events from many sources and raises alerts.",
+          "concept": "siem"
+        },
+        {
+          "key": "B",
+          "text": "DLP",
+          "correct": false,
+          "rationale": "DLP inspects data movement to prevent leakage; it is not a central correlation platform.",
+          "misconception": "Confuses a specialised control with the central monitoring platform.",
+          "concept": "dlp"
+        },
+        {
+          "key": "C",
+          "text": "NetFlow collector",
+          "correct": false,
+          "rationale": "A NetFlow collector stores traffic metadata, not logs from all source types.",
+          "misconception": "Treats one data source as the whole monitoring platform.",
+          "concept": "netflow"
+        },
+        {
+          "key": "D",
+          "text": "Antivirus",
+          "correct": false,
+          "rationale": "Antivirus detects malware on endpoints; it sends alerts to a SIEM rather than correlating others.",
+          "misconception": "Confuses an endpoint tool with central correlation.",
+          "concept": "antivirus"
+        }
+      ],
+      "explanation": "The SIEM is the hub of security monitoring: aggregation, normalisation, correlation, alerting, dashboards, search and retention. Tools such as DLP, antivirus and NetFlow are data sources that feed it.",
+      "teaching_point": "A SIEM aggregates and correlates events from many sources to detect threats that no single log reveals.",
+      "reinforcement_example": "A SIEM correlates a VPN login from abroad with the same user's badge entry at the London office ten minutes earlier and raises an impossible-travel alert.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-007",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "scap",
+      "stem": "A government contractor must automatically check 2,000 servers against a published configuration benchmark and produce results in a standard, machine-readable format that different compliant tools can exchange. Which of the following provides this capability?",
+      "options": [
+        {
+          "key": "A",
+          "text": "NetFlow",
+          "correct": false,
+          "rationale": "NetFlow exports traffic metadata; it does not assess configuration compliance.",
+          "misconception": "Confuses traffic monitoring with configuration checking.",
+          "concept": "netflow"
+        },
+        {
+          "key": "B",
+          "text": "SNMP traps",
+          "correct": false,
+          "rationale": "SNMP traps report device events; they do not evaluate systems against benchmark settings.",
+          "misconception": "Confuses device event alerts with compliance assessment.",
+          "concept": "snmp-traps"
+        },
+        {
+          "key": "C",
+          "text": "The benchmark document itself",
+          "correct": false,
+          "rationale": "The benchmark lists recommended settings, but automated, standardised checking and reporting is what SCAP provides.",
+          "misconception": "Confuses the content (recommended settings) with the automation standard.",
+          "concept": "benchmark"
+        },
+        {
+          "key": "D",
+          "text": "SCAP",
+          "correct": true,
+          "rationale": "SCAP specifications such as XCCDF and OVAL express checklists and tests in machine-readable form so compliant scanners can check systems and report deviations consistently.",
+          "concept": "scap"
+        }
+      ],
+      "explanation": "Benchmarks such as CIS Benchmarks and DISA STIGs define recommended settings. SCAP is the NIST-maintained suite of specifications (XCCDF, OVAL, CPE, CCE, CVE, CVSS and others) that lets tools express those checks, run them automatically and report results in a standard format.",
+      "teaching_point": "Benchmarks define secure settings; SCAP standardises how tools automatically check systems against them.",
+      "reinforcement_example": "A defence supplier imports STIG content in SCAP format into its scanner and receives a report listing every Windows server that deviates from the required password and audit settings.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-008",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "agent-based",
+      "stem": "A utility company's field engineers use laptops that connect to the corporate network only a few times a month. The security team needs continuous process and file telemetry from these laptops wherever they are. Which monitoring approach is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Agentless scanning launched from the head office network",
+          "correct": false,
+          "rationale": "Agentless tools need network reachability, so laptops that are rarely connected would be missed most of the time.",
+          "misconception": "Assumes agentless monitoring can reach devices that are off-network.",
+          "concept": "agentless"
+        },
+        {
+          "key": "B",
+          "text": "Agent-based monitoring",
+          "correct": true,
+          "rationale": "An agent collects detailed telemetry locally and reports from any connection, so coverage does not depend on being on the office network.",
+          "concept": "agent-based"
+        },
+        {
+          "key": "C",
+          "text": "SNMP traps from the laptops to the network management system",
+          "correct": false,
+          "rationale": "SNMP traps are for device events on network equipment and give no process or file telemetry.",
+          "misconception": "Applies a network device tool to endpoints.",
+          "concept": "snmp-traps"
+        },
+        {
+          "key": "D",
+          "text": "NetFlow from the head office core switch",
+          "correct": false,
+          "rationale": "NetFlow sees traffic only when laptops pass through that switch and contains no process or file details.",
+          "misconception": "Expects network metadata to show endpoint activity.",
+          "concept": "netflow"
+        }
+      ],
+      "explanation": "Agents provide rich, continuous telemetry and can act locally (for example quarantine), and they report from anywhere with an internet connection. Agentless approaches avoid deployment overhead but rely on reaching the device over the network, which roaming laptops rarely allow.",
+      "teaching_point": "Agent-based monitoring suits roaming endpoints and deep telemetry; agentless suits devices that cannot run software.",
+      "reinforcement_example": "A consultancy installs an EDR agent on every laptop so that detections from staff working at client sites still reach the SOC in real time.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-009",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "snmp-traps",
+      "stem": "A university's network management system polls switches every five minutes. The network team wants to be notified the moment a switch's power supply fails or an uplink goes down, without waiting for the next poll. Which feature should it configure?",
+      "options": [
+        {
+          "key": "A",
+          "text": "NetFlow export to a flow collector",
+          "correct": false,
+          "rationale": "NetFlow reports traffic conversations, not hardware or interface events.",
+          "misconception": "Confuses traffic metadata with device status events.",
+          "concept": "netflow"
+        },
+        {
+          "key": "B",
+          "text": "A SIEM correlation rule on web server logs",
+          "correct": false,
+          "rationale": "Web server logs do not report switch hardware failures.",
+          "misconception": "Uses an unrelated data source.",
+          "concept": "siem"
+        },
+        {
+          "key": "C",
+          "text": "SNMP traps sent from the switches to the manager",
+          "correct": true,
+          "rationale": "Traps are unsolicited notifications sent by the device agent immediately when an event occurs, such as a power supply failure or link down.",
+          "concept": "snmp-traps"
+        },
+        {
+          "key": "D",
+          "text": "A credentialed vulnerability scan of the switches",
+          "correct": false,
+          "rationale": "Scans find vulnerabilities on a schedule; they do not report hardware events in real time.",
+          "misconception": "Confuses vulnerability assessment with event notification.",
+          "concept": "vulnerability-scanner"
+        }
+      ],
+      "explanation": "SNMP polling is manager-initiated (agents listen on UDP 161). Traps are agent-initiated notifications sent to the manager (UDP 162) as soon as a significant event happens, giving near-real-time alerting. SNMPv3 should be used for authentication and encryption.",
+      "teaching_point": "SNMP traps push immediate event notifications from devices to the management station.",
+      "reinforcement_example": "A data centre's UPS sends an SNMP trap to the monitoring platform the instant it switches to battery power, triggering an alert to the on-call engineer.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-010",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "netflow",
+      "stem": "An analyst at a manufacturing firm suspects data exfiltration. She needs to find which internal host sent about 30 GB to an unfamiliar external IP address at 02:00 last Tuesday. The firm does not store full packet captures. Which data source will BEST answer this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SNMP traps from the edge router",
+          "correct": false,
+          "rationale": "Traps report device events such as interface failures, not who sent how much data to whom.",
+          "misconception": "Confuses device health events with traffic records.",
+          "concept": "snmp-traps"
+        },
+        {
+          "key": "B",
+          "text": "Antivirus logs from the workstations",
+          "correct": false,
+          "rationale": "Antivirus logs malware detections, not network transfer volumes.",
+          "misconception": "Expects an endpoint malware tool to record traffic flows.",
+          "concept": "antivirus"
+        },
+        {
+          "key": "C",
+          "text": "SCAP compliance scan results",
+          "correct": false,
+          "rationale": "SCAP results show configuration compliance, not traffic history.",
+          "misconception": "Confuses configuration state with network activity.",
+          "concept": "scap"
+        },
+        {
+          "key": "D",
+          "text": "NetFlow records from the perimeter",
+          "correct": true,
+          "rationale": "Flow records include source and destination addresses, ports, byte counts and times, so they show which host transferred 30 GB and when.",
+          "concept": "netflow"
+        }
+      ],
+      "explanation": "NetFlow (and the standard IPFIX) records metadata about each conversation: source and destination IP addresses and ports, protocol, bytes, packets and timestamps. It cannot show content, but it is ideal for identifying who talked to whom and how much, with modest storage requirements.",
+      "teaching_point": "NetFlow provides traffic metadata (who, where, when, how much) without payload, ideal for spotting exfiltration and anomalies.",
+      "reinforcement_example": "A SaaS start-up's flow data shows a build server making small, regular connections every 60 seconds to an overseas IP address, a beaconing pattern that leads to the discovery of malware.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-011",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "dlp",
+      "stem": "An HR department keeps spreadsheets containing National Insurance numbers. The company wants to automatically block emails and web uploads that contain these numbers from leaving the organisation. Which tool should it deploy?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SNMP traps",
+          "correct": false,
+          "rationale": "SNMP traps report network device events and cannot inspect email content.",
+          "misconception": "Confuses device monitoring with content inspection.",
+          "concept": "snmp-traps"
+        },
+        {
+          "key": "B",
+          "text": "Data loss prevention",
+          "correct": true,
+          "rationale": "DLP inspects content for patterns such as National Insurance numbers and can block, alert or encrypt when sensitive data is about to leave.",
+          "concept": "dlp"
+        },
+        {
+          "key": "C",
+          "text": "NetFlow",
+          "correct": false,
+          "rationale": "NetFlow records metadata without content, so it cannot recognise National Insurance numbers.",
+          "misconception": "Expects flow metadata to reveal content.",
+          "concept": "netflow"
+        },
+        {
+          "key": "D",
+          "text": "A vulnerability scanner",
+          "correct": false,
+          "rationale": "Scanners find vulnerabilities, not sensitive data leaving the organisation.",
+          "misconception": "Confuses weakness detection with data protection.",
+          "concept": "vulnerability-scanner"
+        }
+      ],
+      "explanation": "DLP discovers, monitors and controls sensitive data. Network and email DLP inspect data in motion; endpoint DLP controls actions such as copying to USB; cloud DLP covers SaaS. Policies can log, alert, block, encrypt or quarantine.",
+      "teaching_point": "DLP inspects content to detect and stop sensitive data leaving the organisation.",
+      "reinforcement_example": "A law firm's endpoint DLP blocks a user copying a folder labelled 'Highly Confidential' to a personal USB stick and alerts the security team.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-012",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "agentless",
+      "stem": "A brewery wants to monitor its PLCs, network switches and smart building controllers. None of these devices can run additional software, and the vendors forbid installing anything on them. Which monitoring approach is BEST suited?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Agentless monitoring such as SNMP and passive sensors",
+          "correct": true,
+          "rationale": "Agentless approaches collect data remotely or from the network without installing software, which suits devices that cannot host agents.",
+          "concept": "agentless"
+        },
+        {
+          "key": "B",
+          "text": "Endpoint agents installed with vendor permission waived",
+          "correct": false,
+          "rationale": "The scenario says vendors forbid installation; ignoring that may void support and disrupt operations.",
+          "misconception": "Ignores the explicit constraint in the scenario.",
+          "concept": "agent-based"
+        },
+        {
+          "key": "C",
+          "text": "Antivirus installed on each controller",
+          "correct": false,
+          "rationale": "Antivirus is software installed on the device, which is not possible here.",
+          "misconception": "Applies endpoint tools to embedded and industrial devices.",
+          "concept": "antivirus"
+        },
+        {
+          "key": "D",
+          "text": "Weekly intrusive vulnerability scans as the sole monitoring method",
+          "correct": false,
+          "rationale": "Intrusive scans can disrupt industrial devices and provide only periodic snapshots, not ongoing monitoring.",
+          "misconception": "Treats occasional scanning as continuous monitoring.",
+          "concept": "vulnerability-scanner"
+        }
+      ],
+      "explanation": "Agentless monitoring gathers data without installing software, for example through SNMP polling and traps, flow records, syslog and passive network monitoring. It is the natural choice for network appliances, ICS and IoT devices that cannot run agents, though it gives less depth than an agent.",
+      "teaching_point": "Use agentless monitoring for devices that cannot run software, accepting less depth in exchange for no installation.",
+      "reinforcement_example": "A hospital monitors its medical imaging devices with a passive network sensor that learns their normal communications and alerts on unexpected connections, because the manufacturer prohibits software installation.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-013",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "monitoring-infrastructure",
+      "stem": "A security engineer at a SaaS company sets alerts for firewall rule changes, VPN concentrator logins, hypervisor host configuration changes and cloud control-plane API calls. Which category of computing resource is the engineer primarily monitoring?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Systems",
+          "correct": false,
+          "rationale": "Systems monitoring focuses on servers and endpoints themselves, such as logons, processes and file integrity.",
+          "misconception": "Treats any computer as a 'system' regardless of its role.",
+          "concept": "monitoring-systems"
+        },
+        {
+          "key": "B",
+          "text": "Applications",
+          "correct": false,
+          "rationale": "Application monitoring covers application events such as user logins to the app, transactions and errors.",
+          "misconception": "Confuses the platform the app runs on with the app itself.",
+          "concept": "monitoring-applications"
+        },
+        {
+          "key": "C",
+          "text": "Infrastructure",
+          "correct": true,
+          "rationale": "Firewalls, VPN concentrators, hypervisors and cloud control planes are the underlying infrastructure that systems and applications depend on.",
+          "concept": "monitoring-infrastructure"
+        },
+        {
+          "key": "D",
+          "text": "Archiving",
+          "correct": false,
+          "rationale": "Archiving is a monitoring activity for retaining data, not a category of resource.",
+          "misconception": "Confuses an activity with a resource type.",
+          "concept": "archiving"
+        }
+      ],
+      "explanation": "The objectives group monitored resources into systems (servers, workstations, mobile devices), applications (software and services and their events) and infrastructure (network devices, virtualisation and cloud platforms that everything runs on). Effective monitoring covers all three and correlates them.",
+      "teaching_point": "Monitoring covers systems, applications and infrastructure; network, virtualisation and cloud platforms are infrastructure.",
+      "reinforcement_example": "An online retailer monitors its checkout application's failed payment events (applications), its web servers' process launches (systems) and its load balancer and firewall changes (infrastructure).",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-pbq01",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "monitoring-tool-selection",
+      "stem": "A logistics company is designing its monitoring toolset. Match each requirement to the tool or approach that BEST meets it.",
+      "categories": [
+        "SIEM",
+        "SCAP with benchmarks",
+        "Agent-based monitoring",
+        "Agentless monitoring",
+        "Antivirus",
+        "DLP",
+        "SNMP traps",
+        "NetFlow",
+        "Vulnerability scanner"
+      ],
+      "pairs": [
+        {
+          "item": "Correlate VPN, firewall, server and cloud logs to detect multi-stage attacks",
+          "answer": "SIEM",
+          "rationale": "Aggregation and cross-source correlation is the SIEM's role."
+        },
+        {
+          "item": "Automatically check all Linux servers against CIS settings and report deviations",
+          "answer": "SCAP with benchmarks",
+          "rationale": "SCAP content expresses benchmark checks so tools can assess compliance automatically."
+        },
+        {
+          "item": "Receive an immediate alert when a warehouse switch's fan fails",
+          "answer": "SNMP traps",
+          "rationale": "Devices push event notifications to the manager as traps."
+        },
+        {
+          "item": "Identify which depot PC sent unusually large volumes of data overseas",
+          "answer": "NetFlow",
+          "rationale": "Flow records show source, destination and volume of traffic."
+        },
+        {
+          "item": "Prevent drivers' manifests containing customer addresses being uploaded to personal cloud storage",
+          "answer": "DLP",
+          "rationale": "DLP inspects content and blocks sensitive data leaving."
+        },
+        {
+          "item": "Detect and quarantine a known malicious executable on office PCs",
+          "answer": "Antivirus",
+          "rationale": "Endpoint antivirus detects malware and moves it to quarantine."
+        },
+        {
+          "item": "Find servers missing critical patches each week",
+          "answer": "Vulnerability scanner",
+          "rationale": "Scanners identify known vulnerabilities and missing patches."
+        },
+        {
+          "item": "Collect detailed telemetry from drivers' tablets that are almost never on the office network",
+          "answer": "Agent-based monitoring",
+          "rationale": "Agents report from anywhere and gather rich local data."
+        },
+        {
+          "item": "Monitor depot door controllers that cannot have software installed",
+          "answer": "Agentless monitoring",
+          "rationale": "Agentless methods collect data without installing anything on the device."
+        }
+      ],
+      "explanation": "Each tool answers a different question: the SIEM correlates, SCAP checks configuration against benchmarks, SNMP traps report device events, NetFlow shows traffic patterns, DLP protects sensitive content, antivirus handles malware, vulnerability scanners find weaknesses, and the agent versus agentless choice depends on whether the device can run software and whether it is reachable.",
+      "teaching_point": "Choose monitoring tools by the question they answer: correlation, compliance, device events, traffic, data leakage, malware or vulnerabilities.",
+      "reinforcement_example": "A university uses its SIEM to correlate eduroam RADIUS logs with NetFlow showing large transfers, DLP alerts on research data uploads, and SNMP traps from building switches, each tool feeding the same investigation.",
+      "objective_id": "4.4"
+    }
+  ]
+}

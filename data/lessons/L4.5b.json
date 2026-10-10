@@ -1,0 +1,292 @@
+{
+  "id": "L4.5b",
+  "objective_id": "4.5",
+  "title": "OS security, secure protocols, email security and endpoint monitoring tools",
+  "order": 2,
+  "estimated_minutes": 50,
+  "topics": [
+    "4.5.os-security-protocols",
+    "4.5.email-security",
+    "4.5.endpoint-data"
+  ],
+  "learning_objectives": [
+    "Choose between Group Policy and SELinux to harden an operating system, and interpret an SELinux denial.",
+    "Replace insecure protocols with secure ones, selecting the correct port and transport method.",
+    "Explain how SPF, DKIM and DMARC work together and what a secure email gateway adds.",
+    "Match FIM, DLP, NAC, EDR, XDR and user behaviour analytics to the problem each one solves."
+  ],
+  "sections": [
+    {
+      "heading": "Operating system security: Group Policy and SELinux",
+      "topics": [
+        "4.5.os-security-protocols"
+      ],
+      "body": "Every server and workstation ships with settings chosen for convenience, not security. Operating system security means changing those settings consistently across hundreds or thousands of machines. The objectives name one tool from each major platform family.\n\n### Group Policy (Windows)\n\n**Group Policy** is the Windows mechanism for pushing configuration from Active Directory to domain-joined computers and users. Administrators create **Group Policy Objects (GPOs)** and link them to sites, domains or organisational units (OUs). Computers apply the computer settings at start-up and periodically afterwards; user settings apply at sign-in.\n\nCommon security uses:\n\n- Password and account lockout policy (minimum length, history, lockout threshold).\n- Screen lock after inactivity, and the legal notice shown at sign-in.\n- Disabling legacy protocols (for example SMBv1) and enforcing SMB signing.\n- Windows Defender Firewall rules, BitLocker settings and audit policy (which events are written to the Security log).\n- Application control (AppLocker or Windows Defender Application Control) and blocking removable storage.\n- Restricting who may sign in locally or through Remote Desktop.\n\nA hospital trust wants every ward PC to lock after five minutes and to block USB storage. Rather than visiting 3,000 PCs, the desktop team links one GPO to the \"Ward PCs\" OU. New PCs placed in that OU receive the same settings automatically, which is why Group Policy is also a configuration-drift control.\n\n### SELinux (Linux)\n\n**Security-Enhanced Linux (SELinux)** is a Linux kernel security module that adds **mandatory access control (MAC)** on top of normal Linux file permissions. Every process and file carries a **security context** (label), such as `system_u:object_r:httpd_sys_content_t:s0`. The policy states which process types may access which object types. Even if a web server process running as root is compromised, it can only touch objects its type is allowed to touch.\n\n| Mode | Behaviour |\n|---|---|\n| Enforcing | Policy is enforced and denials are logged |\n| Permissive | Nothing is blocked; would-be denials are logged (useful for troubleshooting) |\n| Disabled | SELinux is off; labels are not maintained |\n\n```\n$ getenforce\nEnforcing\ntype=AVC msg=audit(1726826401.112:4410): avc:  denied  { read } for\n  pid=2140 comm=\"httpd\" name=\"report.html\" scontext=system_u:system_r:httpd_t:s0\n  tcontext=unconfined_u:object_r:user_home_t:s0 tclass=file permissive=0\n$ restorecon -Rv /var/www/html\n```\n\nThe AVC (access vector cache) denial shows the web server (`httpd_t`) being refused a file labelled as a user's home file. The correct fix is usually to give the file the right label (`restorecon`, or `semanage fcontext` for a custom path) or enable a documented policy boolean, **not** to switch SELinux to permissive or disabled.\n\n| | Group Policy | SELinux |\n|---|---|---|\n| Platform | Windows with Active Directory | Linux (Red Hat family by default; available on others) |\n| What it is | Central configuration management for settings and policies | Kernel-enforced mandatory access control |\n| Typical job | Apply consistent security settings to many machines | Confine processes so a compromise cannot spread on the host |\n| Scope of control | Computer and user configuration | Which process types can access which files, ports and resources |\n\n> **Exam tip:** \"Apply the same security settings to every domain-joined Windows machine\" points to Group Policy. \"Confine a Linux service so that even root cannot read files outside its label\" points to SELinux. AppArmor is a similar Linux MAC system based on paths rather than labels."
+    },
+    {
+      "heading": "Implementing secure protocols: protocol, port and transport",
+      "topics": [
+        "4.5.os-security-protocols"
+      ],
+      "body": "Many legacy protocols send data, including passwords, in cleartext. Anyone who can capture the traffic can read it. **Implementing secure protocols** means choosing a protocol that provides encryption and authentication, the port it runs on, and the transport method that carries it.\n\n### Protocol and port selection\n\n| Insecure protocol (port) | Secure replacement (port) | Notes |\n|---|---|---|\n| Telnet (TCP 23) | SSH (TCP 22) | Encrypted remote shell; use key-based authentication |\n| FTP (TCP 20/21) | SFTP (TCP 22) or FTPS (TCP 990 implicit, or 21 with explicit TLS) | SFTP runs inside SSH; FTPS is FTP wrapped in TLS |\n| TFTP (UDP 69) | SFTP or SCP over SSH (TCP 22) | TFTP has no authentication at all |\n| HTTP (TCP 80) | HTTPS (TCP 443) | HTTP over TLS |\n| LDAP (TCP 389) | LDAPS (TCP 636), or LDAP with StartTLS on 389 | Protects directory binds and queries |\n| SNMPv1/v2c (UDP 161, traps 162) | SNMPv3 (same ports) | v3 adds user authentication and encryption (authPriv) instead of cleartext community strings |\n| POP3 (TCP 110) | POP3S (TCP 995) | Mail retrieval over TLS |\n| IMAP (TCP 143) | IMAPS (TCP 993) | Mail retrieval over TLS |\n| SMTP client submission (TCP 25) | Submission on TCP 587 with STARTTLS, or SMTPS on TCP 465 (implicit TLS) | TCP 25 remains for server-to-server relay, ideally with STARTTLS |\n| DNS (UDP/TCP 53) | DNS over TLS (TCP 853) or DNS over HTTPS (TCP 443) | Protects query privacy and integrity in transit; DNSSEC separately proves answers are authentic |\n| Syslog (UDP 514) | Syslog over TLS (TCP 6514) | Protects logs in transit |\n| RTP for voice | SRTP | Encrypts voice and video media |\n\nRemote Desktop (TCP 3389) uses TLS, but exposing it directly to the Internet is still poor practice; put it behind a VPN, a remote desktop gateway or a jump server with MFA.\n\n> **Watch out:** SFTP and FTPS are different protocols. SFTP is a subsystem of SSH and uses port 22. FTPS is classic FTP protected by TLS, using 990 for implicit TLS or 21 with an explicit `AUTH TLS` upgrade. SNMPv3 uses the **same** ports as older SNMP; the security comes from the protocol version, not a new port.\n\n### Transport method\n\nThe objectives also list **transport method**: how the protected data actually travels.\n\n- **TLS at the application layer:** HTTPS, LDAPS, IMAPS and similar. Each application negotiates its own encryption.\n- **Implicit versus explicit TLS:** implicit TLS starts encrypted from the first byte on a dedicated port (443, 465, 636, 990, 993, 995). Explicit TLS (STARTTLS) starts in cleartext on the normal port and upgrades. Explicit TLS can be vulnerable to downgrade if the upgrade is not required, so policies should make it mandatory.\n- **Tunnels:** an IPsec or TLS VPN, or an SSH tunnel, encrypts everything inside it, which can protect a legacy protocol that cannot be upgraded.\n- **TCP versus UDP:** TCP provides reliable, ordered delivery; UDP is connectionless and suits DNS queries, streaming and time synchronisation. Secure variants exist for both (TLS over TCP, DTLS over UDP).\n\nA local council's facilities team must keep an old building-management system that only speaks a cleartext protocol. Replacing the protocol is impossible, so the secure transport method is to place the system on an isolated segment and reach it only through an encrypted VPN tunnel from a managed jump host.\n\n> **Exam tip:** Changing a service to a non-standard port is not a security control by itself; it only hides the service from casual scans. When asked to \"implement a secure protocol\", choose the encrypted protocol and its standard port."
+    },
+    {
+      "heading": "Email security: SPF, DKIM, DMARC and gateways",
+      "topics": [
+        "4.5.email-security"
+      ],
+      "body": "Email was designed with no way to prove who sent a message. Anyone can write any address in the From line. Three DNS-published standards let receiving servers check whether a message genuinely comes from the domain it claims, and a gateway applies the results.\n\n### SPF, DKIM and DMARC\n\n**Sender Policy Framework (SPF)** publishes, in a DNS TXT record, the list of servers allowed to send mail for a domain. The receiving server checks the connecting server's IP address against the SPF record of the domain in the **envelope sender** (the MAIL FROM or Return-Path address).\n\n**DomainKeys Identified Mail (DKIM)** has the sending server add a **digital signature** over selected headers and the body. The public key is published in DNS under a *selector*. A valid signature proves that the signing domain sent the message and that the signed parts were not altered in transit.\n\n**Domain-based Message Authentication, Reporting and Conformance (DMARC)** ties the two together with the visible **From** address. It tells receivers what to do when a message fails, and asks them to send reports. To pass DMARC, a message must pass SPF or DKIM **and** the passing domain must **align** with the From domain.\n\n```\nexample.com.                 TXT \"v=spf1 ip4:192.0.2.25 include:_spf.mailhost.example -all\"\ns2026._domainkey.example.com. TXT \"v=DKIM1; k=rsa; p=MIIBIjANBgkqh...IDAQAB\"\n_dmarc.example.com.          TXT \"v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com; adkim=s; aspf=r\"\n```\n\n| | SPF | DKIM | DMARC |\n|---|---|---|---|\n| Question answered | Is this server allowed to send for the envelope domain? | Was this message signed by the domain and left unaltered? | Do SPF or DKIM pass for the From domain, and what should happen if not? |\n| Mechanism | List of authorised IPs and includes in DNS | Cryptographic signature, public key in DNS | Policy and reporting record in DNS |\n| Protects the visible From address | No | Not by itself | Yes, through alignment |\n| Survives forwarding | Often breaks | Usually survives if the message is not modified | Passes if either aligned check survives |\n| Key settings | `-all` (fail) or `~all` (soft fail) | Selector, key length, key rotation | `p=none`, `p=quarantine`, `p=reject`; `rua` aggregate reports |\n\nThe safe rollout path for DMARC is to start with `p=none` and collect aggregate reports, fix every legitimate sender that fails (for example a marketing platform or payroll provider), then move to `quarantine` and finally `reject`.\n\nA building society sees criminals sending emails that show its exact domain in the From line. Its SPF record is fine, but SPF alone checks only the envelope sender, which the criminals set to their own domain. Publishing DMARC with an enforcing policy makes receivers reject messages whose From domain does not align with a passing SPF or DKIM result.\n\n### Email gateways\n\nA **secure email gateway** is a server or cloud service that all inbound and outbound mail passes through. It applies SPF, DKIM and DMARC results, and adds:\n\n- Spam and phishing filtering using reputation, content analysis and URL rewriting or time-of-click checks.\n- Malware scanning and **sandboxing** of attachments, and stripping or blocking risky file types such as macro-enabled documents.\n- Impersonation detection (look-alike domains, display-name spoofing of executives).\n- Outbound DLP and policy-based encryption of sensitive messages.\n- Quarantine, logging and message trace for investigations.\n\n> **Exam tip:** \"Which servers may send for our domain\" is SPF. \"Prove the message was not altered and came from our domain\" is DKIM. \"Tell receivers to reject spoofed mail and send us reports\" is DMARC. \"Scan attachments and block phishing before delivery\" is the gateway."
+    },
+    {
+      "heading": "FIM, DLP, NAC, EDR/XDR and user behaviour analytics",
+      "topics": [
+        "4.5.endpoint-data"
+      ],
+      "body": "### File integrity monitoring (FIM)\n\n**FIM** records a trusted baseline of critical files (system binaries, configuration files, web content) using cryptographic hashes and attributes such as permissions and owner, then alerts when they change. It answers \"has something important on this host been altered?\". An unexpected change to `/etc/passwd`, a web page, or a Windows system DLL outside a change window is a strong indicator of compromise. FIM is required by some compliance regimes, for example PCI DSS for systems in the cardholder data environment.\n\n```\nFIM ALERT host=web02 path=/var/www/html/checkout.js\n  baseline_sha256=9f2c...e1  current_sha256=4ab0...77\n  changed=content,mtime  user=www-data  change_ticket=none\n```\n\n### Data loss prevention (DLP)\n\n**DLP** identifies sensitive data (card numbers, national insurance numbers, health records, documents labelled Confidential) and stops it leaving through unauthorised channels. It uses pattern matching, keyword dictionaries, document fingerprints and classification labels.\n\n- **Endpoint DLP:** controls copying to USB, printing, uploads and clipboard on the device.\n- **Network DLP:** inspects traffic leaving the network, including email and web uploads.\n- **Cloud DLP:** scans data held in and shared from cloud services.\n\nActions include block, alert, encrypt automatically, or ask the user to justify. A university's DLP blocks a researcher from emailing a spreadsheet of student records to a personal address while allowing the same file to go to an approved partner through the secure transfer service.\n\n### Network access control (NAC)\n\n**NAC** decides whether a device may join the network, and with what access, **before** it gets that access. It typically uses **802.1X** port-based authentication with a RADIUS server, and performs a **posture assessment**:\n\n| Posture check | Example rule |\n|---|---|\n| Anti-malware running and up to date | Signatures less than 24 hours old |\n| Operating system patch level | Latest monthly updates installed |\n| Host firewall enabled | Firewall service running |\n| Disk encryption | BitLocker or FileVault enabled |\n| Device ownership | Corporate certificate present, or listed in the asset inventory |\n\nDevices that fail are placed in a **quarantine or remediation VLAN** where they can reach only update servers. NAC agents may be **persistent** (installed permanently), **dissolvable** (downloaded for a one-off check and removed) or the solution may be **agentless** (checking through the directory or network scans). Guests can be routed to an Internet-only network.\n\n### EDR, XDR and user behaviour analytics\n\n**Endpoint detection and response (EDR)** agents record detailed activity on each endpoint (process launches, command lines, file and registry changes, network connections) and look for malicious behaviour rather than only known file signatures. Responders can **isolate** a host from the network, kill processes, collect evidence and sometimes roll back changes.\n\n**Extended detection and response (XDR)** extends the same approach across several layers: endpoints, email, identity, network and cloud workloads, usually from one vendor platform. It correlates events across those sources into a single incident, for example linking a phishing email, the malicious attachment opening on a laptop, and a suspicious sign-in from the user's account.\n\n**User behaviour analytics (UBA)**, often extended to users and entities as **UEBA**, builds a baseline for each user or device and flags deviations: sign-ins at unusual hours or from impossible locations, sudden mass file downloads, or access to systems the person has never used. It is strong against insider threats and compromised accounts that use valid credentials.\n\n| Tool | Main question it answers | Typical trigger |\n|---|---|---|\n| FIM | Has a critical file changed? | Hash of a system file differs from baseline |\n| DLP | Is sensitive data leaving or being misused? | Card numbers in an outbound email |\n| NAC | Should this device be allowed on the network? | Laptop missing patches at connection |\n| EDR | Is something malicious happening on this endpoint? | Office document spawning an encoded PowerShell command |\n| XDR | Is this one attack spread across email, endpoint, identity and cloud? | Correlated phishing, execution and anomalous sign-in |\n| UBA/UEBA | Is this user or entity behaving abnormally? | Finance clerk downloading 20 GB at 03:00 |\n\n> **Watch out:** EDR is not the same as traditional antivirus. Antivirus mainly blocks known malicious files; EDR records behaviour, detects suspicious sequences and gives responders tools to investigate and contain. XDR is not simply \"more EDR agents\"; its value is correlation across different types of source."
+    }
+  ],
+  "exam_relevance": "Expect scenario questions that describe a weakness and ask which capability to add or change.\n\n- A list of protocols with \"which should replace\" wording tests protocol and port pairs. Learn the table in this lesson, especially SFTP versus FTPS, LDAPS 636, IMAPS 993, POP3S 995, submission 587 and SNMPv3.\n- Spoofed From addresses that still arrive point to DMARC enforcement; \"authorised sending servers\" points to SPF; \"message integrity and signing domain\" points to DKIM.\n- \"Many Windows machines, one consistent setting\" points to Group Policy; \"confine a Linux service\" points to SELinux.\n- Tool-matching questions (often drag-and-drop style) pair each of FIM, DLP, NAC, EDR, XDR and UBA with a short scenario. Look for the trigger: a changed file, sensitive data leaving, a device joining, malicious process behaviour, cross-source correlation, or an unusual user.\n- A common trap is choosing DLP for a changed system file (that is FIM) or FIM for data being emailed out (that is DLP).",
+  "misconceptions": [
+    {
+      "misconception": "SFTP is FTP over SSL/TLS.",
+      "correction": "SFTP is a file transfer subsystem of SSH on port 22. FTP protected by TLS is FTPS (990 implicit or 21 explicit)."
+    },
+    {
+      "misconception": "SNMPv3 is secure because it moves to a new port.",
+      "correction": "SNMPv3 uses the same ports (161 and 162). Its security comes from user-based authentication and encryption."
+    },
+    {
+      "misconception": "SPF stops attackers putting our domain in the visible From line.",
+      "correction": "SPF checks the envelope sender. Only DMARC, through alignment with the From domain, addresses visible From spoofing."
+    },
+    {
+      "misconception": "The quickest fix for SELinux denials is to set SELinux to permissive or disabled.",
+      "correction": "That removes the protection. Fix the file context labels or enable the correct policy boolean, using permissive mode only briefly for troubleshooting."
+    },
+    {
+      "misconception": "NAC monitors what users do after they connect.",
+      "correction": "NAC controls admission and posture at connection time (and can re-check periodically). Monitoring behaviour after access is the job of EDR, UBA and similar tools."
+    },
+    {
+      "misconception": "Moving a service to a non-standard port is a secure protocol implementation.",
+      "correction": "Port changes only reduce noise from casual scans. Security comes from an encrypted, authenticated protocol."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Group Policy",
+      "definition": "The Windows Active Directory feature that applies configuration and security settings to computers and users through Group Policy Objects."
+    },
+    {
+      "term": "SELinux",
+      "definition": "Security-Enhanced Linux: a kernel module that enforces mandatory access control using security contexts (labels) on processes and objects."
+    },
+    {
+      "term": "Protocol selection",
+      "definition": "Choosing an encrypted, authenticated protocol (such as SSH or HTTPS) instead of a cleartext one (such as Telnet or HTTP)."
+    },
+    {
+      "term": "Port selection",
+      "definition": "Using the correct, standard port for the secure protocol and closing the ports of the insecure one."
+    },
+    {
+      "term": "Transport method",
+      "definition": "How protected data travels: application TLS, implicit or explicit TLS, VPN or SSH tunnels, over TCP or UDP."
+    },
+    {
+      "term": "STARTTLS",
+      "definition": "A command that upgrades a cleartext connection on a standard port to TLS (explicit TLS)."
+    },
+    {
+      "term": "SPF",
+      "definition": "Sender Policy Framework: a DNS TXT record listing the servers authorised to send mail for a domain's envelope sender."
+    },
+    {
+      "term": "DKIM",
+      "definition": "DomainKeys Identified Mail: a digital signature added by the sending domain, verified with a public key in DNS, proving origin and integrity."
+    },
+    {
+      "term": "DMARC",
+      "definition": "Domain-based Message Authentication Reporting and Conformance: a DNS policy requiring SPF or DKIM to pass with alignment to the From domain, with enforcement and reporting."
+    },
+    {
+      "term": "Gateway",
+      "definition": "A secure email gateway that filters inbound and outbound mail for spam, phishing, malware and data loss, and applies authentication results."
+    },
+    {
+      "term": "File integrity monitoring (FIM)",
+      "definition": "Monitoring critical files against a hashed baseline and alerting on unauthorised changes."
+    },
+    {
+      "term": "DLP",
+      "definition": "Data loss prevention: detecting and blocking unauthorised movement or use of sensitive data on endpoints, networks and cloud services."
+    },
+    {
+      "term": "Network access control (NAC)",
+      "definition": "Admission control that authenticates devices and checks their posture before granting network access, quarantining non-compliant devices."
+    },
+    {
+      "term": "EDR",
+      "definition": "Endpoint detection and response: agents that record endpoint behaviour, detect malicious activity and support response such as host isolation."
+    },
+    {
+      "term": "XDR",
+      "definition": "Extended detection and response: detection and response that correlates telemetry across endpoints, email, identity, network and cloud."
+    },
+    {
+      "term": "User behavior analytics (UBA/UEBA)",
+      "definition": "Analytics that baseline normal behaviour for users and entities and flag deviations that suggest insider threat or account compromise."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "SPF",
+        "DKIM",
+        "DMARC"
+      ],
+      "distinction": "SPF authorises sending servers for the envelope domain; DKIM signs the message to prove origin and integrity; DMARC requires an aligned pass with the From domain and sets the enforcement policy and reporting.",
+      "tags": [
+        "spf",
+        "dkim",
+        "dmarc"
+      ]
+    },
+    {
+      "concepts": [
+        "Group Policy",
+        "SELinux"
+      ],
+      "distinction": "Group Policy centrally configures Windows settings; SELinux enforces kernel-level mandatory access control on Linux processes and files.",
+      "tags": [
+        "group-policy-vs-selinux"
+      ]
+    },
+    {
+      "concepts": [
+        "SFTP",
+        "FTPS"
+      ],
+      "distinction": "SFTP runs over SSH on port 22; FTPS is FTP over TLS on 990 (implicit) or 21 (explicit).",
+      "tags": [
+        "secure-protocol-selection"
+      ]
+    },
+    {
+      "concepts": [
+        "FIM",
+        "DLP"
+      ],
+      "distinction": "FIM detects changes to critical files; DLP detects and stops sensitive data leaving or being misused.",
+      "tags": [
+        "fim",
+        "dlp"
+      ]
+    },
+    {
+      "concepts": [
+        "EDR",
+        "XDR"
+      ],
+      "distinction": "EDR detects and responds on endpoints; XDR correlates detection and response across endpoints, email, identity, network and cloud.",
+      "tags": [
+        "edr-vs-xdr"
+      ]
+    },
+    {
+      "concepts": [
+        "NAC",
+        "UBA"
+      ],
+      "distinction": "NAC decides whether a device may connect based on identity and posture; UBA spots abnormal behaviour by users and entities that already have access.",
+      "tags": [
+        "nac-posture",
+        "uba"
+      ]
+    }
+  ],
+  "summary": "- Group Policy pushes consistent security settings to domain-joined Windows machines; SELinux confines Linux processes with mandatory access control labels.\n- Fix SELinux denials by correcting labels or booleans, not by disabling enforcement.\n- Replace Telnet with SSH 22, FTP with SFTP 22 or FTPS 990, HTTP with HTTPS 443, LDAP with LDAPS 636, SNMPv1/v2c with SNMPv3, POP3 with POP3S 995, IMAP with IMAPS 993, and use 587 with STARTTLS or 465 for mail submission.\n- Transport method covers implicit versus explicit TLS, VPN and SSH tunnels, and TCP versus UDP.\n- SPF lists authorised senders, DKIM signs messages, DMARC enforces alignment with the From domain and provides reports; roll DMARC out from none to quarantine to reject.\n- Email gateways filter spam, phishing and malware, sandbox attachments and apply DLP and encryption.\n- FIM watches critical files, DLP protects sensitive data, NAC checks devices before access, EDR watches endpoints, XDR correlates across layers, UBA finds abnormal user behaviour.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain to a marketing manager why the company's new bulk email platform must be added to the SPF record and set up for DKIM before DMARC is moved to reject.",
+      "model_answer": "DMARC rejects mail whose From domain does not have an aligned SPF or DKIM pass. If the platform sends as our domain but is not in SPF and does not sign with our DKIM key, its legitimate campaigns would fail DMARC and be rejected. Adding it first, and checking the aggregate reports, avoids blocking our own mail."
+    },
+    {
+      "prompt": "A colleague says 'we already have antivirus, so EDR is pointless'. How would you respond?",
+      "model_answer": "Antivirus mainly blocks known malicious files. EDR records behaviour such as process chains, command lines and network connections, detects suspicious activity even when no known malware file is used, and lets responders isolate the host and investigate. It covers attacks antivirus misses, such as abuse of built-in tools."
+    },
+    {
+      "prompt": "Describe how NAC posture checking would handle a contractor laptop with out-of-date anti-malware.",
+      "model_answer": "When the laptop connects, the NAC system authenticates it and checks posture. Because anti-malware is out of date it fails, so it is placed in a quarantine or remediation VLAN that can reach only update servers. Once updated and re-checked it is moved to the appropriate network."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        24,
+        25
+      ],
+      "section": "3.2 Securing Enterprise Infrastructure",
+      "coverage": "partial",
+      "note": "Mentions NAC health checks and secure protocols (SSH, HTTPS, SFTP/FTPS, TLS). No Group Policy, SELinux, transport method or email authentication."
+    },
+    {
+      "pages": [
+        34
+      ],
+      "section": "4.4 Security Monitoring, Alerting, and Analysis",
+      "coverage": "partial",
+      "note": "One-line definitions of EDR, UBA and DLP; FIM, XDR and email security are not explained."
+    },
+    {
+      "pages": [
+        53
+      ],
+      "section": "Common Protocols and Port Numbers",
+      "coverage": "partial",
+      "note": "Port table text is misaligned in the extracted guide, and it omits LDAPS 636, submission 587, SNMPv3 and DNS over TLS. Use the table in this lesson."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-177 Rev. 1, Trustworthy Email",
+      "url": "https://csrc.nist.gov/pubs/sp/800/177/r1/final",
+      "used_for": "SPF, DKIM, DMARC deployment and email transport security"
+    },
+    {
+      "title": "RFC 7208, Sender Policy Framework (SPF)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7208",
+      "used_for": "SPF mechanics and the envelope sender"
+    },
+    {
+      "title": "RFC 6376, DomainKeys Identified Mail (DKIM) Signatures",
+      "url": "https://www.rfc-editor.org/rfc/rfc6376",
+      "used_for": "DKIM signing and selectors"
+    },
+    {
+      "title": "RFC 7489, Domain-based Message Authentication, Reporting, and Conformance (DMARC)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7489",
+      "used_for": "DMARC alignment, policies and reports"
+    },
+    {
+      "title": "RFC 8314, Cleartext Considered Obsolete: Use of TLS for Email Submission and Access",
+      "url": "https://www.rfc-editor.org/rfc/rfc8314",
+      "used_for": "Ports 465, 587, 993 and 995"
+    },
+    {
+      "title": "RFC 3414, User-based Security Model (USM) for SNMPv3",
+      "url": "https://www.rfc-editor.org/rfc/rfc3414",
+      "used_for": "SNMPv3 authentication and privacy"
+    },
+    {
+      "title": "Microsoft Learn, Group Policy overview",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview",
+      "used_for": "Group Policy Objects and linking"
+    },
+    {
+      "title": "The SELinux Notebook (SELinux Project)",
+      "url": "https://github.com/SELinuxProject/selinux-notebook",
+      "used_for": "SELinux modes, contexts and type enforcement"
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "id": "L1.1",
+  "objective_id": "1.1",
+  "title": "Security controls: categories and types",
+  "order": 1,
+  "estimated_minutes": 40,
+  "topics": [
+    "1.1.categories",
+    "1.1.types"
+  ],
+  "learning_objectives": [
+    "Explain what a security control is and why every control can be described by both a category and a type.",
+    "Classify a control into one of the four SY0-701 categories: technical, managerial, operational or physical.",
+    "Identify a control's type (preventive, deterrent, detective, corrective, compensating or directive) from the purpose described in a scenario.",
+    "Distinguish the commonly confused pairs: preventive and deterrent, deterrent and directive, detective and corrective, managerial and operational.",
+    "Recognise when a scenario is describing a compensating control."
+  ],
+  "sections": [
+    {
+      "heading": "What a security control is, and the two ways to describe one",
+      "topics": [
+        "1.1.categories",
+        "1.1.types"
+      ],
+      "body": "A **security control** is any safeguard or countermeasure that reduces risk to an organisation's assets. That covers far more than technology: a locked door, a written policy, a background check, a firewall rule, a backup job and a member of staff checking visitors in at reception are all controls.\n\nSecurity+ describes every control in **two independent ways**:\n\n- **Category** answers *how is the control implemented, and by what?* (technology, management decisions, people carrying out tasks, or physical barriers).\n- **Type** answers *what does the control do in relation to an incident?* (stop it, discourage it, spot it, fix it, substitute for something else, or tell people what to do).\n\nBecause the two dimensions are independent, one control has one answer for each. A firewall rule that blocks inbound RDP is a **technical** control (category) that is **preventive** (type). A CCTV camera recording a car park is a **physical** control that is **detective** if its purpose is to record events, and **deterrent** if the scenario stresses that it is visible to discourage people.\n\n> **Exam tip:** Read the question stem carefully to see which dimension it asks about. \"Which category of control...\" wants technical, managerial, operational or physical. \"Which type of control...\" wants preventive, deterrent, detective, corrective, compensating or directive. Many wrong answers in practice questions are correct for the *other* dimension.\n\nA useful way to organise your thinking is a grid. Each cell below shows one realistic example; you will see the same pattern again and again in exam-style scenarios.\n\n| | Preventive | Deterrent | Detective | Corrective | Compensating | Directive |\n|---|---|---|---|---|---|---|\n| **Technical** | Firewall rule, MFA | Login banner warning of prosecution | IDS alert, SIEM correlation | EDR quarantines malware, restore from backup | Network isolation of a system that cannot be patched | Logon message stating that files must be saved to the encrypted share |\n| **Managerial** | Policy requiring change approval before deployment | Disciplinary policy for misuse | Scheduled risk assessment, audit review | Revising a policy after an incident review | Separation of duties added where a role cannot be split technically | Acceptable use policy |\n| **Operational** | Guard checking badges at a door | Guard patrols visible to the public | Reviewing logs each morning | Incident responders rebuilding a server | Extra manual reconciliation where automation is not available | Awareness training session telling staff how to report phishing |\n| **Physical** | Lock, fence, bollard | Warning sign, visible camera | Motion sensor, door alarm | Fire suppression activating | Locked cage around a server that cannot be encrypted | \"Authorised personnel only\" sign |\n\nDo not try to memorise this table cell by cell. Instead, learn the two questions (how is it implemented, and what does it do), and then apply them to the scenario you are given."
+    },
+    {
+      "heading": "The four control categories",
+      "topics": [
+        "1.1.categories"
+      ],
+      "body": "### Technical controls\n\nTechnical (sometimes called logical) controls are implemented and enforced by **hardware, software or firmware**. Once configured, they operate automatically without a person making a decision each time. Examples include firewalls, access control lists, encryption, antivirus and EDR, multifactor authentication, intrusion detection and prevention systems, data loss prevention and automated backups.\n\n### Managerial controls\n\nManagerial controls (older material, including the supplied guide, calls them **administrative** controls) are about **oversight, planning and governance**. They are decisions and documents produced by management that shape how security is run: security policies, risk assessments, risk management programmes, security planning, vendor assessments, hiring and termination policies, and change management policy. Managerial controls set the rules and the direction; they rarely touch a system directly.\n\n### Operational controls\n\nOperational controls are **carried out day to day by people** rather than by systems. If you can picture a person performing the control as part of their routine work, it is probably operational: a guard checking identification, an analyst reviewing logs every morning, a trainer delivering security awareness sessions, an administrator following the configuration management procedure, staff performing a monthly access review.\n\n> **Watch out:** The supplied study guide lists only three categories (technical, administrative and physical). SY0-701 has **four**. The extra one is **operational**. If you see \"administrative\" in older material, map it to **managerial**.\n\nThe managerial and operational categories are the pair most often confused. The test is *who does what*:\n\n| | Managerial | Operational |\n|---|---|---|\n| Focus | Deciding and documenting what should happen | Carrying it out, day to day |\n| Typical owner | Senior management, risk and governance teams | Staff, guards, IT operations, trainers |\n| Example | Board approves a security awareness policy | Trainer delivers the awareness session each quarter |\n| Example | Policy requiring quarterly access reviews | Team leader actually performs the access review |\n| Example | Risk assessment that rates the threat of tailgating | Guard stopping someone tailgating at the door |\n\n### Physical controls\n\nPhysical controls **restrict, detect or discourage physical access** to buildings, rooms and equipment. You can touch them: fences, bollards, locks, access control vestibules, badge readers, CCTV, lighting, alarms and environmental protections such as fire suppression.\n\n> **Watch out:** A security guard can be argued to be physical or operational. In SY0-701 material a guard is usually treated as an **operational** control because a person carries out the duty, while the guard booth, fence and locks around them are physical. Exam-style questions normally make the intended dimension clear; if a scenario stresses a *person performing a task*, lean towards operational.\n\n#### Scenario: a regional logistics company\n\nAfter a laptop theft, a logistics company introduces several measures. The board approves a new mobile device policy (**managerial**). IT enables full-disk encryption on all laptops (**technical**). Depot managers carry out a weekly check that laptops are locked in cabinets overnight (**operational**). Cable locks and lockable cabinets are fitted in every depot office (**physical**). One incident, four categories."
+    },
+    {
+      "heading": "The six control types",
+      "topics": [
+        "1.1.types"
+      ],
+      "body": "Control types describe the **purpose** of a control relative to an incident: before it, during it or after it.\n\n### Preventive\n\nA preventive control **stops an incident from happening** by blocking the action. If the control works, the attacker or mistake simply cannot proceed. Examples: a firewall rule that drops traffic, MFA, a locked door, a bollard, an application allow list, removing local administrator rights.\n\n### Deterrent\n\nA deterrent control **discourages** someone from attempting an action by making it look risky or unattractive, but it does not physically or technically stop them. Examples: warning signs, a visible guard, a login banner that warns of monitoring and prosecution, bright lighting around a car park, a threat of disciplinary action.\n\n### Detective\n\nA detective control **identifies and records** an incident while it is happening or after it has happened. It does not stop the event. Examples: IDS alerts, SIEM correlation rules, audit logs, CCTV recordings, motion sensors, file integrity monitoring, reviewing logs, a stock-take that reveals missing items.\n\n### Corrective\n\nA corrective control **reduces the impact of an incident and restores normal operation** after it has occurred. Examples: restoring data from backup after ransomware, EDR killing a malicious process and quarantining the file, rebuilding a compromised server from a known-good image, applying a patch to close the hole that was exploited, a fire suppression system extinguishing a fire.\n\n### Compensating\n\nA compensating control is an **alternative** used when the control that would normally be required **cannot be implemented** (for technical, financial or business reasons). It must provide comparable risk reduction. The scenario clue is almost always a phrase such as \"cannot be patched\", \"does not support\", \"is too expensive\", \"the vendor no longer provides\" or \"until a replacement is available\". Examples: isolating an unpatchable industrial controller on its own VLAN with strict firewall rules; adding monitoring and separation of duties where a system cannot enforce role separation; a locked room for a legacy server that cannot support disk encryption.\n\n### Directive\n\nA directive control **tells people what they must or should do**. It relies on people choosing to comply. Examples: an acceptable use policy, a standard operating procedure, a sign reading \"All visitors must sign in at reception\", training that instructs staff to encrypt files before emailing them, a policy that sensitive files must be stored on a specific share.\n\n> **Exam tip:** Look for the verb in the scenario. *Blocks, stops, denies, prevents* point to preventive. *Discourages, warns, makes it less attractive* point to deterrent. *Alerts, logs, records, identifies, discovers* point to detective. *Restores, recovers, removes, repairs, reverses* point to corrective. *Instead of, because X is not possible* points to compensating. *Instructs, requires, informs staff that they must* points to directive.\n\n### Easily confused pairs\n\n| Pair | How to separate them |\n|---|---|\n| Preventive vs deterrent | Preventive physically or technically stops the action. Deterrent only makes it less attractive; a determined attacker can ignore it. A locked gate prevents; a sign saying \"Trespassers will be prosecuted\" deters. |\n| Deterrent vs directive | Deterrent works through fear of consequences. Directive works through instruction. \"CCTV in operation\" deters; \"Visitors must wear badges at all times\" directs. |\n| Detective vs corrective | Detective tells you something happened. Corrective fixes it. An antivirus alert is detective; the antivirus quarantining the file is corrective. Many tools do both, so read which action the scenario describes. |\n| Corrective vs compensating | Corrective responds to an incident. Compensating replaces a control that cannot be used, usually before any incident. |\n| Preventive vs compensating | A compensating control often *is* preventive in effect (a VLAN blocks traffic), but if the scenario emphasises that it substitutes for an infeasible control, the expected answer is compensating. |"
+    },
+    {
+      "heading": "Reading scenarios: purpose decides the type",
+      "topics": [
+        "1.1.types",
+        "1.1.categories"
+      ],
+      "body": "Many controls can serve more than one type. A camera can deter, detect, or both. An antivirus product can detect and correct. Security+ scenarios resolve this by **stating the purpose**. Train yourself to find the sentence that says *why* the control was introduced.\n\n#### Worked example 1: a university library\n\nThe library installs large, clearly visible cameras at the entrance and puts up signs saying the area is monitored, *\"to reduce the number of people attempting to remove books without checking them out\"*. The purpose is to discourage, so the type is **deterrent**. The category is **physical**.\n\nNow change one sentence: the cameras are hidden in the ceiling *\"so that staff can review footage to identify who removed rare books\"*. Same device, but now the type is **detective**.\n\n#### Worked example 2: an NHS-style hospital trust\n\nA radiology workstation runs a manufacturer-certified operating system that cannot be updated without losing the device's certification. The trust cannot patch it (the normal **preventive** control for known vulnerabilities). It places the workstation on an isolated network segment, allows only the PACS server to connect, and enables enhanced logging. Because these measures **stand in for** patching, they are **compensating** controls, even though the segmentation itself works preventively and the logging is detective.\n\n#### Worked example 3: a SaaS start-up after a breach\n\nFollowing a credential stuffing attack, the start-up:\n\n1. Resets all affected passwords and invalidates sessions (**corrective**, technical).\n2. Enforces MFA on all customer accounts (**preventive**, technical).\n3. Adds a SIEM rule that alerts on many failed logins from one IP address (**detective**, technical).\n4. Publishes a policy requiring developers to use the approved secrets manager (**directive**, managerial).\n5. Runs a short training session for support staff on spotting account takeover reports (**directive** in purpose, **operational** in category).\n\n> **Analogy:** Think of a shop. The lock on the door is preventive, the \"smile, you're on camera\" sticker is deterrent, the CCTV recording is detective, the glazier replacing the broken window after a break-in is corrective, a security guard hired because the lock is broken and cannot be fixed this week is compensating, and the \"staff only\" sign on the stockroom door is directive.\n\n### Layering controls (defence in depth)\n\nGood security never relies on a single type. A typical design combines preventive controls to stop most attacks, detective controls to catch what gets through, corrective controls to recover, and deterrent and directive controls to shape behaviour. When a question asks which control would be BEST added to an existing set, check which type is missing. If a company already blocks and logs but has no way to recover, the gap is corrective."
+    },
+    {
+      "heading": "Putting both dimensions together",
+      "topics": [
+        "1.1.categories",
+        "1.1.types"
+      ],
+      "body": "When you meet a control in a question, run through this short routine:\n\n1. **What implements it?** Technology (technical), a management document or decision (managerial), a person doing a routine task (operational), or something physical (physical).\n2. **What is its purpose in this scenario?** Stop (preventive), discourage (deterrent), discover (detective), restore (corrective), substitute (compensating), instruct (directive).\n3. **Check the wording of the question.** Does it ask for category, type, or both? Is there a BEST or MOST keyword that means you must pick the primary purpose rather than a secondary effect?\n\n#### Practice walk-through: a high-street bank branch\n\n| Control | Category | Type | Reasoning |\n|---|---|---|---|\n| Time-delay lock on the safe | Physical | Preventive | Stops immediate access to cash |\n| Sticker on the door: \"Time-delay safe, staff cannot open\" | Physical | Deterrent | Discourages robbery by reducing the reward |\n| Policy that two staff must be present to open the safe | Managerial | Directive (also preventive in effect) | A written rule telling staff what to do |\n| Branch manager reconciling cash every evening | Operational | Detective | A person routinely discovers discrepancies |\n| Silent alarm alerting police | Physical | Detective | Signals that an incident is in progress |\n| Restoring the teller system from backup after a fault | Technical | Corrective | Returns service to normal |\n\nNotice that the two-person rule can be argued as preventive (it stops one person acting alone) or directive (it is a written instruction). In a question, the scenario wording will lean one way; a policy *document* that *requires* behaviour is normally directive, while a technical mechanism that *enforces* two approvals is preventive.\n\n> **Watch out:** Do not choose a type because of a side effect. Almost every visible physical control deters a little, and almost every preventive technical control logs something. Choose the type that matches the primary purpose stated in the scenario."
+    }
+  ],
+  "exam_relevance": "Objective 1.1 uses the verb *compare and contrast*, so expect questions that make you choose between two plausible control types or categories. Common patterns:\n\n- A short scenario describing one control and asking for its type or its category. Check which dimension is asked for.\n- A scenario stating that a required control cannot be used, followed by alternatives: the answer is **compensating**.\n- A list of measures after an incident, asking which one is corrective, detective or preventive.\n- Matching tasks that ask you to assign several controls to types or categories.\n\nThe pairs most likely to trip you up are preventive vs deterrent, deterrent vs directive, detective vs corrective and managerial vs operational. Older material calls managerial controls \"administrative\" and omits operational altogether.",
+  "misconceptions": [
+    {
+      "misconception": "A security camera is always a detective control.",
+      "correction": "A visible camera intended to discourage behaviour is a deterrent; a camera used to record and review events is detective. The scenario's stated purpose decides."
+    },
+    {
+      "misconception": "There are only three control categories: technical, administrative and physical.",
+      "correction": "SY0-701 lists four: technical, managerial, operational and physical. 'Administrative' is an older name for managerial, and operational controls are those performed by people day to day."
+    },
+    {
+      "misconception": "Any warning sign is a deterrent.",
+      "correction": "A sign that warns of consequences (prosecution, monitoring) deters; a sign that instructs behaviour ('Visitors must sign in') is directive."
+    },
+    {
+      "misconception": "Patching after a breach is a compensating control because it compensates for the vulnerability.",
+      "correction": "Patching to remove the exploited weakness after an incident is corrective. Compensating means substituting for a control that cannot be implemented."
+    },
+    {
+      "misconception": "Security awareness training is a managerial control because it comes from management.",
+      "correction": "The policy that requires training is managerial; delivering the training to staff is an operational activity, and its purpose (telling staff what to do) is directive."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Security control",
+      "definition": "A safeguard or countermeasure that reduces risk to the confidentiality, integrity or availability of assets."
+    },
+    {
+      "term": "Technical control",
+      "definition": "A control implemented and enforced by hardware, software or firmware, such as a firewall, encryption or MFA."
+    },
+    {
+      "term": "Managerial control",
+      "definition": "A governance control produced by management, such as a security policy, risk assessment or security plan. Older name: administrative control."
+    },
+    {
+      "term": "Operational control",
+      "definition": "A control carried out by people as part of daily operations, such as guards checking badges, log reviews or delivering awareness training."
+    },
+    {
+      "term": "Physical control",
+      "definition": "A tangible control that restricts, detects or discourages physical access, such as fences, locks, bollards and CCTV."
+    },
+    {
+      "term": "Preventive control",
+      "definition": "A control that stops an incident from occurring by blocking the action."
+    },
+    {
+      "term": "Deterrent control",
+      "definition": "A control that discourages an attempt by increasing the perceived risk or reducing the reward, without physically stopping it."
+    },
+    {
+      "term": "Detective control",
+      "definition": "A control that identifies and records an incident during or after its occurrence."
+    },
+    {
+      "term": "Corrective control",
+      "definition": "A control that limits damage and restores normal operation after an incident."
+    },
+    {
+      "term": "Compensating control",
+      "definition": "An alternative control used when the primary control is not feasible, providing comparable risk reduction."
+    },
+    {
+      "term": "Directive control",
+      "definition": "A control that instructs people on required or expected behaviour, such as a policy, procedure or instructional sign."
+    },
+    {
+      "term": "Defence in depth",
+      "definition": "Layering several controls of different types and categories so that one failure does not lead to compromise."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Preventive",
+        "Deterrent"
+      ],
+      "distinction": "Preventive physically or technically stops the action; deterrent only discourages it and can be ignored.",
+      "tags": [
+        "preventive-control",
+        "deterrent-control"
+      ]
+    },
+    {
+      "concepts": [
+        "Deterrent",
+        "Directive"
+      ],
+      "distinction": "Deterrent works through fear of consequences; directive works through instruction about what to do.",
+      "tags": [
+        "deterrent-control",
+        "directive-control"
+      ]
+    },
+    {
+      "concepts": [
+        "Detective",
+        "Corrective"
+      ],
+      "distinction": "Detective identifies that something happened; corrective restores normal operation afterwards.",
+      "tags": [
+        "detective-control",
+        "corrective-control"
+      ]
+    },
+    {
+      "concepts": [
+        "Corrective",
+        "Compensating"
+      ],
+      "distinction": "Corrective responds to an incident; compensating substitutes for a primary control that cannot be implemented.",
+      "tags": [
+        "corrective-control",
+        "compensating-control"
+      ]
+    },
+    {
+      "concepts": [
+        "Managerial",
+        "Operational"
+      ],
+      "distinction": "Managerial decides and documents what should happen; operational is people carrying it out day to day.",
+      "tags": [
+        "managerial-control",
+        "operational-control"
+      ]
+    }
+  ],
+  "summary": "- Every control has a **category** (how it is implemented) and a **type** (what it does).\n- Categories: **technical** (technology), **managerial** (governance and documents; formerly \"administrative\"), **operational** (people performing tasks), **physical** (tangible barriers and devices).\n- Types: **preventive** stops, **deterrent** discourages, **detective** discovers, **corrective** restores, **compensating** substitutes, **directive** instructs.\n- The same device can be different types; the purpose stated in the scenario decides.\n- \"Cannot be implemented\" or \"not supported\" in a scenario signals a **compensating** control.\n- Instructional signs and policies are directive; signs that warn of consequences are deterrent.\n- Layer different types together for defence in depth.",
+  "explain_prompts": [
+    {
+      "prompt": "In your own words, explain why a firewall rule blocking inbound SMB traffic is a technical preventive control.",
+      "model_answer": "It is implemented and enforced by technology without a person deciding each time (technical), and it stops the unwanted traffic before any harm can occur rather than just recording or discouraging it (preventive)."
+    },
+    {
+      "prompt": "Explain the difference between a corrective control and a compensating control, using an example of each.",
+      "model_answer": "A corrective control acts after an incident to limit damage and restore service, for example restoring files from backup after ransomware. A compensating control is an alternative put in place because the normally required control cannot be used, for example isolating a legacy system on its own VLAN because it cannot be patched."
+    },
+    {
+      "prompt": "A manager says, 'Training is managerial because I approved it.' How would you correct this?",
+      "model_answer": "Approving the training policy is a managerial activity, but delivering the training to staff is something people do as part of operations, so the training itself is an operational control. Its type is directive because it tells staff what they should do."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        3,
+        4,
+        5
+      ],
+      "section": "1.1 Security Control Types and Categories",
+      "coverage": "partial",
+      "note": "All six types covered with good examples. Categories are given as technical, administrative and physical; SY0-701 uses managerial instead of administrative and adds operational."
+    },
+    {
+      "pages": [
+        49
+      ],
+      "section": "Terms and Definitions",
+      "coverage": "partial",
+      "note": "Glossary entries for control types; categories listed with the older three-category model."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations",
+      "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+      "used_for": "Control families and the idea of compensating controls"
+    },
+    {
+      "title": "NIST Computer Security Resource Center Glossary",
+      "url": "https://csrc.nist.gov/glossary",
+      "used_for": "Definitions of security control, compensating control and related terms"
+    }
+  ]
+}

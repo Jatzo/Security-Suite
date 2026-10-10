@@ -1,0 +1,667 @@
+{
+  "guide_source": {
+    "title": "CompTIA Security+ SY0-701 Full Learning Guide (Version 1.0)",
+    "author": "Artem Polynko",
+    "url": "https://artempolynko.com/wp-content/uploads/2025/05/CompTIA-Security-Guide.pdf",
+    "page_count": 53,
+    "note": "Unofficial third-party study guide, free from its author. It is not included in this repository; lessons cite its page numbers so you can read along with your own copy."
+  },
+  "source_note": "Mapping of the supplied study guide (Artem Polynko, CompTIA Security+ SY0-701 Full Learning Guide v1.0) to official SY0-701 topics. The guide's own section numbers (for example its '1.3 AAA') do NOT match official objective numbers; always use the official ids. Coverage is the teacher's assessment after reading every page: 'full' means the guide teaches the topic's official items adequately for the exam, 'partial' means it mentions the topic but omits official items or depth. Topics not listed here are not covered by the guide and are taught from supplementary sources.",
+  "sections": [
+    {
+      "id": "g-intro",
+      "title": "Exam overview and top 10 exam tips",
+      "pages": [
+        1,
+        2
+      ],
+      "topics": [],
+      "coverage": "partial",
+      "note": "Exam format and test-taking tips. See accuracy note on the passing score."
+    },
+    {
+      "id": "g-1.1",
+      "title": "1.1 Security Control Types and Categories",
+      "pages": [
+        3,
+        4,
+        5
+      ],
+      "topics": [
+        "1.1.categories",
+        "1.1.types"
+      ],
+      "coverage": "partial",
+      "note": "All six control types covered. Categories omit 'Operational' and use 'Administrative' for managerial."
+    },
+    {
+      "id": "g-1.2",
+      "title": "1.2 Core Security Principles (CIA triad, non-repudiation)",
+      "pages": [
+        5,
+        6
+      ],
+      "topics": [
+        "1.2.cia",
+        "1.2.non-repudiation"
+      ],
+      "coverage": "full",
+      "note": ""
+    },
+    {
+      "id": "g-1.3",
+      "title": "1.3 AAA: Authentication, Authorization, Accounting",
+      "pages": [
+        6,
+        7
+      ],
+      "topics": [
+        "1.2.aaa",
+        "4.6.mfa"
+      ],
+      "coverage": "partial",
+      "note": "Covers authenticating people and MFA factors; does not cover authenticating systems (for example device certificates) or authorization models in depth."
+    },
+    {
+      "id": "g-1.4",
+      "title": "1.4 Security Posture Assessment (gap analysis, zero trust)",
+      "pages": [
+        7,
+        8
+      ],
+      "topics": [
+        "1.2.gap-analysis",
+        "1.2.zero-trust"
+      ],
+      "coverage": "partial",
+      "note": "Zero trust principle only; control plane and data plane components (Policy Engine, Policy Administrator, Policy Enforcement Point, adaptive identity, threat scope reduction, implicit trust zones) are not covered."
+    },
+    {
+      "id": "g-1.5",
+      "title": "1.5 Physical Security and Safety",
+      "pages": [
+        8
+      ],
+      "topics": [
+        "1.2.physical"
+      ],
+      "coverage": "partial",
+      "note": "Uses 'mantrap' (SY0-701 term: access control vestibule). No lighting, security guards detail or sensor types (infrared, pressure, microwave, ultrasonic)."
+    },
+    {
+      "id": "g-1.6",
+      "title": "1.6 Deception and Disruption Techniques",
+      "pages": [
+        9
+      ],
+      "topics": [
+        "1.2.deception"
+      ],
+      "coverage": "partial",
+      "note": "Honeypot, honeynet, honeyfile. Honeytokens appear separately on page 34."
+    },
+    {
+      "id": "g-1.7",
+      "title": "1.7 Change Management",
+      "pages": [
+        9,
+        10
+      ],
+      "topics": [
+        "1.3.business-processes",
+        "1.3.documentation"
+      ],
+      "coverage": "partial",
+      "note": "Generic change process. Technical implications (allow/deny lists, restricted activities, downtime, restarts, legacy applications, dependencies) and version control are not covered."
+    },
+    {
+      "id": "g-1.8",
+      "title": "1.8 Basic Cryptographic Solutions",
+      "pages": [
+        10,
+        11
+      ],
+      "topics": [
+        "1.4.encryption",
+        "1.4.pki",
+        "1.4.hashing",
+        "1.4.signatures",
+        "1.4.blockchain",
+        "1.4.certificates"
+      ],
+      "coverage": "partial",
+      "note": "Basics only. Missing: encryption levels, key exchange, key length, TPM, HSM, key management system, secure enclave, key escrow, salting and key stretching detail, certificate types (wildcard, self-signed, third-party), CSR, root of trust."
+    },
+    {
+      "id": "g-d1-summary",
+      "title": "Summary of Domain 1",
+      "pages": [
+        12
+      ],
+      "topics": [],
+      "coverage": "partial",
+      "note": "Recap list."
+    },
+    {
+      "id": "g-2.1",
+      "title": "2.1 Threat Actors and Threat Vectors",
+      "pages": [
+        13,
+        14
+      ],
+      "topics": [
+        "2.1.actors",
+        "2.1.motivations",
+        "2.1.attributes"
+      ],
+      "coverage": "partial",
+      "note": "Uses 'script kiddies' (SY0-701 term: unskilled attacker). Motivations and attributes are covered only briefly."
+    },
+    {
+      "id": "g-2.2",
+      "title": "2.2 Threat Vectors (Attack Paths)",
+      "pages": [
+        14,
+        15
+      ],
+      "topics": [
+        "2.2.message-file-voice",
+        "2.2.removable",
+        "2.2.supply-chain",
+        "2.2.networks",
+        "2.2.social-engineering"
+      ],
+      "coverage": "partial",
+      "note": "Missing: image-based vectors, open service ports, default credentials as a vector, agentless vs client-based software, Bluetooth, and most social engineering items (BEC, pretexting, typosquatting, brand impersonation, misinformation)."
+    },
+    {
+      "id": "g-2.3",
+      "title": "2.3 Vulnerabilities",
+      "pages": [
+        15,
+        16
+      ],
+      "topics": [
+        "2.3.application",
+        "2.3.os-web",
+        "2.3.hardware",
+        "2.3.virtualisation-cloud",
+        "2.3.crypto-misconfig",
+        "2.3.zero-day"
+      ],
+      "coverage": "partial",
+      "note": "Missing: memory injection, malicious update, resource reuse, supply chain vulnerabilities, cryptographic vulnerabilities, mobile (side loading, jailbreaking), end-of-life and legacy hardware detail."
+    },
+    {
+      "id": "g-2.4",
+      "title": "2.4 Indicators of Malicious Activity, malware and attack techniques",
+      "pages": [
+        16,
+        17,
+        18
+      ],
+      "topics": [
+        "2.4.indicators",
+        "2.4.malware",
+        "2.4.network",
+        "2.4.password"
+      ],
+      "coverage": "partial",
+      "note": "Missing: bloatware, physical attacks (RFID cloning, environmental), amplified/reflected DDoS, on-path detail, credential replay, application attacks (replay, forgery, directory traversal, privilege escalation), cryptographic attacks (downgrade, collision, birthday), and most official indicators (impossible travel, concurrent sessions, out-of-cycle logging, missing logs)."
+    },
+    {
+      "id": "g-2.5",
+      "title": "2.5 Mitigation Techniques",
+      "pages": [
+        18,
+        19
+      ],
+      "topics": [
+        "2.5.segmentation-isolation",
+        "2.5.access-control",
+        "2.5.patching-config",
+        "2.5.encryption-monitoring"
+      ],
+      "coverage": "partial",
+      "note": "Good overview. Decommissioning and the hardening technique list (HIPS, endpoint protection, removal of unnecessary software) are covered under Domain 4 pages 30 to 31 instead."
+    },
+    {
+      "id": "g-d2-summary",
+      "title": "Summary of Domain 2",
+      "pages": [
+        20
+      ],
+      "topics": [],
+      "coverage": "partial",
+      "note": "Recap list."
+    },
+    {
+      "id": "g-3.1",
+      "title": "3.1 Architecture Models and Concepts",
+      "pages": [
+        21,
+        22,
+        23
+      ],
+      "topics": [
+        "3.1.cloud",
+        "3.1.onprem-centralisation",
+        "3.1.virtualisation-containers",
+        "3.1.iac-serverless-microservices",
+        "3.1.specialised-systems"
+      ],
+      "coverage": "partial",
+      "note": "Missing: network infrastructure models (air-gapped, logical segmentation, SDN), RTOS, high availability as a design concept, and the official list of architecture considerations (cost, responsiveness, scalability, risk transference, inability to patch, power, compute)."
+    },
+    {
+      "id": "g-3.2",
+      "title": "3.2 Securing Enterprise Infrastructure",
+      "pages": [
+        23,
+        24,
+        25
+      ],
+      "topics": [
+        "3.2.placement-zones",
+        "3.2.appliances",
+        "3.2.firewalls",
+        "3.2.secure-communication",
+        "3.2.port-security",
+        "4.5.endpoint-data",
+        "4.5.os-security-protocols",
+        "4.1.wireless"
+      ],
+      "coverage": "partial",
+      "note": "Missing: failure modes (fail-open, fail-closed), active vs passive and inline vs tap devices, jump servers, proxies, WAF and UTM, Layer 4 vs Layer 7, EAP, SD-WAN, SASE."
+    },
+    {
+      "id": "g-3.3",
+      "title": "3.3 Data Protection Strategies",
+      "pages": [
+        25,
+        26
+      ],
+      "topics": [
+        "3.3.considerations",
+        "3.3.classifications",
+        "3.3.methods",
+        "1.4.obfuscation",
+        "5.1.roles"
+      ],
+      "coverage": "partial",
+      "note": "Classification labels differ from the SY0-701 list (see accuracy notes). Data types (regulated, trade secret, intellectual property, legal, financial, human/non-human readable) and geolocation are not covered."
+    },
+    {
+      "id": "g-3.4",
+      "title": "3.4 Resilience and Redundancy",
+      "pages": [
+        27,
+        28
+      ],
+      "topics": [
+        "3.4.power",
+        "3.4.high-availability",
+        "3.4.backups",
+        "3.4.sites",
+        "3.4.testing",
+        "3.4.continuity-capacity"
+      ],
+      "coverage": "partial",
+      "note": "Missing: load balancing vs clustering distinction, geographic dispersion, platform diversity, multi-cloud, capacity planning, fail over and parallel processing tests, snapshots, replication and journaling."
+    },
+    {
+      "id": "g-d3-summary",
+      "title": "Summary of Domain 3",
+      "pages": [
+        29
+      ],
+      "topics": [],
+      "coverage": "partial",
+      "note": "Recap list."
+    },
+    {
+      "id": "g-4.1",
+      "title": "4.1 Security Administration on Computing Resources",
+      "pages": [
+        30,
+        31
+      ],
+      "topics": [
+        "4.1.baselines",
+        "4.1.hardening-targets",
+        "4.1.mobile",
+        "2.5.hardening"
+      ],
+      "coverage": "partial",
+      "note": "Missing: mobile deployment models (BYOD, COPE, CYOD), site surveys and heat maps, application security (input validation, secure cookies, code signing, static analysis), sandboxing."
+    },
+    {
+      "id": "g-4.2",
+      "title": "4.2 Asset Management and Lifecycle",
+      "pages": [
+        31,
+        32
+      ],
+      "topics": [
+        "4.2.acquisition-assignment",
+        "4.2.tracking",
+        "4.2.disposal"
+      ],
+      "coverage": "partial",
+      "note": "Sanitisation definitions need correction (see accuracy notes). Certification of destruction and data retention are not covered."
+    },
+    {
+      "id": "g-4.3",
+      "title": "4.3 Vulnerability Management",
+      "pages": [
+        32,
+        33
+      ],
+      "topics": [
+        "4.3.identification",
+        "4.3.response",
+        "4.3.validation-reporting"
+      ],
+      "coverage": "partial",
+      "note": "Missing: CVSS, CVE, false positives and negatives, threat feeds, bug bounties, exceptions and exemptions, insurance."
+    },
+    {
+      "id": "g-4.4",
+      "title": "4.4 Security Monitoring, Alerting, and Analysis",
+      "pages": [
+        33,
+        34
+      ],
+      "topics": [
+        "4.4.tools",
+        "4.4.activities",
+        "4.5.ids-ips",
+        "4.5.endpoint-data",
+        "1.2.deception"
+      ],
+      "coverage": "partial",
+      "note": "Missing: SCAP, benchmarks, agent vs agentless, SNMP traps, NetFlow, alert tuning, quarantine, archiving."
+    },
+    {
+      "id": "g-4.5",
+      "title": "4.5 Identity and Access Management (IAM)",
+      "pages": [
+        34,
+        35,
+        36
+      ],
+      "topics": [
+        "4.6.mfa",
+        "4.6.federation-sso",
+        "4.6.access-controls",
+        "4.6.pam",
+        "4.6.passwords"
+      ],
+      "coverage": "partial",
+      "note": "Missing: rule-based access control, time-of-day restrictions, identity proofing, attestation, just-in-time permissions, ephemeral credentials, passwordless, security keys."
+    },
+    {
+      "id": "g-4.6",
+      "title": "4.6 Automation and Orchestration",
+      "pages": [
+        36
+      ],
+      "topics": [
+        "4.7.use-cases",
+        "4.7.benefits-considerations"
+      ],
+      "coverage": "partial",
+      "note": "Brief. Missing: guard rails, security groups, ticket creation, escalation, APIs, and the official considerations (complexity, cost, single point of failure, technical debt, ongoing supportability)."
+    },
+    {
+      "id": "g-4.7",
+      "title": "4.7 Incident Response (IR)",
+      "pages": [
+        37
+      ],
+      "topics": [
+        "4.8.process"
+      ],
+      "coverage": "partial",
+      "note": "Combines detection and analysis into one step; SY0-701 lists them separately. Training, testing, root cause analysis and threat hunting are not covered."
+    },
+    {
+      "id": "g-4.8",
+      "title": "4.8 Digital Forensics and Investigations",
+      "pages": [
+        37,
+        38
+      ],
+      "topics": [
+        "4.8.forensics",
+        "4.9.log-data"
+      ],
+      "coverage": "partial",
+      "note": "Missing: legal hold, e-discovery, preservation, and most of the official data sources (packet captures, dashboards, metadata, endpoint logs)."
+    },
+    {
+      "id": "g-d4-summary",
+      "title": "Summary of Domain 4",
+      "pages": [
+        39
+      ],
+      "topics": [],
+      "coverage": "partial",
+      "note": "Recap list."
+    },
+    {
+      "id": "g-5.1",
+      "title": "5.1 Security Governance",
+      "pages": [
+        40,
+        41,
+        42
+      ],
+      "topics": [
+        "5.1.documents",
+        "5.1.external",
+        "5.1.roles"
+      ],
+      "coverage": "partial",
+      "note": "Missing: governance structures (boards, committees, government entities, centralised vs decentralised), controllers and processors, playbooks, SDLC policy."
+    },
+    {
+      "id": "g-5.2",
+      "title": "5.2 Risk Management",
+      "pages": [
+        42,
+        43
+      ],
+      "topics": [
+        "5.2.analysis",
+        "5.2.strategies",
+        "5.2.register-appetite"
+      ],
+      "coverage": "partial",
+      "note": "Good on SLE/ARO/ALE. Missing: risk register, KRIs, risk owners, thresholds, appetite types (expansionary, conservative, neutral), exemption vs exception, assessment frequencies."
+    },
+    {
+      "id": "g-5.3",
+      "title": "5.3 Third-Party Risk Management",
+      "pages": [
+        43,
+        44
+      ],
+      "topics": [
+        "5.3.assessment",
+        "5.3.selection",
+        "5.3.agreements",
+        "5.3.monitoring"
+      ],
+      "coverage": "partial",
+      "note": "Missing: MSA, SOW/WO, conflict of interest, supply chain analysis, rules of engagement in the vendor context."
+    },
+    {
+      "id": "g-5.4",
+      "title": "5.4 Security Compliance",
+      "pages": [
+        44,
+        45
+      ],
+      "topics": [
+        "5.4.reporting",
+        "5.4.consequences"
+      ],
+      "coverage": "partial",
+      "note": "Missing: compliance monitoring (due diligence/care, attestation, automation) and the whole privacy sub-topic (data subject, controller vs processor, right to be forgotten, retention)."
+    },
+    {
+      "id": "g-5.5",
+      "title": "5.5 Security Auditing and Testing",
+      "pages": [
+        45,
+        46
+      ],
+      "topics": [
+        "5.5.pentest",
+        "5.5.attestation-internal",
+        "5.5.external"
+      ],
+      "coverage": "partial",
+      "note": "Missing: known/partially known/unknown environments, passive vs active reconnaissance detail, audit committees, regulatory examinations."
+    },
+    {
+      "id": "g-5.6",
+      "title": "5.6 Security Awareness and Training",
+      "pages": [
+        46,
+        47
+      ],
+      "topics": [
+        "5.6.phishing",
+        "5.6.training",
+        "5.6.programme"
+      ],
+      "coverage": "partial",
+      "note": "Missing: anomalous behaviour recognition (risky, unexpected, unintentional), operational security, removable media and cables, hybrid/remote work guidance."
+    },
+    {
+      "id": "g-d5-summary",
+      "title": "Summary of Domain 5",
+      "pages": [
+        48
+      ],
+      "topics": [],
+      "coverage": "partial",
+      "note": "Recap list."
+    },
+    {
+      "id": "g-terms",
+      "title": "Terms and Definitions",
+      "pages": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "topics": [
+        "5.2.bia",
+        "4.6.access-controls",
+        "1.1.types"
+      ],
+      "coverage": "partial",
+      "note": "Glossary. Includes RPO, RTO, MTTR, MTBF on page 50."
+    },
+    {
+      "id": "g-ports",
+      "title": "Common Protocols and Port Numbers",
+      "pages": [
+        53
+      ],
+      "topics": [
+        "4.5.os-security-protocols"
+      ],
+      "coverage": "partial",
+      "note": "The table's text layer is misaligned: descriptions are shifted one row relative to protocols. Use the corrected port table in the glossary."
+    }
+  ],
+  "accuracy_notes": [
+    {
+      "pages": [
+        2
+      ],
+      "issue": "States 'Passing Score: 750/900 (about 83%)' and that you can miss around 15 to 16 questions.",
+      "correction": "CompTIA reports a scaled score from 100 to 900 with 750 required to pass. A scaled score is not a percentage, and the number of questions you can miss cannot be derived from it.",
+      "source": "https://www.comptia.org/en-us/certifications/security/v7/"
+    },
+    {
+      "pages": [
+        3,
+        49
+      ],
+      "issue": "Lists control categories as Technical, Administrative (Managerial) and Physical.",
+      "correction": "SY0-701 lists four categories: Technical, Managerial, Operational and Physical. Operational controls are carried out by people (for example security guards, awareness training delivery, change review).",
+      "source": "CompTIA SY0-701 Exam Objectives v5.0, objective 1.1"
+    },
+    {
+      "pages": [
+        8
+      ],
+      "issue": "Uses the term 'mantrap'.",
+      "correction": "SY0-701 uses 'access control vestibule'. Recognise both names.",
+      "source": "CompTIA SY0-701 Exam Objectives v5.0, objective 1.2"
+    },
+    {
+      "pages": [
+        14
+      ],
+      "issue": "Uses the term 'script kiddies'.",
+      "correction": "SY0-701 uses 'unskilled attacker'. Recognise both names.",
+      "source": "CompTIA SY0-701 Exam Objectives v5.0, objective 2.1"
+    },
+    {
+      "pages": [
+        26
+      ],
+      "issue": "Classification labels given as Public, Internal Use Only, Confidential and Highly Confidential.",
+      "correction": "SY0-701 lists Sensitive, Confidential, Public, Restricted, Private and Critical. Organisations choose their own schemes, but learn the official list.",
+      "source": "CompTIA SY0-701 Exam Objectives v5.0, objective 3.3"
+    },
+    {
+      "pages": [
+        25
+      ],
+      "issue": "Recommends MAC filtering as part of 'best wireless security'.",
+      "correction": "MAC addresses are trivially spoofed, so MAC filtering adds very little security. WPA3 with 802.1X/RADIUS authentication is the strong configuration.",
+      "source": "Supplementary: NIST SP 800-153 Guidelines for Securing WLANs"
+    },
+    {
+      "pages": [
+        32
+      ],
+      "issue": "Defines clearing as 'formatting a drive' and purging as 'multiple overwrites, degaussing'.",
+      "correction": "NIST SP 800-88 defines Clear as logical techniques such as overwriting all user-addressable storage (a quick format does not clear data), Purge as techniques that defeat laboratory recovery such as cryptographic erase, block erase or degaussing (degaussing only for magnetic media), and Destroy as physical destruction.",
+      "source": "NIST SP 800-88 Rev. 1 (https://csrc.nist.gov/pubs/sp/800/88/r1/final); superseded by Rev. 2 (https://csrc.nist.gov/pubs/sp/800/88/r2/final) in 2025"
+    },
+    {
+      "pages": [
+        35,
+        52
+      ],
+      "issue": "Describes OAuth2/OIDC together as 'federation (login with external identities)' and as 'authorization protocols'.",
+      "correction": "OAuth 2.0 is an authorization delegation framework (granting an application limited access via tokens). OpenID Connect is an authentication layer built on OAuth 2.0. SAML is an XML-based standard for exchanging authentication and authorization assertions, widely used for enterprise SSO.",
+      "source": "RFC 6749 (OAuth 2.0); OpenID Connect Core 1.0"
+    },
+    {
+      "pages": [
+        37
+      ],
+      "issue": "Combines 'Detection and Analysis' into a single incident response step.",
+      "correction": "This matches NIST SP 800-61, but SY0-701 lists Preparation, Detection, Analysis, Containment, Eradication, Recovery and Lessons learned as separate steps.",
+      "source": "CompTIA SY0-701 Exam Objectives v5.0, objective 4.8"
+    },
+    {
+      "pages": [
+        53
+      ],
+      "issue": "The port table's extracted text pairs each protocol with the description of the next row.",
+      "correction": "Use the corrected port table in this application's glossary (for example SSH 22 secure remote shell; Telnet 23 insecure remote terminal; SMTP 25 sends email).",
+      "source": "IANA Service Name and Transport Protocol Port Number Registry"
+    }
+  ]
+}

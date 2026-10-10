@@ -1,0 +1,252 @@
+{
+  "id": "L5.4a",
+  "objective_id": "5.4",
+  "title": "Compliance reporting, consequences of non-compliance and compliance monitoring",
+  "order": 1,
+  "estimated_minutes": 40,
+  "topics": [
+    "5.4.reporting",
+    "5.4.consequences",
+    "5.4.monitoring"
+  ],
+  "learning_objectives": [
+    "Explain what security compliance is and how it differs from security itself.",
+    "Distinguish internal and external compliance reporting and give examples of each.",
+    "Describe the consequences of non-compliance: fines, sanctions, reputational damage, loss of licence and contractual impacts.",
+    "Distinguish due diligence from due care, and attestation from acknowledgement.",
+    "Explain internal and external compliance monitoring and the role of automation."
+  ],
+  "sections": [
+    {
+      "heading": "What compliance means",
+      "topics": [
+        "5.4.reporting",
+        "5.4.monitoring"
+      ],
+      "body": "**Compliance** means meeting the requirements that apply to the organisation: laws, regulations, industry standards, contracts and its own policies. **Security** means actually protecting assets. The two overlap heavily but are not the same. An organisation can pass an audit and still be breached, because requirements set a minimum and auditors sample rather than check everything. Equally, an organisation can have good security but fail an audit because it cannot produce evidence.\n\nCompliance therefore has three working parts, which map neatly to this lesson:\n\n1. **Monitoring**: continuously checking that requirements are being met, and gathering evidence.\n2. **Reporting**: telling the right people, inside and outside the organisation, what the compliance position is.\n3. **Consequences**: understanding what happens when requirements are not met, which is why the first two matter.\n\n> **Analogy:** A restaurant's food hygiene rating is compliance; the kitchen actually being clean is security. Most of the time they go together, but a kitchen can be tidied the morning of the inspection and be dirty the rest of the year. Good compliance programmes try to make the inspection reflect everyday reality."
+    },
+    {
+      "heading": "Compliance reporting: internal and external",
+      "topics": [
+        "5.4.reporting"
+      ],
+      "body": "**Compliance reporting** communicates how well the organisation is meeting its obligations. SY0-701 distinguishes internal from external reporting.\n\n**Internal compliance reporting** goes to people inside the organisation who oversee or act on compliance: the board, the audit committee, senior management, risk owners and compliance teams. It typically covers the status of compliance against each requirement, gaps and audit findings, overdue remediation actions, exceptions and their expiry dates, and trends. Its purpose is to support decisions and hold people accountable.\n\n**External compliance reporting** goes to parties outside the organisation who have a right or need to know: regulators, auditors, card schemes and acquiring banks, customers, and sometimes the public. Many external reports are mandatory and have specific formats and deadlines. Examples:\n\n- **Personal data breach notification:** under UK GDPR and EU GDPR, a controller must report a personal data breach to the supervisory authority (in the UK, the ICO) without undue delay and, where feasible, within 72 hours of becoming aware of it, unless the breach is unlikely to result in a risk to individuals' rights and freedoms. Where the risk to individuals is high, the individuals must also be told without undue delay.\n- **PCI DSS:** merchants and service providers submit an Attestation of Compliance, supported by either a Self-Assessment Questionnaire or a Report on Compliance from a Qualified Security Assessor, to their acquiring bank or the card brands.\n- **SOX:** US public companies report on their internal control over financial reporting, and for many companies an external auditor attests to it.\n- **HIPAA:** the Breach Notification Rule requires covered entities to notify affected individuals, the US Department of Health and Human Services and, for larger breaches, the media.\n- **Customer reporting:** a supplier may have to give customers its SOC 2 report or ISO/IEC 27001 certificate each year, as required by contract.\n\n| Aspect | Internal reporting | External reporting |\n|---|---|---|\n| Audience | Board, audit committee, management, risk owners | Regulators, auditors, card schemes, customers, sometimes the public |\n| Purpose | Oversight, decisions, accountability, remediation tracking | Meeting legal, regulatory and contractual obligations; demonstrating assurance |\n| Format | Set by the organisation (dashboards, board papers) | Often prescribed (breach notification forms, AOC, auditor reports) |\n| Timing | Regular cycle, plus escalation of significant issues | Statutory or contractual deadlines (for example 72 hours for GDPR breach notification) |\n\n> **Exam tip:** If the recipient is inside the organisation, it is internal reporting even when the content concerns an external law. If it goes to a regulator, auditor, card brand or customer, it is external reporting.\n\n#### Scenario: a regional online retailer\nThe retailer's compliance manager presents a quarterly internal report to the audit committee showing PCI DSS status, two overdue remediation items and one exception for a legacy till system. Externally, the retailer submits its annual Attestation of Compliance to its acquiring bank. When a misconfigured storage bucket exposes customer order histories, the data protection officer assesses the risk and reports the breach to the ICO within 72 hours, then emails affected customers because the exposure included addresses and partial payment details."
+    },
+    {
+      "heading": "Consequences of non-compliance",
+      "topics": [
+        "5.4.consequences"
+      ],
+      "body": "SY0-701 lists five consequences of non-compliance. Several can happen at once after a single failure.\n\n**Fines.** Monetary penalties imposed by a regulator or authority. Under UK GDPR, the higher maximum is £17.5 million or 4% of total annual worldwide turnover, whichever is higher; under EU GDPR, €20 million or 4%. A lower tier (£8.7 million or 2% in the UK; €10 million or 2% in the EU) applies to some infringements. These are maximums; actual fines depend on the seriousness of the breach, the organisation's cooperation and mitigating actions. Card schemes may also levy non-compliance penalties on acquirers, which are usually passed on to merchants under contract.\n\n**Sanctions.** A broader term for penalties and restrictions other than, or in addition to, fines. Examples: an enforcement notice requiring specific changes, a temporary or permanent ban on certain processing, restrictions on taking new customers, public censure, mandatory independent audits, or criminal penalties for individuals in some cases. Sanctions can be more damaging than fines because they limit what the organisation may do.\n\n> **Watch out:** \"Sanctions\" also has a separate meaning in compliance: international economic or trade sanctions, which prohibit dealing with listed countries, organisations or people. In SY0-701's list of consequences, sanctions means penalties and restrictions imposed for non-compliance.\n\n**Reputational damage.** Loss of trust among customers, partners, investors, staff and the public. It is hard to quantify but often the largest long-term cost: customers leave, share prices fall, recruitment becomes harder and partners hesitate. Public enforcement notices and breach headlines amplify it.\n\n**Loss of licence.** Some activities require a licence, registration or authorisation from a regulator. Serious or repeated non-compliance can lead to suspension or revocation, meaning the organisation may no longer legally operate in that field. Examples: the UK Gambling Commission can revoke an operator's licence; the FCA can cancel a firm's authorisation to carry on regulated financial activities; health and care regulators can cancel a provider's registration. Professionals can also lose personal licences or certifications.\n\n**Contractual impacts.** Contracts often require compliance with standards or laws. Non-compliance can be a breach of contract, leading to termination, service credits or penalties, claims for damages, loss of the right to bid for future work, or, for card merchants, losing the ability to accept card payments. Many UK public sector contracts, for example, require suppliers to hold Cyber Essentials certification, so losing it can block bids.\n\n| Consequence | Imposed by | Nature | Example |\n|---|---|---|---|\n| Fines | Regulator or authority (or passed on via contract) | Monetary | ICO monetary penalty for failing to secure personal data |\n| Sanctions | Regulator, court or authority | Restrictions, orders, bans, censure, criminal penalties | Order to stop a type of processing; restriction on new business |\n| Reputational damage | The market and the public | Loss of trust | Customers moving to competitors after a public breach |\n| Loss of licence | Licensing regulator | Removal of permission to operate | Gambling licence revoked |\n| Contractual impacts | Customers, partners, banks | Breach of contract remedies | Contract terminated; card acceptance withdrawn |\n\n#### Scenario: a payment services firm\nA small payment services firm fails to fix known security weaknesses identified in two successive audits. After a breach, its regulator issues a fine and a restriction preventing it from onboarding new customers for six months (a sanction). Its sponsor bank terminates the agreement that allowed it to process payments (a contractual impact). National press coverage drives existing clients away (reputational damage). The regulator then begins proceedings to cancel its authorisation altogether (loss of licence)."
+    },
+    {
+      "heading": "Compliance monitoring: due diligence, due care, attestation and acknowledgement",
+      "topics": [
+        "5.4.monitoring"
+      ],
+      "body": "**Compliance monitoring** is the ongoing process of checking that the organisation is meeting its requirements and gathering the evidence to prove it. SY0-701 names four elements.\n\n#### Due diligence and due care\nThese two terms are often confused and are frequently tested together.\n\n- **Due diligence** is the effort to *investigate and understand*: identifying applicable laws and standards, assessing risks, researching vendors, reviewing controls, and keeping that knowledge current. It is the homework.\n- **Due care** is *acting on that knowledge* as a reasonable, prudent organisation would: implementing and maintaining appropriate controls, following policies, training staff, fixing identified problems. It is the doing.\n\n| | Due diligence | Due care |\n|---|---|---|\n| Core idea | Knowing: research, investigation, assessment | Doing: implementing and maintaining reasonable protection |\n| Question | Have we found out what we need to do? | Have we done what a prudent organisation would do? |\n| Example | Assessing which privacy laws apply before launching in a new country | Implementing the controls those laws require and keeping them working |\n| Failure looks like | Not knowing about an obvious obligation or risk | Knowing about a risk and failing to address it |\n\nDemonstrating both is important in legal and regulatory terms. When something goes wrong, regulators and courts ask whether the organisation took reasonable steps; documented diligence and care are the evidence.\n\n> **Exam tip:** A memory aid: due diligence is **discovery**, due care is **conduct**. If the scenario is about researching, assessing or investigating, choose due diligence; if it is about implementing, maintaining or acting, choose due care.\n\n#### Attestation and acknowledgement\n- **Attestation** is a formal declaration by an accountable or independent party that something is true, such as that controls are in place and effective or that the organisation complies with a standard. Examples: senior management signing a PCI DSS Attestation of Compliance; executives certifying financial controls under SOX; an independent auditor's SOC 2 report, which is an attestation engagement.\n- **Acknowledgement** is confirmation by individuals that they have received, read and understood something, such as a policy, a change to a policy or completed training. Examples: staff accepting the AUP when they first log in; contractors confirming they have read the information handling policy.\n\nAttestation is about the *organisation's* compliance status, made by someone accountable or independent; acknowledgement is about *individuals* confirming awareness of their obligations. Both create evidence for auditors."
+    },
+    {
+      "heading": "Compliance monitoring: internal, external and automation",
+      "topics": [
+        "5.4.monitoring"
+      ],
+      "body": "#### Internal and external monitoring\n**Internal monitoring** is performed by the organisation itself: its compliance team, internal audit function, security operations and control owners. It includes self-assessments, internal audits, control testing, reviewing exceptions and tracking KRIs. Internal monitoring is continuous and detailed but less independent.\n\n**External monitoring** is performed by outside parties: external auditors, certification bodies (for example, for ISO/IEC 27001 surveillance audits), Qualified Security Assessors for PCI DSS, regulators carrying out inspections, and customers exercising audit rights. External monitoring is more independent and often required, but periodic.\n\n| | Internal monitoring | External monitoring |\n|---|---|---|\n| Performed by | Compliance team, internal audit, control owners | External auditors, certification bodies, regulators, customers |\n| Independence | Lower | Higher |\n| Frequency | Ongoing | Periodic (annual audits, surveillance visits, inspections) |\n| Value | Early detection, continuous improvement | Objective assurance, often mandatory |\n\n#### Automation\nManual compliance checks are slow, error-prone and only show a point in time. **Automation** uses tools to check controls continuously and collect evidence without human effort. Examples:\n\n- configuration compliance scanning against benchmarks such as CIS Benchmarks or SCAP content, flagging servers that drift from the hardening standard;\n- cloud security posture management (CSPM) tools that continuously check cloud accounts for misconfigurations such as public storage buckets;\n- policy-as-code that blocks non-compliant infrastructure from being deployed;\n- GRC platforms that automatically collect evidence (for example, MFA enrolment reports and patch status) and map it to control requirements;\n- automated workflows that reassign or remind owners when access reviews or exceptions fall due.\n\nAutomation gives near real-time visibility, consistent checks and ready-made audit evidence. It does not replace judgement: someone must decide what to check, tune the rules, and act on findings.\n\n#### Scenario: a university moving to the cloud\nA university's compliance team used to check cloud storage permissions manually each term. After a researcher accidentally made a dataset public, the team deploys a CSPM tool that checks every storage account every hour against its standard and automatically alerts the data owner when anything becomes public. Evidence of these checks is fed into its GRC platform for internal reporting to the audit committee and for its external ISO/IEC 27001 surveillance audit."
+    }
+  ],
+  "exam_relevance": "Expect short scenarios asking you to classify:\n\n- **Internal vs external reporting:** who receives the report? Board or audit committee is internal; regulator, card brand, auditor or customer is external.\n- **Consequences:** money is a fine; orders, restrictions or bans are sanctions; loss of customers' trust is reputational damage; removal of permission to operate is loss of licence; termination or penalties under a contract are contractual impacts.\n- **Due diligence vs due care:** researching and assessing is diligence; implementing and maintaining is care.\n- **Attestation vs acknowledgement:** a formal declaration of compliance by an accountable or independent party is attestation; individuals confirming they have read a policy is acknowledgement.\n- **Automation:** continuous, tool-driven checks and evidence collection.",
+  "misconceptions": [
+    {
+      "misconception": "Being compliant means being secure.",
+      "correction": "Compliance shows minimum requirements were met when checked. Security requires ongoing effective protection; organisations can be compliant and still be breached."
+    },
+    {
+      "misconception": "Due diligence and due care mean the same thing.",
+      "correction": "Due diligence is investigating and understanding obligations and risks; due care is acting reasonably on that knowledge by implementing and maintaining controls."
+    },
+    {
+      "misconception": "Every personal data breach must be reported to the ICO.",
+      "correction": "A breach must be reported within 72 hours where feasible unless it is unlikely to result in a risk to individuals' rights and freedoms. The controller must still record all breaches internally."
+    },
+    {
+      "misconception": "Sanctions and fines are the same thing.",
+      "correction": "Fines are monetary penalties. Sanctions include other penalties and restrictions such as processing bans, enforcement orders or limits on business activity."
+    },
+    {
+      "misconception": "Staff signing to say they have read the AUP is an attestation.",
+      "correction": "That is acknowledgement. Attestation is a formal declaration about compliance status made by an accountable or independent party."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Compliance",
+      "definition": "Meeting the requirements of applicable laws, regulations, standards, contracts and internal policies, and being able to evidence it."
+    },
+    {
+      "term": "Internal compliance reporting",
+      "definition": "Reporting compliance status to people inside the organisation, such as the board, audit committee and management."
+    },
+    {
+      "term": "External compliance reporting",
+      "definition": "Reporting to outside parties such as regulators, auditors, card schemes and customers, often in prescribed formats and timeframes."
+    },
+    {
+      "term": "Fines",
+      "definition": "Monetary penalties imposed for non-compliance by a regulator or authority, or passed on under contract."
+    },
+    {
+      "term": "Sanctions",
+      "definition": "Non-monetary or additional penalties for non-compliance, such as enforcement orders, processing bans, business restrictions or censure."
+    },
+    {
+      "term": "Reputational damage",
+      "definition": "Loss of trust among customers, partners, investors and the public following non-compliance or a breach."
+    },
+    {
+      "term": "Loss of license",
+      "definition": "Suspension or revocation of the licence, registration or authorisation an organisation needs to operate in a regulated field."
+    },
+    {
+      "term": "Contractual impacts",
+      "definition": "Consequences under contracts, such as termination, penalties, damages claims or loss of the ability to provide or receive a service."
+    },
+    {
+      "term": "Due diligence",
+      "definition": "Investigating and understanding obligations, risks and third parties so that decisions are informed."
+    },
+    {
+      "term": "Due care",
+      "definition": "Acting as a reasonable, prudent organisation would by implementing and maintaining appropriate controls."
+    },
+    {
+      "term": "Attestation",
+      "definition": "A formal declaration by an accountable or independent party that controls are in place or that the organisation complies with a requirement."
+    },
+    {
+      "term": "Acknowledgement",
+      "definition": "Confirmation by individuals that they have received, read and understood a policy or training."
+    },
+    {
+      "term": "Internal compliance monitoring",
+      "definition": "Monitoring performed by the organisation's own staff, such as self-assessments and internal audits."
+    },
+    {
+      "term": "External compliance monitoring",
+      "definition": "Monitoring performed by independent outside parties, such as external auditors, certification bodies and regulators."
+    },
+    {
+      "term": "Compliance automation",
+      "definition": "Tools that continuously check controls and collect evidence, such as configuration scanners, CSPM and GRC platforms."
+    },
+    {
+      "term": "Attestation of Compliance (AOC)",
+      "definition": "PCI DSS form in which an entity formally declares its compliance status, supported by an SAQ or a Report on Compliance."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Due diligence",
+        "Due care"
+      ],
+      "distinction": "Due diligence is investigation and understanding; due care is implementing and maintaining reasonable controls.",
+      "tags": [
+        "due-diligence",
+        "due-care"
+      ]
+    },
+    {
+      "concepts": [
+        "Attestation",
+        "Acknowledgement"
+      ],
+      "distinction": "Attestation is a formal declaration about compliance status by an accountable or independent party; acknowledgement is individuals confirming they have read and understood a policy.",
+      "tags": [
+        "attestation",
+        "acknowledgement"
+      ]
+    },
+    {
+      "concepts": [
+        "Fines",
+        "Sanctions"
+      ],
+      "distinction": "Fines are monetary; sanctions are orders, restrictions, bans or censure.",
+      "tags": [
+        "fines",
+        "sanctions"
+      ]
+    },
+    {
+      "concepts": [
+        "Internal reporting",
+        "External reporting"
+      ],
+      "distinction": "Internal reports go to the board and management; external reports go to regulators, auditors, card schemes and customers.",
+      "tags": [
+        "internal-reporting",
+        "external-reporting"
+      ]
+    },
+    {
+      "concepts": [
+        "Internal monitoring",
+        "External monitoring"
+      ],
+      "distinction": "Internal monitoring is continuous but less independent; external monitoring is periodic but independent and often mandatory.",
+      "tags": [
+        "internal-monitoring",
+        "external-monitoring"
+      ]
+    }
+  ],
+  "summary": "- Compliance means meeting and evidencing requirements; it is a minimum, not a guarantee of security.\n- Internal reporting goes to the board and management; external reporting goes to regulators, auditors, card schemes and customers, often with deadlines such as 72 hours for GDPR breach notification.\n- Consequences: fines (money), sanctions (restrictions and orders), reputational damage, loss of licence and contractual impacts.\n- Due diligence is investigating and knowing; due care is acting and maintaining.\n- Attestation is a formal declaration of compliance; acknowledgement is individuals confirming they understand a policy.\n- Monitoring is internal (ongoing, less independent) and external (periodic, independent); automation provides continuous checks and evidence.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the difference between due diligence and due care using an example of an organisation adopting a new cloud service.",
+      "model_answer": "Due diligence is assessing the provider and the legal obligations before adopting it, for example reviewing its independent reports, data locations and the privacy laws that apply. Due care is then acting on those findings by configuring the service securely, enforcing MFA, monitoring it and keeping the controls working over time."
+    },
+    {
+      "prompt": "A company suffers a breach and is fined, has its processing restricted and loses a major contract. Classify each consequence.",
+      "model_answer": "The fine is a fine (monetary penalty). The processing restriction is a sanction (a non-monetary restriction imposed by the regulator). Losing the contract is a contractual impact. Any loss of customer trust that follows would be reputational damage."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        44,
+        45
+      ],
+      "section": "5.4 Security Compliance",
+      "coverage": "partial",
+      "note": "Covers internal vs external compliance, audits and reporting, and lists fines, lawsuits and reputational damage. Does not cover sanctions, loss of licence, contractual impacts, due diligence vs due care, attestation and acknowledgement, or automation; these are taught here."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "GDPR Article 33: Notification of a personal data breach to the supervisory authority",
+      "url": "https://gdpr-info.eu/art-33-gdpr/",
+      "used_for": "72-hour breach notification requirement"
+    },
+    {
+      "title": "GDPR Article 83: General conditions for imposing administrative fines",
+      "url": "https://gdpr-info.eu/art-83-gdpr/",
+      "used_for": "Fine tiers under GDPR"
+    },
+    {
+      "title": "Information Commissioner's Office: guidance for organisations",
+      "url": "https://ico.org.uk/for-organisations/",
+      "used_for": "UK GDPR breach reporting and penalty amounts"
+    },
+    {
+      "title": "PCI Security Standards Council document library",
+      "url": "https://www.pcisecuritystandards.org/document_library/",
+      "used_for": "Attestation of Compliance, SAQ and ROC"
+    },
+    {
+      "title": "NIST SP 800-137, Information Security Continuous Monitoring",
+      "url": "https://csrc.nist.gov/pubs/sp/800/137/final",
+      "used_for": "Automated compliance monitoring"
+    }
+  ]
+}

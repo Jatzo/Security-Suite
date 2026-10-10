@@ -1,0 +1,336 @@
+{
+  "id": "L1.4a",
+  "objective_id": "1.4",
+  "title": "Encryption, key exchange, cryptographic tools and obfuscation",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "1.4.encryption",
+    "1.4.pki",
+    "1.4.tools",
+    "1.4.obfuscation"
+  ],
+  "learning_objectives": [
+    "Choose the right level of encryption (full-disk, partition, volume, file, database, record) and transport encryption for a scenario.",
+    "Compare symmetric and asymmetric encryption, including key counts, speed, typical algorithms and how they combine in hybrid systems such as TLS.",
+    "Explain how Diffie-Hellman key exchange lets two parties agree a secret over an untrusted network, and why ephemeral key exchange gives forward secrecy.",
+    "Relate key length to strength and recognise why asymmetric keys must be longer than symmetric keys for similar security.",
+    "Distinguish TPM, HSM, key management system and secure enclave by purpose and scope.",
+    "Distinguish steganography, tokenisation and data masking from each other and from encryption."
+  ],
+  "sections": [
+    {
+      "heading": "What encryption does, and the states of data",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "body": "**Encryption** transforms readable data (**plaintext**) into unreadable data (**ciphertext**) using an **algorithm** (also called a cipher) and a **key**. Only someone with the correct key can **decrypt** it back to plaintext. Encryption protects **confidentiality**. Some modern modes, such as AES-GCM, also detect tampering (authenticated encryption), but the core purpose of encryption is keeping data secret.\n\nThe security of good encryption depends on the **key**, not on keeping the algorithm secret. AES and RSA are fully public and heavily analysed; what must be protected is the key. This is why so much of objective 1.4 is about generating, exchanging, storing and managing keys.\n\nData exists in three states, and each needs different protection:\n\n| State | Meaning | Typical protection |\n|---|---|---|\n| At rest | Stored on disks, databases, backups, cloud storage | Full-disk, volume, file, database or record encryption |\n| In transit (in motion) | Moving across a network | Transport encryption: TLS, IPsec, SSH |\n| In use | Being processed in memory | Secure enclaves and trusted execution environments |\n\n> **Watch out:** Encryption is reversible with the key. **Hashing** is a one-way function with no key and no decryption. If a question needs the original data back, it is encryption; if it only needs to check data or store passwords, it is hashing (covered in lesson L1.4b)."
+    },
+    {
+      "heading": "Levels of encryption and transport encryption",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "body": "SY0-701 lists six **levels** at which data at rest can be encrypted. The higher the level, the broader and more transparent the protection; the lower the level, the more granular and targeted.\n\n### Full-disk encryption (FDE)\n\nEncrypts **the entire storage device**, including the operating system, swap or page files, temporary files and free space. Examples: BitLocker, FileVault, LUKS, and self-encrypting drives (SEDs) that encrypt in the drive hardware. FDE protects data when the device is **powered off, lost or stolen**. Once the device has booted and been unlocked, data is decrypted transparently for the logged-in user and anything running as them, including malware, so FDE does not protect against attacks on a running, unlocked system. FDE keys are commonly protected by a TPM, ideally combined with a pre-boot PIN.\n\n### Partition encryption\n\nEncrypts a **single partition** (a defined section of a physical disk) rather than the whole disk. Useful when only one area, such as a data partition, needs protection, or on dual-boot machines.\n\n### Volume encryption\n\nEncrypts a **logical volume**, a storage unit presented to the operating system that may be part of a disk or may span several disks (for example a RAID set or a storage pool). BitLocker technically encrypts volumes, and tools such as VeraCrypt can create encrypted volumes or containers. In practice, partition and volume are often used loosely; for the exam, remember that a volume is a **logical** unit while a partition is a section of a **physical** disk.\n\n### File encryption\n\nEncrypts **individual files or folders** (for example Windows EFS, GPG, or an AES-encrypted archive). It is granular: specific sensitive files stay encrypted even while the system is running and other users are logged in, and some forms (such as an encrypted archive or a GPG file) remain encrypted when copied or emailed. File encryption leaves the operating system and other files unencrypted.\n\n### Database encryption\n\nEncrypts **the database as a whole**, typically its data files, logs and backups at rest. **Transparent data encryption (TDE)** is the common form: the database engine encrypts when writing to disk and decrypts when reading, invisibly to applications. TDE protects against someone stealing the database files or backup tapes, but **anyone who can query the database through the engine sees plaintext**.\n\n### Record (field or column) encryption\n\nEncrypts **specific records or fields**, such as a card number column, a national insurance number field, or particular rows. Only applications or users holding the right key can decrypt those values, so even a database administrator browsing tables sees ciphertext. This gives the most granular protection, at the cost of complexity (for example, searching and indexing encrypted fields is harder).\n\n| Level | Scope | Protects against | Does not protect against |\n|---|---|---|---|\n| Full-disk | Whole device | Lost or stolen device | Malware or users on the unlocked, running system |\n| Partition | One physical disk section | Theft of that partition's data | Data elsewhere on the disk |\n| Volume | One logical volume | Theft of that volume's data | Data outside the volume |\n| File | Individual files or folders | Other users and file theft, even while running | Unencrypted files; metadata such as filenames may be visible |\n| Database | Database files, logs, backups | Theft of files or backups | Users and apps that query the database |\n| Record | Specific rows or fields | Privileged users such as DBAs without the key | Fields that were not encrypted |\n\n> **Exam tip:** Match the level to the threat. Lost laptops: **full-disk**. Stolen database backup tapes: **database** (TDE). DBAs must not see card numbers: **record/field** level. Individual confidential documents shared on a running system: **file**.\n\n### Transport/communication encryption\n\n**Transport encryption** protects data **in transit** between systems. The main protocols are:\n\n- **TLS** (Transport Layer Security), which secures HTTPS, secure email protocols, many APIs and some VPNs. Use TLS 1.2 or 1.3; SSL and TLS 1.0/1.1 are deprecated.\n- **IPsec**, which encrypts IP traffic at the network layer, commonly for site-to-site and remote access VPNs.\n- **SSH**, which secures remote administration and file transfer (SFTP).\n\nTransport encryption protects data only while it travels; at each end it is decrypted. A file sent over HTTPS is stored in plaintext on the server unless it is also encrypted at rest.\n\n#### Scenario: a regional NHS-style trust\n\nCommunity nurses carry laptops with patient notes: **full-disk encryption** protects them if a laptop is left on a train. The patient records database uses **TDE** so backup copies are protected, and the safeguarding notes field uses **field-level encryption** so that only the safeguarding team's application can read it. All connections from laptops to the clinical system use **TLS 1.3**."
+    },
+    {
+      "heading": "Symmetric and asymmetric encryption, and key exchange",
+      "topics": [
+        "1.4.encryption",
+        "1.4.pki"
+      ],
+      "body": "### Symmetric encryption\n\n**Symmetric** encryption uses **one shared secret key** for both encryption and decryption. It is **fast** and efficient, so it is used for **bulk data**: disks, files, databases and the actual content of TLS sessions. Common algorithms: **AES** (Advanced Encryption Standard, 128-bit blocks with 128, 192 or 256-bit keys) and **ChaCha20** (a fast stream cipher popular on mobile devices). **DES** (56-bit key) is broken and **3DES** is deprecated; **RC4** is broken.\n\nThe big problem is **key distribution**: both parties need the same secret key, and it must be shared securely. It also scales badly. Every pair of people who want private communication needs their own key, so *n* people need **n(n-1)/2** keys. Ten people need 45 keys; 100 people need 4,950.\n\n### Asymmetric encryption\n\n**Asymmetric** (public key) encryption uses a mathematically related **key pair**: a **public key** that can be shared with anyone, and a **private key** that the owner keeps secret. What one key does, only the other can undo:\n\n- Data **encrypted with someone's public key** can only be decrypted with **their private key**, giving confidentiality to the recipient.\n- Data **signed with someone's private key** can be verified with **their public key**, giving authenticity and non-repudiation (digital signatures, lesson L1.4b).\n\nEach participant needs only one key pair, so *n* people need **2n** keys in total (100 people need 200). Asymmetric encryption solves key distribution, but it is **much slower** than symmetric and is used for small pieces of data: exchanging or wrapping symmetric keys, digital signatures and authentication. Common algorithms: **RSA** (based on the difficulty of factoring large numbers), **ECC** (elliptic curve cryptography, which gives equivalent strength with much smaller keys and suits mobile and IoT devices), and Diffie-Hellman for key agreement.\n\n| | Symmetric | Asymmetric |\n|---|---|---|\n| Keys | One shared secret key | Public and private key pair |\n| Speed | Fast; suits bulk data | Slow; suits small data |\n| Key count for n users | n(n-1)/2 | 2n |\n| Main challenge | Securely distributing the shared key | Protecting private keys; proving who owns a public key |\n| Typical algorithms | AES, ChaCha20 (legacy: DES, 3DES, RC4) | RSA, ECC, Diffie-Hellman (ECDH) |\n| Typical uses | Disk, file, database encryption; TLS session data | Key exchange, digital signatures, certificates |\n\n### Hybrid encryption\n\nReal systems use **both**. In TLS, asymmetric cryptography authenticates the server (with its certificate) and establishes a shared secret; both sides then derive **symmetric session keys** and use AES or ChaCha20 for the actual data. Encrypted email (S/MIME, PGP) works similarly: the message is encrypted with a random symmetric key, and that key is encrypted with the recipient's public key.\n\n### Key exchange and Diffie-Hellman\n\n**Key exchange** is how two parties end up sharing a secret key. Options include **out-of-band** exchange (delivering the key by a separate channel, such as in person or by courier) and **in-band** exchange using cryptography.\n\n**Diffie-Hellman (DH)** is a **key agreement** protocol: each party generates a private value and sends a public value; combining their own private value with the other's public value, both compute the **same shared secret**, and an eavesdropper who sees only the public values cannot feasibly calculate it. The secret itself is **never transmitted**. **ECDH** is the elliptic curve version.\n\n> **Analogy:** Two people each mix a secret paint colour into a shared public base colour and swap the mixtures. Each then adds their own secret colour to the mixture they received. Both end up with the same final colour, but an observer who saw only the swapped mixtures cannot easily separate out the secret colours.\n\nTwo important details:\n\n- **Diffie-Hellman does not authenticate** anyone by itself. Without authentication, an attacker in the middle could run separate exchanges with each side. TLS solves this by having the server **sign** its key exchange values with the private key matching its certificate.\n- **Ephemeral** Diffie-Hellman (**DHE** or **ECDHE**) generates fresh key pairs for each session. If the server's long-term private key is stolen later, past sessions cannot be decrypted. This property is **perfect forward secrecy**. TLS 1.3 removed static RSA key exchange; its normal handshakes use ephemeral Diffie-Hellman.\n\n> **Exam tip:** If a scenario asks how two parties can establish a shared secret over an untrusted network **without sending the key**, the answer is **Diffie-Hellman**. If it asks how to make sure that a future compromise of the server's private key cannot expose recorded past sessions, the answer is **ephemeral** key exchange (perfect forward secrecy)."
+    },
+    {
+      "heading": "Algorithms and key length",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "body": "### Choosing algorithms\n\nUse **well-known, publicly vetted, standardised algorithms** from bodies such as NIST and the IETF, implemented in maintained libraries. Never invent your own cipher; \"security through obscurity\" fails as soon as the design is studied. Retire algorithms when they weaken:\n\n| Purpose | Current choices | Deprecated or broken |\n|---|---|---|\n| Symmetric encryption | AES-128, AES-256, ChaCha20 | DES, 3DES, RC4 |\n| Asymmetric encryption, key exchange, signatures | RSA 2048+ (3072+ for long-term use), ECC (for example P-256, Curve25519), ECDHE, ECDSA, EdDSA | RSA 1024 and smaller |\n| Hashing | SHA-256, SHA-384, SHA-3 | MD5, SHA-1 |\n\n**Cryptographic agility** means designing systems so algorithms can be swapped when they weaken, which matters as organisations plan for **post-quantum cryptography** (NIST has published standards for quantum-resistant key establishment and signatures because large quantum computers would break RSA and ECC).\n\n### Key length\n\n**Key length** is the size of the key in bits. Longer keys mean a larger **keyspace** and more resistance to **brute-force** attacks. For a symmetric cipher, each extra bit doubles the number of possible keys: a 256-bit key has 2^128 times as many possible values as a 128-bit key.\n\nKey lengths **cannot be compared directly across algorithm types**. Asymmetric algorithms rely on mathematical problems that have shortcuts better than brute force, so they need much longer keys for similar strength. NIST guidance gives approximate equivalences:\n\n| Security strength | Symmetric | RSA | ECC |\n|---|---|---|---|\n| 112 bits | (3DES, deprecated) | 2048-bit | 224-bit |\n| 128 bits | AES-128 | 3072-bit | 256-bit |\n| 192 bits | AES-192 | 7680-bit | 384-bit |\n| 256 bits | AES-256 | 15360-bit | 512-bit and above |\n\nLonger keys cost more processing, which matters especially for RSA. ECC offers strong security with short keys, so it is favoured on constrained devices.\n\n> **Watch out:** \"RSA 2048 is stronger than AES-256 because 2048 is bigger\" is wrong. A 256-bit ECC key is roughly as strong as a 3072-bit RSA key and an AES-128 key. Compare strength, not raw numbers, and only compare key lengths directly within the same algorithm."
+    },
+    {
+      "heading": "Cryptographic tools: TPM, HSM, key management system and secure enclave",
+      "topics": [
+        "1.4.tools"
+      ],
+      "body": "Keys must be stored and used somewhere that attackers cannot easily reach. Software-only key storage on an ordinary server is vulnerable to malware and memory scraping, so hardware-backed tools are preferred.\n\n### Trusted Platform Module (TPM)\n\nA **TPM** is a small secure cryptoprocessor **built into one device**, either as a discrete chip on the motherboard or as firmware in the main processor. It:\n\n- Generates and stores keys that are **bound to that device** and cannot easily be exported.\n- Records measurements of firmware and boot components in **Platform Configuration Registers (PCRs)**, supporting **measured boot**.\n- Can **seal** a key so it is only released if the boot measurements match the expected values. BitLocker uses this so the disk unlocks only if the boot chain has not been tampered with.\n- Supports **attestation** (proving the device's identity and boot state to a remote service) and provides a hardware random number generator.\n\nA TPM protects one machine; it is not designed for high-volume cryptographic work for many systems.\n\n### Hardware security module (HSM)\n\nAn **HSM** is a dedicated, **tamper-resistant** hardware device (a network appliance, PCIe card, USB device, or a cloud HSM service) built to **generate, store and use keys securely at scale and at high speed**. Keys are used inside the HSM and never leave it in plaintext; if the device detects physical tampering it can erase (zeroise) its keys. HSMs are typically validated against **FIPS 140-2 or FIPS 140-3**. Typical uses: protecting a certificate authority's root and issuing keys, payment card and PIN processing in banks, code-signing keys, TLS key protection and key escrow storage.\n\n### Key management system (KMS)\n\nA **key management system** is the software and processes that **manage the whole key lifecycle centrally**: generation, secure storage, distribution, use policies, rotation, expiry, revocation, archiving and destruction, with access control and audit logs of every key use. Cloud examples include AWS KMS, Azure Key Vault and Google Cloud KMS, which are themselves backed by HSMs. A common pattern is **envelope encryption**: data is encrypted with a data encryption key (DEK), and the DEK is encrypted with a key encryption key (KEK) held in the KMS.\n\n### Secure enclave\n\nA **secure enclave** is an **isolated, hardware-protected execution environment inside a processor or system-on-chip**, separated from the main operating system. Code and data inside it are protected even if the operating system or kernel is compromised, so it protects **data in use**. Examples: the Apple Secure Enclave, a dedicated coprocessor that handles biometric data and device keys; Intel SGX enclaves; ARM TrustZone trusted execution environments; and confidential computing in cloud platforms that encrypt virtual machine memory.\n\n| Tool | Where it lives | Main job | Scope |\n|---|---|---|---|\n| TPM | Chip or firmware in one computer | Device-bound keys, measured boot, sealing, attestation | One device |\n| HSM | Dedicated appliance, card or cloud service | High-performance, tamper-resistant key generation, storage and use | Many systems and applications |\n| Key management system | Software or cloud service (often HSM-backed) | Lifecycle, policy and auditing of keys | Organisation-wide |\n| Secure enclave | Isolated area within a processor or SoC | Protect code and data while in use, even from the OS | Specific processes on one device |\n\n> **Exam tip:** Laptop disk encryption tied to the boot state: **TPM**. A certificate authority or bank protecting master keys and performing thousands of signing operations per second: **HSM**. Central rotation, access policy and auditing for keys across many cloud services: **KMS**. Protecting fingerprint templates or keys from a compromised mobile OS while they are processed: **secure enclave**."
+    },
+    {
+      "heading": "Obfuscation: steganography, tokenisation and data masking",
+      "topics": [
+        "1.4.obfuscation"
+      ],
+      "body": "**Obfuscation** makes data harder to understand or find, without necessarily encrypting it. SY0-701 names three techniques.\n\n### Steganography\n\n**Steganography** **hides data inside another, innocent-looking file or medium** so that observers do not realise a secret exists at all. A common technique alters the least significant bits of pixels in an image, which changes the colours imperceptibly. Data can also be hidden in audio, video, document whitespace or unused fields in network packets. Steganography **conceals existence**, whereas encryption conceals **meaning**; the two are often combined. Attackers use it to smuggle malware or exfiltrate data past filters; organisations use related techniques for digital watermarking. Detecting it is called steganalysis.\n\n### Tokenisation\n\n**Tokenisation** **replaces a sensitive value with a non-sensitive substitute (a token)** that has **no mathematical relationship** to the original. The real value is stored in a heavily protected **token vault**, and only the tokenisation system can map a token back (detokenise). Tokens often keep the same format, so systems that expect a 16-digit card number keep working.\n\nThe classic use is **payment cards**: once a card is tokenised, the merchant's order, refund and analytics systems hold only tokens, which are worthless to an attacker and can **reduce the scope** of PCI DSS assessment. Mobile wallets use device-specific tokens instead of the real card number.\n\n### Data masking\n\n**Data masking** **hides some or all of a value by replacing characters**, for example showing a card number as `**** **** **** 4821`, or replacing real names with realistic fake ones in a test database. Two forms:\n\n- **Static masking** creates a permanently altered copy, typically so developers and testers can work with realistic data that contains no real personal information.\n- **Dynamic masking** leaves the stored data unchanged but masks it when displayed, based on who is viewing (a call-centre agent sees the last four digits; the fraud team sees the full value).\n\nThe masked output cannot be turned back into the original.\n\n| Technique | What it does | Reversible? | Typical use |\n|---|---|---|---|\n| Encryption | Transforms data with a key | Yes, with the key | Protecting confidentiality at rest and in transit |\n| Tokenisation | Swaps data for a random token; real value in a vault | Only through the token vault | Payment cards, reducing compliance scope |\n| Data masking | Hides characters or substitutes fake values | No (from the masked output) | Displaying partial data, test and development data |\n| Steganography | Hides data inside other data | Yes, if you know where and how | Covert communication, watermarking, exfiltration |\n| Hashing | One-way fixed-length digest | No | Integrity checks, password storage |\n\n#### Scenario: an online retailer\n\nThe retailer's payment provider returns a **token** for each customer card, so the retailer's database never stores real card numbers. Customer service screens show **masked** card numbers (last four digits only). The developers' test environment uses a **statically masked** copy of the customer database. Separately, the security team investigates an employee suspected of hiding customer lists inside holiday photos posted to a personal blog: **steganography**.\n\n> **Watch out:** Tokenisation and encryption are easily confused. Encrypted data can be decrypted by anyone with the key, wherever the ciphertext goes. A token cannot be reversed mathematically at all; the only way back is a lookup in the token vault."
+    }
+  ],
+  "exam_relevance": "Objective 1.4 asks you to *explain the importance of using appropriate cryptographic solutions*, so many questions describe a requirement and ask which solution fits BEST.\n\n- Lost or stolen devices point to **full-disk encryption**; DBAs who must not see specific values point to **record/field-level** encryption; stolen backups point to **database** (TDE) encryption; data on the wire points to **transport** encryption (TLS, IPsec, SSH).\n- Bulk data uses **symmetric** encryption; key exchange and signatures use **asymmetric**. Expect key-count calculations: n(n-1)/2 versus 2n.\n- Agreeing a secret without sending it: **Diffie-Hellman**; protecting past sessions from future key theft: **ephemeral** key exchange (forward secrecy).\n- Device-bound keys and boot integrity: **TPM**; high-volume, tamper-resistant key protection: **HSM**; lifecycle and rotation: **KMS**; protecting data in use from the OS: **secure enclave**.\n- Hiding existence: **steganography**; replacing values with vault-mapped substitutes: **tokenisation**; partially hiding displayed data: **masking**.",
+  "misconceptions": [
+    {
+      "misconception": "Full-disk encryption protects data from malware on a running laptop.",
+      "correction": "Once the device is booted and unlocked, FDE decrypts data transparently for anything running as the user. FDE mainly protects powered-off, lost or stolen devices."
+    },
+    {
+      "misconception": "A longer key always means stronger encryption, so RSA 2048 beats AES-256.",
+      "correction": "Key lengths can only be compared within the same algorithm. AES-256 offers far more security than RSA 2048, which is roughly equivalent to 112-bit security."
+    },
+    {
+      "misconception": "Diffie-Hellman encrypts the data sent between two parties.",
+      "correction": "Diffie-Hellman only lets two parties agree a shared secret. That secret is then used to derive symmetric keys that encrypt the data."
+    },
+    {
+      "misconception": "Tokenisation is just another name for encryption.",
+      "correction": "A token has no mathematical relationship to the original value and can only be mapped back through the token vault; encrypted data can be decrypted by anyone with the key."
+    },
+    {
+      "misconception": "A TPM and an HSM do the same job.",
+      "correction": "A TPM is built into one device to protect its keys and boot integrity; an HSM is a dedicated, high-performance, tamper-resistant device that protects keys for many systems."
+    },
+    {
+      "misconception": "Database encryption (TDE) stops database administrators from reading sensitive columns.",
+      "correction": "TDE encrypts files at rest, but anyone querying through the database engine sees plaintext. Record or field-level encryption is needed to hide values from privileged users."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Full-disk encryption (FDE)",
+      "definition": "Encryption of an entire storage device, protecting data when the device is powered off, lost or stolen."
+    },
+    {
+      "term": "Partition encryption",
+      "definition": "Encryption of a single partition (a section of a physical disk)."
+    },
+    {
+      "term": "Volume encryption",
+      "definition": "Encryption of a logical volume, which may be part of a disk or span several disks."
+    },
+    {
+      "term": "File encryption",
+      "definition": "Encryption of individual files or folders, independent of the rest of the system."
+    },
+    {
+      "term": "Database encryption",
+      "definition": "Encryption of a whole database's files, logs and backups at rest, often as transparent data encryption (TDE)."
+    },
+    {
+      "term": "Record encryption",
+      "definition": "Encryption of specific records, rows or fields so that only holders of the key can read those values."
+    },
+    {
+      "term": "Transport/communication encryption",
+      "definition": "Encryption of data in transit, for example with TLS, IPsec or SSH."
+    },
+    {
+      "term": "Symmetric encryption",
+      "definition": "Encryption that uses a single shared secret key for both encryption and decryption; fast and suited to bulk data."
+    },
+    {
+      "term": "Asymmetric encryption",
+      "definition": "Encryption that uses a public and private key pair; slower, used for key exchange, signatures and small data."
+    },
+    {
+      "term": "Public key",
+      "definition": "The shareable half of a key pair, used to encrypt data for the owner or verify the owner's signatures."
+    },
+    {
+      "term": "Private key",
+      "definition": "The secret half of a key pair, used to decrypt data sent to the owner or to create digital signatures."
+    },
+    {
+      "term": "Key exchange",
+      "definition": "The process by which parties come to share a secret key, either out-of-band or with protocols such as Diffie-Hellman."
+    },
+    {
+      "term": "Diffie-Hellman (DH/ECDH)",
+      "definition": "A key agreement protocol that lets two parties derive the same shared secret over an untrusted network without transmitting it."
+    },
+    {
+      "term": "Perfect forward secrecy",
+      "definition": "A property of ephemeral key exchange in which compromise of a long-term private key does not expose past session keys."
+    },
+    {
+      "term": "Algorithm (cipher)",
+      "definition": "The mathematical procedure used to encrypt and decrypt, such as AES or RSA."
+    },
+    {
+      "term": "Key length",
+      "definition": "The size of a key in bits; longer keys give a larger keyspace and more resistance to brute force within the same algorithm."
+    },
+    {
+      "term": "AES",
+      "definition": "Advanced Encryption Standard, the standard symmetric block cipher with 128, 192 or 256-bit keys."
+    },
+    {
+      "term": "RSA",
+      "definition": "A widely used asymmetric algorithm based on the difficulty of factoring large numbers."
+    },
+    {
+      "term": "ECC",
+      "definition": "Elliptic curve cryptography, asymmetric cryptography offering strong security with short keys."
+    },
+    {
+      "term": "Trusted Platform Module (TPM)",
+      "definition": "A secure cryptoprocessor in a device that stores device-bound keys, measures boot integrity and supports sealing and attestation."
+    },
+    {
+      "term": "Hardware security module (HSM)",
+      "definition": "A dedicated, tamper-resistant device that generates, stores and uses keys securely at high performance for many systems."
+    },
+    {
+      "term": "Key management system (KMS)",
+      "definition": "A system that centrally manages key generation, storage, distribution, rotation, revocation, destruction and auditing."
+    },
+    {
+      "term": "Secure enclave",
+      "definition": "An isolated, hardware-protected execution environment within a processor that protects code and data in use, even from a compromised OS."
+    },
+    {
+      "term": "Obfuscation",
+      "definition": "Making data harder to understand or find without necessarily encrypting it, for example through steganography, tokenisation or masking."
+    },
+    {
+      "term": "Steganography",
+      "definition": "Hiding data inside another file or medium so that its existence is concealed."
+    },
+    {
+      "term": "Tokenisation",
+      "definition": "Replacing sensitive data with a random token that maps back to the original only through a secure token vault. Spelt 'tokenization' in the official objectives."
+    },
+    {
+      "term": "Data masking",
+      "definition": "Hiding all or part of a data value, for example by showing only the last four digits or substituting fake values."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Symmetric",
+        "Asymmetric"
+      ],
+      "distinction": "Symmetric uses one shared key and is fast for bulk data; asymmetric uses a key pair and is slower, used for key exchange and signatures.",
+      "tags": [
+        "symmetric-encryption",
+        "asymmetric-encryption"
+      ]
+    },
+    {
+      "concepts": [
+        "TPM",
+        "HSM",
+        "Secure enclave"
+      ],
+      "distinction": "A TPM protects one device's keys and boot integrity; an HSM is a dedicated high-performance device protecting keys for many systems; a secure enclave isolates code and data in use inside a processor.",
+      "tags": [
+        "tpm",
+        "hsm",
+        "secure-enclave"
+      ]
+    },
+    {
+      "concepts": [
+        "Tokenisation",
+        "Data masking",
+        "Encryption"
+      ],
+      "distinction": "Encryption is reversible with a key; tokenisation is reversible only via the token vault; masking hides characters and is not reversible from the output.",
+      "tags": [
+        "tokenisation",
+        "data-masking",
+        "symmetric-encryption"
+      ]
+    },
+    {
+      "concepts": [
+        "Full-disk encryption",
+        "Record encryption"
+      ],
+      "distinction": "Full-disk protects everything on a lost device but nothing on a running one; record encryption protects specific values even from privileged users of a running system.",
+      "tags": [
+        "full-disk-encryption",
+        "record-level-encryption"
+      ]
+    },
+    {
+      "concepts": [
+        "Steganography",
+        "Encryption"
+      ],
+      "distinction": "Steganography hides the existence of data; encryption hides its meaning.",
+      "tags": [
+        "steganography",
+        "symmetric-encryption"
+      ]
+    }
+  ],
+  "summary": "- Encryption protects confidentiality and is reversible with the key; protect data at rest, in transit and in use.\n- Levels: **full-disk** (lost devices), **partition**, **volume**, **file**, **database** (TDE, stolen files and backups) and **record** (specific fields, even from DBAs).\n- **Transport** encryption (TLS, IPsec, SSH) protects data in transit only.\n- **Symmetric**: one key, fast, bulk data, n(n-1)/2 keys. **Asymmetric**: key pair, slow, key exchange and signatures, 2n keys. TLS combines them.\n- **Diffie-Hellman** agrees a shared secret without sending it; **ephemeral** DH gives forward secrecy; DH needs authentication to stop man-in-the-middle attacks.\n- Use vetted algorithms (AES, RSA, ECC, SHA-2); retire DES, 3DES, RC4, MD5, SHA-1. Compare key lengths only within an algorithm.\n- **TPM** (one device), **HSM** (dedicated, many systems), **KMS** (lifecycle management), **secure enclave** (data in use).\n- **Steganography** hides existence; **tokenisation** swaps values for vault-mapped tokens; **masking** hides characters.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why TLS uses both asymmetric and symmetric cryptography rather than just one.",
+      "model_answer": "Asymmetric cryptography solves the problem of agreeing keys with someone you have never met and lets the server prove its identity with its certificate, but it is slow. Symmetric encryption is fast but needs a shared key. TLS uses asymmetric methods (signatures and Diffie-Hellman) to authenticate and establish a shared secret, then uses fast symmetric encryption for the actual data."
+    },
+    {
+      "prompt": "A company wants database administrators to manage its customer database without being able to read customers' bank account numbers. Explain which level of encryption is needed and why TDE alone is not enough.",
+      "model_answer": "Record or field-level encryption of the bank account column is needed, with keys available only to the application. TDE encrypts the database files at rest but decrypts data for anyone querying through the database engine, so DBAs would still see the plaintext values."
+    },
+    {
+      "prompt": "Compare tokenisation and data masking for a retailer's customer service screens and its stored card data.",
+      "model_answer": "Tokenisation replaces stored card numbers with random tokens whose real values live only in the provider's vault, so a breach of the retailer's database exposes nothing useful. Data masking hides most digits when card details are displayed, so agents see only the last four digits. Tokenisation protects the stored data; masking controls what is shown."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        10,
+        11
+      ],
+      "section": "1.8 Basic Cryptographic Solutions",
+      "coverage": "partial",
+      "note": "Covers symmetric and asymmetric basics only. Encryption levels, key exchange, key length, TPM, HSM, key management system and secure enclave are taught here from supplementary sources."
+    },
+    {
+      "pages": [
+        25,
+        26
+      ],
+      "section": "3.3 Data Protection Strategies",
+      "coverage": "partial",
+      "note": "Brief definitions of masking, tokenisation and steganography, and of secure enclaves for data in use."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-57 Part 1 Rev. 5, Recommendation for Key Management",
+      "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+      "used_for": "Key lifecycle, comparable security strengths and key lengths"
+    },
+    {
+      "title": "NIST SP 800-111, Guide to Storage Encryption Technologies for End User Devices",
+      "url": "https://csrc.nist.gov/pubs/sp/800/111/final",
+      "used_for": "Full-disk, volume and file encryption"
+    },
+    {
+      "title": "FIPS 197, Advanced Encryption Standard (AES)",
+      "url": "https://csrc.nist.gov/pubs/fips/197/final",
+      "used_for": "AES block and key sizes"
+    },
+    {
+      "title": "RFC 8446, The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://datatracker.ietf.org/doc/html/rfc8446",
+      "used_for": "Hybrid encryption and ephemeral key exchange in TLS"
+    },
+    {
+      "title": "Microsoft Learn: Trusted Platform Module technology overview",
+      "url": "https://learn.microsoft.com/en-us/windows/security/hardware-security/tpm/trusted-platform-module-overview",
+      "used_for": "TPM functions, measured boot and sealing"
+    },
+    {
+      "title": "AWS Key Management Service Developer Guide",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+      "used_for": "Key management system concepts and envelope encryption"
+    },
+    {
+      "title": "PCI Security Standards Council",
+      "url": "https://www.pcisecuritystandards.org/",
+      "used_for": "Tokenisation and scope reduction for card data"
+    }
+  ]
+}

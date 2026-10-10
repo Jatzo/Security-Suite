@@ -1,0 +1,256 @@
+{
+  "id": "L2.3b",
+  "objective_id": "2.3",
+  "title": "Vulnerabilities in virtualisation, cloud, supply chain, cryptography, configuration, mobile devices and zero-days",
+  "order": 2,
+  "estimated_minutes": 45,
+  "topics": [
+    "2.3.virtualisation-cloud",
+    "2.3.supply-chain",
+    "2.3.crypto-misconfig",
+    "2.3.mobile",
+    "2.3.zero-day"
+  ],
+  "learning_objectives": [
+    "Explain VM escape and resource reuse, and identify common cloud-specific vulnerabilities.",
+    "Distinguish supply chain vulnerabilities arising from service providers, hardware providers and software providers.",
+    "Recognise cryptographic vulnerabilities and misconfigurations in configuration extracts and scan results.",
+    "Distinguish side loading from jailbreaking and explain the risk each creates on mobile devices.",
+    "Explain what makes a vulnerability a zero-day and which controls still help when no patch exists."
+  ],
+  "sections": [
+    {
+      "heading": "Virtualisation vulnerabilities: VM escape and resource reuse",
+      "topics": [
+        "2.3.virtualisation-cloud"
+      ],
+      "body": "**Virtualisation** lets one physical server run many **virtual machines (VMs)**. A **hypervisor** sits between the hardware and the VMs, giving each one its own share of CPU, memory, storage and networking, and keeping them isolated from one another. The whole security model depends on that isolation. Two vulnerabilities break it.\n\n#### VM escape\n\n**VM escape** is when code running inside a guest VM breaks out of it and interacts directly with the hypervisor or host operating system. From there the attacker may control the host and every other VM on it. VM escape usually exploits a flaw in the hypervisor or in emulated virtual devices (virtual graphics, network or storage drivers) and shared features such as clipboard or folder sharing between guest and host. It is rare but critical, because one compromised guest can become a compromise of everything on the host.\n\nControls: patch hypervisors promptly, disable unneeded virtual hardware and guest-to-host sharing features, keep guest tools up to date, and do not run workloads of very different trust levels (for example an internet-facing test VM and the payroll database) on the same host.\n\n#### Resource reuse\n\nPhysical resources are constantly **reallocated**: memory freed by one VM is given to another, disk blocks from a deleted VM are assigned to a new one, and GPUs or other hardware are shared. **Resource reuse** becomes a vulnerability when a resource is handed to a new VM or tenant **without being properly cleared**, so the new owner can read data left behind by the previous one: fragments of files, keys or credentials in memory, or data on reallocated storage. Hypervisors and cloud providers are designed to zero or isolate resources before reuse, so this vulnerability usually stems from a flaw or misconfiguration in that process.\n\n| | VM escape | Resource reuse |\n|---|---|---|\n| What goes wrong | A guest breaks isolation and reaches the hypervisor or host | Data remains in memory or storage reassigned to another VM or tenant |\n| Attacker's position | Controls code inside one VM | Receives resources that previously belonged to someone else |\n| Effect | Control of the host and potentially all its VMs | Disclosure of another tenant's or VM's data |\n| Example | An exploit in a virtual network driver lets a guest run code on the host | A newly created VM's disk contains readable blocks from a deleted VM's database |\n| Key controls | Hypervisor patching, minimal virtual hardware and sharing, workload separation | Secure wiping or zeroing before reallocation, encryption of data at rest with per-tenant keys |\n\n> **Exam tip:** \"Breaks out\", \"accesses the host\", \"reaches other VMs\" means VM escape. \"Finds data left behind by a previous user of the resource\" means resource reuse."
+    },
+    {
+      "heading": "Cloud-specific vulnerabilities",
+      "topics": [
+        "2.3.virtualisation-cloud",
+        "2.3.crypto-misconfig"
+      ],
+      "body": "Cloud computing adds its own weaknesses on top of virtualisation:\n\n- **Misconfigured storage and services**: object storage buckets or file shares accidentally left publicly readable, databases exposed to the internet, overly broad network security groups.\n- **Weak identity and access management**: excessive permissions, long-lived access keys embedded in code or leaked to public repositories, missing MFA on administrator accounts.\n- **Insecure APIs**: cloud services are managed through APIs, so a poorly authenticated or over-permissive API is a direct route to data.\n- **Shared responsibility misunderstandings**: the provider secures the underlying infrastructure, but the customer remains responsible for its data, identities and configuration. Many cloud breaches happen because a customer assumed the provider was handling something it was not.\n- **Multitenancy**: many customers share the same physical infrastructure, which is why isolation failures such as VM escape and resource reuse matter so much.\n\n*Scenario:* A university research team creates a cloud storage bucket to share anonymised survey results with a partner and sets it to \"public read\" for convenience. Months later the bucket also holds raw survey files with names and addresses, and they are found by a researcher scanning for open buckets. The provider's infrastructure worked exactly as designed; the vulnerability was the customer's misconfiguration.\n\n> **Watch out:** Most cloud data exposures come from customer misconfiguration and weak identity controls, not from breaking the provider's infrastructure."
+    },
+    {
+      "heading": "Supply chain vulnerabilities: service, hardware and software providers",
+      "topics": [
+        "2.3.supply-chain"
+      ],
+      "body": "Lesson L2.2a treated the supply chain as a *vector*, a route into an organisation. Here the focus is the *vulnerability*: the weaknesses an organisation inherits from the providers it depends on. You can secure your own systems perfectly and still be exposed through a provider.\n\n- **Service provider**: an organisation that delivers services to you, such as cloud hosting, managed IT or security, payroll processing, or data centre services. Vulnerabilities include weak security at the provider, excessive access granted to it, outages that become your outages, and data held by the provider being breached.\n- **Hardware provider**: a manufacturer or distributor of physical equipment. Vulnerabilities include counterfeit components, devices tampered with in transit, malicious or vulnerable firmware installed at the factory, and hardware the provider stops supporting.\n- **Software provider**: a vendor or open-source project whose software you run. Vulnerabilities include compromised build pipelines inserting malicious code (see malicious updates in L2.3a), vulnerable third-party libraries embedded in the product, and abandoned projects that stop receiving fixes.\n\n| Provider type | Example vulnerability | Typical controls |\n|---|---|---|\n| Service provider | A payroll bureau holding staff bank details is breached | Due diligence, contractual security requirements and right to audit, assurance reports, limiting data and access shared |\n| Hardware provider | Network switches bought from an unauthorised reseller contain counterfeit components with altered firmware | Buy from authorised channels, verify firmware integrity, inspect on receipt, maintain an asset inventory |\n| Software provider | A widely used open-source logging library contains a critical flaw, and it is embedded in dozens of products you run | Software bill of materials (SBOM) to know what components you have, vulnerability monitoring, vendor patch commitments |\n\nA **software bill of materials (SBOM)** lists the components and libraries inside a piece of software, so that when a flaw is announced in a library, you can quickly work out which of your systems contain it.\n\n> **Exam tip:** Identify the provider by *what they supply*: a service (hosting, management, processing), physical hardware, or software."
+    },
+    {
+      "heading": "Cryptographic vulnerabilities and misconfiguration",
+      "topics": [
+        "2.3.crypto-misconfig"
+      ],
+      "body": "#### Cryptographic vulnerabilities\n\nCryptography fails far more often through poor choices and poor implementation than through mathematicians breaking strong algorithms. Common cryptographic vulnerabilities:\n\n- **Weak or deprecated algorithms**: DES and 3DES, RC4, MD5 and SHA-1 for signatures or integrity. These have known weaknesses and should be replaced (for example with AES and SHA-256 or stronger).\n- **Deprecated protocols**: SSL 2.0 and 3.0 (prohibited by RFC 6176 and RFC 7568), and TLS 1.0 and 1.1 (formally deprecated by the IETF in RFC 8996). Use TLS 1.2 or 1.3.\n- **Short keys**: keys too short to resist modern brute force, such as RSA keys below 2048 bits.\n- **Poor key management**: hard-coded keys in source code, keys stored alongside the data they protect, keys never rotated, private keys shared between systems.\n- **Implementation errors**: reusing an initialisation vector or nonce where the algorithm requires it to be unique, using ECB mode (which reveals patterns in data), weak random number generation, or failing to validate certificates.\n- **Weak password storage**: passwords hashed with fast, unsalted hashes such as plain MD5, which can be cracked quickly. Use a salted, deliberately slow password hashing function such as bcrypt, scrypt, Argon2 or PBKDF2.\n- **Certificate problems**: expired, self-signed or mis-issued certificates that train users to click through warnings.\n\n```\nTLS scan of portal.council.example:443\n  SSLv3      enabled\n  TLSv1.0    enabled\n  TLSv1.2    enabled\n  Cipher     TLS_RSA_WITH_RC4_128_SHA     accepted\n  Cert key   RSA 1024 bits\n```\n\nApart from TLS 1.2, every line in this scan is a cryptographic vulnerability: deprecated protocols (SSL 3.0, TLS 1.0), a broken cipher (RC4) and a short key (1024-bit RSA). They also allow **downgrade attacks**, where an attacker forces a connection to use the weakest option both sides support (objective 2.4 covers the attack).\n\n#### Misconfiguration\n\nA **misconfiguration** is a system set up insecurely even though the software itself may have no bug. It is one of the most common causes of breaches. Examples:\n\n- Default settings left in place: default accounts, sample applications, admin consoles exposed.\n- Overly permissive access: public storage buckets, file shares open to Everyone, firewall rules allowing any to any.\n- Unnecessary services and ports enabled.\n- Verbose error messages revealing stack traces, versions or file paths.\n- Security features turned off: logging disabled, TLS not enforced, MFA not required for administrators.\n- Debug or test modes left on in production.\n\n*Scenario:* A logistics company's new web application returns full database error messages, including table names, to the browser, and its cloud firewall rule allows SSH from 0.0.0.0/0. The code has no known flaws; both problems are misconfigurations, fixed through secure baselines, configuration reviews and automated configuration scanning.\n\n| | Cryptographic vulnerability | Misconfiguration |\n|---|---|---|\n| Nature of the flaw | Weak algorithm, protocol, key or crypto implementation | Insecure setting of an otherwise sound system |\n| Example | TLS 1.0 and RC4 enabled; passwords stored as unsalted MD5 | Public storage bucket; firewall allowing SSH from anywhere |\n\nThe two overlap: enabling weak ciphers is both a cryptographic weakness and a configuration mistake. Choose cryptographic when the question focuses on the algorithm, protocol or key, and misconfiguration when it focuses on settings and permissions.\n\n> **Exam tip:** If a scenario lists algorithm or protocol names (MD5, SHA-1, DES, RC4, SSL, TLS 1.0) or key lengths, think cryptographic. If it lists permissions, defaults, open access or disabled features, think misconfiguration."
+    },
+    {
+      "heading": "Mobile device vulnerabilities: side loading and jailbreaking",
+      "topics": [
+        "2.3.mobile"
+      ],
+      "body": "Mobile operating systems are built around a strict security model: apps come from curated stores that review them, each app runs in a **sandbox** with limited access to other apps' data, and the OS enforces signing and permissions. Two practices weaken that model.\n\n**Side loading** is installing an app from **outside the official app store**: downloading an Android package (APK) from a website or messaging link, or installing through a computer. On Android it only requires the user to allow installation from unknown sources for a particular app. On iOS it is heavily restricted, with exceptions such as enterprise or developer distribution and, in some regions, approved alternative marketplaces. Side-loaded apps have not passed store review and may be trojanised copies of popular apps.\n\n**Jailbreaking** (iOS) and **rooting** (Android) mean exploiting or unlocking the device to **remove the operating system's built-in restrictions and gain full administrative (root) control**. Users do it to customise the device or install apps the platform would not allow. It undermines the sandbox and code-signing protections, lets malware gain elevated privileges, may stop the device receiving official updates, and can let the device bypass mobile device management (MDM) policies. Many MDM platforms detect jailbroken or rooted devices and block them from company resources.\n\n| | Side loading | Jailbreaking / rooting |\n|---|---|---|\n| What is done | An app is installed from outside the official store | The OS's restrictions are removed to gain root control |\n| What it changes | Which apps get onto the device | The security model of the whole device |\n| Needs the OS modified? | No (on Android it is a setting) | Yes; the OS is exploited or unlocked |\n| Main risk | Unvetted or trojanised apps | Sandbox and signing bypassed, malware gains full privileges, updates and MDM controls broken |\n| Typical control | MDM policy blocking unknown sources; allow only managed app stores | MDM jailbreak and root detection; deny access to non-compliant devices |\n\n*Scenario:* A sales representative at a pharmaceutical company wants a free version of a paid navigation app, so she downloads an APK from a forum and enables \"install unknown apps\" for her browser. That is **side loading**. A colleague who uses a tool to exploit his iPhone so he can install unofficial tweaks has **jailbroken** it. MDM should block both devices from accessing corporate email until they comply.\n\n> **Watch out:** Side loading can happen without jailbreaking (it is a setting on Android). Jailbreaking often makes side loading easier, but the two terms are not the same."
+    },
+    {
+      "heading": "Zero-day vulnerabilities",
+      "topics": [
+        "2.3.zero-day"
+      ],
+      "body": "A **zero-day** vulnerability is one that is unknown to the vendor, or known but with **no patch available**, so defenders have had \"zero days\" to fix it. An exploit for such a flaw is a **zero-day exploit**. Once a patch is published, the flaw is no longer a zero-day, although unpatched systems remain vulnerable (sometimes called an n-day).\n\nZero-days are valuable and are often used by highly resourced actors such as nation-states, or sold for large sums. Because signature-based tools cannot recognise an exploit nobody has seen, defence relies on **defence in depth**:\n\n- Reducing attack surface so there is less to exploit.\n- Least privilege, so a successful exploit gains little.\n- Network segmentation, limiting how far an attacker can move.\n- Behaviour-based and anomaly detection (EDR, intrusion detection, monitoring for unusual outbound traffic).\n- Application allow listing and exploit mitigations such as DEP and ASLR.\n- Applying vendor workarounds or mitigations immediately, and patches as soon as they are released.\n- Threat intelligence and sources such as CISA's Known Exploited Vulnerabilities (KEV) catalogue, which list vulnerabilities being exploited in the wild so organisations can prioritise.\n\n*Scenario:* A manufacturer's security team learns from a government advisory that attackers are exploiting a flaw in its VPN appliances for which the vendor has not yet released a fix. The vendor publishes a temporary configuration workaround. The team applies it, restricts access to the VPN's management interface, increases monitoring of VPN logs, and patches as soon as the fix appears.\n\n> **Exam tip:** \"No patch is available\" or \"unknown to the vendor\" means zero-day. The best answers for zero-day scenarios are layered and behaviour-based controls, because patching and signature updates are not yet possible."
+    }
+  ],
+  "exam_relevance": "Scenarios here are usually short descriptions or configuration extracts. Breaking out of a guest to the host is VM escape; data found on reallocated memory or disk is resource reuse. Public buckets, open security groups and weak identity are cloud-specific misconfigurations. Supply chain vulnerabilities are classified by what the provider supplies: services, hardware or software. Algorithm, protocol and key names (MD5, RC4, SSL 3.0, TLS 1.0, 1024-bit RSA) signal cryptographic vulnerabilities; defaults, open permissions and disabled features signal misconfiguration. Installing apps from outside the official store is side loading; removing OS restrictions to gain root is jailbreaking (iOS) or rooting (Android). \"No patch exists\" signals a zero-day, where defence in depth and behaviour-based detection are the best responses.",
+  "misconceptions": [
+    {
+      "misconception": "Cloud providers are responsible for securing customers' storage configurations.",
+      "correction": "Under the shared responsibility model, customers configure and secure their own data, identities and settings; most cloud exposures are customer misconfigurations."
+    },
+    {
+      "misconception": "Side loading and jailbreaking are the same thing.",
+      "correction": "Side loading installs apps from outside the official store; jailbreaking or rooting removes the OS's restrictions. Side loading on Android needs no jailbreak."
+    },
+    {
+      "misconception": "A zero-day remains a zero-day forever if systems are unpatched.",
+      "correction": "Once a patch exists the flaw is a known vulnerability; unpatched systems are vulnerable to a known (n-day) issue, not a zero-day."
+    },
+    {
+      "misconception": "Encryption is secure as long as it is turned on.",
+      "correction": "Weak algorithms, deprecated protocols, short keys and poor key management make encryption ineffective even when enabled."
+    },
+    {
+      "misconception": "VM escape and resource reuse both mean an attacker controls the host.",
+      "correction": "VM escape breaks isolation to reach the host; resource reuse exposes leftover data on reallocated resources without the attacker controlling the host."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Hypervisor",
+      "definition": "Software that creates and runs virtual machines and isolates them from each other and from the host."
+    },
+    {
+      "term": "Virtual machine (VM) escape",
+      "definition": "An attack in which code in a guest VM breaks out of isolation to interact with the hypervisor or host and potentially other VMs."
+    },
+    {
+      "term": "Resource reuse",
+      "definition": "A vulnerability where memory, storage or other resources are reallocated to another VM or tenant without being cleared, exposing leftover data."
+    },
+    {
+      "term": "Shared responsibility model",
+      "definition": "The division of security duties between cloud provider and customer; customers remain responsible for their data, identities and configuration."
+    },
+    {
+      "term": "Service provider",
+      "definition": "A third party delivering services such as hosting, managed IT or processing, whose weaknesses become the customer's risk."
+    },
+    {
+      "term": "Hardware provider",
+      "definition": "A manufacturer or distributor of physical equipment, a source of counterfeit, tampered or vulnerable hardware and firmware."
+    },
+    {
+      "term": "Software provider",
+      "definition": "A vendor or project supplying software, a source of vulnerable components or compromised builds."
+    },
+    {
+      "term": "Software bill of materials (SBOM)",
+      "definition": "An inventory of the components and libraries inside a piece of software, used to find affected systems when a component flaw is announced."
+    },
+    {
+      "term": "Cryptographic vulnerability",
+      "definition": "A weakness from weak or deprecated algorithms or protocols, short keys, poor key management or flawed implementation."
+    },
+    {
+      "term": "Misconfiguration",
+      "definition": "An insecure setting of a system, such as defaults left in place, excessive permissions, unnecessary services or disabled security features."
+    },
+    {
+      "term": "Side loading",
+      "definition": "Installing applications on a mobile device from outside the official app store."
+    },
+    {
+      "term": "Jailbreaking",
+      "definition": "Removing iOS restrictions to gain root-level control of the device; the Android equivalent is rooting."
+    },
+    {
+      "term": "Mobile device management (MDM)",
+      "definition": "Centralised management of mobile devices that enforces policies and can detect jailbroken or rooted devices."
+    },
+    {
+      "term": "Zero-day",
+      "definition": "A vulnerability unknown to the vendor or without an available patch, and the exploits that target it."
+    },
+    {
+      "term": "Known Exploited Vulnerabilities (KEV) catalogue",
+      "definition": "CISA's list of vulnerabilities confirmed as exploited in the wild, used to prioritise remediation."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "VM escape",
+        "Resource reuse"
+      ],
+      "distinction": "VM escape breaks out of a guest to the host; resource reuse leaks leftover data through reallocated memory or storage.",
+      "tags": [
+        "vm-escape",
+        "resource-reuse"
+      ]
+    },
+    {
+      "concepts": [
+        "Side loading",
+        "Jailbreaking"
+      ],
+      "distinction": "Side loading installs apps from outside the official store; jailbreaking or rooting removes the OS's restrictions to gain full control.",
+      "tags": [
+        "side-loading",
+        "jailbreaking"
+      ]
+    },
+    {
+      "concepts": [
+        "Cryptographic vulnerability",
+        "Misconfiguration"
+      ],
+      "distinction": "Cryptographic vulnerabilities concern algorithms, protocols, keys and their implementation; misconfiguration concerns insecure settings, defaults and permissions.",
+      "tags": [
+        "cryptographic-vulnerability",
+        "misconfiguration"
+      ]
+    },
+    {
+      "concepts": [
+        "Service provider",
+        "Hardware provider",
+        "Software provider"
+      ],
+      "distinction": "Classify supply chain vulnerabilities by what the provider supplies: services, physical equipment, or software.",
+      "tags": [
+        "supply-chain-service-provider",
+        "supply-chain-hardware-provider",
+        "supply-chain-software-provider"
+      ]
+    }
+  ],
+  "summary": "- VM escape: a guest breaks out to the hypervisor or host. Resource reuse: data left in reallocated memory or storage.\n- Cloud-specific weaknesses: misconfigured storage, weak IAM, insecure APIs, shared responsibility gaps.\n- Supply chain vulnerabilities come from service, hardware and software providers; SBOMs help track software components.\n- Cryptographic vulnerabilities: weak algorithms (MD5, SHA-1, DES, RC4), deprecated protocols (SSL, TLS 1.0 and 1.1), short keys, poor key management, implementation errors.\n- Misconfiguration: defaults, excessive permissions, unnecessary services, verbose errors, disabled security features.\n- Side loading: apps from outside the official store. Jailbreaking or rooting: removing OS restrictions for root control.\n- Zero-day: no patch available; rely on defence in depth, least privilege, segmentation and behaviour-based detection.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the difference between VM escape and resource reuse, and give one control for each.",
+      "model_answer": "VM escape is when code in a guest VM breaks out of its isolation to reach the hypervisor or host, potentially controlling other VMs; patching the hypervisor and disabling unneeded virtual hardware and sharing features help. Resource reuse is when memory or storage is reallocated without being cleared so the next VM or tenant can read old data; securely zeroing resources before reallocation and encrypting data at rest help."
+    },
+    {
+      "prompt": "Explain why a zero-day cannot be fixed by patching or antivirus signatures, and what an organisation can do instead.",
+      "model_answer": "By definition there is no patch yet and the exploit has not been seen, so signatures do not exist. The organisation relies on defence in depth: smaller attack surface, least privilege, segmentation, behaviour-based detection, vendor workarounds, and patching as soon as a fix is released."
+    },
+    {
+      "prompt": "Explain why side loading on Android is not the same as rooting.",
+      "model_answer": "Side loading only changes where an app comes from: the user allows installation from unknown sources and installs an APK outside the store, while the OS security model stays intact. Rooting removes the OS restrictions themselves so apps can gain root privileges, which undermines the sandbox for the whole device."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        16
+      ],
+      "section": "2.3 Vulnerabilities",
+      "coverage": "partial",
+      "note": "Covers VM escape, misconfigured cloud storage, configuration weaknesses and zero-days briefly. Resource reuse, supply chain providers, cryptographic vulnerabilities, and mobile side loading and jailbreaking are taught here from supplementary sources."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-125A Rev. 1, Security Recommendations for Server-based Hypervisor Platforms",
+      "url": "https://csrc.nist.gov/pubs/sp/800/125/a/r1/final",
+      "used_for": "Hypervisor isolation and VM security"
+    },
+    {
+      "title": "NIST SP 800-161 Rev. 1, Cybersecurity Supply Chain Risk Management Practices",
+      "url": "https://csrc.nist.gov/pubs/sp/800/161/r1/final",
+      "used_for": "Service, hardware and software provider risk"
+    },
+    {
+      "title": "NIST SP 800-52 Rev. 2, Guidelines for TLS Implementations",
+      "url": "https://csrc.nist.gov/pubs/sp/800/52/r2/final",
+      "used_for": "Acceptable TLS versions and cipher suites"
+    },
+    {
+      "title": "RFC 8996, Deprecating TLS 1.0 and TLS 1.1",
+      "url": "https://www.rfc-editor.org/rfc/rfc8996",
+      "used_for": "Deprecated protocol versions"
+    },
+    {
+      "title": "NIST SP 800-124 Rev. 2, Guidelines for Managing the Security of Mobile Devices in the Enterprise",
+      "url": "https://csrc.nist.gov/pubs/sp/800/124/r2/final",
+      "used_for": "Side loading, jailbreaking and rooting risks and MDM controls"
+    },
+    {
+      "title": "CISA Known Exploited Vulnerabilities Catalog",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "used_for": "Prioritising vulnerabilities exploited in the wild"
+    }
+  ]
+}

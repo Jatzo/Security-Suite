@@ -1,0 +1,249 @@
+{
+  "id": "L5.1a",
+  "objective_id": "5.1",
+  "title": "Governance documents: policies, standards, procedures and guidelines",
+  "order": 1,
+  "estimated_minutes": 40,
+  "topics": [
+    "5.1.documents"
+  ],
+  "learning_objectives": [
+    "Explain what security governance is and why it is written down as a hierarchy of documents.",
+    "Distinguish a policy, a standard, a procedure, a guideline and a playbook, and classify any example document correctly.",
+    "Describe the purpose of each policy named in SY0-701: AUP, information security, business continuity, disaster recovery, incident response, SDLC and change management.",
+    "Describe what password, access control, physical security and encryption standards typically specify.",
+    "Outline the change management, onboarding/offboarding and playbook procedures and why each matters for security."
+  ],
+  "sections": [
+    {
+      "heading": "What governance is, and why it is written down",
+      "topics": [
+        "5.1.documents"
+      ],
+      "body": "Security governance is the way an organisation directs and controls its security. Put simply, it answers three questions: **who decides**, **what has been decided**, and **how do we know people are following it**. Technical controls such as firewalls and endpoint protection only work well when someone with authority has decided what they must achieve, written that decision down, given it to the people who must act on it, and then checked that it happened.\n\nWriting decisions down matters for several reasons:\n\n- **Consistency.** Two system administrators in different offices should configure a server the same way.\n- **Accountability.** If a requirement is written and approved, there is no argument later about whether it existed.\n- **Evidence.** Auditors, regulators, customers and insurers ask to see your documented policies before they ask about your firewalls.\n- **Scale.** A small start-up can rely on one knowledgeable engineer; a 5,000-person organisation cannot.\n\nGovernance documents form a hierarchy. At the top are short, stable **policies** approved by senior management. Beneath them sit detailed, mandatory **standards**, step-by-step **procedures**, and optional **guidelines**. Each layer supports the one above it.\n\n| Document | Plain-English question it answers | Mandatory? | Level of detail | Typical approver | Changes how often |\n|---|---|---|---|---|---|\n| Policy | What must we achieve, and why? | Yes | High level, technology neutral | Board or senior management | Rarely (reviewed at least annually) |\n| Standard | What exact, measurable requirement must be met? | Yes | Specific values and technologies | CISO or security function | When technology or threats change |\n| Procedure | How exactly do I carry out this task, step by step? | Yes (for the people performing it) | Very detailed, ordered steps | Process or system owner | Whenever the system or process changes |\n| Guideline | What is the recommended or good-practice way? | No, advisory | Flexible advice and examples | Security team | As needed |\n\n> **Analogy:** Think of driving. The policy is \"drive safely and within the law\". The standard is \"the speed limit on this road is 30 mph\". The procedure is the step-by-step sequence for a hill start. The guideline is \"leave a two-second gap to the car in front\".\n\n> **Exam tip:** The single most useful clue is the word **mandatory** versus **recommended**. A recommendation is a guideline. If a document contains specific numbers or named technologies and must be followed, it is a standard. If it lists numbered steps, it is a procedure."
+    },
+    {
+      "heading": "Policies: the high-level statements of intent",
+      "topics": [
+        "5.1.documents"
+      ],
+      "body": "A **policy** is a formal, high-level statement of management intent. It says what the organisation requires and why, who it applies to, who is responsible, and what happens if it is not followed. Good policies are short, technology neutral (so they do not need rewriting every time a product changes) and approved at a senior level, which gives them authority. Breaching a policy is usually a disciplinary matter.\n\nSY0-701 names the following policies. Learn what each one is for.\n\n#### Acceptable use policy (AUP)\nDefines how employees, contractors and sometimes guests may use the organisation's IT systems, networks, email and data. It typically covers personal use, prohibited content, installing software, use of personal devices, monitoring of activity, and consequences of misuse. Users are normally asked to read and **acknowledge** the AUP before receiving an account and periodically afterwards. A clear AUP is what allows the organisation to take action against misuse and to tell users their activity may be monitored.\n\n#### Information security policies\nThe overarching policy (sometimes a set of policies) that states the organisation's commitment to protecting information, assigns responsibilities (for example, the CISO, data owners and all staff), and sets the framework for supporting policies and standards. If an organisation is certified to ISO/IEC 27001, this top-level policy is a required element of its information security management system (ISMS).\n\n#### Business continuity policy\nEstablishes the organisation's commitment to keep critical business functions operating during and after a disruption, such as a pandemic, supplier failure or loss of a building. It sets the scope of the business continuity programme, requires a business impact analysis, and assigns ownership of continuity plans.\n\n#### Disaster recovery policy\nFocuses more narrowly on restoring IT systems and data after a disruptive event. It requires disaster recovery plans, backup and restore arrangements, recovery sites and regular testing. Business continuity is about the **business** keeping going; disaster recovery is about getting the **technology** back.\n\n#### Incident response policy\nStates that the organisation will detect, respond to and recover from security incidents in a planned way. It defines what counts as an incident, establishes the incident response team and its authority, sets reporting requirements (for example, staff must report suspected incidents immediately), and points to the incident response plan and playbooks.\n\n#### Software development lifecycle (SDLC) policy\nRequires security to be built into software from the start rather than added at the end. It typically mandates secure coding standards, threat modelling, code review, security testing (static and dynamic analysis), separation of development, test and production environments, and approval before release.\n\n#### Change management policy\nRequires that changes to production systems are requested, assessed for risk and impact, approved, tested, scheduled, documented and reversible. Unmanaged change is a major cause of outages and security weaknesses, so this policy is central to both availability and security.\n\n> **Watch out:** Change management appears in the objectives as both a **policy** and a **procedure**. The policy says changes must be controlled and approved; the procedure is the detailed workflow staff follow to raise and implement a change. If a question describes the requirement, it is the policy; if it describes the steps, it is the procedure.\n\n#### Scenario: a regional building society\nA building society's board approves an information security policy stating that \"all customer data must be protected in line with its classification\". Beneath it, the CISO publishes an AUP that all staff acknowledge on their first day, an incident response policy that gives the security operations centre authority to isolate any device, and a change management policy that forbids changes to the core banking platform outside the weekly approved window. None of these policies names a product; they describe what must happen and who is responsible."
+    },
+    {
+      "heading": "Standards: specific, mandatory requirements",
+      "topics": [
+        "5.1.documents"
+      ],
+      "body": "A **standard** turns a policy's intent into specific, measurable, mandatory requirements. Where a policy says \"data must be encrypted\", a standard says which algorithms, key lengths and protocol versions are acceptable. Standards are what auditors test against, because they can be measured: either the setting is configured or it is not.\n\nThe word \"standard\" has two meanings, so be careful. An **internal standard** is a document an organisation writes for itself. An **external standard** is published by a recognised body, such as ISO/IEC 27001 or the NIST publications, and an organisation may adopt it. SY0-701's governance objective is mainly about the internal kind, although internal standards often reference external ones.\n\nSY0-701 lists four standards.\n\n| Standard | What it typically specifies | Example requirement |\n|---|---|---|\n| Password | Length, complexity, reuse, storage, lockout, MFA requirements | Minimum 14 characters for user passwords; passwords checked against a list of known breached passwords; stored only as salted hashes |\n| Access control | How access is requested, approved, granted, reviewed and removed; models used | Least privilege; access approved by the data owner; privileged access reviewed quarterly; MFA for all remote and administrative access |\n| Physical security | Protection of sites, rooms and equipment | Data centre access by badge plus PIN; visitors escorted and logged; CCTV footage retained for 30 days |\n| Encryption | Approved algorithms, key lengths, protocols and key management | AES-256 for data at rest; TLS 1.2 or later (TLS 1.3 preferred) for data in transit; keys stored in an HSM or key vault and rotated annually |\n\nModern password standards increasingly follow NIST SP 800-63B, which favours **length** and screening against breached-password lists over forced complexity rules, and advises against forcing periodic password changes unless there is evidence of compromise. An exam question will usually make the expected answer clear from the scenario; just recognise that a password standard is where these specific rules live.\n\n> **Exam tip:** If an answer option contains a number (14 characters, AES-256, 90 days, 30 days of CCTV retention), it is describing a standard. Policies avoid this level of detail.\n\n#### Scenario: a university IT department\nA university's information security policy says that \"access to research data must be limited to authorised individuals\". The access control standard then specifies that access is granted only after approval by the principal investigator (the data owner), that accounts are reviewed every term, and that leavers lose access within 24 hours of their contract ending. A separate encryption standard requires full-disk encryption on every laptop that holds research data. When an auditor visits, they test these specific requirements rather than the broad policy statement."
+    },
+    {
+      "heading": "Procedures, playbooks and guidelines",
+      "topics": [
+        "5.1.documents"
+      ],
+      "body": "A **procedure** is a detailed, step-by-step description of how to carry out a specific task so that the result complies with the relevant policy and standard. Procedures are written for the people who actually do the work: service desk analysts, system administrators, HR staff. They reduce errors, make the outcome repeatable and make it easier to train new staff.\n\n#### Change management procedure\nThe policy says changes must be controlled; the procedure says exactly how. A typical change procedure:\n\n1. Raise a change request describing the change, the reason, affected systems and the owner.\n2. Assess impact and risk, including security impact and dependencies.\n3. Obtain approval, for example from a change advisory board (CAB) for significant changes.\n4. Test the change in a non-production environment.\n5. Schedule it in an agreed maintenance window and notify stakeholders.\n6. Implement it, with a documented backout (rollback) plan ready.\n7. Verify success, update documentation and close the request.\n\n#### Onboarding and offboarding procedures\n**Onboarding** brings a new employee or contractor into the organisation securely: identity verification and background checks where appropriate, signing the AUP and any NDA, creating accounts with role-based least-privilege access, issuing equipment, and delivering security awareness training. **Offboarding** removes access securely when someone leaves or changes role: disabling accounts promptly (ideally automatically when HR records the leaving date), recovering laptops, badges and tokens, transferring ownership of data, revoking certificates and keys, and conducting an exit interview that reminds the leaver of continuing confidentiality obligations. Slow offboarding is a classic cause of insider incidents, because former staff retain access they no longer need.\n\n#### Playbooks\nA **playbook** is a procedure for responding to a specific type of situation, most often a particular kind of security incident. A phishing playbook, for example, lists the checks to perform on a reported email, how to search for and remove copies from other mailboxes, when to reset credentials, and when to escalate. Playbooks make responses fast and consistent, especially at 3 a.m. when the most experienced analyst is not on shift. Many organisations encode playbooks in security orchestration, automation and response (SOAR) tools so that routine steps run automatically.\n\n#### Guidelines\nA **guideline** gives recommendations and good practice that help people meet policies and standards, but it is **not mandatory**. Guidelines allow judgement where a rigid rule would not fit every situation. Examples: \"We recommend using a password manager\", or \"Consider using the approved secure file-transfer service rather than email for large files\".\n\n| Example document | Classification | Why |\n|---|---|---|\n| \"All remote access must use multifactor authentication.\" | Policy (or policy statement) | High-level, mandatory requirement with no technical detail |\n| \"Remote access MFA must use FIDO2 security keys or an authenticator app with number matching; SMS codes are not permitted.\" | Standard | Specific, measurable, mandatory technology choice |\n| \"1. Open the VPN client. 2. Select the London gateway. 3. Approve the push notification.\" | Procedure | Ordered steps for performing a task |\n| \"Ransomware: isolate host, preserve memory, notify incident manager, check backups.\" | Playbook | Procedure for a specific incident type |\n| \"Staff are encouraged to lock their screens when leaving their desks, even briefly.\" | Guideline | Recommendation, uses \"encouraged\" |\n\n> **Watch out:** \"Should\" in a document does not automatically make it a guideline; some organisations use \"should\" loosely. Look at the whole scenario: is compliance optional or enforced?\n\n#### Scenario: a logistics company\nA logistics company suffers a ransomware outbreak at a regional depot. Because its incident response policy required a ransomware playbook, the night-shift analyst follows it: isolate affected machines from the network, preserve evidence, notify the incident manager, and check that offline backups are intact. The playbook also says when to involve the legal team and when to consider notifying a regulator. The response is calm and consistent because nobody had to invent the steps under pressure."
+    },
+    {
+      "heading": "How the documents fit together: tracing a single requirement",
+      "topics": [
+        "5.1.documents"
+      ],
+      "body": "The best way to fix the hierarchy in your mind is to follow one requirement from the boardroom to the keyboard.\n\nA council (local authority) is worried about lost laptops containing residents' personal data.\n\n1. **Policy:** The information security policy, approved by senior leadership, says \"Personal data stored on portable devices must be protected against unauthorised disclosure.\"\n2. **Standard:** The encryption standard says \"All laptops must use full-disk encryption with AES-256 (XTS mode), with recovery keys escrowed to the central management service.\"\n3. **Procedure:** The desktop team's build procedure lists the steps to enable disk encryption, confirm escrow of the recovery key and record the device in the asset register.\n4. **Guideline:** A staff guideline recommends keeping laptops in the boot of the car rather than on the seat, and using a privacy screen when working on trains.\n\nIf any lower document contradicts a higher one, the higher document wins and the lower one must be corrected. Policies change least often because they describe intent; procedures change most often because systems and tools change.\n\nGovernance documents are only useful if people know about them and follow them. That is why organisations collect **acknowledgement** (users confirm they have read and understood key policies such as the AUP), deliver awareness training, monitor compliance, and review documents regularly. Monitoring and revision are covered in the next lesson.\n\n> **Exam tip:** A question may ask which document a new requirement should go into. Ask yourself: is it a statement of intent (policy), a measurable rule (standard), a set of steps (procedure), or advice (guideline)?"
+    }
+  ],
+  "exam_relevance": "Expect classification questions: you are shown a sentence or a short description of a document and must decide whether it is a policy, standard, procedure, guideline or playbook. The clues are consistent:\n\n- Specific numbers, algorithms or product settings that must be followed point to a **standard**.\n- Numbered or ordered steps point to a **procedure**; steps for a particular incident type point to a **playbook**.\n- \"Recommended\", \"encouraged\" or \"consider\" point to a **guideline**.\n- Broad, mandatory statements of intent approved by senior management point to a **policy**.\n\nYou may also be asked which named policy covers a situation: misuse of company email by staff points to the AUP, restoring systems after a flood points to disaster recovery, keeping the business trading during an outage points to business continuity, and controlling updates to production systems points to change management. Onboarding and offboarding questions usually test prompt removal of access and acknowledgement of the AUP or NDA.",
+  "misconceptions": [
+    {
+      "misconception": "Guidelines are just less detailed standards and must still be followed.",
+      "correction": "Guidelines are advisory. Standards are mandatory. Detail is not the deciding factor; whether compliance is required is."
+    },
+    {
+      "misconception": "A policy should name the specific product or algorithm to use.",
+      "correction": "Policies are deliberately technology neutral so they stay valid as technology changes. Specific technologies belong in standards."
+    },
+    {
+      "misconception": "Business continuity and disaster recovery are the same thing.",
+      "correction": "Business continuity keeps critical business functions running during disruption; disaster recovery restores IT systems and data afterwards. DR supports BC."
+    },
+    {
+      "misconception": "Offboarding is complete once the leaver hands back their laptop.",
+      "correction": "Offboarding must also disable accounts, revoke tokens, certificates and keys, recover badges, transfer data ownership and remind the leaver of continuing obligations."
+    },
+    {
+      "misconception": "A playbook is a high-level policy for incident response.",
+      "correction": "A playbook is a procedure: specific, ordered actions for one type of incident. The incident response policy is the high-level document that requires playbooks to exist."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Security governance",
+      "definition": "The system by which an organisation directs and controls its security: who decides, what is decided, and how compliance is checked."
+    },
+    {
+      "term": "Policy",
+      "definition": "A formal, high-level, mandatory statement of management intent, approved by senior management and technology neutral."
+    },
+    {
+      "term": "Standard",
+      "definition": "A mandatory document specifying measurable requirements, such as algorithms, key lengths, configuration values or approved technologies, that implement a policy."
+    },
+    {
+      "term": "Procedure",
+      "definition": "A mandatory, step-by-step description of how to perform a specific task in a way that complies with policies and standards."
+    },
+    {
+      "term": "Guideline",
+      "definition": "Advisory, non-mandatory recommendations and good practice that help people meet policies and standards."
+    },
+    {
+      "term": "Playbook",
+      "definition": "A procedure that sets out the specific actions to take for a particular scenario, most often a type of security incident; may be automated in SOAR tools."
+    },
+    {
+      "term": "Acceptable use policy (AUP)",
+      "definition": "Policy defining permitted and prohibited use of the organisation's IT systems, networks and data, usually acknowledged by users before access is granted."
+    },
+    {
+      "term": "Information security policy",
+      "definition": "The top-level policy stating the organisation's commitment to information security, its scope and the assignment of security responsibilities."
+    },
+    {
+      "term": "Business continuity policy",
+      "definition": "Policy committing the organisation to maintaining critical business functions during and after disruption."
+    },
+    {
+      "term": "Disaster recovery policy",
+      "definition": "Policy requiring plans, backups, recovery sites and testing to restore IT systems and data after a disruptive event."
+    },
+    {
+      "term": "Incident response policy",
+      "definition": "Policy establishing how security incidents are defined, reported and handled, and the authority of the incident response team."
+    },
+    {
+      "term": "Software development lifecycle (SDLC) policy",
+      "definition": "Policy requiring security activities, such as secure coding, threat modelling, review and testing, at every stage of software development."
+    },
+    {
+      "term": "Change management",
+      "definition": "Controlled process for requesting, assessing, approving, testing, implementing, documenting and if necessary reversing changes to systems. Exists as both a policy and a procedure."
+    },
+    {
+      "term": "Password standard",
+      "definition": "Standard specifying password length, screening, storage, lockout and MFA requirements."
+    },
+    {
+      "term": "Access control standard",
+      "definition": "Standard specifying how access is requested, approved, granted, reviewed and revoked, including least privilege."
+    },
+    {
+      "term": "Physical security standard",
+      "definition": "Standard specifying protection of premises, rooms and equipment, such as badge access, visitor logging and CCTV retention."
+    },
+    {
+      "term": "Encryption standard",
+      "definition": "Standard specifying approved algorithms, key lengths, protocol versions and key management practices."
+    },
+    {
+      "term": "Onboarding/offboarding",
+      "definition": "Procedures for securely granting access and equipment to new starters, and promptly removing access and recovering assets when people leave or change roles."
+    },
+    {
+      "term": "Change advisory board (CAB)",
+      "definition": "Group that reviews and approves significant changes as part of change management."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Policy",
+        "Standard"
+      ],
+      "distinction": "A policy states mandatory intent at a high level without technical detail; a standard sets specific, measurable mandatory requirements that implement the policy.",
+      "tags": [
+        "policy-document",
+        "standard-document"
+      ]
+    },
+    {
+      "concepts": [
+        "Standard",
+        "Guideline"
+      ],
+      "distinction": "Both may be detailed, but a standard is mandatory and a guideline is advisory.",
+      "tags": [
+        "standard-document",
+        "guideline-document"
+      ]
+    },
+    {
+      "concepts": [
+        "Procedure",
+        "Playbook"
+      ],
+      "distinction": "A procedure gives steps for any routine task; a playbook is a procedure for responding to one specific scenario, usually an incident type.",
+      "tags": [
+        "procedure-document",
+        "playbook"
+      ]
+    },
+    {
+      "concepts": [
+        "Business continuity",
+        "Disaster recovery"
+      ],
+      "distinction": "Business continuity keeps business functions operating; disaster recovery restores the technology that supports them.",
+      "tags": [
+        "business-continuity-policy",
+        "disaster-recovery-policy"
+      ]
+    }
+  ],
+  "summary": "- Governance documents form a hierarchy: policy, then standard, then procedure, with guidelines as optional advice.\n- Policies are high level, mandatory, technology neutral and approved by senior management.\n- Standards are mandatory and specific: numbers, algorithms and named technologies (password, access control, physical security, encryption).\n- Procedures are mandatory step-by-step instructions (change management, onboarding/offboarding); playbooks are procedures for specific incident types.\n- Guidelines are recommendations and are not mandatory.\n- Know the purpose of the AUP, information security, business continuity, disaster recovery, incident response, SDLC and change management policies.\n- Change management is both a policy (changes must be controlled) and a procedure (the steps to raise and implement a change).\n- Prompt, complete offboarding prevents former staff from retaining access.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the difference between a policy, a standard and a procedure using the example of protecting data on laptops.",
+      "model_answer": "The policy states the intent, such as personal data on portable devices must be protected from unauthorised disclosure. The standard sets the measurable requirement, such as full-disk encryption using AES-256 with recovery keys escrowed. The procedure gives the steps a technician follows to enable encryption and confirm key escrow on each new laptop."
+    },
+    {
+      "prompt": "Why should offboarding be treated as a security procedure rather than just an HR task?",
+      "model_answer": "Because a leaver who keeps accounts, tokens, keys or badges can still access systems and data. A defined procedure, ideally triggered automatically from HR records, ensures access is removed promptly and completely, assets are recovered, data ownership is transferred and the person is reminded of continuing confidentiality obligations."
+    },
+    {
+      "prompt": "What makes a playbook different from an incident response policy?",
+      "model_answer": "The policy says the organisation will respond to incidents, defines what an incident is and gives the response team authority. A playbook is a detailed procedure for one incident type, listing the specific steps to take, so responses are fast and consistent."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        40,
+        41
+      ],
+      "section": "5.1 Security Governance",
+      "coverage": "partial",
+      "note": "Defines policies, standards, guidelines and procedures and lists common policies. Does not cover playbooks, the SDLC, business continuity or change management policies, or onboarding/offboarding procedures; these are taught here from the official objectives."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-63B, Digital Identity Guidelines: Authentication and Lifecycle Management",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
+      "used_for": "Modern password standard content"
+    },
+    {
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "used_for": "Incident response policy and playbook context"
+    },
+    {
+      "title": "NIST SP 800-218, Secure Software Development Framework",
+      "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+      "used_for": "SDLC policy content"
+    },
+    {
+      "title": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "used_for": "Business continuity and disaster recovery distinctions"
+    }
+  ]
+}

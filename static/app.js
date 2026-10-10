@@ -1,0 +1,798 @@
+
+const view = document.getElementById("view");
+const LEVELS = ["Not started", "Introduced", "Developing", "Practising", "Proficient", "Exam ready"];
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const TYPE_LABELS = { single: "Single answer", multi: "Multiple answer", pbq_match: "Performance-based: matching", pbq_order: "Performance-based: ordering" };
+let timerHandle = null;
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+async function api(path, opts = {}) {
+  const init = { method: opts.method || "GET", headers: {} };
+  if (init.method !== "GET") {
+    init.headers["X-Tutor-Request"] = "1";
+    init.headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(opts.body || {});
+  }
+  const res = await fetch(path, init);
+  let data = null;
+  try { data = await res.json(); } catch { data = null; }
+  if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
+  return data;
+}
+const post = (path, body) => api(path, { method: "POST", body });
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._h);
+  toast._h = setTimeout(() => t.classList.remove("show"), 4200);
+}
+function chip(level) { return `<span class="chip l${level}">${esc(LEVELS[level])}</span>`; }
+function pct(x, digits = 0) { return x == null ? "n/a" : `${(x * 100).toFixed(digits)}%`; }
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+function bar(value, max = 100) { return `<div class="bar" role="img" aria-label="${Math.round(value)}%"><span style="width:${Math.max(0, Math.min(100, (value / max) * 100))}%"></span></div>`; }
+function setNav(name) {
+  document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === name));
+}
+function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
+function on(sel, ev, fn) { view.querySelectorAll(sel).forEach((el) => el.addEventListener(ev, fn)); }
+function errorBox(e) { return `<div class="notice bad">${esc(e.message || e)}</div>`; }
+
+async function startActivity(kind, ref) {
+  try {
+    const map = {
+      diagnostic: { kind: "diagnostic" }, review: { kind: "review" }, daily_quiz: { kind: "daily_quiz" },
+      cumulative_quiz: { kind: "cumulative_quiz" }, remediation: { kind: "remediation" },
+      pbq_practice: { kind: "pbq_practice" }, contrast: { kind: "contrast" },
+      domain_quiz: { kind: "domain_quiz", domain: ref }, mock: { kind: "mock", length: ref === "half" ? "half" : "full" },
+    };
+    if (kind === "lesson") return go(`#/lesson/${ref}`);
+    if (kind === "resume_session") return go(`#/session/${ref}`);
+    if (kind === "setup") return go("#/setup");
+    if (kind === "mock_review") return go("#/mocks");
+    if (kind === "recall") return go("#/glossary");
+    if (kind === "exam_technique") return go("#/mocks");
+    if (kind === "catch_up") return go("#/plan");
+    if (!map[kind]) return toast("Unknown activity.");
+    const r = await post("/api/sessions", map[kind]);
+    go(`#/session/${r.session_id}`);
+  } catch (e) { toast(e.message); }
+}
+function activityButton(a, label = "Start") {
+  if (a.done) return `<span class="chip good">Done</span>`;
+  return `<button data-act="${esc(a.kind)}" data-ref="${esc(a.ref ?? "")}">${esc(label)}</button>`;
+}
+function wireActivityButtons() {
+  on("[data-act]", "click", (e) => startActivity(e.currentTarget.dataset.act, e.currentTarget.dataset.ref || null));
+}
+
+async function loadNotices() {
+  try {
+    const n = await api("/api/notices");
+    const box = document.getElementById("notices");
+    box.innerHTML = n.notices.map((m) => `<div class="notice warn">${esc(m)}</div>`).join("") +
+      (n.content_errors ? `<div class="notice warn">${n.content_errors} course content item(s) failed validation and are hidden. See Sources for details.</div>` : "");
+  } catch { /* the main view will show any connection problem */ }
+}
+
+async function viewSetup() {
+  setNav("settings");
+  const s = await api("/api/settings");
+  const today = new Date(s.today + "T12:00:00");
+  const exam = new Date(today); exam.setDate(exam.getDate() + 30);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  view.innerHTML = `
+    <h1>Set up your 30-day course</h1>
+    <p class="muted">Your plan is built from your exam date and the time you can study each day. You can change these at any time and the plan will rebalance without dropping any objective.</p>
+    <form id="setup" class="card" style="max-width:560px">
+      <div class="field"><label for="exam">Target exam date</label><input id="exam" type="date" required value="${esc(s.settings.exam_date || iso(exam))}"></div>
+      <div class="field"><label for="start">Course start date</label><input id="start" type="date" required value="${esc(s.settings.start_date || s.today)}"></div>
+      <div class="field"><label for="mins">Study minutes per day</label><input id="mins" type="number" min="20" max="600" step="5" value="${esc(s.settings.minutes_per_day || 120)}"></div>
+      <div class="field"><label for="rest">Lighter review and catch-up day</label>
+        <select id="rest"><option value="none">None</option>${WEEKDAYS.map((d, i) => `<option value="${i}" ${(s.settings.rest_weekday ?? 6) === i ? "selected" : ""}>${d}</option>`).join("")}</select></div>
+      <p class="small muted">SY0-701 (English) retires on 11 June 2027 according to CompTIA. Check that you book SY0-701, not its successor.</p>
+      <button class="primary big" type="submit">Build my plan</button>
+      <div id="setup-err"></div>
+    </form>`;
+  document.getElementById("setup").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await post("/api/settings", {
+        exam_date: document.getElementById("exam").value, start_date: document.getElementById("start").value,
+        minutes_per_day: Number(document.getElementById("mins").value), rest_weekday: document.getElementById("rest").value,
+      });
+      toast("Plan created.");
+      go("#/dashboard");
+    } catch (err) { document.getElementById("setup-err").innerHTML = errorBox(err); }
+  });
+}
+
+async function viewDashboard() {
+  setNav("dashboard");
+  const d = await api("/api/dashboard");
+  if (!d.configured) return go("#/setup");
+  const c = d.course, n = d.next, r = d.readiness;
+  const today = d.today;
+  const last = d.last_session;
+  const reviewMax = Math.max(1, ...d.reviews.map((x) => x.count));
+  view.innerHTML = `
+    <div class="spread"><div><h1>Day ${c.day} of ${c.total_days}</h1>
+      <p class="muted">${c.days_to_exam} day(s) until your exam on ${esc(fmtDate(c.exam_date))}.</p></div>
+      <div class="small muted">Studied today: ${d.study_minutes.today} min. Last 7 days: ${d.study_minutes.last7} min.</div></div>
+    ${c.warnings.map((w) => `<div class="notice warn">${esc(w)}</div>`).join("")}
+    <div class="card hero stack">
+      <div><div class="statlabel">Continue learning</div><div class="label">${esc(n.label)}</div><p class="muted small">${esc(n.reason || "")}</p></div>
+      <div><button class="primary big" id="continue">Continue</button></div>
+    </div>
+    ${last ? `<div class="card"><h2>${last.is_today ? "Earlier today" : "Last session"} (${esc(fmtDate(last.day))})</h2>
+      <p>${last.questions_answered} question(s) answered, ${last.mistakes} mistake(s).
+      ${last.lessons_completed.length ? `Completed lesson(s): ${last.lessons_completed.map(esc).join(", ")}.` : ""}</p>
+      <ul class="small">${last.sessions.map((s) => `<li>${esc(s.title)}${s.percent != null ? `: ${s.percent}%` : ""}</li>`).join("")}</ul></div>` : ""}
+    <div class="grid two">
+      <div class="card"><h2>Today${today ? `: ${esc(today.title)}` : ""}</h2>
+        ${today ? `<ul class="acts">${today.activities.map((a) => `<li><span class="tick ${a.done ? "done" : ""}">${a.done ? "&#10003;" : "&#9675;"}</span><span style="flex:1">${esc(a.label)} <span class="muted small">(${a.minutes} min)</span></span>${activityButton(a)}</li>`).join("")}</ul>
+        <h3>Done when</h3><ul class="small">${today.completion_criteria.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">No plan day for today. Check your dates in Settings.</p>`}
+      </div>
+      <div class="card"><h2>Overall progress</h2>
+        <div class="grid three">
+          <div><div class="stat">${d.progress.lessons_completed}/${d.progress.lessons_total}</div><div class="statlabel">lessons completed</div></div>
+          <div><div class="stat">${d.progress.topics_practising}/${d.progress.topics_total}</div><div class="statlabel">sub-objectives at Practising+</div></div>
+          <div><div class="stat">${d.progress.objectives_practising}/${d.progress.objectives_total}</div><div class="statlabel">objectives at Practising+</div></div>
+        </div>
+        <h3>Domains</h3>
+        ${d.domains.map((x) => `<div style="margin-bottom:10px"><div class="spread small"><span>${esc(x.id)}. ${esc(x.name)} <span class="muted">(${x.weight}%)</span></span><span class="muted">${x.practising_or_better}/${x.topics} at Practising+</span></div>${bar(x.mastery_pct)}</div>`).join("")}
+      </div>
+    </div>
+    <div class="grid three">
+      <div class="card"><h2>Reviews due</h2>
+        <div class="mini-bars">${d.reviews.map((x) => `<div style="height:${(x.count / reviewMax) * 100}%"><span>${x.count}</span></div>`).join("")}</div>
+        <div class="mini-labels">${d.reviews.map((x, i) => `<span>${i === 0 ? "Today" : esc(fmtDate(x.date).split(" ")[0])}</span>`).join("")}</div>
+        <p style="margin-top:12px"><a href="#/revision">Open revision</a></p></div>
+      <div class="card"><h2>Weakest areas</h2>
+        ${d.weakest.length ? `<ul class="small">${d.weakest.map((w) => `<li>${esc(w.objective_id)} ${esc(w.name)} ${chip(w.level)} <span class="muted">${pct(w.accuracy)} of ${w.attempts}</span></li>`).join("")}</ul>` : `<p class="muted small">Answer some questions to see where you are weakest.</p>`}
+        ${d.confusions.length ? `<h3>Concepts you confuse</h3><ul class="small">${d.confusions.map((p) => `<li>${esc(p.chosen_label)} <span class="muted">vs</span> ${esc(p.correct_label)} (${p.count}x)</li>`).join("")}</ul>` : ""}</div>
+      <div class="card"><h2>Readiness estimate</h2>
+        <p><span class="chip info">${esc(r.label)}</span></p>
+        <ul class="small">${r.reasons.slice(0, 4).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <p class="small muted">${esc(r.disclaimer)}</p></div>
+    </div>
+    <div class="grid two">
+      <div class="card"><h2>Recent quizzes</h2>
+        ${d.recent_sessions.length ? `<table><tbody>${d.recent_sessions.map((s) => `<tr><td>${esc(s.title)}</td><td>${s.percent ?? "n/a"}%</td><td><a href="#/results/${s.id}">Review</a></td></tr>`).join("")}</tbody></table>` : `<p class="muted small">No quizzes completed yet.</p>`}</div>
+      <div class="card"><h2>Mock exams</h2>
+        ${d.mocks.length ? `<table><tbody>${d.mocks.map((m) => `<tr><td>${esc(fmtDate(m.completed_at))}</td><td>${esc(m.title)}</td><td>${m.result ? m.result.percent + "%" : ""}</td><td><a href="#/results/${m.id}">Review</a></td></tr>`).join("")}</tbody></table>` : `<p class="muted small">No mock exams yet. They are scheduled in the final phase of your plan.</p>`}
+        <p class="small muted">Mock percentages are practice scores, not CompTIA scaled scores.</p></div>
+    </div>`;
+  document.getElementById("continue").addEventListener("click", () => startActivity(n.kind, n.lesson_id || n.session_id || n.ref));
+  wireActivityButtons();
+}
+
+async function viewPlan(mode) {
+  setNav("plan");
+  const p = await api("/api/plan");
+  if (!p) return go("#/setup");
+  view.innerHTML = `
+    <div class="spread"><div><h1>Your study plan</h1><p class="muted">${p.total_days} days, exam on ${esc(fmtDate(p.exam_date))}. ${p.minutes_per_day} minutes per day. Last rebuilt: ${esc(p.reason)}.</p></div>
+    <div class="row"><button id="rebalance">Rebalance from today</button><a class="btn" href="#/settings">Change dates or time</a></div></div>
+    ${p.warnings.map((w) => `<div class="notice warn">${esc(w)}</div>`).join("")}
+    <p class="small muted">Days ${p.final_phase_start_day} to ${p.total_days} are the final phase: timed mocks, remediation and exam technique. If you fall behind, unfinished lessons are carried forward automatically; nothing is skipped.</p>
+    <ul class="daylist">${p.days.map((d) => `
+      <li class="${d.is_today ? "today" : ""} ${d.past ? "past" : ""}" id="day-${d.day}">
+        <div class="spread"><strong>Day ${d.day}: ${esc(d.title)}</strong>
+          <span class="row"><span class="small muted">${esc(fmtDate(d.date))} &middot; about ${d.est_minutes} min</span>
+          <span class="chip ${d.status === "complete" ? "good" : d.status === "missed" ? "bad" : d.status === "partial" ? "warn" : ""}">${esc(d.status.replace("_", " "))}</span></span></div>
+        ${d.objectives.length ? `<div class="small muted">Objectives: ${d.objectives.map(esc).join(", ")}</div>` : ""}
+        <ul class="acts">${d.activities.map((a) => `<li><span class="tick ${a.done ? "done" : ""}">${a.done ? "&#10003;" : "&#9675;"}</span><span style="flex:1">${esc(a.label)} <span class="muted small">(${a.minutes} min)</span></span>
+          ${!a.done && ["recall", "exam_technique"].includes(a.kind) && d.is_today ? `<button data-manual="${esc(a.kind)}">Mark done</button>` : ""}
+          ${!a.done && (d.is_today || d.status === "missed" || d.status === "partial") ? activityButton(a, "Start") : ""}</li>`).join("")}</ul>
+        <details><summary class="small">Completion criteria</summary><ul class="small">${d.completion_criteria.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        ${d.warnings.map((w) => `<p class="small" style="color:var(--warn)">${esc(w)}</p>`).join("")}</details>
+      </li>`).join("")}</ul>`;
+  document.getElementById("rebalance").addEventListener("click", async () => {
+    try { await post("/api/plan/rebalance"); toast("Plan rebalanced from today."); viewPlan(); } catch (e) { toast(e.message); }
+  });
+  on("[data-manual]", "click", async (e) => {
+    try { await post("/api/plan/manual", { activity: e.currentTarget.dataset.manual }); viewPlan(); } catch (err) { toast(err.message); }
+  });
+  wireActivityButtons();
+  const t = view.querySelector("li.today");
+  if (t && mode !== "top") t.scrollIntoView({ block: "center" });
+}
+
+async function viewCurriculum() {
+  setNav("curriculum");
+  const c = await api("/api/curriculum");
+  const status = { completed: "good", in_progress: "warn", not_started: "" };
+  view.innerHTML = `<h1>Curriculum</h1>
+    <p class="muted">Every official SY0-701 objective, its sub-objectives and your mastery. Mastery comes only from your answers, never from reading alone.</p>
+    <div class="legend small">${LEVELS.map((_, i) => chip(i)).join(" ")}</div>
+    ${c.domains.map((d) => `<h2 style="margin-top:24px">${esc(d.id)}. ${esc(d.name)} <span class="muted small">(${d.weight}% of the exam)</span></h2>
+      ${d.objectives.map((o) => `<details><summary>${esc(o.id)} ${esc(o.title)} ${chip(o.level)}</summary>
+        <div class="row" style="margin:10px 0">${o.lessons.map((l) => `<a class="btn" href="#/lesson/${esc(l.id)}">${esc(l.id)}: ${esc(l.title)} <span class="chip ${status[l.status] || ""}">${esc(l.status.replace("_", " "))}</span></a>`).join("") || `<span class="muted">No lesson available yet.</span>`}
+          <button data-practise="${esc(o.id)}">Practise ${esc(o.id)}</button></div>
+        <table><thead><tr><th>Sub-objective</th><th>Mastery</th><th>Questions</th><th>Supplied guide</th></tr></thead><tbody>
+        ${o.topics.map((t) => `<tr><td>${esc(t.name)}</td><td>${chip(t.level)}</td><td>${t.questions}</td><td>${esc(t.guide_coverage)}${t.guide_pages.length ? ` (p. ${t.guide_pages.join(", ")})` : ""}</td></tr>`).join("")}</tbody></table>
+      </details>`).join("")}`).join("")}`;
+  on("[data-practise]", "click", async (e) => {
+    try { const r = await post("/api/sessions", { kind: "practice", objectives: [e.currentTarget.dataset.practise], n: 10 }); go(`#/session/${r.session_id}`); } catch (err) { toast(err.message); }
+  });
+}
+
+async function viewLesson(id, stepParam) {
+  setNav("curriculum");
+  const L = await api(`/api/lessons/${encodeURIComponent(id)}`);
+  const steps = [{ key: "objectives", label: "Objectives" }];
+  L.sections.forEach((s, i) => steps.push({ key: `s${i}`, label: `${i + 1}. ${s.heading}`, section: i }));
+  steps.push({ key: "exam", label: "Exam relevance" }, { key: "check", label: "Knowledge check" },
+    { key: "explain", label: "Explain it" }, { key: "test", label: "Short test" }, { key: "summary", label: "Summary" });
+  let step = Math.max(0, Math.min(steps.length - 1, Number(stepParam || 0)));
+  if (stepParam == null && L.progress.status === "in_progress") {
+    const seen = new Set(L.progress.sections_seen);
+    const firstUnseen = L.sections.findIndex((_, i) => !seen.has(i));
+    if (firstUnseen > 0) step = firstUnseen + 1;
+    else if (firstUnseen === -1) step = steps.findIndex((s) => s.key === (L.progress.knowledge_check ? (L.progress.lesson_test ? "summary" : "test") : "exam"));
+  }
+  const seen = new Set(L.progress.sections_seen);
+  const started = Date.now();
+  const s = steps[step];
+  const doneKey = (k) => (k.startsWith("s") && seen.has(Number(k.slice(1)))) || (k === "check" && L.progress.knowledge_check) || (k === "test" && L.progress.lesson_test) || (k === "summary" && L.progress.status === "completed");
+  let body = "";
+  if (s.key === "objectives") {
+    body = `<h2>A. Learning objectives</h2><ul class="prose">${L.learning_objectives.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h3>Official sub-objectives covered</h3>
+      ${L.topics.map((t) => `<div class="card" style="margin-bottom:8px"><div class="spread"><strong>${esc(t.name)}</strong>${chip(t.level)}</div><p class="small muted" style="margin:6px 0 0">${t.official_items.map(esc).join("; ")}</p></div>`).join("")}
+      <h3>Sources for this lesson</h3>${sourcesBlock(L)}`;
+  } else if (s.section != null) {
+    body = `<h2>B. ${esc(L.sections[s.section].heading)}</h2><div class="prose">${L.sections[s.section].html}</div>`;
+  } else if (s.key === "exam") {
+    body = `<h2>C. Exam relevance</h2><div class="prose">${L.exam_relevance_html}</div>
+      <h3>Common misconceptions</h3><ul class="prose">${L.misconceptions.map((m) => `<li><strong>Misconception:</strong> ${esc(m.misconception)}<br><strong>Correction:</strong> ${esc(m.correction)}</li>`).join("")}</ul>
+      <p class="small muted">No claim is made that any particular question or wording will appear on the real exam.</p>`;
+  } else if (s.key === "check" || s.key === "test") {
+    const info = s.key === "check" ? L.progress.knowledge_check : L.progress.lesson_test;
+    const kind = s.key === "check" ? "knowledge_check" : "lesson_test";
+    body = `<h2>${s.key === "check" ? "D. Knowledge check" : "F. Short test"}</h2>
+      <p>${s.key === "check" ? "Five questions on what you have just read. Each answer is explained, and a wrong answer brings a fresh follow-up question on the same principle." : "A short test with harder, scenario-based questions, ideally after a short break."}</p>
+      ${info ? `<p><span class="chip good">Completed: ${info.result ? info.result.percent : "?"}%</span> <a href="#/results/${info.id}">Review answers</a></p>
+        <button data-start="${kind}">Practise again</button>` : `<button class="primary" data-start="${kind}">Start ${s.key === "check" ? "knowledge check" : "short test"}</button>`}`;
+  } else if (s.key === "explain") {
+    body = `<h2>Explain it in your own words</h2><p class="muted">Write your answer before you look at the model answer. Your explanations are saved to your notes.</p>
+      ${L.explain_prompts.map((p) => `<div class="card" style="margin-bottom:12px"><p><strong>${esc(p.prompt)}</strong></p>
+        <textarea id="exp-${p.index}" aria-label="Your explanation"></textarea>
+        <div class="row" style="margin-top:8px"><button data-explain="${p.index}">Save and compare</button></div><div id="model-${p.index}"></div></div>`).join("")}`;
+  } else if (s.key === "summary") {
+    const weak = L.topics.filter((t) => t.level < 3);
+    body = `<h2>Lesson summary</h2>
+      <p><span class="chip ${L.progress.status === "completed" ? "good" : "warn"}">Lesson ${esc(L.progress.status.replace("_", " "))}</span> <span class="small muted">${esc(L.completion_rule)}</span></p>
+      <div class="prose">${L.summary_html}</div>
+      <h3>Essential terms and acronyms</h3><div class="table-wrap"><table><tbody>${L.key_terms.map((k) => `<tr><th style="width:30%">${esc(k.term)}</th><td>${esc(k.definition)}</td></tr>`).join("")}</tbody></table></div>
+      <h3>Key distinctions</h3>${L.key_distinctions.map((k) => `<div class="card" style="margin-bottom:8px"><strong>${k.concepts.map(esc).join(" vs ")}</strong><div class="prose">${k.html}</div></div>`).join("")}
+      <h3>Your mistakes in this lesson</h3>
+      ${L.mistakes.length ? `<ul class="small">${L.mistakes.map((m) => `<li>${m.dont_know ? "<em>You asked to see the answer.</em> " : ""}${m.misconception ? `<strong>Misconception:</strong> ${esc(m.misconception)} ` : ""}<span class="muted">Principle: ${esc(m.teaching_point)}</span></li>`).join("")}</ul>` : `<p class="muted small">No mistakes recorded in this lesson's questions.</p>`}
+      <h3>Objective status</h3>
+      <table><thead><tr><th>Sub-objective</th><th>Mastery</th><th>Next review</th></tr></thead><tbody>${L.topics.map((t) => `<tr><td>${esc(t.name)}</td><td>${chip(t.level)}</td><td>${t.next_review ? esc(fmtDate(t.next_review)) : "after your first answers"}</td></tr>`).join("")}</tbody></table>
+      <h3>Review recommendation</h3>
+      <p>${weak.length ? `Still requiring work: ${weak.map((t) => esc(t.name)).join("; ")}. These will come back in spaced review, starting the day after you first answer them. Practising this objective again today would help.` : "Every sub-objective here is at Practising or better. Keep up the scheduled reviews to retain it."}</p>
+      <div class="row"><button data-practise-obj="${esc(L.objective_id)}">Practise objective ${esc(L.objective_id)}</button><a class="btn" href="#/curriculum">Back to curriculum</a></div>
+      <h3>Your notes on this lesson</h3>
+      ${L.notes.map((nt) => `<div class="card small" style="margin-bottom:6px">${nt.prompt ? `<strong>${esc(nt.prompt)}</strong><br>` : ""}${esc(nt.body)}</div>`).join("")}
+      <textarea id="note" aria-label="New note" placeholder="Add a note in your own words"></textarea><div class="row" style="margin-top:6px"><button id="save-note">Save note</button></div>`;
+  }
+  view.innerHTML = `
+    <p class="small muted"><a href="#/curriculum">Curriculum</a> / Domain ${esc(L.domain_id)} / ${esc(L.objective_id)}</p>
+    <h1>${esc(L.id)}: ${esc(L.title)}</h1>
+    <p class="muted small">Objective ${esc(L.objective_id)}: ${esc(L.objective_title)} &middot; about ${L.estimated_minutes} minutes</p>
+    <ol class="steps">${steps.map((x, i) => `<li><button data-step="${i}" class="${i === step ? "current" : doneKey(x.key) ? "done" : ""}">${esc(x.label)}</button></li>`).join("")}</ol>
+    <div class="card">${body}</div>
+    <div class="spread" style="margin-top:14px">
+      <button id="prev" ${step === 0 ? "disabled" : ""}>Previous</button>
+      <button class="primary" id="next" ${step === steps.length - 1 ? "disabled" : ""}>Next</button></div>`;
+  const leave = async () => {
+    if (s.section != null) {
+      try { await post(`/api/lessons/${encodeURIComponent(id)}/section`, { index: s.section, seconds: Math.round((Date.now() - started) / 1000) }); } catch (e) { toast(e.message); }
+    }
+  };
+  const toStep = async (i) => { await leave(); go(`#/lesson/${id}/${i}`); };
+  on("[data-step]", "click", (e) => toStep(Number(e.currentTarget.dataset.step)));
+  document.getElementById("prev").addEventListener("click", () => toStep(step - 1));
+  document.getElementById("next").addEventListener("click", () => toStep(step + 1));
+  on("[data-start]", "click", async (e) => {
+    try {
+      const r = await post(`/api/lessons/${encodeURIComponent(id)}/session`, { kind: e.currentTarget.dataset.start });
+      sessionStorage.setItem(`return-${r.session_id}`, `#/lesson/${id}/${step}`);
+      go(`#/session/${r.session_id}`);
+    } catch (err) { toast(err.message); }
+  });
+  on("[data-explain]", "click", async (e) => {
+    const i = e.currentTarget.dataset.explain;
+    try {
+      const r = await post(`/api/lessons/${encodeURIComponent(id)}/explain`, { index: Number(i), answer: document.getElementById(`exp-${i}`).value });
+      document.getElementById(`model-${i}`).innerHTML = `<div class="feedback"><strong>Model answer</strong><div class="prose">${r.model_answer_html}</div><p class="small muted">Compare honestly: what did you miss or state imprecisely? Your answer is saved in your notes.</p></div>`;
+    } catch (err) { toast(err.message); }
+  });
+  on("[data-practise-obj]", "click", async (e) => {
+    try { const r = await post("/api/sessions", { kind: "practice", objectives: [e.currentTarget.dataset.practiseObj], n: 10 }); go(`#/session/${r.session_id}`); } catch (err) { toast(err.message); }
+  });
+  const saveNote = document.getElementById("save-note");
+  if (saveNote) saveNote.addEventListener("click", async () => {
+    try { await post("/api/notes", { body: document.getElementById("note").value, lesson_id: id }); toast("Note saved."); viewLesson(id, step); } catch (err) { toast(err.message); }
+  });
+  window.scrollTo(0, 0);
+}
+function sourcesBlock(L) {
+  const g = L.guide_refs.filter((x) => x.pages.length).map((x) => `<li><span class="chip">Supplied guide (unofficial)</span> ${esc(x.section || "")} p. ${x.pages.join(", ")} (${esc(x.coverage)} coverage)${x.note ? `: ${esc(x.note)}` : ""}</li>`).join("");
+  const notes = L.guide_accuracy_notes.map((n) => `<li><span class="chip warn">Guide correction</span> p. ${n.pages.join(", ")}: ${esc(n.correction)}</li>`).join("");
+  const supp = L.supplementary_sources.map((x) => `<li><span class="chip info">Supplementary</span> <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>${x.used_for ? ` <span class="muted">(${esc(x.used_for)})</span>` : ""}</li>`).join("");
+  return `<ul class="small"><li><span class="chip good">Official</span> CompTIA SY0-701 Exam Objectives v5.0, objective ${esc(L.objective_id)}</li>${g}${notes}${supp}
+    <li><span class="chip">Lesson text</span> Original explanation written for this course from the sources above.</li></ul>`;
+}
+
+async function viewSession(id) {
+  setNav("practice");
+  stopTimer();
+  const S = await api(`/api/sessions/${id}`);
+  if (S.status !== "active") return go(`#/results/${id}`);
+  renderQuestion(S);
+}
+function renderQuestion(S) {
+  const cur = S.current, q = cur.question;
+  const deferred = S.feedback === "deferred";
+  const state = { choice: null, choices: new Set(), confidence: null, match: {}, order: q.steps ? q.steps.map((s) => s.token) : [], start: Date.now() };
+  const saved = cur.saved_response && cur.saved_response.value;
+  if (saved) {
+    if (saved.choice) state.choice = saved.choice;
+    if (saved.choices) state.choices = new Set(saved.choices);
+    if (saved.answers) state.match = { ...saved.answers };
+    if (saved.order) state.order = saved.order.slice();
+    state.confidence = cur.saved_response.confidence ?? null;
+  }
+  const letters = "ABCDEF";
+  let answerHtml = "";
+  if (q.type === "single" || q.type === "multi") {
+    const multi = q.type === "multi";
+    answerHtml = `${multi ? `<p class="small"><strong>Select ${q.select}.</strong></p>` : ""}<ul class="options">${q.options.map((o, i) => `
+      <li><label class="option" data-key="${esc(o.key)}"><input type="${multi ? "checkbox" : "radio"}" name="opt" value="${esc(o.key)}">
+      <span class="letter">${letters[i]}.</span><span class="text">${o.html}</span></label></li>`).join("")}</ul>`;
+  } else if (q.type === "pbq_match") {
+    answerHtml = `${q.exhibit_html ? `<div>${q.exhibit_html}</div>` : ""}<div>${q.pairs.map((p) => `<div class="match-row"><div>${p.html}</div>
+      <select data-pair="${esc(p.token)}" aria-label="Category"><option value="">Choose...</option>${q.categories.map((c) => `<option>${esc(c)}</option>`).join("")}</select></div>`).join("")}</div>`;
+  } else if (q.type === "pbq_order") {
+    answerHtml = `${q.exhibit_html ? `<div>${q.exhibit_html}</div>` : ""}<p class="small muted">Use the arrows to put the steps in order, first at the top.</p><ol class="order-list" id="order"></ol>`;
+  }
+  const timer = S.deadline_at ? `<span class="timer" id="timer" aria-live="off"></span>` : "";
+  view.innerHTML = `
+    <div class="spread"><div><h1>${esc(S.title)}</h1><p class="muted small">${esc(S.label)}. Question ${cur.index + 1} of ${S.total}${deferred ? `, ${S.answered} answered` : ""}.
+      ${deferred ? "Answers and explanations are shown after you submit." : "Each answer is explained straight away."}</p></div>
+      <div class="row">${timer}<button id="abandon" class="link">${deferred ? "Abandon" : "End session"}</button></div></div>
+    ${deferred ? `<div class="navigator" aria-label="Question navigator">${S.navigator.map((n) => `<button data-goto="${n.index}" class="${n.index === cur.index ? "current" : ""} ${n.answered ? "answered" : ""} ${n.flagged ? "flagged" : ""}" aria-label="Question ${n.index + 1}${n.answered ? ", answered" : ""}${n.flagged ? ", flagged" : ""}">${n.index + 1}</button>`).join("")}</div>` : ""}
+    ${S.contrast ? `<div class="card" style="margin-bottom:14px"><h2>Contrast drill: ${S.contrast.concepts.map(esc).join(" vs ")}</h2><p class="small muted">You have mixed these up before. Look for the clue in each scenario that separates them.</p>${S.contrast.distinctions.map((d) => `<div><strong>${d.concepts.map(esc).join(" vs ")}</strong><div class="prose">${d.html}</div></div>`).join("")}</div>` : ""}
+    <div class="card question">
+      <div class="meta">${esc(TYPE_LABELS[q.type])} &middot; Objective ${esc(q.objective_id)} &middot; ${q.topic_names.map(esc).join("; ")} &middot; difficulty ${q.difficulty}/3${cur.is_follow_up ? ` &middot; <span class="chip info">Follow-up: same principle, new context</span>` : ""}</div>
+      <div class="prose">${q.stem_html}</div>
+      ${answerHtml}
+      <div class="confidence" role="group" aria-label="Confidence"><span class="small muted">How sure are you?</span>
+        ${[[1, "Guessing"], [2, "Unsure"], [3, "Sure"]].map(([v, l]) => `<button type="button" data-conf="${v}" aria-pressed="false">${l}</button>`).join("")}</div>
+      <div class="row">
+        <button class="primary" id="submit">${deferred ? (cur.index + 1 === S.total ? "Save answer" : "Save and next") : "Submit answer"}</button>
+        ${deferred ? `<button id="flag">${cur.flagged ? "Unflag" : "Flag for review"}</button><button id="prevq" ${cur.index === 0 ? "disabled" : ""}>Previous</button><button id="skip" ${cur.index + 1 === S.total ? "disabled" : ""}>Skip</button><button id="finish">Submit ${S.kind === "mock" ? "exam" : "assessment"}</button>`
+        : `<button id="reveal" class="link">I don't know, show me the answer</button>`}
+        ${S.kind === "diagnostic" ? `<button id="dontknow" class="link">I don't know</button>` : ""}
+      </div>
+      <div id="fb"></div>
+    </div>`;
+  view.querySelectorAll(".option input").forEach((inp) => {
+    const key = inp.value;
+    if ((q.type === "single" && state.choice === key) || (q.type === "multi" && state.choices.has(key))) { inp.checked = true; inp.closest(".option").classList.add("selected"); }
+    inp.addEventListener("change", () => {
+      if (q.type === "single") { state.choice = key; view.querySelectorAll(".option").forEach((l) => l.classList.toggle("selected", l.dataset.key === key)); }
+      else { inp.checked ? state.choices.add(key) : state.choices.delete(key); inp.closest(".option").classList.toggle("selected", inp.checked); }
+    });
+  });
+  view.querySelectorAll("[data-pair]").forEach((sel) => {
+    if (state.match[sel.dataset.pair]) sel.value = state.match[sel.dataset.pair];
+    sel.addEventListener("change", () => { state.match[sel.dataset.pair] = sel.value; });
+  });
+  if (q.type === "pbq_order") {
+    const byTok = Object.fromEntries(q.steps.map((s) => [s.token, s.html]));
+    const draw = () => {
+      document.getElementById("order").innerHTML = state.order.map((tok, i) => `<li><span class="pos">${i + 1}.</span><span class="text">${byTok[tok]}</span>
+        <button type="button" data-up="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move up">&#8593;</button><button type="button" data-down="${i}" ${i === state.order.length - 1 ? "disabled" : ""} aria-label="Move down">&#8595;</button></li>`).join("");
+      view.querySelectorAll("[data-up]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.up; [state.order[i - 1], state.order[i]] = [state.order[i], state.order[i - 1]]; draw(); }));
+      view.querySelectorAll("[data-down]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.down; [state.order[i + 1], state.order[i]] = [state.order[i], state.order[i + 1]]; draw(); }));
+    };
+    draw();
+  }
+  const confBtns = view.querySelectorAll("[data-conf]");
+  const setConf = (v) => { state.confidence = v; confBtns.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.conf) === v))); };
+  if (state.confidence) setConf(state.confidence);
+  confBtns.forEach((b) => b.addEventListener("click", () => setConf(Number(b.dataset.conf))));
+
+  const response = () => {
+    if (q.type === "single") return state.choice ? { choice: state.choice } : null;
+    if (q.type === "multi") return state.choices.size ? { choices: [...state.choices] } : null;
+    if (q.type === "pbq_match") return Object.keys(state.match).length === q.pairs.length && Object.values(state.match).every(Boolean) ? { answers: state.match } : null;
+    if (q.type === "pbq_order") return { order: state.order };
+    return null;
+  };
+  const submit = async (dontKnow = false) => {
+    const resp = dontKnow ? null : response();
+    if (!dontKnow && !resp) return toast(q.type === "pbq_match" ? "Match every item first." : "Choose an answer first.");
+    if (q.type === "multi" && !dontKnow && resp.choices.length !== q.select) return toast(`Select exactly ${q.select}.`);
+    try {
+      const r = await post(`/api/sessions/${S.id}/answer`, { question_id: q.id, response: resp, confidence: state.confidence, time_taken_sec: Math.round((Date.now() - state.start) / 1000), dont_know: dontKnow });
+      if (deferred) {
+        const next = await api(`/api/sessions/${S.id}`);
+        if (next.status !== "active") return go(`#/results/${S.id}`);
+        renderQuestion(next);
+      } else {
+        showFeedback(S, q, r);
+      }
+    } catch (e) { toast(e.message); }
+  };
+  document.getElementById("submit").addEventListener("click", () => submit(false));
+  const dk = document.getElementById("dontknow"); if (dk) dk.addEventListener("click", () => submit(true));
+  const rv = document.getElementById("reveal");
+  if (rv) rv.addEventListener("click", async () => {
+    if (!confirm("Show the answer? This question will be recorded as not known, and a fresh follow-up question will be added.")) return;
+    try { showFeedback(S, q, await post(`/api/sessions/${S.id}/reveal`, { question_id: q.id })); } catch (e) { toast(e.message); }
+  });
+  document.getElementById("abandon").addEventListener("click", async () => {
+    const msg = deferred ? "Abandon this assessment? Nothing from it will be recorded." : "End this session now? Answers you have given are kept.";
+    if (!confirm(msg)) return;
+    try { await post(`/api/sessions/${S.id}/abandon`); stopTimer(); go(deferred ? "#/dashboard" : `#/results/${S.id}`); } catch (e) { toast(e.message); }
+  });
+  if (deferred) {
+    on("[data-goto]", "click", async (e) => { try { renderQuestion(await post(`/api/sessions/${S.id}/goto`, { index: Number(e.currentTarget.dataset.goto) })); } catch (err) { toast(err.message); } });
+    document.getElementById("flag").addEventListener("click", async () => { try { await post(`/api/sessions/${S.id}/flag`, { index: cur.index }); renderQuestion(await api(`/api/sessions/${S.id}`)); } catch (e) { toast(e.message); } });
+    document.getElementById("prevq").addEventListener("click", async () => { try { renderQuestion(await post(`/api/sessions/${S.id}/goto`, { index: cur.index - 1 })); } catch (e) { toast(e.message); } });
+    document.getElementById("skip").addEventListener("click", async () => { try { renderQuestion(await post(`/api/sessions/${S.id}/goto`, { index: cur.index + 1 })); } catch (e) { toast(e.message); } });
+    document.getElementById("finish").addEventListener("click", async () => {
+      const unanswered = S.total - S.answered;
+      const flagged = S.navigator.filter((n) => n.flagged).length;
+      if (!confirm(`Submit now?${unanswered ? ` ${unanswered} question(s) are unanswered and will be marked wrong.` : ""}${flagged ? ` ${flagged} question(s) are flagged.` : ""}`)) return;
+      try { stopTimer(); await post(`/api/sessions/${S.id}/finish`); go(`#/results/${S.id}`); } catch (e) { toast(e.message); }
+    });
+  }
+  if (S.deadline_at) startTimer(S);
+  if (cur.answered && cur.feedback) showFeedback(S, q, cur.feedback);
+}
+function startTimer(S) {
+  stopTimer();
+  const skew = Date.parse(S.server_now) - Date.now();
+  const deadline = Date.parse(S.deadline_at);
+  const tick = async () => {
+    const left = Math.max(0, Math.round((deadline - (Date.now() + skew)) / 1000));
+    const el = document.getElementById("timer");
+    if (!el) return stopTimer();
+    el.textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")} left`;
+    el.classList.toggle("low", left <= 300);
+    if (left === 0) {
+      stopTimer();
+      toast("Time is up. Your exam has been submitted.");
+      try { await post(`/api/sessions/${S.id}/finish`); } catch { /* server also enforces the deadline */ }
+      go(`#/results/${S.id}`);
+    }
+  };
+  tick();
+  timerHandle = setInterval(tick, 1000);
+}
+function feedbackHtml(q, r) {
+  let detail = "";
+  if (r.options) {
+    detail = `<ul class="rationales">${r.options.map((o, i) => `<li><div class="option ${o.correct ? "is-correct" : o.chosen ? "is-wrong" : ""}" style="cursor:default"><span class="letter">${"ABCDEF"[i]}.</span><span class="text">${o.html}
+      <div class="small">${o.correct ? "<strong>Correct.</strong> " : o.chosen ? "<strong>Your choice.</strong> " : ""}${o.rationale_html}</div>
+      ${!o.correct && o.misconception ? `<div class="small muted">Misconception behind this option: ${esc(o.misconception)}</div>` : ""}</span></div></li>`).join("")}</ul>`;
+  } else if (r.pairs) {
+    detail = `<table><thead><tr><th>Item</th><th>Your answer</th><th>Correct</th></tr></thead><tbody>${r.pairs.map((p) => `<tr><td>${p.html}<div class="small muted">${p.rationale_html}</div></td><td>${p.ok ? "&#10003; " : "&#10007; "}${esc(p.given ?? "-")}</td><td>${esc(p.answer)}</td></tr>`).join("")}</tbody></table>`;
+  } else if (r.steps) {
+    detail = `<table><thead><tr><th>Correct position</th><th>Step</th><th>You placed it</th></tr></thead><tbody>${r.steps.map((s) => `<tr><td>${s.position}</td><td>${s.html}<div class="small muted">${s.rationale_html}</div></td><td>${s.you_placed ?? "-"}${s.you_placed === s.position ? " &#10003;" : ""}</td></tr>`).join("")}</tbody></table>`;
+  }
+  const verdict = r.unanswered ? "Not answered" : r.dont_know ? "Answer shown" : r.correct ? "Correct" : (r.score > 0 ? `Partly correct (${Math.round(r.score * 100)}%)` : "Not quite");
+  return `<div class="verdict ${r.correct ? "good" : "bad"}">${verdict}</div>
+    ${!r.correct && r.misconception ? `<p><strong>The misunderstanding behind your answer:</strong> ${esc(r.misconception)}</p>` : ""}
+    <h4>Why the correct answer is right</h4><div class="prose">${r.explanation_html}</div>
+    <h4>${r.options ? "Every option explained" : "Item by item"}</h4>${detail}
+    <p><strong>Principle:</strong> ${esc(r.teaching_point)}</p>
+    ${!r.correct ? `<h4>Another example</h4><div class="prose">${r.reinforcement_html}</div>` : ""}`;
+}
+function showFeedback(S, q, r) {
+  view.querySelectorAll(".option input, [data-pair], [data-up], [data-down], [data-conf]").forEach((el) => (el.disabled = true));
+  ["submit", "reveal", "dontknow"].forEach((id) => { const el = document.getElementById(id); if (el) el.remove(); });
+  const mastery = (r.mastery || []).map((m) => `<li>${esc(m.topic_name)}: ${chip(m.old_level)} &#8594; ${chip(m.new_level)}${m.next_review ? ` <span class="muted">next review ${esc(fmtDate(m.next_review))}</span>` : ""}</li>`).join("");
+  document.getElementById("fb").innerHTML = `<div class="feedback">${feedbackHtml(q, r)}
+    ${mastery ? `<h4>Your mastery</h4><ul class="small">${mastery}</ul>` : ""}
+    ${r.follow_up_added ? `<div class="notice info">Next comes a fresh question testing the same principle in a different context.</div>` : ""}
+    <div class="row"><button class="primary" id="nextq">${r.is_last && !r.follow_up_added ? "Finish and see results" : "Next question"}</button></div></div>`;
+  document.getElementById("nextq").addEventListener("click", async () => {
+    try {
+      const n = await post(`/api/sessions/${S.id}/next`);
+      if (n.status !== "active") return go(`#/results/${S.id}`);
+      renderQuestion(n);
+      window.scrollTo(0, 0);
+    } catch (e) { toast(e.message); }
+  });
+  document.getElementById("nextq").focus({ preventScroll: true });
+}
+
+async function viewResults(id) {
+  setNav("practice");
+  stopTimer();
+  const state = await api(`/api/sessions/${id}`);
+  if (state.status === "active") return go(`#/session/${id}`);
+  const rv = await api(`/api/sessions/${id}/review`);
+  const S = rv.session, R = S.result || { percent: 0, total: 0, by_domain: {}, by_objective: {}, by_type: {} };
+  const ret = sessionStorage.getItem(`return-${id}`);
+  view.innerHTML = `
+    <h1>${esc(S.title)}</h1>
+    <p class="muted">${esc(S.label)} ${S.status === "abandoned" ? "(ended early)" : "completed"}.</p>
+    <div class="grid three">
+      <div class="card"><div class="stat">${R.percent}%</div><div class="statlabel">${R.correct ?? 0} fully correct of ${R.total}</div></div>
+      <div class="card"><div class="stat">${Math.round((R.elapsed_sec || 0) / 60)} min</div><div class="statlabel">time taken${R.time_limit_sec ? ` of ${R.time_limit_sec / 60}` : ""}</div></div>
+      <div class="card"><div class="row">${ret ? `<a class="btn primary" href="${esc(ret)}">Back to the lesson</a>` : ""}<a class="btn" href="#/dashboard">Dashboard</a></div></div>
+    </div>
+    ${R.note ? `<div class="notice info">${esc(R.note)}${S.kind === "diagnostic" ? " This diagnostic shows where to start; it is not a measure of exam readiness. Your plan has been adjusted to your results." : ""}</div>` : ""}
+    <div class="grid two" style="margin-top:16px">
+      <div class="card"><h2>By domain</h2>${Object.entries(R.by_domain).map(([d, v]) => `<div class="spread small"><span>Domain ${esc(d)}</span><span>${v.percent}% (${v.n})</span></div>${bar(v.percent)}`).join("") || "<p class='muted'>None</p>"}</div>
+      <div class="card"><h2>By objective</h2><table><tbody>${Object.entries(R.by_objective).map(([o, v]) => `<tr><td>${esc(o)}</td><td>${v.percent}%</td><td class="muted">${v.n} q</td></tr>`).join("")}</tbody></table></div>
+    </div>
+    <h2 style="margin-top:22px">Review every answer</h2>
+    <p class="small muted">Wrong answers have already lowered the affected mastery levels and scheduled reviews.${R.unanswered ? ` ${R.unanswered} unanswered question(s) count as wrong in the score but do not affect mastery.` : ""}</p>
+    ${S.kind === "mock" ? (rv.reviewed ? `<p><span class="chip good">Marked as reviewed</span></p>` : `<p><button id="mark-reviewed">I have worked through every incorrect answer</button></p>`) : ""}
+    ${rv.items.map((it) => `<details ${it.feedback.correct ? "" : "open"}><summary>Q${it.index + 1}. ${it.feedback.correct ? "&#10003;" : "&#10007;"} Objective ${esc(it.question.objective_id)} ${it.flagged ? '<span class="chip warn">flagged</span>' : ""}</summary>
+      <div class="prose">${it.question.stem_html}</div><div class="feedback">${feedbackHtml(it.question, it.feedback)}</div></details>`).join("")}`;
+  const mr = document.getElementById("mark-reviewed");
+  if (mr) mr.addEventListener("click", async () => {
+    try { await post(`/api/sessions/${id}/reviewed`); toast("Marked as reviewed."); viewResults(id); } catch (e) { toast(e.message); }
+  });
+}
+
+async function viewPractice() {
+  setNav("practice");
+  const c = await api("/api/curriculum");
+  view.innerHTML = `<h1>Practice</h1>
+    <p class="muted">Practice never moves your place in the main curriculum.</p>
+    <div class="grid two">
+      <div class="card"><h2>Quick sessions</h2><div class="stack">
+        <div class="spread"><span>Weak-area remediation (15 questions)</span><button data-act="remediation">Start</button></div>
+        <div class="spread"><span>Cumulative mixed quiz (20 questions)</span><button data-act="cumulative_quiz">Start</button></div>
+        <div class="spread"><span>End-of-day quiz (10 questions)</span><button data-act="daily_quiz">Start</button></div>
+        <div class="spread"><span>Performance-based practice (4 PBQs)</span><button data-act="pbq_practice">Start</button></div>
+        <div class="spread"><span>Contrast drill for concepts you confuse</span><button data-act="contrast">Start</button></div>
+        ${c.domains.map((d) => `<div class="spread"><span>Domain ${esc(d.id)} assessment (20 questions)</span><button data-act="domain_quiz" data-ref="${esc(d.id)}">Start</button></div>`).join("")}
+      </div></div>
+      <div class="card"><h2>Build a topic quiz</h2>
+        <div class="field"><label for="objs">Objectives (choose one or more)</label>
+          <select id="objs" multiple size="12" style="width:100%">${c.domains.map((d) => `<optgroup label="${esc(d.id)}. ${esc(d.name)}">${d.objectives.map((o) => `<option value="${esc(o.id)}">${esc(o.id)} ${esc(o.title)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+        <div class="row"><div class="field"><label for="n">Questions</label><input id="n" type="number" min="3" max="40" value="10"></div>
+          <div class="field"><label for="diff">Difficulty</label><select id="diff"><option value="">Adaptive</option><option value="1">1 (recognise)</option><option value="2">2 (apply)</option><option value="3">3 (discriminate)</option></select></div></div>
+        <button class="primary" id="build">Start quiz</button></div>
+    </div>`;
+  wireActivityButtons();
+  document.getElementById("build").addEventListener("click", async () => {
+    const objs = [...document.getElementById("objs").selectedOptions].map((o) => o.value);
+    if (!objs.length) return toast("Choose at least one objective.");
+    const diff = document.getElementById("diff").value;
+    try {
+      const r = await post("/api/sessions", { kind: "practice", objectives: objs, n: Number(document.getElementById("n").value), difficulty: diff ? Number(diff) : null });
+      go(`#/session/${r.session_id}`);
+    } catch (e) { toast(e.message); }
+  });
+}
+
+async function viewRevision() {
+  setNav("revision");
+  const r = await api("/api/review/status");
+  const max = Math.max(1, ...r.upcoming.map((x) => x.count));
+  view.innerHTML = `<h1>Revision</h1>
+    <p class="muted">Each sub-objective you have answered questions on is scheduled for review: the next day, then 3 days, then a week, then longer intervals while you keep answering correctly. A wrong answer brings it back the next day.</p>
+    <div class="card"><div class="spread"><h2>${r.due.length} sub-objective(s) due</h2><button class="primary" data-act="review" ${r.due.length ? "" : "disabled"}>Start spaced review</button></div>
+      ${r.due.length ? `<table><thead><tr><th>Sub-objective</th><th>Mastery</th><th>Due</th></tr></thead><tbody>${r.due.map((d) => `<tr><td>${esc(r.topic_names[d.topic_id])}</td><td>${chip(d.level)}</td><td>${d.overdue_days ? `<span class="chip bad">${d.overdue_days} day(s) overdue</span>` : "today"}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Nothing is due today.</p>`}</div>
+    <div class="card" style="margin-top:16px"><h2>Next 14 days</h2><div class="mini-bars">${r.upcoming.map((x) => `<div style="height:${(x.count / max) * 100}%"><span>${x.count}</span></div>`).join("")}</div>
+      <div class="mini-labels">${r.upcoming.map((x) => `<span>${esc(new Date(x.date + "T12:00:00").getDate())}</span>`).join("")}</div></div>
+    <div class="card" style="margin-top:16px"><h2>Concepts you have confused</h2>
+      ${r.confusions.length ? `<table><thead><tr><th>You chose</th><th>Correct concept</th><th>Times</th><th></th></tr></thead><tbody>${r.confusions.map((p) => `<tr><td>${esc(p.chosen_label)}</td><td>${esc(p.correct_label)}</td><td>${p.count}</td><td>${p.count >= 2 ? `<button data-contrast="${esc(p.chosen)}|${esc(p.correct)}">Contrast drill</button>` : `<span class="small muted">drill after 2</span>`}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">None recorded yet.</p>`}</div>`;
+  wireActivityButtons();
+  on("[data-contrast]", "click", async (e) => {
+    const [chosen, correct] = e.currentTarget.dataset.contrast.split("|");
+    try { const s = await post("/api/sessions", { kind: "contrast", chosen, correct }); go(`#/session/${s.session_id}`); } catch (err) { toast(err.message); }
+  });
+}
+
+async function viewMocks() {
+  setNav("mocks");
+  const [list, tech] = await Promise.all([api("/api/sessions?kind=mock"), api("/api/exam-technique").catch(() => null)]);
+  const done = list.filter((s) => s.status === "completed");
+  view.innerHTML = `<h1>Mock exams</h1>
+    <div class="card"><p>A full mock has 90 questions in 90 minutes, weighted by the official domain percentages (12/22/18/28/20), with performance-based questions first. The real exam has a maximum of 90 questions in 90 minutes and reports a scaled score from 100 to 900 (750 to pass). <strong>Your mock percentage is not a scaled score.</strong></p>
+      <p class="small muted">This is a text simulation and does not reproduce CompTIA's testing interface. Answers are hidden until you submit, you can flag and revisit questions, and the timer submits automatically at zero.</p>
+      <div class="row"><button class="primary" data-act="mock" data-ref="full">Start full mock (90 questions, 90 minutes)</button><button data-act="mock" data-ref="half">Start half mock (45 questions, 45 minutes)</button></div></div>
+    <div class="card" style="margin-top:16px"><h2>History</h2>
+      ${done.length ? `<table><thead><tr><th>Date</th><th>Mock</th><th>Score</th>${["1", "2", "3", "4", "5"].map((d) => `<th>D${d}</th>`).join("")}<th></th></tr></thead><tbody>
+      ${done.map((m) => `<tr><td>${esc(fmtDate(m.completed_at))}</td><td>${esc(m.title)}</td><td>${m.result.percent}%</td>${["1", "2", "3", "4", "5"].map((d) => `<td>${m.result.by_domain[d] ? m.result.by_domain[d].percent + "%" : "-"}</td>`).join("")}<td><a href="#/results/${m.id}">Review</a></td></tr>`).join("")}</tbody></table>` : `<p class="muted">No mocks completed yet.</p>`}</div>
+    ${tech ? `<div class="card" style="margin-top:16px" id="technique"><h2>Exam technique</h2><div class="prose">${tech.html}</div></div>` : ""}`;
+  wireActivityButtons();
+}
+
+function lineChart(points) {
+  if (points.length < 2) return `<p class="muted small">Complete more sessions to see a trend.</p>`;
+  const w = 600, h = 170, pad = 28;
+  const xs = (i) => pad + (i * (w - 2 * pad)) / (points.length - 1);
+  const ys = (v) => h - pad - (v / 100) * (h - 2 * pad);
+  const path = points.map((p, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(p.v).toFixed(1)}`).join(" ");
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Score trend"><line class="axis" x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}"/><line class="axis" x1="${pad}" y1="${pad}" x2="${pad}" y2="${h - pad}"/>
+    ${[0, 50, 100].map((v) => `<text x="2" y="${ys(v) + 4}">${v}%</text>`).join("")}<path class="line" d="${path}"/>${points.map((p, i) => `<circle class="dot" cx="${xs(i)}" cy="${ys(p.v)}" r="3"><title>${esc(p.label)}: ${p.v}%</title></circle>`).join("")}</svg>`;
+}
+async function viewAnalytics() {
+  setNav("analytics");
+  const a = await api("/api/analytics");
+  const r = a.readiness;
+  const confLabel = { 1: "Guessing", 2: "Unsure", 3: "Sure" };
+  view.innerHTML = `<h1>Progress</h1>
+    <div class="card"><h2>Readiness estimate: ${esc(r.label)}</h2>
+      <dl class="kv small"><dt>Syllabus at Practising+ (weighted)</dt><dd>${pct(r.coverage_practising)}</dd>
+      <dt>Recent accuracy by domain</dt><dd>${Object.entries(r.domain_accuracy).map(([d, v]) => `D${esc(d)} ${pct(v)}`).join(" &middot; ")}</dd>
+      <dt>Hard-question accuracy</dt><dd>${pct(r.hard_accuracy)}</dd><dt>Retention on spaced reviews</dt><dd>${pct(r.retention_accuracy)}</dd>
+      <dt>Full mocks</dt><dd>${r.mock_scores.map((s) => pct(s)).join(", ") || "none"}</dd></dl>
+      <ul class="small">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${r.weak_objectives.length ? `<p class="small"><strong>Objectives still weak:</strong> ${r.weak_objectives.map(esc).join(", ")}</p>` : ""}
+      <p class="small muted">${esc(r.disclaimer)}</p></div>
+    <div class="card" style="margin-top:16px"><h2>Score trend</h2>${lineChart(a.history.filter((h) => h.percent != null).map((h) => ({ v: h.percent, label: h.title })))}</div>
+    <div class="card" style="margin-top:16px"><h2>Mastery by objective</h2>
+      <details><summary class="small">How mastery levels are earned</summary><ul class="small">${Object.entries(a.criteria).map(([k, v]) => `<li>${chip(Number(k))} ${esc(v)}</li>`).join("")}</ul></details>
+      ${a.objectives.map((o) => `<details><summary>${esc(o.id)} ${esc(o.title)} ${chip(o.level)} <span class="small muted">${o.attempts} answers${o.accuracy != null ? `, ${pct(o.accuracy)}` : ""}</span></summary>
+        <table><thead><tr><th>Sub-objective</th><th>Mastery</th><th>Answers</th><th>Accuracy</th><th>Last</th><th>Next review</th><th>Lapses</th></tr></thead><tbody>
+        ${o.topics.map((t) => `<tr><td>${esc(t.name)}</td><td>${chip(t.level)}</td><td>${t.attempts}</td><td>${pct(t.accuracy)}</td><td>${esc(t.last ? fmtDate(t.last) : "-")}</td><td>${esc(t.next_review ? fmtDate(t.next_review) : "-")}</td><td>${t.lapses}</td></tr>`).join("")}</tbody></table></details>`).join("")}</div>
+    <div class="grid three" style="margin-top:16px">
+      <div class="card"><h2>By question type</h2><table><tbody>${a.by_type.map((t) => `<tr><td>${esc(TYPE_LABELS[t.qtype] || t.qtype)}<br><span class="muted small">${esc(t.style)}</span></td><td>${pct(t.acc)}</td><td class="muted">${t.n}</td></tr>`).join("") || "<tr><td class='muted'>No data</td></tr>"}</tbody></table></div>
+      <div class="card"><h2>By difficulty</h2><table><tbody>${a.by_difficulty.map((t) => `<tr><td>Level ${t.difficulty}</td><td>${pct(t.acc)}</td><td class="muted">${t.n}</td></tr>`).join("") || "<tr><td class='muted'>No data</td></tr>"}</tbody></table></div>
+      <div class="card"><h2>Confidence calibration</h2><table><tbody>${a.by_confidence.map((t) => `<tr><td>${confLabel[t.confidence]}</td><td>${pct(t.acc)}</td><td class="muted">${t.n}</td></tr>`).join("") || "<tr><td class='muted'>No data</td></tr>"}</tbody></table>
+        <p class="small muted">If "Sure" answers are often wrong, those are misconceptions worth targeting.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Recent mistakes</h2>
+      ${a.mistakes.length ? `<table><thead><tr><th>Date</th><th>Objective</th><th>Misconception</th><th>Principle</th></tr></thead><tbody>${a.mistakes.map((m) => `<tr><td>${esc(fmtDate(m.answered_on))}</td><td>${esc(m.objective_id)}</td><td>${esc(m.misconception || (m.confidence ? "" : "Not known"))}</td><td class="small">${esc(m.teaching_point || "")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No mistakes recorded yet.</p>`}</div>`;
+}
+
+async function viewGlossary(q = "") {
+  setNav("glossary");
+  const r = await api(`/api/search?q=${encodeURIComponent(q)}`);
+  const ports = r.glossary.filter((g) => g.category === "port");
+  view.innerHTML = `<h1>Notes and terms</h1>
+    <form id="sf" class="row" role="search"><input id="q" type="search" placeholder="Search terms, acronyms, lessons, the guide and your notes" value="${esc(q)}" style="flex:1;min-width:240px"><button class="primary">Search</button></form>
+    ${q ? `<div class="grid two" style="margin-top:16px">
+      <div class="card"><h2>Lesson sections</h2>${r.lesson_sections.map((s) => `<p class="small"><a href="#/lesson/${esc(s.lesson_id)}">${esc(s.lesson_id)} ${esc(s.lesson_title)}</a>: ${esc(s.heading)}</p>`).join("") || "<p class='muted small'>No matches.</p>"}</div>
+      <div class="card"><h2>Supplied guide pages</h2>${r.guide_pages.map((p) => `<p class="small"><strong>p. ${p.page}</strong> ${esc(p.snippet)}</p>`).join("") || "<p class='muted small'>No matches.</p>"}</div></div>` : ""}
+    <div class="card" style="margin-top:16px"><h2>My notes</h2>
+      <textarea id="newnote" placeholder="Write a note in your own words"></textarea><div class="row" style="margin:6px 0 12px"><button id="addnote">Save note</button></div>
+      ${r.notes.map((n) => `<div class="card small" style="margin-bottom:6px"><div class="spread"><span class="muted">${esc(n.kind === "explanation" ? "Own-words explanation" : "Note")}${n.lesson_id ? ` &middot; <a href="#/lesson/${esc(n.lesson_id)}">${esc(n.lesson_id)}</a>` : ""} &middot; ${esc(fmtDate(n.updated_at))}</span>${n.kind === "note" ? `<button class="link" data-del="${n.id}">Delete</button>` : ""}</div>${n.prompt ? `<strong>${esc(n.prompt)}</strong><br>` : ""}${esc(n.body)}</div>`).join("") || "<p class='muted small'>No notes yet.</p>"}</div>
+    <div class="card" style="margin-top:16px"><h2>Key terms from lessons (${r.terms.length})</h2><div class="table-wrap"><table><tbody>${r.terms.map((t) => `<tr><th style="width:28%">${esc(t.term)}</th><td>${esc(t.definition)} <a class="small" href="#/lesson/${esc(t.lesson_id)}">${esc(t.lesson_id)}</a></td></tr>`).join("")}</tbody></table></div></div>
+    ${ports.length ? `<div class="card" style="margin-top:16px"><h2>Ports and protocols</h2><table><thead><tr><th>Protocol</th><th>Port</th><th>Notes</th></tr></thead><tbody>${ports.map((p) => `<tr><td>${esc(p.term)}</td><td>${esc(p.port)}</td><td>${esc(p.definition)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <div class="card" style="margin-top:16px"><h2>Official SY0-701 acronyms (${r.acronyms.length})</h2><p class="small muted">${r.acronyms.length ? "From the CompTIA SY0-701 Exam Objectives acronym list." : "Not downloaded yet. Run <code>python scripts/fetch_official.py</code> while online to add CompTIA's acronym list."}</p><div class="table-wrap"><table><tbody>${r.acronyms.map((a) => `<tr><th style="width:20%">${esc(a.term)}</th><td>${esc(a.definition)}</td></tr>`).join("")}</tbody></table></div></div>`;
+  document.getElementById("sf").addEventListener("submit", (e) => { e.preventDefault(); viewGlossary(document.getElementById("q").value); });
+  document.getElementById("addnote").addEventListener("click", async () => {
+    try { await post("/api/notes", { body: document.getElementById("newnote").value }); toast("Note saved."); viewGlossary(q); } catch (e) { toast(e.message); }
+  });
+  on("[data-del]", "click", async (e) => {
+    if (!confirm("Delete this note?")) return;
+    try { await api(`/api/notes/${e.currentTarget.dataset.del}`, { method: "DELETE" }); viewGlossary(q); } catch (err) { toast(err.message); }
+  });
+}
+
+async function viewSources() {
+  setNav("sources");
+  const s = await api("/api/sources");
+  const gaps = s.coverage.filter((c) => c.status !== "covered");
+  view.innerHTML = `<h1>Sources and coverage</h1>
+    <div class="card"><h2>About this app</h2>
+      <p class="small">Copyright (C) 2026 Jatzo. Built by <a href="https://jatzo.co.uk/?utm_source=security-plus-study&amp;utm_medium=app" target="_blank" rel="noopener">Jatzo</a>.</p>
+      <p class="small">This program is free software: you can redistribute it and change it under the GNU General Public License version 3, with additional terms that require the "Built by Jatzo" credit to stay visible. The lessons and questions are licensed under CC BY-NC-SA 4.0. It comes with no warranty. <a href="/notice" target="_blank" rel="noopener">Read the licence notice</a>.</p>
+      <p class="small muted">CompTIA and Security+ are registered trademarks of CompTIA, Inc. This app is not affiliated with or endorsed by CompTIA.</p></div>
+    <div class="card" style="margin-top:16px"><h2>How content is labelled</h2><ul class="small">
+      <li><span class="chip good">Official</span> CompTIA SY0-701 exam objectives: the master checklist for this course.</li>
+      <li><span class="chip">Supplied guide (unofficial)</span> The study guide you provided, with page references and corrections where it is inaccurate.</li>
+      <li><span class="chip info">Supplementary</span> Standards bodies and reference documentation cited in lessons.</li>
+      <li><span class="chip">Original</span> Lesson explanations and all ${s.question_bank.total} practice questions were written for this course. ${esc(s.question_bank.origin)}</li>
+      <li><span class="chip">Yours</span> Your notes and own-words explanations.</li></ul></div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="card"><h2>Official objectives</h2><p class="small">${esc(s.objectives_source.title)} (${esc(s.objectives_source.publisher)}), retrieved ${esc(s.objectives_source.retrieved)}.</p>
+        <p class="small"><a href="${esc(s.objectives_source.url)}" target="_blank" rel="noopener noreferrer">Official PDF</a>. Local copy: <code>${esc(s.objectives_source.local_file)}</code></p></div>
+      <div class="card"><h2>Exam facts (verified ${esc(s.exam_facts.verified_on)})</h2><dl class="kv small">
+        <dt>Questions</dt><dd>Maximum ${s.exam_facts.max_questions}</dd><dt>Types</dt><dd>${esc(s.exam_facts.question_types)}</dd>
+        <dt>Length</dt><dd>${s.exam_facts.length_minutes} minutes</dd><dt>Passing score</dt><dd>${esc(s.exam_facts.passing_score)}</dd>
+        <dt>Retirement</dt><dd>${esc(s.exam_facts.retirement_english)} (English)</dd><dt>Successor</dt><dd>${esc(s.exam_facts.successor)}</dd></dl>
+        <p class="small"><a href="${esc(s.exam_facts.verified_from)}" target="_blank" rel="noopener noreferrer">CompTIA Security+ V7 page</a></p></div></div>
+    <div class="card" style="margin-top:16px"><h2>Coverage of every sub-objective</h2>
+      <p class="small">${s.coverage.length - gaps.length} of ${s.coverage.length} sub-objectives have a lesson and at least two questions.${gaps.length ? ` Gaps: ${gaps.map((g) => esc(g.topic_id)).join(", ")}.` : ""}</p>
+      <div class="table-wrap"><table><thead><tr><th>Sub-objective</th><th>Lessons</th><th>Questions</th><th>Supplied guide</th><th>Status</th></tr></thead><tbody>
+      ${s.coverage.map((c) => `<tr><td><strong>${esc(c.topic_id)}</strong> ${esc(c.topic_name)}</td><td>${c.lessons.map((l) => `<a href="#/lesson/${esc(l)}">${esc(l)}</a>`).join(", ") || "-"}</td><td>${c.question_count}</td><td>${esc(c.guide_coverage)}${c.guide_pages.length ? ` p. ${c.guide_pages.join(", ")}` : ""}</td><td><span class="chip ${c.status === "covered" ? "good" : "bad"}">${esc(c.status)}</span></td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card" style="margin-top:16px"><h2>Supplied study guide</h2>
+      ${s.guide_source ? `<p class="small">${esc(s.guide_source.title)} by ${esc(s.guide_source.author)}, ${s.guide_source.page_count} pages. ${esc(s.guide_source.note)} <a href="${esc(s.guide_source.url)}" target="_blank" rel="noopener noreferrer">Original PDF</a></p>` : ""}
+      <h3>Corrections to the guide</h3><ul class="small">${s.guide_accuracy_notes.map((n) => `<li><strong>p. ${n.pages.join(", ")}:</strong> ${esc(n.issue)} <br><span class="muted">Correction:</span> ${esc(n.correction)} <span class="muted">(${esc(n.source)})</span></li>`).join("")}</ul>
+      <h3>Guide sections mapped to objectives</h3><table><thead><tr><th>Section</th><th>Pages</th><th>Coverage</th><th>Notes</th></tr></thead><tbody>${s.guide_sections.map((g) => `<tr><td>${esc(g.title)}</td><td>${g.pages.join(", ")}</td><td>${esc(g.coverage)}</td><td class="small">${esc(g.note)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="card" style="margin-top:16px"><h2>Supplementary sources</h2><ul class="small">${s.supplementary.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a> <span class="muted">(${x.lessons.map(esc).join(", ")})</span></li>`).join("")}</ul></div>
+    ${s.validation.errors.length ? `<div class="card" style="margin-top:16px"><h2>Content validation errors</h2><ul class="small">${s.validation.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div>` : ""}`;
+}
+
+async function viewSettings() {
+  setNav("settings");
+  const [s, backups] = await Promise.all([api("/api/settings"), api("/api/backups")]);
+  const st = s.settings;
+  view.innerHTML = `<h1>Settings</h1>
+    <form id="sform" class="card" style="max-width:560px">
+      <h2>Exam and study time</h2>
+      <div class="field"><label for="exam">Exam date</label><input id="exam" type="date" value="${esc(st.exam_date || "")}" required></div>
+      <div class="field"><label for="start">Course start date</label><input id="start" type="date" value="${esc(st.start_date || s.today)}" required></div>
+      <div class="field"><label for="mins">Study minutes per day</label><input id="mins" type="number" min="20" max="600" step="5" value="${esc(st.minutes_per_day || 120)}"></div>
+      <div class="field"><label for="rest">Lighter day</label><select id="rest"><option value="none">None</option>${WEEKDAYS.map((d, i) => `<option value="${i}" ${st.rest_weekday === i ? "selected" : ""}>${d}</option>`).join("")}</select></div>
+      <p class="small muted">Saving rebuilds the plan from today. Completed lessons and all progress are kept.</p>
+      <button class="primary">Save and rebalance</button><div id="serr"></div></form>
+    <div class="card" style="margin-top:16px"><h2>Backups</h2>
+      <p class="small">Progress is stored locally in <code>progress/progress.db</code>. A backup is taken automatically each time the app starts, before any import and before any restore. The newest 20 of each kind are kept.</p>
+      <div class="row"><button id="mkbackup">Back up now</button><a class="btn" href="/api/export">Export progress (JSON)</a></div>
+      <table style="margin-top:10px"><tbody>${backups.map((b) => `<tr><td><code>${esc(b.name)}</code></td><td class="muted small">${Math.round(b.size / 1024)} KB</td><td><button data-restore="${esc(b.name)}">Restore</button></td></tr>`).join("") || "<tr><td class='muted'>No backups yet.</td></tr>"}</tbody></table></div>
+    <div class="card" style="margin-top:16px"><h2>Import progress</h2>
+      <p class="small">Replaces all current progress with an exported file. Your current progress is backed up first.</p>
+      <input id="imp" type="file" accept="application/json,.json"><button id="doimp" class="danger" style="margin-left:8px">Import</button></div>`;
+  document.getElementById("sform").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await post("/api/settings", { exam_date: document.getElementById("exam").value, start_date: document.getElementById("start").value, minutes_per_day: Number(document.getElementById("mins").value), rest_weekday: document.getElementById("rest").value });
+      toast("Saved. Your plan has been rebalanced.");
+    } catch (err) { document.getElementById("serr").innerHTML = errorBox(err); }
+  });
+  document.getElementById("mkbackup").addEventListener("click", async () => { try { const r = await post("/api/backups"); toast(`Backup created: ${r.created}`); viewSettings(); } catch (e) { toast(e.message); } });
+  on("[data-restore]", "click", async (e) => {
+    const name = e.currentTarget.dataset.restore;
+    if (!confirm(`Restore ${name}? Current progress will be replaced (a safety backup is taken first).`)) return;
+    try { await post("/api/backups/restore", { name, confirm: true }); toast("Restored."); viewSettings(); } catch (err) { toast(err.message); }
+  });
+  document.getElementById("doimp").addEventListener("click", async () => {
+    const f = document.getElementById("imp").files[0];
+    if (!f) return toast("Choose an exported JSON file first.");
+    let data;
+    try { data = JSON.parse(await f.text()); } catch { return toast("That file is not valid JSON."); }
+    if (!confirm("Replace all current progress with this file? A backup is taken first.")) return;
+    try { await post("/api/import", { data, confirm: true }); toast("Progress imported."); go("#/dashboard"); } catch (e) { toast(e.message); }
+  });
+}
+
+async function route() {
+  stopTimer();
+  const parts = (location.hash || "#/dashboard").slice(2).split("/");
+  const [name, a, b] = parts;
+  try {
+    switch (name) {
+      case "setup": return await viewSetup();
+      case "plan": return await viewPlan(a);
+      case "curriculum": return await viewCurriculum();
+      case "lesson": return await viewLesson(a, b);
+      case "session": return await viewSession(a);
+      case "results": return await viewResults(a);
+      case "practice": return await viewPractice();
+      case "revision": return await viewRevision();
+      case "mocks": return await viewMocks();
+      case "analytics": return await viewAnalytics();
+      case "glossary": return await viewGlossary();
+      case "sources": return await viewSources();
+      case "settings": return await viewSettings();
+      default: return await viewDashboard();
+    }
+  } catch (e) {
+    view.innerHTML = `<h1>Something went wrong</h1>${errorBox(e)}<p><a href="#/dashboard">Back to the dashboard</a></p>`;
+  }
+}
+document.querySelector(".nav-toggle").addEventListener("click", (e) => {
+  const links = document.getElementById("nav-links");
+  const open = links.classList.toggle("open");
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+});
+document.querySelectorAll(".nav-links a").forEach((a) => a.addEventListener("click", () => document.getElementById("nav-links").classList.remove("open")));
+window.addEventListener("hashchange", route);
+loadNotices();
+route();

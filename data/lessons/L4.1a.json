@@ -1,0 +1,255 @@
+{
+  "id": "L4.1a",
+  "objective_id": "4.1",
+  "title": "Secure baselines and hardening targets",
+  "order": 1,
+  "estimated_minutes": 40,
+  "topics": [
+    "4.1.baselines",
+    "4.1.hardening-targets"
+  ],
+  "learning_objectives": [
+    "Explain what a secure baseline is and describe how it is established, deployed and maintained.",
+    "Distinguish a secure baseline from an external benchmark and recognise configuration drift.",
+    "Apply common hardening principles to workstations, servers, switches, routers, mobile devices and cloud infrastructure.",
+    "Choose realistic hardening and compensating controls for ICS/SCADA, embedded systems, RTOS and IoT devices."
+  ],
+  "sections": [
+    {
+      "heading": "Secure baselines: establish, deploy, maintain",
+      "topics": [
+        "4.1.baselines"
+      ],
+      "body": "A **secure baseline** is the agreed, documented, minimum-security configuration that every system of a given type must meet before it is allowed into production. It answers the question \"what does *correctly configured* look like for a Windows 11 laptop, a Linux web server or a core switch in this organisation?\"\n\nWithout a baseline, every administrator builds systems slightly differently. One server has the SMBv1 protocol switched off, the next one does not; one laptop has disk encryption, another was rushed out for a new starter. Attackers only need the weakest system. A baseline turns security from individual habit into a repeatable standard that can be measured.\n\nA baseline typically specifies:\n\n- Which services, roles, features and ports are enabled, and which are removed or disabled.\n- Account settings: default accounts renamed or disabled, password and lockout rules, who holds local administrator rights.\n- Security software: endpoint protection, host firewall rules, disk encryption.\n- Logging and auditing settings, and where logs are sent.\n- Patch level and update settings.\n- Protocol settings, such as allowing only TLS 1.2 or later and disabling legacy authentication.\n\n### Establish, deploy, maintain\n\nThe official objectives describe a baseline's life in three verbs. Learn them as a cycle, because a baseline that is never maintained quietly stops being secure.\n\n| Phase | What happens | Typical tools and evidence |\n|---|---|---|\n| **Establish** | Decide what \"secure\" means for each system type. Start from an authoritative benchmark, tailor it to business needs, test it so it does not break applications, document deviations and get approval through change management. | CIS Benchmarks, DISA STIGs, vendor security baselines (for example Microsoft security baselines), NIST National Checklist Program; a written baseline document with an owner and version number |\n| **Deploy** | Apply the baseline consistently to every in-scope system, ideally automatically so that new builds start compliant. Roll out to a pilot group first. | Golden images and templates, Group Policy, mobile device management (MDM) profiles, configuration management tools such as Ansible, Puppet or Desired State Configuration, infrastructure as code templates |\n| **Maintain** | Keep systems compliant and keep the baseline itself current. Detect **configuration drift**, review the baseline when software versions, threats or business requirements change, and retire settings that no longer apply. | Scheduled compliance scans (often using SCAP content), configuration management reports, change records, periodic baseline reviews, documented exceptions |\n\n**Scenario.** A county council is replacing 3,000 desktop PCs with Windows 11. The infrastructure team downloads the relevant CIS Benchmark and the vendor's security baseline, then removes one setting that breaks the council's planning application, recording that deviation with a compensating control (application allow listing). That is *establishing*. They build a golden image and push the remaining settings with Group Policy to a pilot group of 50 users before the full rollout: *deploying*. Six months later a monthly compliance scan shows 140 PCs with the host firewall disabled by a support engineer troubleshooting a printer. The team re-applies the policy, investigates the change, and at the annual review adds new settings for a recently released browser version: *maintaining*.\n\n> **Exam tip:** If a scenario describes systems that *used to* match the standard but have gradually changed, the problem is configuration drift and the answer involves the **maintain** phase: compliance scanning, automated re-application of settings, and change management.\n\n> **Watch out:** A baseline is not the same as a benchmark. A **benchmark** (such as a CIS Benchmark) is an external, consensus best-practice document. Your **baseline** is your organisation's chosen and approved configuration, which is often built *from* a benchmark with documented local changes.\n\nThe word \"baseline\" also appears in monitoring, where it means normal behaviour (typical CPU, traffic or login patterns) used to spot anomalies. In objective 4.1 the term means a secure *configuration* baseline."
+    },
+    {
+      "heading": "Hardening principles that apply everywhere",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "body": "**Hardening** means reducing a system's attack surface: removing or locking down anything an attacker could use, while keeping what the business genuinely needs. The secure baseline is where hardening decisions are written down; hardening is the act of applying them.\n\nWhatever the target, the same principles recur. Learn this list first and most scenario questions become easier, because you can ask \"which principle has been broken here?\"\n\n1. **Remove what is not needed.** Uninstall unused software, disable unused services, close unused ports, remove sample files and default web pages.\n2. **Change every default.** Default usernames, passwords, SNMP community strings, Wi-Fi keys and admin URLs are published in manuals and attacker tools.\n3. **Least privilege.** Users and services get only the permissions they need; administrators use separate admin accounts.\n4. **Patch and update.** Operating systems, applications and firmware, through a tested process.\n5. **Use secure protocols.** SSH instead of Telnet, HTTPS instead of HTTP, SFTP instead of FTP, SNMPv3 instead of SNMPv1/v2c.\n6. **Encrypt.** Data at rest (full-disk or volume encryption) and in transit (TLS, IPsec, SSH).\n7. **Log and monitor.** Enable auditing and forward logs to a central system so that changes and attacks are visible.\n8. **Protect management interfaces.** Restrict who and where administration can come from, require multifactor authentication, and keep management traffic on a separate network where possible.\n\nWhen a system *cannot* be hardened in the normal way (for example it cannot be patched), the answer is usually a **compensating control** such as isolating it on its own network segment and monitoring it closely."
+    },
+    {
+      "heading": "Hardening workstations, servers and mobile devices",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "body": "### Workstations\n\nWorkstations are where users read email, open attachments and browse the web, so they are the most common entry point for malware. Typical hardening steps:\n\n- Remove local administrator rights from everyday user accounts.\n- Run endpoint protection (antivirus or endpoint detection and response) and keep the host-based firewall enabled.\n- Enable full-disk encryption (for example BitLocker or FileVault), especially on laptops.\n- Apply operating system and application patches automatically, including browsers and document readers.\n- Use application allow listing where practical, block macros from the internet, and disable autorun of removable media.\n- Enforce screen lock after inactivity and strong sign-in (Windows Hello, smart card or multifactor authentication).\n- Restrict USB storage where data loss is a concern.\n\n### Servers\n\nServers hold data and run services for many users, so a compromise has a larger blast radius. Hardening priorities differ from workstations:\n\n- Install only the roles and features the server needs (a \"minimal\" or core installation reduces the attack surface).\n- One main role per server where possible, so a flaw in one service does not expose others.\n- Disable unused services and close unused ports; confirm with a port scan from another host.\n- Separate administrative accounts, multifactor authentication for admin access, and administration only from hardened jump servers or management networks.\n- Patch within agreed maintenance windows, after testing, because servers often cannot be rebooted at will.\n- Enable detailed logging, forward logs to the SIEM, and consider file integrity monitoring on critical files.\n- Encrypt sensitive data at rest and use TLS for every service that carries credentials or personal data.\n- Keep tested backups, because hardening reduces risk but never removes it.\n\n### Mobile devices\n\nPhones and tablets are hardened mainly through **mobile device management (MDM)**, covered fully in the next lesson. Baseline settings include a strong passcode or biometric unlock, device encryption (on by default on current iOS and Android when a passcode is set), automatic OS updates, blocking installation from unofficial app stores (sideloading), detecting jailbroken or rooted devices, and enabling remote lock and wipe.\n\n> **Exam tip:** \"Users can install any software they like and run as administrator\" is a workstation hardening failure. The fix is least privilege plus application control, not simply \"install antivirus\"."
+    },
+    {
+      "heading": "Hardening switches and routers",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "body": "Switches and routers move every packet in the organisation. If an attacker controls one, they can redirect, copy or drop traffic, so network devices need their own baseline.\n\n| Area | Switch hardening | Router hardening |\n|---|---|---|\n| Management access | Disable Telnet and HTTP management; use SSH and HTTPS; restrict management to a dedicated management VLAN or out-of-band network with access control lists (ACLs) | Same, plus restrict which source addresses may reach the management plane |\n| Credentials | Change default accounts and passwords; use centralised AAA (TACACS+ or RADIUS) so admin actions are authenticated and logged per person | Same |\n| Unused interfaces | Administratively shut down unused ports and place them in an unused \"parking\" VLAN | Shut down unused interfaces |\n| Edge port protection | Port security (limit MAC addresses), 802.1X port-based network access control, DHCP snooping, BPDU guard against rogue switches | Not applicable in the same form |\n| Traffic filtering | VLAN segmentation between departments | Inbound and outbound ACLs, anti-spoofing filtering, disable unneeded services such as IP directed broadcast and source routing |\n| Routing protocols | Not usually relevant on access switches | Authenticate routing protocol neighbours so attackers cannot inject false routes |\n| Monitoring | SNMPv3 (authentication and encryption) instead of v1/v2c with \"public\" and \"private\" community strings; send syslog to a central collector; synchronise time with NTP | Same |\n| Firmware | Keep firmware current from the vendor's official site; verify image hashes or signatures | Same |\n| Configuration | Back up configurations, store them securely, compare against the approved baseline to detect unauthorised changes | Same |\n\n**Scenario.** An auditor at a logistics company finds that warehouse switches still accept Telnet logins with a shared \"admin\" account, and SNMP uses the community string \"public\". Three hardening failures are present: an insecure cleartext management protocol, no individual accountability, and a default, unencrypted SNMP configuration. The fix is SSH with individual accounts authenticated through TACACS+ or RADIUS, and SNMPv3 with authentication and privacy (encryption) enabled.\n\n> **Watch out:** A login banner is a deterrent and legal notice, not a hardening control on its own. If a question asks for the change that BEST reduces risk on a network device, prefer replacing insecure protocols and default credentials."
+    },
+    {
+      "heading": "Hardening cloud infrastructure",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "body": "In cloud infrastructure (IaaS and PaaS especially) you rarely touch physical hardware, but you configure a great deal. Most cloud breaches come from **misconfiguration** rather than from flaws in the provider's platform. Under the **shared responsibility model** the provider secures the underlying facilities and platform, and the customer secures what they configure: identities, network rules, storage permissions and the workloads themselves.\n\nCloud hardening priorities:\n\n- **Identity and access management.** Protect the root or global administrator account with multifactor authentication and lock it away; use role-based, least-privilege policies; prefer short-lived credentials to long-lived access keys; remove unused accounts and keys.\n- **Network controls.** Security groups and network ACLs should allow only the ports and sources required. A management port such as SSH (22) or RDP (3389) open to 0.0.0.0/0 (the whole internet) is a classic finding.\n- **Storage.** Block public access to object storage unless a bucket is deliberately public; enforce encryption at rest with managed keys.\n- **Logging.** Enable control-plane audit logging so that every API call is recorded, and send logs to a protected central account.\n- **Templates and automation.** Define infrastructure as code and scan templates before deployment, so every environment starts from the hardened baseline.\n- **Continuous checking.** Cloud security posture management (CSPM) tools and provider configuration services continually compare resources against benchmarks such as the CIS cloud foundations benchmarks and flag drift.\n\n**Scenario.** A SaaS start-up's developer creates a storage bucket for a demo and sets it to public so a partner can download a file. Six weeks later the bucket contains a database export. A preventive organisation-wide policy blocking public buckets, plus continuous posture monitoring, would have stopped or quickly flagged this."
+    },
+    {
+      "heading": "Specialised targets: ICS/SCADA, embedded, RTOS and IoT",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "body": "Specialised systems are where hardening gets hard, because the normal toolkit (install an agent, patch monthly, reboot when needed) often does not work. The exam expects you to recognise each target's constraint and choose a realistic control.\n\n### ICS and SCADA\n\n**Industrial control systems (ICS)** run physical processes such as manufacturing lines, power distribution and water treatment. **SCADA** (supervisory control and data acquisition) systems supervise processes spread across wide areas, such as pipelines or electricity grids, using components such as programmable logic controllers (PLCs) and remote terminal units. Their priority is **availability and safety**: an unexpected reboot can stop production or create a physical hazard. Equipment may run for 20 years on operating systems the vendor has certified, and patching may void support.\n\nHardening approach: strict **network segmentation** between the corporate IT network and the operational technology (OT) network, often with firewalls or one-way data diodes; no direct internet access; tightly controlled and monitored vendor remote access; passive network monitoring rather than aggressive scanning (active scans can crash fragile controllers); disabling unused protocols and ports; strong physical security; and patches applied only after vendor approval and testing, in planned maintenance windows.\n\n### Embedded systems\n\nAn **embedded system** is a computer built into a larger device to perform a dedicated function: a printer, a medical infusion pump, a car's engine control unit, a smart meter. They have limited processing power and memory and firmware that is often only updated by the manufacturer. Hardening focuses on: buying from vendors that provide signed firmware updates and a published support period; changing default credentials; disabling debug interfaces (such as JTAG or serial consoles) and unused network services; secure boot where available; and segmenting the devices on the network.\n\n### RTOS\n\nA **real-time operating system (RTOS)** guarantees that tasks complete within strict timing deadlines. It is common in embedded and industrial devices, vehicles, avionics and medical equipment. Adding security software can break those timing guarantees, so you usually cannot install endpoint agents. Hardening relies on the vendor's secure configuration, minimal enabled features, firmware integrity checks, isolation of the device on the network, and careful testing of every update.\n\n### IoT devices\n\n**Internet of Things (IoT)** devices include smart cameras, building sensors, smart TVs and voice assistants. They are cheap, numerous, often installed outside IT's control, and frequently ship with weak defaults. Key hardening: an asset inventory so you know they exist; change default passwords; update firmware and replace devices whose support has ended; disable unneeded features such as Universal Plug and Play (UPnP) and cloud remote access; and place them on a separate VLAN or network with firewall rules so a compromised kettle cannot reach the finance server.\n\n### Comparing the targets\n\n| Target | Main constraint | Typical hardening emphasis |\n|---|---|---|\n| Workstation | Many users, high exposure to phishing and web threats | Least privilege, endpoint protection, encryption, patching, application control |\n| Server | High value, availability matters | Minimal roles, admin access restriction, logging, tested patching |\n| Switch / router | Controls all traffic | Secure management protocols, AAA, ACLs, SNMPv3, disable unused ports |\n| Cloud infrastructure | Customer misconfiguration | IAM least privilege, MFA, no public exposure, logging, posture management |\n| Mobile device | Lost or stolen, mixed personal use | MDM policy, encryption, passcode, remote wipe, app restrictions |\n| ICS/SCADA | Safety and availability; legacy, vendor-certified software | Segmentation from IT, controlled remote access, passive monitoring, vendor-approved patching |\n| Embedded system | Fixed function, firmware controlled by manufacturer | Signed firmware, disable debug interfaces, defaults changed, segmentation |\n| RTOS | Strict timing; agents may break deadlines | Vendor configuration, minimal features, isolation, integrity checks |\n| IoT device | Weak defaults, huge numbers, short vendor support | Inventory, change defaults, firmware updates, separate network segment |\n\n**Scenario.** An NHS-style hospital trust has 400 infusion pumps running an embedded RTOS. The manufacturer will not support third-party agents and releases firmware twice a year. The security team cannot harden the pumps like laptops, so they place them on a dedicated medical device VLAN that can only talk to the pump management server, monitor that VLAN for unusual traffic, and add firmware currency to the procurement contract. Isolation and monitoring are compensating controls for the inability to install agents or patch quickly.\n\n> **Exam tip:** For ICS/SCADA, embedded, RTOS and IoT scenarios, the BEST answer is very often **segmentation or isolation**, because the usual controls (agents, frequent patching) are not available. Be suspicious of answers that say \"install endpoint protection on the PLC\".\n\n> **Watch out:** Do not run an aggressive, intrusive vulnerability scan against live ICS equipment. Many controllers were never designed to handle unexpected traffic, and a scan can cause an outage. Use passive monitoring or scan a test system."
+    }
+  ],
+  "exam_relevance": "Objective 4.1 is a \"given a scenario, apply\" objective, so expect short scenarios that describe a system and ask what to configure or what is wrong.\n\n- **Clues for the baseline phase:** \"decide on the standard\", \"adopt a benchmark\", \"document approved settings\" point to *establish*; \"golden image\", \"Group Policy\", \"push to all devices\" point to *deploy*; \"settings have changed over time\", \"drift\", \"compliance scan\", \"annual review\" point to *maintain*.\n- **Clues for the target:** a PLC, HMI, pipeline or plant floor means ICS/SCADA; \"strict timing\", \"deterministic\" or \"vehicle controller\" means RTOS; a camera, smart TV or sensor means IoT. For these, segmentation and vendor-supported firmware updates usually beat agent-based controls.\n- **Network devices:** Telnet, HTTP management, default credentials and SNMPv1/v2c community strings are the classic findings; SSH, HTTPS, AAA and SNMPv3 are the fixes.\n- **Cloud:** look for public storage, management ports open to 0.0.0.0/0, or an unprotected root account.\n- Easily confused pairs: baseline vs benchmark; hardening (reducing attack surface) vs patching (one part of hardening); segmentation as a compensating control vs as a primary design choice.",
+  "misconceptions": [
+    {
+      "misconception": "Once a baseline has been applied, the job is done.",
+      "correction": "Systems drift as people make changes, and threats and software versions change. Baselines must be maintained with compliance scanning, change management and periodic review."
+    },
+    {
+      "misconception": "A CIS Benchmark is the organisation's baseline.",
+      "correction": "A benchmark is external best-practice guidance. The baseline is the organisation's approved configuration, usually derived from a benchmark with documented, tested local deviations."
+    },
+    {
+      "misconception": "Every device can be hardened by installing endpoint protection and patching monthly.",
+      "correction": "ICS/SCADA, RTOS, embedded and many IoT devices cannot run agents or be patched freely. Segmentation, controlled access, passive monitoring and vendor-supported firmware are the realistic controls."
+    },
+    {
+      "misconception": "Cloud providers are responsible for configuring customers' security groups and storage permissions.",
+      "correction": "Under the shared responsibility model, the customer configures identities, network rules and data permissions. Most cloud breaches stem from customer misconfiguration."
+    },
+    {
+      "misconception": "Running a vulnerability scan against a live SCADA controller is a harmless way to check it.",
+      "correction": "Active or intrusive scans can crash fragile industrial controllers. Use passive monitoring, scan a test system, or coordinate with the vendor and operations team."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Secure baseline",
+      "definition": "The documented, approved minimum-security configuration that every system of a given type must meet."
+    },
+    {
+      "term": "Establish (baseline)",
+      "definition": "Defining the baseline: selecting a benchmark, tailoring and testing it, documenting deviations and approving it through change management."
+    },
+    {
+      "term": "Deploy (baseline)",
+      "definition": "Applying the baseline consistently to systems, for example with golden images, Group Policy, MDM profiles or configuration management tools."
+    },
+    {
+      "term": "Maintain (baseline)",
+      "definition": "Keeping systems compliant and the baseline current through drift detection, compliance scans, change control and periodic review."
+    },
+    {
+      "term": "Configuration drift",
+      "definition": "Gradual divergence of a system's actual configuration from its approved baseline."
+    },
+    {
+      "term": "Benchmark",
+      "definition": "An external, consensus best-practice configuration guide, such as a CIS Benchmark or a DISA STIG."
+    },
+    {
+      "term": "Hardening",
+      "definition": "Reducing a system's attack surface by removing unneeded functions, changing defaults, applying least privilege, patching and securing configuration."
+    },
+    {
+      "term": "Golden image",
+      "definition": "A pre-configured, hardened master image from which new systems are built so that they start compliant."
+    },
+    {
+      "term": "ICS",
+      "definition": "Industrial control system: computers and controllers that operate physical industrial processes."
+    },
+    {
+      "term": "SCADA",
+      "definition": "Supervisory control and data acquisition: a type of ICS that monitors and controls geographically distributed processes such as pipelines or power grids."
+    },
+    {
+      "term": "PLC",
+      "definition": "Programmable logic controller: a ruggedised controller that runs industrial processes, commonly found in ICS environments."
+    },
+    {
+      "term": "Embedded system",
+      "definition": "A computer built into a larger device to perform a dedicated function, typically with limited resources and manufacturer-controlled firmware."
+    },
+    {
+      "term": "RTOS",
+      "definition": "Real-time operating system: an operating system that guarantees tasks complete within strict timing deadlines."
+    },
+    {
+      "term": "IoT device",
+      "definition": "Internet of Things device: a network-connected everyday or industrial device such as a camera, sensor or smart appliance."
+    },
+    {
+      "term": "SNMPv3",
+      "definition": "Version 3 of the Simple Network Management Protocol, adding authentication and encryption that versions 1 and 2c lack."
+    },
+    {
+      "term": "Shared responsibility model",
+      "definition": "The division of security duties between a cloud provider (the platform) and the customer (their configuration, identities and data)."
+    },
+    {
+      "term": "CSPM",
+      "definition": "Cloud security posture management: tools that continuously check cloud resources against secure configuration benchmarks."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Establish",
+        "Deploy",
+        "Maintain"
+      ],
+      "distinction": "Establish defines and approves the settings; deploy applies them consistently; maintain detects drift and keeps the baseline current.",
+      "tags": [
+        "baseline-establish",
+        "baseline-deploy",
+        "baseline-maintain"
+      ]
+    },
+    {
+      "concepts": [
+        "Secure baseline",
+        "Benchmark"
+      ],
+      "distinction": "A benchmark is external best-practice guidance; a baseline is the organisation's own approved configuration, often built from a benchmark.",
+      "tags": [
+        "secure-baseline",
+        "benchmark"
+      ]
+    },
+    {
+      "concepts": [
+        "ICS/SCADA",
+        "IoT"
+      ],
+      "distinction": "ICS/SCADA controls physical industrial processes where safety and availability dominate; IoT is general connected devices whose main risks are weak defaults and short vendor support. Both are commonly protected by segmentation.",
+      "tags": [
+        "ics-scada-hardening",
+        "iot-hardening"
+      ]
+    },
+    {
+      "concepts": [
+        "RTOS",
+        "General-purpose OS"
+      ],
+      "distinction": "An RTOS guarantees timing and often cannot host security agents; a general-purpose OS such as Windows or Linux can run agents and be patched routinely.",
+      "tags": [
+        "rtos-hardening",
+        "endpoint-hardening"
+      ]
+    }
+  ],
+  "summary": "- A secure baseline is the approved minimum-security configuration for a system type; it is *established*, *deployed* and *maintained*.\n- Establish from an authoritative benchmark (CIS, STIG, vendor baseline), tailor, test, document deviations and approve.\n- Deploy with golden images, Group Policy, MDM or configuration management so systems start compliant.\n- Maintain by detecting configuration drift with compliance scans and reviewing the baseline when things change.\n- Hardening principles: remove what is unneeded, change defaults, least privilege, patch, secure protocols, encrypt, log, protect management access.\n- Network devices: SSH/HTTPS not Telnet/HTTP, AAA with TACACS+ or RADIUS, SNMPv3, shut unused ports, ACLs, current firmware.\n- Cloud: customer misconfiguration is the main risk; lock down IAM, block public storage, restrict security groups, log every API call.\n- ICS/SCADA, embedded, RTOS and IoT often cannot run agents or patch quickly; segmentation and vendor-supported firmware are key, and active scans can be dangerous.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the difference between establishing, deploying and maintaining a secure baseline, using a fleet of laptops as your example.",
+      "model_answer": "Establishing means choosing and approving the laptop configuration, for example starting from a CIS Benchmark, removing a setting that breaks a business application, testing and documenting it. Deploying means applying it to every laptop, for example through a golden image and Group Policy or MDM. Maintaining means checking regularly that laptops still match (compliance scans to catch drift) and updating the baseline when new software or threats appear."
+    },
+    {
+      "prompt": "Why is segmentation such a common answer for securing ICS, RTOS and IoT devices?",
+      "model_answer": "These devices often cannot run security agents, cannot be patched quickly, and may depend on vendor-certified software. Since you cannot easily harden the device itself, you reduce who can reach it by placing it on an isolated network segment with strict firewall rules, and you monitor that segment. Segmentation limits both exploitation and the spread of an attack."
+    },
+    {
+      "prompt": "A colleague says the cloud provider handles security, so the team need not worry about configuration. How would you respond?",
+      "model_answer": "Under the shared responsibility model the provider secures the physical facilities and the underlying platform, but the customer configures identities, permissions, network rules, storage access and their workloads. Most cloud breaches come from customer misconfiguration such as public storage or open management ports, so the team must harden and continuously check its cloud configuration."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        30,
+        31
+      ],
+      "section": "4.1 Security Administration on Computing Resources",
+      "coverage": "partial",
+      "note": "Gives a short definition of baselines and brief hardening lists for endpoints, mobile, network and IoT devices. Does not cover the establish, deploy and maintain cycle, cloud infrastructure, ICS/SCADA or RTOS in depth; this lesson adds them."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "CIS Benchmarks",
+      "url": "https://www.cisecurity.org/cis-benchmarks",
+      "used_for": "Consensus secure configuration benchmarks used to establish baselines"
+    },
+    {
+      "title": "NIST SP 800-70 Rev. 4, National Checklist Program for IT Products",
+      "url": "https://csrc.nist.gov/pubs/sp/800/70/r4/final",
+      "used_for": "Use of security configuration checklists to establish baselines"
+    },
+    {
+      "title": "NIST SP 800-128, Guide for Security-Focused Configuration Management of Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final",
+      "used_for": "Establishing, deploying and maintaining secure configurations and managing drift"
+    },
+    {
+      "title": "NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+      "used_for": "ICS/SCADA hardening constraints and segmentation"
+    },
+    {
+      "title": "NISTIR 8259A, IoT Device Cybersecurity Capability Core Baseline",
+      "url": "https://csrc.nist.gov/pubs/ir/8259/a/final",
+      "used_for": "IoT device security capabilities"
+    }
+  ]
+}

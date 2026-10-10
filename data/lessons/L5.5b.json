@@ -1,0 +1,216 @@
+{
+  "id": "L5.5b",
+  "objective_id": "5.5",
+  "title": "Penetration testing: environments, team approaches and reconnaissance",
+  "order": 2,
+  "estimated_minutes": 40,
+  "topics": [
+    "5.5.pentest"
+  ],
+  "learning_objectives": [
+    "Explain what a penetration test is, why authorisation and rules of engagement are essential, and how it differs from a vulnerability scan.",
+    "Distinguish known, partially known and unknown environment tests and choose one for a stated goal.",
+    "Describe physical penetration testing and the offensive, defensive and integrated approaches (red, blue and purple teams).",
+    "Classify reconnaissance techniques as passive or active."
+  ],
+  "sections": [
+    {
+      "heading": "What a penetration test is",
+      "topics": [
+        "5.5.pentest"
+      ],
+      "body": "A **penetration test** (pen test) is an authorised, simulated attack on systems, people or premises, carried out to find and demonstrate exploitable weaknesses before a real attacker does. The tester does not just list vulnerabilities; they try to exploit them, chain them together and show the real-world impact (\"from this phishing email I reached the finance database\").\n\n| | Vulnerability scan | Penetration test |\n|---|---|---|\n| Approach | Automated identification of known weaknesses | Manual and automated attempts to exploit weaknesses |\n| Depth | Broad but shallow | Narrower but deep, including chained attacks |\n| Risk to systems | Low | Higher: exploitation can disrupt services |\n| Output | List of findings with severity scores | Narrative of attack paths, evidence of impact, recommendations |\n| Frequency | Often continuous or weekly | Typically annual or after major change |\n\n### Authorisation and rules of engagement\n\nTesting without permission can be a criminal offence (in the UK, for example, unauthorised access to computer material is an offence under the Computer Misuse Act 1990). Before testing starts, the organisation and tester agree in writing:\n\n- **Scope:** which IP ranges, applications, sites and people are in scope, and which are explicitly excluded.\n- **Rules of engagement:** permitted techniques (is social engineering allowed? denial of service?), testing hours, how to handle sensitive data found, and what to do if a real attacker's activity is discovered.\n- **Contacts and escalation:** who to call if something breaks, and an emergency stop procedure.\n- **Legal authorisation:** signed by someone with authority over the systems. For cloud or third-party hosted systems, the provider's testing policy must also be followed.\n\n### Typical phases\n\n1. Planning and scoping.\n1. Reconnaissance (information gathering).\n1. Scanning and enumeration.\n1. Exploitation (gaining access).\n1. Post-exploitation: privilege escalation, lateral movement, persistence, demonstrating impact.\n1. Reporting, followed by clean-up (removing tools, accounts and files the tester created).\n\nSome models add \"covering tracks\", which a red team may practise to test detection; in an ordinary pen test, the tester documents everything rather than hiding it.\n\n> **Exam tip:** The single most important pre-test document is written authorisation that defines scope and rules of engagement."
+    },
+    {
+      "heading": "Known, partially known and unknown environments",
+      "topics": [
+        "5.5.pentest"
+      ],
+      "body": "Pen tests are described by how much the tester is told before starting. SY0-701 uses environment terms; older materials use box colours.\n\n| SY0-701 term | Older term | Tester is given | Simulates | Strengths | Weaknesses |\n|---|---|---|---|---|---|\n| Known environment | White box | Full information: network diagrams, source code, credentials, configurations | An insider or a very well-prepared attacker | Most thorough coverage for the time spent | Less realistic about what an outsider could discover |\n| Partially known environment | Grey box | Some information, such as a standard user account or an application's URLs and roles | An attacker with a foothold, or a malicious user | Balance of realism and efficiency | Coverage depends on what is shared |\n| Unknown environment | Black box | Nothing beyond the target's name or scope | An external attacker with no inside knowledge | Most realistic for external threats | Time spent on discovery; may miss deeper issues |\n\nChoosing between them is about the goal:\n\n- A software company wants the most complete review of a new application before release, and will share source code and test accounts: **known environment**.\n- A council wants to know what a resident with a normal online account could do to other residents' data: **partially known environment**.\n- A retailer's board asks \"what could a criminal group find and exploit from the internet with no inside help?\": **unknown environment**.\n\n> **Watch out:** \"Unknown environment\" describes the *tester's* knowledge, not whether the organisation's staff know a test is happening. A test can be unknown environment and still be announced to the SOC."
+    },
+    {
+      "heading": "Physical, offensive, defensive and integrated testing",
+      "topics": [
+        "5.5.pentest"
+      ],
+      "body": "### Physical penetration testing\n\nA **physical** pen test checks whether the controls protecting buildings, rooms and equipment can be bypassed: tailgating staff through doors, cloning or replaying access badges, picking or bypassing locks, impersonating contractors or delivery drivers, entering through loading bays, and planting a device on the internal network. A successful physical test often turns into a network test, because a person inside the building can plug a device into an open network port. Physical testers carry an authorisation letter and an emergency contact in case they are challenged by security staff or police.\n\n### Offensive, defensive and integrated\n\nSY0-701 also describes testing by its stance:\n\n- **Offensive** testing takes the attacker's side: actively trying to breach systems, as a **red team** does. A red team engagement is usually longer and more goal-driven than a standard pen test (\"obtain the CEO's email\"), and often stealthy so that detection can be tested.\n- **Defensive** testing takes the defender's side: the **blue team** (often the SOC) monitors, detects and responds, and defensive assessments evaluate how well detection, logging and response controls work.\n- **Integrated** testing combines offensive and defensive work so that each improves the other. The best known form is the **purple team**, where red and blue work together openly: the red team runs a technique, the blue team checks whether it was detected, and together they tune the detection before moving to the next technique. Integrated testing can also mean building testing into normal processes, such as security testing in the development pipeline, rather than treating it as a one-off event.\n\nA **white team** may also be present: the referees who set the rules, oversee the exercise and judge results.\n\n| Approach | Team | Focus | Typical output |\n|---|---|---|---|\n| Offensive | Red | Breaching defences like a real attacker | Attack paths found, objectives reached |\n| Defensive | Blue | Detecting and responding | Detection and response gaps |\n| Integrated | Purple (red and blue together) | Improving detection collaboratively, technique by technique | Tuned detections, shared learning |\n\n### Scenario\n\nA hospital trust's annual red team engagement reaches the patient records system without being detected, and the report arrives three months later. Frustrated that the SOC learns little from it, the CISO switches to a purple team approach: each week the testers run a handful of techniques from the MITRE ATT&CK framework while the SOC watches, and any technique that goes unnoticed gets a new detection rule before the session ends."
+    },
+    {
+      "heading": "Reconnaissance: passive and active",
+      "topics": [
+        "5.5.pentest"
+      ],
+      "body": "**Reconnaissance** is gathering information about the target before attacking. The distinction that matters is whether the tester interacts directly with the target's systems.\n\n### Passive reconnaissance\n\n**Passive** reconnaissance collects information without directly interacting with the target's systems, so the target is unlikely to notice. Most of it is **open-source intelligence** (OSINT):\n\n- Search engines and the organisation's own public website and press releases.\n- Social media and professional networking profiles (staff names, roles, email format, technologies mentioned).\n- Job adverts (which reveal technologies in use, such as \"experience with a particular firewall brand\").\n- WHOIS and domain registration records, public DNS data gathered through third-party services, and certificate transparency logs (which reveal subdomains).\n- Internet-wide scan data published by search services that index exposed devices, and data from previous breaches.\n\n### Active reconnaissance\n\n**Active** reconnaissance involves interacting directly with the target, which can be logged and detected:\n\n- Ping sweeps and port scans to find live hosts and open ports.\n- Banner grabbing and service enumeration to identify software and versions.\n- Vulnerability scanning.\n- Attempting a DNS zone transfer against the target's own name servers.\n- Phoning the help desk with a pretext, or walking around the site.\n\n| | Passive reconnaissance | Active reconnaissance |\n|---|---|---|\n| Contact with target systems | None | Direct |\n| Detection risk | Very low | Can be detected by IDS, firewall and logs |\n| Examples | OSINT, social media, job adverts, WHOIS, certificate transparency | Port scanning, ping sweeps, banner grabbing, vulnerability scans |\n| Accuracy | May be out of date or incomplete | Current, confirmed information |\n\n> **Exam tip:** Ask \"did any packet or person reach the target?\" If yes, it is active. Reading what is already public is passive.\n\n> **Watch out:** Visiting the target's public website is a grey area because it touches their server, but it is indistinguishable from normal visitor traffic and is usually counted as passive OSINT. Port scanning that same server is clearly active."
+    },
+    {
+      "heading": "Putting it together: choosing tests and using the results",
+      "topics": [
+        "5.5.pentest"
+      ],
+      "body": "The labels in this lesson describe different dimensions of the same engagement, so one test can carry several of them. An engagement might be an *unknown environment*, *offensive* test that begins with *passive* then *active* reconnaissance and includes a *physical* element. When a question asks you to classify a test, check which dimension it is asking about:\n\n| Dimension | Options | Question it answers |\n|---|---|---|\n| Tester knowledge | Known, partially known, unknown environment | \"How much were the testers told?\" |\n| Stance | Offensive, defensive, integrated | \"Are we attacking, defending, or both together?\" |\n| Target | Network, application, physical, people | \"What is being tested?\" |\n| Reconnaissance | Passive, active | \"Did information gathering touch the target?\" |\n\n### The report and what happens next\n\nA pen test is only useful if its findings are fixed. A good report contains an executive summary in business terms, the scope and rules of engagement, each finding with evidence (screenshots, commands, data accessed), a severity rating based on likelihood and impact, the attack paths showing how findings were chained together, and practical remediation advice. The report is itself sensitive, because it is a map of how to break in, so it must be handled as confidential.\n\nAfter the report, the organisation prioritises remediation, assigns owners and deadlines, and arranges a **retest** to confirm the fixes work. Findings may also feed the risk register and the next audit. Repeating tests periodically and after major changes (a new data centre, a merger, a major application release) keeps assurance current.\n\n### Scenario\n\nA logistics company's unknown environment external test finds an exposed remote desktop service with a weak password. From there the testers reach the warehouse management database. The report rates the chain as critical, recommends removing direct remote desktop exposure, enforcing MFA on remote access and segmenting the database network, and the company books a retest six weeks later. A purple team exercise the following quarter checks that the SOC would now detect the same technique.\n\n> **Exam tip:** Do not confuse the pen test report with the audit opinion. A pen test demonstrates exploitable weaknesses; an audit judges compliance against criteria. Both may be needed."
+    }
+  ],
+  "exam_relevance": "Expect matching tasks and short scenarios. Clues:\n\n- Tester given full documentation, code or credentials: **known environment**. Given limited information such as a user account: **partially known**. Given nothing: **unknown environment**.\n- Badges, doors, locks, tailgating: **physical** testing.\n- Attacking: **offensive** (red). Detecting and responding: **defensive** (blue). Both working together: **integrated** (purple).\n- No contact with the target (OSINT, job adverts, WHOIS, social media): **passive** reconnaissance. Scans, sweeps, banner grabs, zone transfer attempts: **active**.\n- Anything about starting a test without signed authorisation and agreed rules of engagement is wrong.",
+  "misconceptions": [
+    {
+      "misconception": "An unknown environment test means the organisation's staff do not know a test is happening.",
+      "correction": "It means the tester has no prior knowledge of the environment. Whether staff are told is a separate decision in the rules of engagement."
+    },
+    {
+      "misconception": "Port scanning is passive because it does not exploit anything.",
+      "correction": "Any direct interaction with the target's systems, including scanning, is active reconnaissance."
+    },
+    {
+      "misconception": "A purple team is a third team that replaces red and blue.",
+      "correction": "Purple describes red and blue working together in an integrated way, sharing results to improve detection."
+    },
+    {
+      "misconception": "A vulnerability scan and a penetration test are the same thing.",
+      "correction": "A scan identifies known weaknesses; a pen test attempts to exploit and chain them to show real impact."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Penetration test",
+      "definition": "An authorised simulated attack that attempts to exploit weaknesses in systems, people or premises to demonstrate real impact."
+    },
+    {
+      "term": "Rules of engagement",
+      "definition": "The agreed scope, permitted techniques, timings, contacts and limits for a penetration test."
+    },
+    {
+      "term": "Known environment",
+      "definition": "A test in which the tester is given full information about the target, such as diagrams, code and credentials (formerly white box)."
+    },
+    {
+      "term": "Partially known environment",
+      "definition": "A test in which the tester is given limited information, such as a user account (formerly grey box)."
+    },
+    {
+      "term": "Unknown environment",
+      "definition": "A test in which the tester is given no prior information about the target (formerly black box)."
+    },
+    {
+      "term": "Physical penetration test",
+      "definition": "Testing whether physical security controls such as doors, locks, badges and guards can be bypassed."
+    },
+    {
+      "term": "Offensive testing",
+      "definition": "Testing from the attacker's perspective, actively trying to breach defences; associated with red teams."
+    },
+    {
+      "term": "Defensive testing",
+      "definition": "Testing and exercising the ability to detect and respond to attacks; associated with blue teams."
+    },
+    {
+      "term": "Integrated testing",
+      "definition": "Combining offensive and defensive testing collaboratively, as in purple teaming, so findings directly improve defences."
+    },
+    {
+      "term": "Red team",
+      "definition": "A team that emulates real attackers to test an organisation's defences."
+    },
+    {
+      "term": "Blue team",
+      "definition": "The defenders who monitor, detect and respond to attacks."
+    },
+    {
+      "term": "Purple team",
+      "definition": "Red and blue teams working together openly to improve detection and response."
+    },
+    {
+      "term": "Reconnaissance",
+      "definition": "Gathering information about a target before an attack or test."
+    },
+    {
+      "term": "Passive reconnaissance",
+      "definition": "Gathering information without directly interacting with the target's systems, such as OSINT."
+    },
+    {
+      "term": "Active reconnaissance",
+      "definition": "Gathering information by interacting directly with the target, such as port scanning or banner grabbing."
+    },
+    {
+      "term": "OSINT",
+      "definition": "Open-source intelligence: information gathered from publicly available sources."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Known environment",
+        "Partially known environment",
+        "Unknown environment"
+      ],
+      "distinction": "The tester is given full, some or no prior information about the target.",
+      "tags": [
+        "known-environment",
+        "partially-known-environment",
+        "unknown-environment"
+      ]
+    },
+    {
+      "concepts": [
+        "Passive reconnaissance",
+        "Active reconnaissance"
+      ],
+      "distinction": "Passive gathers information without touching the target's systems; active interacts directly with them.",
+      "tags": [
+        "passive-reconnaissance",
+        "active-reconnaissance"
+      ]
+    },
+    {
+      "concepts": [
+        "Offensive",
+        "Defensive",
+        "Integrated"
+      ],
+      "distinction": "Offensive attacks (red), defensive detects and responds (blue), integrated combines both collaboratively (purple).",
+      "tags": [
+        "offensive-testing",
+        "defensive-testing",
+        "integrated-testing"
+      ]
+    }
+  ],
+  "summary": "- A penetration test is an authorised simulated attack that exploits weaknesses to show real impact; a vulnerability scan only identifies them.\n- Never test without written authorisation defining scope and rules of engagement.\n- Known environment: full information. Partially known: some information. Unknown: none.\n- Physical tests target doors, locks, badges, guards and staff behaviour.\n- Offensive (red) attacks, defensive (blue) detects and responds, integrated (purple) combines both to improve detection.\n- Passive reconnaissance uses public sources with no contact with the target; active reconnaissance interacts directly and can be detected.",
+  "explain_prompts": [
+    {
+      "prompt": "A retailer wants to know what an internet-based criminal group could achieve with no inside help. Which test environment would you recommend and what is its main limitation?",
+      "model_answer": "An unknown environment test, because the tester starts with no inside information, like the criminal group. Its limitation is that much of the time is spent on discovery, so deeper weaknesses that an insider or better-informed attacker could reach may be missed."
+    },
+    {
+      "prompt": "Explain the difference between passive and active reconnaissance, giving two examples of each.",
+      "model_answer": "Passive reconnaissance gathers information without touching the target's systems, for example reading staff profiles on social media and searching certificate transparency logs for subdomains. Active reconnaissance interacts directly with the target and can be detected, for example port scanning its IP range and grabbing service banners."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        45,
+        46
+      ],
+      "section": "5.5 Security Auditing and Testing",
+      "coverage": "partial",
+      "note": "Covers pen test phases, red, blue and purple teams and rules of engagement. Does not cover known, partially known and unknown environments or passive and active reconnaissance in detail."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-115, Technical Guide to Information Security Testing and Assessment",
+      "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+      "used_for": "Testing techniques, reconnaissance and rules of engagement"
+    },
+    {
+      "title": "NCSC guidance: Penetration testing",
+      "url": "https://www.ncsc.gov.uk/guidance/penetration-testing",
+      "used_for": "Scoping and using penetration tests effectively"
+    },
+    {
+      "title": "MITRE ATT&CK",
+      "url": "https://attack.mitre.org/",
+      "used_for": "Techniques used in red and purple team exercises"
+    }
+  ]
+}

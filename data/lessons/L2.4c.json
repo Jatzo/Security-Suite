@@ -1,0 +1,226 @@
+{
+  "id": "L2.4c",
+  "objective_id": "2.4",
+  "title": "Application attacks: injection, overflow, replay, privilege escalation, forgery and traversal",
+  "order": 3,
+  "estimated_minutes": 40,
+  "topics": [
+    "2.4.application"
+  ],
+  "learning_objectives": [
+    "Recognise SQL, command and other injection attacks in application logs and explain why parameterised queries prevent SQL injection.",
+    "Explain how a buffer overflow redirects execution and name the memory protections that counter it.",
+    "Distinguish application replay, vertical and horizontal privilege escalation, CSRF, SSRF and directory traversal from their evidence.",
+    "Select the primary defence for each application attack."
+  ],
+  "sections": [
+    {
+      "heading": "Trusting input: the root of application attacks, and injection",
+      "topics": [
+        "2.4.application"
+      ],
+      "body": "Every application draws a line between what it controls (its code, its configuration) and what it receives from outside (form fields, URLs, cookies, headers, uploaded files, API calls). Everything that crosses that line is attacker-controlled, whatever the user interface suggests. Nearly every application attack in this lesson works the same way: the attacker sends input that the application treats as something more than data. It may become part of a database command, overrun memory, be accepted twice, unlock someone else's records, trigger a request the user never intended, or point to a file outside the permitted folder.\n\nKeep two questions in mind as you read each attack:\n\n1. **What did the application trust that it should not have?**\n2. **Where would the evidence appear?** Usually in web server or application logs, web application firewall (WAF) alerts, crash reports or unusual outbound connections from the server.\n\n### Injection\n\nAn injection attack inserts attacker-supplied input into a command or query that an interpreter then runs. The classic case is **SQL injection (SQLi)**. Consider this vulnerable login code:\n\n```\nquery = \"SELECT * FROM users WHERE username = '\" + user + \"' AND password_hash = '\" + h + \"'\"\n```\n\nIf the attacker types `admin' --` as the username, the query becomes:\n\n```\nSELECT * FROM users WHERE username = 'admin' --' AND password_hash = '...'\n```\n\nThe `--` starts a comment, so the password check disappears and the attacker logs in as admin. Other payloads such as `' OR 1=1 --` make the condition always true, and `UNION SELECT` payloads pull data from other tables.\n\nTypical web log evidence:\n\n```\nGET /products?id=42%27%20UNION%20SELECT%20username,password_hash%20FROM%20users-- HTTP/1.1  500\nGET /products?id=42%20AND%201=1 HTTP/1.1  200\nGET /products?id=42%20AND%201=2 HTTP/1.1  200  (empty page)\n```\n\n`%27` is an encoded single quote and `%20` an encoded space. The paired `1=1` and `1=2` requests are a blind SQLi technique: the attacker infers true and false from the difference in responses.\n\nOther injection types follow the same pattern with a different interpreter:\n\n| Type | Interpreter | Example input |\n|---|---|---|\n| SQL injection | Database | `' OR 1=1 --` |\n| Command (OS) injection | Operating system shell | `8.8.8.8; cat /etc/passwd` in a \"ping a host\" form |\n| LDAP injection | Directory service query | `*)(uid=*` in a username field to widen a search filter |\n| XML injection and XXE | XML parser | An external entity that makes the parser read a local file |\n| Cross-site scripting (XSS) | The victim's browser | `<script>` content stored in a comment and run for other users |\n\nThe fix is to keep data and code separate. Use **parameterised queries** (prepared statements) so input is always treated as a value, never as SQL. Add server-side input validation against an allow list of expected formats, run the database account with least privilege, encode output, and use a WAF as an extra layer, not the only one."
+    },
+    {
+      "heading": "Buffer overflows and application replay",
+      "topics": [
+        "2.4.application"
+      ],
+      "body": "A **buffer overflow** happens when a program writes more data into a fixed-size area of memory (a buffer) than it can hold, so the excess overwrites adjacent memory. Languages such as C and C++ do not check buffer boundaries automatically, so a missing length check is enough.\n\nOn the stack, the overwritten memory can include the saved **return address** that tells the processor where to continue when a function finishes. By overwriting it, an attacker can redirect execution to code of their choosing, often their own shellcode placed in the buffer, sometimes preceded by a **NOP sled** (a run of \"no operation\" instructions, so the redirected jump does not have to hit an exact address).\n\nEvidence often looks like a crash with a recognisable pattern:\n\n```\nPOST /api/v1/label  Content-Length: 5120\nbody: name=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...(5,000 x \"A\")...\\x90\\x90\\x90\\x90\nlabelsvc[2231]: segfault at 41414141 ip 41414141 sp bfffe2c0 error 14\n```\n\n`0x41` is the ASCII code for `A`. The instruction pointer contains `41414141`, which means the attacker's input overwrote the return address. Repeated crashes of a service after unusually long input are a classic buffer overflow indicator; `\\x90` is the x86 NOP instruction.\n\nDefences:\n\n- Bounds checking and safe functions in code, or memory-safe languages.\n- **Stack canaries**: a secret value placed before the return address and checked before the function returns.\n- **Data Execution Prevention (DEP) / no-execute (NX)**: marks the stack and heap as non-executable.\n- **Address Space Layout Randomisation (ASLR)**: randomises where code and data are loaded so jump targets are hard to predict.\n- Patching, because many published exploits target known overflows.\n\n### Replay at the application layer\n\nA **replay** attack captures a valid request and submits it again to repeat its effect. In an application this might be a payment instruction, a password reset confirmation or a signed API call. If the server accepts the same request twice, the attacker can repeat a transaction without ever understanding or altering its contents.\n\n```\n09:12:44  src=10.20.4.17    POST /api/transfer  from=ACC-771 to=ACC-905 amount=2500.00  sig=9f3a...c1  ts=09:12:40  200\n09:31:02  src=203.0.113.77  POST /api/transfer  from=ACC-771 to=ACC-905 amount=2500.00  sig=9f3a...c1  ts=09:12:40  200\n```\n\nThe second request is byte-for-byte the first, including its signature and its original timestamp, sent 18 minutes later from a different IP address. The signature is valid because nothing was changed; the server simply failed to reject a message it had already processed.\n\nDefences: a **nonce** (a number used once) or unique request ID that the server records and refuses to accept twice; **timestamps** with a short acceptance window; session tokens that expire; idempotency keys for payments; and TLS so requests cannot be captured in the first place. Replay of *authentication* material specifically (a hash, ticket or cookie) is credential replay, covered in lesson L2.4b."
+    },
+    {
+      "heading": "Privilege escalation and forgery",
+      "topics": [
+        "2.4.application"
+      ],
+      "body": "**Privilege escalation** means gaining permissions beyond those the attacker was granted. It is rarely the first step of an attack, but it is how a foothold becomes a breach.\n\n- **Vertical privilege escalation**: moving *up* to a more powerful role. A standard user becomes a local administrator or root, or a web application user reaches administrator functions. Routes include unpatched kernel or driver vulnerabilities, services running as SYSTEM with writable executables, misconfigured `sudo` rules, and administrative pages that check only whether the user is logged in.\n- **Horizontal privilege escalation**: moving *sideways* to another account at the same level, gaining access to that user's data. A common cause is an **insecure direct object reference (IDOR)**: the application uses an identifier from the request without checking that the record belongs to the requester.\n\n```\nGET /portal/records?patientId=10431   200  user=p.hughes   (own record)\nGET /portal/records?patientId=10432   200  user=p.hughes\nGET /portal/records?patientId=10433   200  user=p.hughes\nGET /portal/records?patientId=10434   200  user=p.hughes\n```\n\nA patient on a healthcare trust's portal is stepping through record numbers and receiving other patients' records. Nothing gave them extra powers; they reached other users' data at the same privilege level. That is horizontal escalation.\n\n| Feature | Vertical | Horizontal |\n|---|---|---|\n| Direction | Up to a higher role | Sideways to a peer account |\n| Example | Help desk user exploits a driver flaw to become SYSTEM | Customer views another customer's orders by changing an ID |\n| Typical cause | Unpatched vulnerability, misconfiguration, weak role checks | Missing ownership checks (IDOR), session confusion |\n| Key defence | Patching, least privilege, hardening | Server-side authorisation check on every object, every request |\n\n> **Exam tip:** \"Changed the account number in the URL and saw another customer's data\" is horizontal. \"Gained administrator or root rights\" is vertical.\n\n### Forgery: CSRF and SSRF\n\nForgery attacks trick a trusted party into sending a request the attacker wrote.\n\n**Cross-site request forgery (CSRF)** tricks a *user's browser* into sending a request to a site where the user is already logged in. The browser automatically attaches the user's session cookie, so the site believes the user intended the action:\n\n```\n<!-- hidden in a forum post the victim views while logged in to their bank -->\n<img src=\"https://bank.example/transfer?to=ACC-66120&amount=900\" width=\"0\" height=\"0\">\n```\n\nDefences: anti-CSRF tokens (an unpredictable value in each form that the attacker's page cannot know), the `SameSite` cookie attribute, never changing state with GET requests, and re-authentication for sensitive actions.\n\n**Server-side request forgery (SSRF)** tricks the *server* into making a request on the attacker's behalf, usually to internal systems the attacker cannot reach directly. Features that fetch a URL (import an image from a link, generate a preview, call a webhook) are typical targets:\n\n```\nPOST /api/avatar/import   url=http://169.254.169.254/latest/meta-data/iam/security-credentials/\nPOST /api/avatar/import   url=http://10.0.12.5:8080/admin\n```\n\n`169.254.169.254` is the link-local address of the instance metadata service in major cloud platforms, which can return temporary credentials. Defences: allow lists of permitted destinations, blocking internal and link-local ranges, disabling unneeded URL schemes, network egress controls, and hardened metadata services such as AWS IMDSv2, which requires a session token obtained with a PUT request.\n\n| Feature | CSRF | SSRF |\n|---|---|---|\n| Who is tricked | The victim user's browser | The application server |\n| What it abuses | The user's existing authenticated session | The server's network position and trust |\n| Typical target | Actions on the vulnerable site: transfers, password changes | Internal services, cloud metadata, admin interfaces |\n| Key defences | Anti-CSRF tokens, SameSite cookies | Destination allow lists, block internal ranges, egress filtering |\n\n> **Watch out:** Both are \"forgery\", so read who sends the forged request. If the logs show the *server* fetching an internal address, it is SSRF. If a *user's browser* performed an action they did not intend, it is CSRF."
+    },
+    {
+      "heading": "Directory traversal, and telling the attacks apart",
+      "topics": [
+        "2.4.application"
+      ],
+      "body": "**Directory traversal** (also called path traversal) abuses a feature that reads files by name. By inserting `../` sequences, the attacker climbs out of the intended folder and reads, or sometimes writes, files elsewhere on the server.\n\n```\nGET /download?file=report-q3.pdf                                      200\nGET /download?file=../../../../etc/passwd                             200\nGET /download?file=..%2f..%2f..%2f..%2fetc%2fshadow                   403\nGET /download?file=....//....//....//windows/win.ini                  200\nGET /download?file=..%5c..%5c..%5cinetpub%5cwwwroot%5cweb.config      200\n```\n\n`%2f` is an encoded `/` and `%5c` an encoded backslash (Windows paths). `....//` is designed to survive a filter that deletes `../` once. Successful responses for files such as `/etc/passwd`, `win.ini` or `web.config` mean the application is reading outside its document folder.\n\nDefences:\n\n- Do not build file paths from user input. Map an ID to a file on the server side (`file=1047` maps to a known file).\n- If names must be accepted, **canonicalise** the path (resolve `..` and decode it) and then check that the result is still inside the permitted directory.\n- Run the service with least privilege, and isolate it (for example a chroot or container) so that even a successful traversal reaches little of value.\n- Keep frameworks patched and use a WAF as an additional layer.\n\n### Comparing application attacks by their evidence\n\n| Evidence | Attack |\n|---|---|\n| `' OR 1=1 --`, `UNION SELECT`, encoded quotes in parameters | SQL injection |\n| `; cat`, `&& whoami` or a pipe in a form field | Command injection |\n| Long runs of one character, `\\x90` bytes, crash with `41414141` | Buffer overflow |\n| An identical signed request accepted twice | Replay |\n| Incrementing an ID returns other users' records | Horizontal privilege escalation |\n| Standard account gains administrator rights | Vertical privilege escalation |\n| Hidden form or image makes a logged-in user's browser perform an action | CSRF |\n| Server fetches `169.254.169.254` or internal addresses | SSRF |\n| `../` or `%2e%2e%2f` in a file parameter | Directory traversal |\n\nScenario: a university's student records system starts returning HTTP 500 errors for searches containing apostrophes, such as the surname O'Brien. A developer notices that the error page shows a raw SQL syntax message. That same weakness lets an attacker inject SQL. The immediate fix is a parameterised query; the error page should also be replaced with a generic message, because detailed database errors help attackers refine injection payloads."
+    }
+  ],
+  "exam_relevance": "Application attack questions usually show a log line, a URL or a short code fragment and ask you to name the attack or the best defence. Learn the signature of each:\n\n- **Quotes, `OR 1=1`, `UNION SELECT`** mean SQL injection; the best defence is parameterised queries.\n- **Very long input and a crash** mean buffer overflow; defences are bounds checking, ASLR, DEP/NX and stack canaries.\n- **The same valid request accepted twice** means replay; defences are nonces and timestamps.\n- **Changing an ID to see another user's data** is horizontal privilege escalation; **becoming administrator** is vertical.\n- **A user's browser sent the request** means CSRF; **the server made the request** means SSRF.\n- **`../` sequences** mean directory traversal.\n\nCommonly confused pairs: CSRF and SSRF, vertical and horizontal escalation, replay and credential replay, directory traversal and command injection.",
+  "misconceptions": [
+    {
+      "misconception": "Input validation alone is the best defence against SQL injection.",
+      "correction": "Validation helps, but parameterised queries are the primary defence because they keep input from ever being interpreted as SQL."
+    },
+    {
+      "misconception": "CSRF and SSRF are the same attack in different places.",
+      "correction": "CSRF abuses a user's browser and their authenticated session; SSRF abuses the server's ability to make requests to internal or cloud resources."
+    },
+    {
+      "misconception": "Privilege escalation always means becoming an administrator.",
+      "correction": "That is vertical escalation. Horizontal escalation reaches another user's data or account at the same privilege level."
+    },
+    {
+      "misconception": "A valid digital signature on a request proves it is safe to process.",
+      "correction": "A replayed request carries the original, valid signature. Nonces, timestamps or unique request IDs are needed to reject repeats."
+    },
+    {
+      "misconception": "Blocking the literal string ../ prevents directory traversal.",
+      "correction": "Attackers use encodings such as %2e%2e%2f, backslashes and nested sequences such as ....//. Canonicalise the path, then check it is inside the permitted directory."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Injection",
+      "definition": "An attack that inserts attacker-supplied input into a command or query that an interpreter executes, such as SQL, OS commands, LDAP or XML."
+    },
+    {
+      "term": "SQL injection (SQLi)",
+      "definition": "Injection of SQL syntax into a database query through unsanitised input, allowing data theft, modification or authentication bypass."
+    },
+    {
+      "term": "Parameterised query",
+      "definition": "A query in which user input is passed as a separate parameter that the database treats only as data; also called a prepared statement."
+    },
+    {
+      "term": "Buffer overflow",
+      "definition": "Writing more data into a fixed-size memory buffer than it can hold, overwriting adjacent memory and potentially redirecting execution."
+    },
+    {
+      "term": "ASLR",
+      "definition": "Address Space Layout Randomisation: loading code and data at unpredictable memory addresses to frustrate memory exploits."
+    },
+    {
+      "term": "DEP / NX",
+      "definition": "Data Execution Prevention / no-execute: marking data areas such as the stack as non-executable."
+    },
+    {
+      "term": "Replay",
+      "definition": "Capturing a valid message or request and resubmitting it to repeat its effect."
+    },
+    {
+      "term": "Nonce",
+      "definition": "A number used once, included in a message so that the receiver can detect and reject repeats."
+    },
+    {
+      "term": "Privilege escalation",
+      "definition": "Gaining permissions beyond those granted, either vertically (higher role) or horizontally (another user's access at the same level)."
+    },
+    {
+      "term": "Insecure direct object reference (IDOR)",
+      "definition": "A flaw where an application uses a user-supplied identifier to access an object without checking the user is authorised for that object."
+    },
+    {
+      "term": "Forgery",
+      "definition": "Attacks that cause a trusted party to send a request crafted by the attacker: cross-site request forgery and server-side request forgery."
+    },
+    {
+      "term": "Cross-site request forgery (CSRF)",
+      "definition": "Tricking a logged-in user's browser into sending an unwanted request to a site that trusts the user's session."
+    },
+    {
+      "term": "Server-side request forgery (SSRF)",
+      "definition": "Tricking a server into making requests to destinations chosen by the attacker, often internal services or cloud metadata endpoints."
+    },
+    {
+      "term": "Directory traversal",
+      "definition": "Using ../ sequences or their encodings in a file path parameter to access files outside the intended directory."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "CSRF",
+        "SSRF"
+      ],
+      "distinction": "CSRF forges a request from the victim user's browser using their session; SSRF makes the server itself send a request to an attacker-chosen destination.",
+      "tags": [
+        "csrf",
+        "ssrf"
+      ]
+    },
+    {
+      "concepts": [
+        "Vertical privilege escalation",
+        "Horizontal privilege escalation"
+      ],
+      "distinction": "Vertical gains a higher role; horizontal gains another user's access at the same level.",
+      "tags": [
+        "vertical-privilege-escalation",
+        "horizontal-privilege-escalation"
+      ]
+    },
+    {
+      "concepts": [
+        "Replay",
+        "Credential replay"
+      ],
+      "distinction": "Replay repeats any captured valid request, such as a payment; credential replay specifically reuses captured authentication material to log in.",
+      "tags": [
+        "application-replay",
+        "credential-replay"
+      ]
+    },
+    {
+      "concepts": [
+        "Directory traversal",
+        "Command injection"
+      ],
+      "distinction": "Traversal manipulates a file path to read files outside the allowed folder; command injection makes the server execute operating system commands.",
+      "tags": [
+        "directory-traversal",
+        "command-injection"
+      ]
+    }
+  ],
+  "summary": "- Application attacks succeed when input is trusted as more than data.\n- Injection places input into a query or command; parameterised queries are the primary defence against SQL injection.\n- Buffer overflows overwrite memory such as the return address; defend with bounds checking, stack canaries, DEP/NX, ASLR and patching.\n- Replay resubmits a captured valid request; nonces, timestamps and unique request IDs stop it.\n- Vertical privilege escalation gains a higher role; horizontal reaches a peer's data, often through IDOR.\n- CSRF abuses a user's browser and session; SSRF abuses the server's network position, often to reach cloud metadata.\n- Directory traversal uses ../ and encoded variants to escape the intended folder; canonicalise and check paths, or avoid user-supplied paths entirely.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain in your own words why a parameterised query stops SQL injection when string concatenation does not.",
+      "model_answer": "With concatenation the input becomes part of the SQL text, so quotes and keywords in it change the command. With a parameterised query the SQL structure is fixed first and the input is sent separately as a value, so the database never interprets it as SQL, whatever characters it contains."
+    },
+    {
+      "prompt": "A developer says, 'Our image import feature only accepts URLs, so it cannot be dangerous.' Explain the risk.",
+      "model_answer": "If the server fetches any URL it is given, an attacker can supply internal addresses, such as admin interfaces or the cloud metadata service at 169.254.169.254, and use the server to reach systems they cannot reach directly. That is server-side request forgery; destinations should be allow-listed and internal ranges blocked."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        16
+      ],
+      "section": "Application vulnerabilities list (guide section 2.3, page 16)",
+      "coverage": "partial",
+      "note": "Lists SQL injection, buffer overflows and privilege escalation flaws as vulnerabilities only. Replay, forgery (CSRF and SSRF) and directory traversal as attacks are not covered in the guide and are taught here from supplementary sources."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "OWASP Top 10",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "used_for": "Injection, broken access control and SSRF categories"
+    },
+    {
+      "title": "OWASP SQL Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "used_for": "Parameterised queries as the primary defence"
+    },
+    {
+      "title": "OWASP Cross-Site Request Forgery Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "used_for": "Anti-CSRF tokens and SameSite cookies"
+    },
+    {
+      "title": "OWASP Server-Side Request Forgery Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "used_for": "SSRF defences"
+    },
+    {
+      "title": "OWASP Path Traversal",
+      "url": "https://owasp.org/www-community/attacks/Path_Traversal",
+      "used_for": "Directory traversal techniques and encodings"
+    },
+    {
+      "title": "AWS documentation: Configure the instance metadata service (IMDSv2)",
+      "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html",
+      "used_for": "Hardened cloud instance metadata against SSRF"
+    }
+  ]
+}

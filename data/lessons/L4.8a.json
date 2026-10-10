@@ -1,0 +1,270 @@
+{
+  "id": "L4.8a",
+  "objective_id": "4.8",
+  "title": "Incident response: process, testing, root cause analysis and threat hunting",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "4.8.process",
+    "4.8.training-testing",
+    "4.8.rca-hunting"
+  ],
+  "learning_objectives": [
+    "List the SY0-701 incident response steps in order and describe what happens in each: preparation, detection, analysis, containment, eradication, recovery and lessons learned.",
+    "Recognise how NIST SP 800-61 groups the same activities and map one model to the other.",
+    "Choose the FIRST or NEXT action in an incident scenario, including the difference between containment, eradication and recovery.",
+    "Distinguish a tabletop exercise from a simulation and choose the right one for a stated goal.",
+    "Explain root cause analysis and threat hunting, and how each differs from lessons learned and from incident response."
+  ],
+  "sections": [
+    {
+      "heading": "Events, incidents and the incident response plan",
+      "topics": [
+        "4.8.process"
+      ],
+      "body": "An **event** is anything observable that happens on a system or network: a login, a file being opened, a firewall dropping a packet. Most events are harmless. A **security incident** is an event, or series of events, that actually or potentially jeopardises the confidentiality, integrity or availability of information or systems, or breaks security policy. A malware infection, a data leak, a compromised account and a denial of service attack are all incidents.\n\n**Incident response** (IR) is the organised way an organisation deals with incidents so that damage, cost and recovery time are kept as low as possible. \"Organised\" is the important word. Without a plan, people panic, switch off servers that hold evidence, forget to tell the regulator, or restore systems that are still infected.\n\nAn **incident response plan** typically sets out:\n\n- The scope and definitions: what counts as an incident and how severity is rated.\n- The **computer security incident response team** (CSIRT): who is on it, who leads (the incident commander or manager), and the specialists on call (IT operations, legal, HR, communications, data protection officer).\n- Authority: who may take systems offline, disable executive accounts, or call in law enforcement.\n- Communication: internal escalation paths, a call tree, out-of-band channels in case email is compromised, and rules for external communication with customers, regulators, insurers and the media.\n- Playbooks for common incident types (ransomware, phishing, data loss, insider misuse).\n- Reporting obligations, for example the UK GDPR requirement to notify the ICO of a reportable personal data breach without undue delay and, where feasible, within 72 hours of becoming aware of it.\n\n> **Watch out:** Not every event is an incident. Analysts spend much of their time ruling out false positives. That decision is part of the analysis step, which is why the exam keeps detection and analysis separate."
+    },
+    {
+      "heading": "The seven-step process",
+      "topics": [
+        "4.8.process"
+      ],
+      "body": "SY0-701 lists seven steps. Learn them in order: **Preparation, Detection, Analysis, Containment, Eradication, Recovery, Lessons learned**.\n\n### 1. Preparation\n\nEverything done *before* an incident so the organisation can respond well: writing and approving the IR plan and playbooks, forming and training the team, buying and testing tools (forensic workstations, write blockers, spare storage, a \"jump bag\"), making sure logging and time synchronisation are in place, keeping asset inventories and network diagrams current, and having tested, offline or immutable backups. Hardening and awareness training also reduce the number of incidents.\n\n### 2. Detection\n\nRecognising that something may be wrong. Sources include SIEM alerts, EDR and IDS/IPS alerts, antivirus, file integrity monitoring, users reporting odd behaviour or suspicious emails, third parties (a customer, a partner, a CERT, law enforcement), and threat hunting. The output of detection is a *possible* incident that needs examining.\n\n### 3. Analysis\n\nWorking out what is really happening. Is it a true positive? What type of incident is it? Which systems, accounts and data are affected? How did the attacker get in, and are they still active? How severe is it, and who must be told? Analysts correlate logs, review indicators of compromise, use frameworks such as MITRE ATT&CK to understand the techniques, and assign a severity that drives escalation. Analysis must be documented from the start because the record may later be needed as evidence.\n\n### 4. Containment\n\nStopping the incident from spreading or causing more harm, while preserving evidence. Short-term containment is fast and temporary: isolating a host through EDR, disconnecting a network segment, blocking an IP address or domain, disabling a compromised account. Longer-term containment keeps the business running safely while a proper fix is prepared, for example moving affected systems into a quarantine VLAN with strict rules. Containment decisions balance risk against business impact and evidence needs: pulling the power cable contains a server but destroys the contents of memory.\n\n### 5. Eradication\n\nRemoving the cause of the incident from the environment: deleting malware and web shells, removing persistence mechanisms (scheduled tasks, services, registry run keys), deleting attacker-created accounts, closing the entry point that was exploited (for example patching the vulnerable VPN appliance), and resetting credentials the attacker may hold. Heavily compromised systems are often wiped and rebuilt from a known-good image rather than \"cleaned\", because you can never be sure you found everything.\n\n### 6. Recovery\n\nReturning systems to normal operation safely: restoring data from clean backups, rebuilding servers, returning systems to production in stages, and monitoring closely for signs the attacker has returned. Recovery ends when the business is operating normally and the systems are confirmed trustworthy.\n\n### 7. Lessons learned\n\nA post-incident review, held soon after the incident while memories are fresh, involving everyone who took part. It asks what happened and when, how well staff and management performed, whether the plan and playbooks were followed and adequate, what information was needed sooner, and what should change. Outputs are concrete improvements: updated playbooks, new detection rules, extra training, budget requests. These feed back into preparation, which makes the process a cycle.\n\n### How NIST groups the same steps\n\nNIST SP 800-61 Revision 2, the long-standing reference, used four phases. The study guide also merges detection and analysis in this way. Revision 3, published in 2025, reorganises its recommendations around the NIST Cybersecurity Framework 2.0 functions, but the classic four-phase lifecycle is still widely used and worth recognising.\n\n| SY0-701 step | NIST SP 800-61 Rev. 2 phase |\n|---|---|\n| Preparation | Preparation |\n| Detection | Detection and analysis |\n| Analysis | Detection and analysis |\n| Containment | Containment, eradication and recovery |\n| Eradication | Containment, eradication and recovery |\n| Recovery | Containment, eradication and recovery |\n| Lessons learned | Post-incident activity |\n\n> **Exam tip:** Use the SY0-701 seven-step list in the exam. If a question asks what happens \"after detection\", the answer is analysis, not containment."
+    },
+    {
+      "heading": "Containment, eradication and recovery under pressure",
+      "topics": [
+        "4.8.process"
+      ],
+      "body": "The three middle steps are where most FIRST and NEXT questions live. The rule of thumb is: **stop the bleeding, remove the cause, then heal**. Restoring a system before the cause is removed simply hands the attacker a fresh copy.\n\n| | Containment | Eradication | Recovery |\n|---|---|---|---|\n| Goal | Limit spread and damage now | Remove the cause and the attacker's foothold | Return to normal operation safely |\n| Typical actions | Isolate hosts, block IPs and domains, disable accounts, segment networks | Delete malware, remove persistence and rogue accounts, patch the exploited flaw, reset credentials | Restore from clean backups, rebuild, return to production in stages, monitor |\n| Question it answers | \"How do we stop it getting worse?\" | \"How do we get it out?\" | \"How do we get back to business?\" |\n| Mistake to avoid | Powering off and losing volatile evidence | Cleaning only the symptoms and missing persistence | Restoring infected backups or reconnecting too early |\n\n### Worked scenario: ransomware at a manufacturer\n\nAt 06:10 on a Monday, a plant manager reports that files on the shared drive have a new extension and a ransom note has appeared. The EDR console shows mass file renames from two servers.\n\n1. **Detection:** the user report and EDR alerts.\n1. **Analysis:** the on-call handler confirms encryption is in progress, identifies the affected servers and the account being used, and rates it as critical, which triggers escalation to the incident commander.\n1. **Containment:** isolate the two servers through EDR (they stay powered on so memory can be captured), disable the compromised service account, block the attacker's command-and-control domains at the firewall, and temporarily cut the site's links to head office.\n1. **Eradication:** find how they got in (a phishing email delivered a loader two weeks ago), remove the malware and persistence from every affected host, rebuild the servers from known-good images, reset all privileged credentials.\n1. **Recovery:** restore data from the offline backups taken before the infection date, verify integrity, bring services back in stages, and monitor closely for re-infection.\n1. **Lessons learned:** two weeks later, review why the loader went undetected, why the service account had domain-wide rights, and how long backup restoration took. Update the playbook and detection rules.\n\nPreparation made all of this possible: the offline backups, the EDR tool and the call tree existed before Monday.\n\n> **Watch out:** \"Restore from backup\" is almost never the FIRST action. You must contain first, and you must know the infection date so that you do not restore backups that already contain the malware.\n\n> **Exam tip:** If a FIRST question offers both \"isolate the host from the network\" and \"power the host off\", isolation is usually better because it contains the threat and preserves volatile evidence in memory."
+    },
+    {
+      "heading": "Training and testing the response",
+      "topics": [
+        "4.8.training-testing"
+      ],
+      "body": "A plan that has never been practised fails in predictable ways: phone numbers are out of date, nobody knows who can authorise shutting down the payment system, and the backups take three times longer to restore than anyone assumed. **Training** builds the skills and knowledge people need; **testing** checks that the plan, the people and the technology actually work together.\n\n### Training\n\nTraining should be role-based. The CSIRT needs technical training in forensics, malware analysis and the organisation's tools. Executives need to understand their decisions (paying a ransom, notifying regulators, public statements). The service desk needs to know how to recognise and escalate a possible incident. All staff need to know how to report something suspicious. Training should be repeated, and refreshed when the plan or the threats change.\n\n### Tabletop exercise\n\nA **tabletop exercise** is a discussion-based session. Participants sit together (in a room or on a call), a facilitator presents a realistic scenario, and new information (injects) is added as the story develops: \"The attacker has now posted a sample of your customer data online. What do you do?\" Participants talk through what they would do according to the plan. No systems are touched. Tabletops are cheap, low risk and excellent for testing decision-making, roles, communications and the plan's gaps, and they are well suited to senior management.\n\n### Simulation\n\nA **simulation** is a hands-on exercise that reproduces an incident as realistically as possible so that people actually perform their tasks with real or realistic tools: a red team emulates an attacker against a test environment while the SOC detects and responds; a simulated ransomware outbreak in a lab tests whether the playbook really isolates hosts and whether backups restore in time; a simulated phishing campaign tests whether staff report the email. Simulations take more planning and resources, and carry some operational risk, but they test technical capability and timing, not just intentions.\n\n| | Tabletop exercise | Simulation |\n|---|---|---|\n| Format | Discussion around a scenario | Hands-on performance of response tasks |\n| Systems touched | None | Real, test or realistic replica systems |\n| Cost and effort | Low | Moderate to high |\n| Best for | Roles, decisions, communication, plan gaps, executive involvement | Technical skills, tool behaviour, timings, detection capability |\n| Typical output | List of plan changes and unclear responsibilities | Measured response times, detection gaps, failed technical steps |\n\n### Scenario\n\nA university's IR plan was rewritten after a merger. The CISO first runs a two-hour tabletop with the vice-chancellor's team, IT and communications to check that everyone understands their role and who authorises taking the student portal offline. Three months later the SOC runs a simulation: a contracted red team launches a realistic attack against a replica environment, and the CISO measures how long the SOC takes to detect and contain it.\n\n> **Exam tip:** \"Discuss\", \"walk through\", \"conference room\", \"executives\" point to tabletop. \"Hands-on\", \"realistic\", \"measure how long\", \"red team\", \"test whether the tools work\" point to simulation."
+    },
+    {
+      "heading": "Root cause analysis",
+      "topics": [
+        "4.8.rca-hunting",
+        "4.8.process"
+      ],
+      "body": "**Root cause analysis** (RCA) is a structured investigation into the underlying reason an incident happened, so that the cause can be fixed and the incident does not recur. The key idea is the difference between a *symptom*, the *immediate (proximate) cause* and the *root cause*:\n\n- Symptom: the web server was defaced.\n- Immediate cause: an attacker exploited a known vulnerability in the content management system.\n- Root cause: the server was not in the asset inventory, so it was never included in patching.\n\nFixing only the symptom (restoring the web page) or only the immediate cause (patching that one server) leaves the root cause in place, and the next unlisted server will be compromised in the same way.\n\nCommon RCA techniques:\n\n- **Five whys:** keep asking \"why?\" until you reach a cause that, if fixed, prevents recurrence. Why was the server defaced? An unpatched flaw. Why was it unpatched? It was not in the patching tool. Why not? It was not in the asset inventory. Why not? It was built outside the change process. Why? There is no control that stops unregistered servers being deployed.\n- **Fishbone (Ishikawa) diagram:** groups possible causes into categories such as people, process, technology and environment.\n- **Timeline analysis:** reconstructing events in order from logs and forensic evidence to see where controls failed.\n- **Fault tree analysis:** working backwards from the failure through the combinations of events that could produce it.\n\nRCA should be blameless: the aim is to find weaknesses in systems and processes, not to punish an individual, because people hide information when they fear blame.\n\n### Root cause analysis vs lessons learned\n\n| | Root cause analysis | Lessons learned |\n|---|---|---|\n| Question | \"Why did this incident happen?\" | \"How well did we respond, and what should we change?\" |\n| Focus | The underlying cause of the incident | The whole response process, people, plan and tools |\n| Typical output | A fix that prevents recurrence (control, process or design change) | Updates to the IR plan, playbooks, training and resources |\n| Relationship | Its findings are a key input to the lessons-learned review | Often commissions or consumes an RCA |\n\n> **Watch out:** If a scenario describes the same incident happening again and again despite being \"cleaned up\" each time, the missing activity is root cause analysis."
+    },
+    {
+      "heading": "Threat hunting",
+      "topics": [
+        "4.8.rca-hunting"
+      ],
+      "body": "Traditional security monitoring is reactive: a tool raises an alert and an analyst responds. **Threat hunting** is proactive. Hunters assume that an attacker may already be inside without having triggered any alert, and they search for evidence of that activity.\n\nHunting is usually **hypothesis-driven**. The hunter forms a testable idea, then looks for data that supports or refutes it:\n\n- Threat intelligence says a group targeting the logistics sector is abusing a remote management tool. Hypothesis: \"If that group is in our network, we will see that tool installed on hosts where IT did not deploy it.\"\n- A new technique is published for stealing credentials from memory. Hypothesis: \"We would see unusual processes accessing the LSASS process on workstations.\"\n\nHunters use SIEM searches, EDR telemetry, network flow data, DNS logs and frameworks such as MITRE ATT&CK, which catalogues attacker tactics, techniques and procedures (TTPs). They look for indicators of compromise (IoCs, such as known-bad hashes and domains) and, more valuably, behaviours and anomalies that do not depend on a specific known indicator.\n\nOutcomes of a hunt:\n\n- Evidence of compromise is found: an incident is declared and handed to incident response.\n- Nothing is found: the hypothesis is documented as tested, which still increases confidence.\n- Either way, the hunt usually produces new or improved automated detection rules, so the next occurrence will raise an alert.\n\n| | Threat hunting | Incident response |\n|---|---|---|\n| Trigger | A hypothesis, intelligence or curiosity; no alert required | A detected or reported incident |\n| Stance | Proactive, assume breach | Reactive, respond to a known event |\n| Goal | Find hidden threats and detection gaps | Contain, eradicate and recover from a specific incident |\n| Output | Findings, new detections, possibly a new incident | A resolved incident and lessons learned |\n\n> **Exam tip:** \"Proactively searching for threats that have evaded existing controls\" or \"no alert has been raised\" in a scenario points to threat hunting. Once something is found and confirmed, the activity becomes incident response."
+    }
+  ],
+  "exam_relevance": "Expect ordering tasks (put the IR steps in order for a scenario) and FIRST or NEXT questions. Clues:\n\n- Plans, tools, training, backups, jump bags, call trees: **preparation**.\n- An alert or user report arrives: **detection**. Deciding whether it is real, its scope and severity: **analysis**.\n- Isolating, blocking, disabling, segmenting: **containment**. Removing malware, persistence and the entry point: **eradication**. Restoring and returning to production: **recovery**. Post-incident meeting and plan updates: **lessons learned**.\n- Containment comes before eradication, and eradication before recovery. Isolation is usually preferred to powering off because it preserves memory.\n- Discussion-based exercise: **tabletop**. Hands-on realistic exercise: **simulation**.\n- Recurring incident or \"why did this happen\": **root cause analysis**. \"No alert, proactively looking\": **threat hunting**.\n\nRemember that SY0-701 separates detection and analysis, while NIST SP 800-61 Rev. 2 and many study guides combine them.",
+  "misconceptions": [
+    {
+      "misconception": "The first thing to do with an infected server is to power it off.",
+      "correction": "Powering off destroys volatile evidence such as memory contents and active connections. Isolating the host from the network usually contains the threat while preserving evidence."
+    },
+    {
+      "misconception": "Recovery can start as soon as the incident is detected, by restoring from backup.",
+      "correction": "The threat must be contained and eradicated first, and the infection date established, or the restored system may be reinfected or the backup may already contain the malware."
+    },
+    {
+      "misconception": "Detection and analysis are a single step in SY0-701.",
+      "correction": "SY0-701 lists them separately. NIST SP 800-61 Rev. 2 groups them as one phase, which is why many guides combine them."
+    },
+    {
+      "misconception": "A tabletop exercise tests whether the security tools actually work.",
+      "correction": "A tabletop is discussion only. Testing tool behaviour and timings needs a hands-on simulation."
+    },
+    {
+      "misconception": "Root cause analysis and lessons learned are the same thing.",
+      "correction": "Root cause analysis finds why the incident happened; lessons learned reviews how the response went and improves the plan. RCA findings feed into lessons learned."
+    },
+    {
+      "misconception": "Threat hunting starts when an alert fires.",
+      "correction": "Threat hunting is proactive and does not need an alert. Responding to an alert is incident response."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Security incident",
+      "definition": "An event that actually or potentially jeopardises the confidentiality, integrity or availability of information or systems, or violates security policy."
+    },
+    {
+      "term": "CSIRT",
+      "definition": "Computer security incident response team: the people responsible for handling incidents, including technical and business roles."
+    },
+    {
+      "term": "Preparation",
+      "definition": "Activities before an incident that enable an effective response: plans, playbooks, team, tools, logging, backups and training."
+    },
+    {
+      "term": "Detection",
+      "definition": "Recognising that a possible incident has occurred, from alerts, reports, third parties or hunting."
+    },
+    {
+      "term": "Analysis",
+      "definition": "Determining whether a possible incident is real, and its type, scope, impact and severity."
+    },
+    {
+      "term": "Containment",
+      "definition": "Limiting the spread and impact of an incident, for example by isolating hosts or disabling accounts, while preserving evidence."
+    },
+    {
+      "term": "Eradication",
+      "definition": "Removing the cause of the incident, such as malware, persistence mechanisms, attacker accounts and the exploited weakness."
+    },
+    {
+      "term": "Recovery",
+      "definition": "Restoring systems and data to normal, trustworthy operation and monitoring for recurrence."
+    },
+    {
+      "term": "Lessons learned",
+      "definition": "A post-incident review of what happened and how the response performed, producing improvements to the plan, controls and training."
+    },
+    {
+      "term": "Playbook",
+      "definition": "A documented set of response steps for a specific type of incident, which may be partly automated."
+    },
+    {
+      "term": "Tabletop exercise",
+      "definition": "A discussion-based exercise in which participants talk through their response to a scenario without touching systems."
+    },
+    {
+      "term": "Simulation",
+      "definition": "A hands-on exercise that reproduces an incident realistically so that people perform their response tasks with real or realistic tools."
+    },
+    {
+      "term": "Root cause analysis (RCA)",
+      "definition": "A structured investigation to find the underlying cause of an incident so it can be fixed and prevented from recurring."
+    },
+    {
+      "term": "Five whys",
+      "definition": "An RCA technique of repeatedly asking why until reaching a cause that, if fixed, prevents recurrence."
+    },
+    {
+      "term": "Threat hunting",
+      "definition": "Proactive, often hypothesis-driven searching for threats that have evaded existing security controls."
+    },
+    {
+      "term": "Indicator of compromise (IoC)",
+      "definition": "Evidence that a system may have been compromised, such as a known malicious hash, domain or IP address."
+    },
+    {
+      "term": "TTPs",
+      "definition": "Tactics, techniques and procedures: the patterns of behaviour attackers use, catalogued in frameworks such as MITRE ATT&CK."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Containment",
+        "Eradication",
+        "Recovery"
+      ],
+      "distinction": "Containment stops the spread, eradication removes the cause, recovery returns systems to normal operation.",
+      "tags": [
+        "containment-first",
+        "eradication",
+        "recovery"
+      ]
+    },
+    {
+      "concepts": [
+        "Detection",
+        "Analysis"
+      ],
+      "distinction": "Detection recognises a possible incident; analysis decides whether it is real and determines its scope and severity.",
+      "tags": [
+        "detection-vs-analysis"
+      ]
+    },
+    {
+      "concepts": [
+        "Tabletop exercise",
+        "Simulation"
+      ],
+      "distinction": "A tabletop is a discussion of the response; a simulation is a hands-on, realistic performance of it.",
+      "tags": [
+        "tabletop-exercise",
+        "simulation-exercise"
+      ]
+    },
+    {
+      "concepts": [
+        "Root cause analysis",
+        "Lessons learned"
+      ],
+      "distinction": "RCA asks why the incident happened; lessons learned asks how well the response went and what to change.",
+      "tags": [
+        "root-cause-analysis",
+        "lessons-learned"
+      ]
+    },
+    {
+      "concepts": [
+        "Threat hunting",
+        "Incident response"
+      ],
+      "distinction": "Threat hunting proactively searches without an alert; incident response reacts to a detected incident.",
+      "tags": [
+        "threat-hunting"
+      ]
+    }
+  ],
+  "summary": "- SY0-701 incident response steps: preparation, detection, analysis, containment, eradication, recovery, lessons learned.\n- NIST SP 800-61 Rev. 2 groups them into four phases: preparation; detection and analysis; containment, eradication and recovery; post-incident activity.\n- Contain first, then eradicate, then recover. Isolate rather than power off where possible to preserve volatile evidence.\n- Never restore before you know the infection date and have removed the cause.\n- Lessons learned feeds improvements back into preparation, making response a cycle.\n- Tabletop exercises are discussion-based; simulations are hands-on and realistic.\n- Root cause analysis finds why an incident happened so it does not recur; lessons learned improves the response process.\n- Threat hunting is proactive and hypothesis-driven; when it finds something, incident response takes over.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why containment comes before eradication and recovery, using a ransomware example.",
+      "model_answer": "If you start removing malware or restoring files while the ransomware is still spreading, newly infected systems and restored files can be encrypted again. Isolating the infected hosts and disabling the compromised account first stops further damage; then the malware and its entry point are removed; only then are clean backups restored."
+    },
+    {
+      "prompt": "Describe the difference between a tabletop exercise and a simulation, and say when you would choose each.",
+      "model_answer": "A tabletop is a facilitated discussion where people talk through a scenario without touching systems; it suits testing roles, decisions and communication, especially with executives. A simulation is a hands-on exercise in which people actually carry out response tasks on real or replica systems; it suits testing technical capability, tools and timings."
+    },
+    {
+      "prompt": "A help desk keeps re-imaging laptops infected by the same malware every month. What activity is missing and what would it involve?",
+      "model_answer": "Root cause analysis. The team would trace how the malware arrives each time (for example a shared USB drive or an unpatched browser plug-in), ask why that path exists until reaching a fixable cause, and change the control or process so the infection cannot recur."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        37
+      ],
+      "section": "4.7 Incident Response (IR)",
+      "coverage": "partial",
+      "note": "Covers the IR phases with detection and analysis combined, IR plans and containment strategies. SY0-701 lists detection and analysis separately. Training, testing, root cause analysis and threat hunting are not covered by the guide."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "used_for": "Incident response lifecycle and its relationship to the Cybersecurity Framework"
+    },
+    {
+      "title": "NIST SP 800-84, Guide to Test, Training, and Exercise Programs for IT Plans and Capabilities",
+      "url": "https://csrc.nist.gov/pubs/sp/800/84/final",
+      "used_for": "Tabletop and functional exercises"
+    },
+    {
+      "title": "MITRE ATT&CK",
+      "url": "https://attack.mitre.org/",
+      "used_for": "Tactics and techniques used in analysis and threat hunting"
+    },
+    {
+      "title": "CISA Tabletop Exercise Packages",
+      "url": "https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages",
+      "used_for": "Structure of tabletop exercises"
+    },
+    {
+      "title": "ICO: Personal data breaches",
+      "url": "https://ico.org.uk/for-organisations/report-a-breach/",
+      "used_for": "UK breach reporting timescales"
+    }
+  ]
+}

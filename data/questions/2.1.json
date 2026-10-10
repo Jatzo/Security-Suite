@@ -1,0 +1,779 @@
+{
+  "objective_id": "2.1",
+  "questions": [
+    {
+      "id": "2.1-001",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.actors",
+        "2.1.motivations"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "actor-organised-crime",
+      "stem": "An NHS-style healthcare trust finds its patient administration servers encrypted. A ransom note demands payment in cryptocurrency within 72 hours and warns that copies of patient records will be published on a leak site if the trust does not pay. Investigators link the malware to a ransomware-as-a-service operation with many affiliates. Which threat actor is MOST likely responsible?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hacktivist",
+          "correct": false,
+          "rationale": "Hacktivists seek publicity for a cause; nothing here mentions a cause, only payment.",
+          "misconception": "Assumes publishing data means the attacker wants publicity rather than leverage for payment.",
+          "concept": "actor-hacktivist"
+        },
+        {
+          "key": "B",
+          "text": "Organised crime",
+          "correct": true,
+          "rationale": "A ransom demand, double extortion and a ransomware-as-a-service model are hallmarks of profit-driven criminal groups.",
+          "concept": "actor-organised-crime"
+        },
+        {
+          "key": "C",
+          "text": "Nation-state",
+          "correct": false,
+          "rationale": "Nation-states are capable of this, but they rarely demand money; they usually prefer stealth and intelligence.",
+          "misconception": "Equates a serious, well-organised attack with state sponsorship regardless of the demand.",
+          "concept": "actor-nation-state"
+        },
+        {
+          "key": "D",
+          "text": "Insider threat",
+          "correct": false,
+          "rationale": "Nothing indicates that someone with authorised access carried out the attack.",
+          "misconception": "Assumes any attack on internal servers must involve an insider.",
+          "concept": "actor-insider-threat"
+        }
+      ],
+      "explanation": "The strongest clue is the demand: money, backed by a threat to leak data (double extortion). Ransomware-as-a-service, where developers rent their malware to affiliates for a share of the proceeds, is a business model of organised crime. A nation-state would normally stay hidden and take intelligence rather than announce itself with a ransom note. A hacktivist would publicise a cause. There is no sign of authorised access being misused, which rules out an insider.",
+      "teaching_point": "A ransom or extortion demand, especially through ransomware-as-a-service, points to organised crime motivated by financial gain.",
+      "reinforcement_example": "A logistics company's booking system is encrypted and the attackers negotiate a payment through a professional 'support' chat portal: the businesslike negotiation is another sign of organised crime.",
+      "refs": [
+        "official:2.1",
+        "guide:p13"
+      ]
+    },
+    {
+      "id": "2.1-002",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.actors",
+        "2.1.attributes"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "actor-unskilled-attacker",
+      "stem": "Which threat actor is BEST described as having low technical capability and relying on tools, scripts and exploit kits written by other people?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hacktivist",
+          "correct": false,
+          "rationale": "Hacktivists are defined by their cause; their skill ranges from low to high.",
+          "misconception": "Assumes all hacktivists are low-skilled.",
+          "concept": "actor-hacktivist"
+        },
+        {
+          "key": "B",
+          "text": "Advanced persistent threat",
+          "correct": false,
+          "rationale": "An APT is the opposite: highly capable and persistent.",
+          "misconception": "Mixes up the capability scale.",
+          "concept": "actor-nation-state"
+        },
+        {
+          "key": "C",
+          "text": "Unskilled attacker",
+          "correct": true,
+          "rationale": "This is the SY0-701 term (older material says script kiddie) for low-capability attackers using others' tools.",
+          "concept": "actor-unskilled-attacker"
+        },
+        {
+          "key": "D",
+          "text": "Shadow IT",
+          "correct": false,
+          "rationale": "Shadow IT is unapproved technology used by staff, not an attacker using hacking tools.",
+          "misconception": "Treats shadow IT as an attacker type rather than unapproved internal technology.",
+          "concept": "actor-shadow-it"
+        }
+      ],
+      "explanation": "The unskilled attacker has little ability to develop exploits and depends on ready-made tools. The supplied guide calls this actor a *script kiddie*; SY0-701 uses *unskilled attacker*, so recognise both. Low sophistication and low resources are this actor's defining attributes, which is why the topic also links to attributes.",
+      "teaching_point": "An unskilled attacker (older term: script kiddie) has low sophistication and uses tools written by others.",
+      "reinforcement_example": "A student downloads a free website vulnerability scanner and points it at random online shops to see what happens: an unskilled attacker acting opportunistically.",
+      "refs": [
+        "official:2.1",
+        "guide:p14"
+      ]
+    },
+    {
+      "id": "2.1-003",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.actors",
+        "2.1.attributes"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "actor-nation-state",
+      "stem": "A defence engineering firm discovers an intruder who has been present for 14 months. The attacker used a previously unknown exploit against the VPN gateway, custom malware with no antivirus signatures, and slowly copied propulsion research. No ransom was demanded and no data has appeared publicly. Which threat actor BEST fits this evidence?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Organised crime",
+          "correct": false,
+          "rationale": "Criminal groups are capable, but they monetise quickly and usually make a demand.",
+          "misconception": "Treats high sophistication alone as evidence of organised crime, ignoring the absence of any profit motive.",
+          "concept": "actor-organised-crime"
+        },
+        {
+          "key": "B",
+          "text": "Hacktivist",
+          "correct": false,
+          "rationale": "Hacktivists want attention for a cause; this attacker stayed hidden and published nothing.",
+          "misconception": "Overlooks that hacktivism is usually public.",
+          "concept": "actor-hacktivist"
+        },
+        {
+          "key": "C",
+          "text": "Insider threat",
+          "correct": false,
+          "rationale": "The attacker entered through the VPN gateway with an exploit, which indicates an external starting point.",
+          "misconception": "Assumes long-term access must come from someone inside.",
+          "concept": "actor-insider-threat"
+        },
+        {
+          "key": "D",
+          "text": "Nation-state",
+          "correct": true,
+          "rationale": "Long dwell time, a zero-day exploit, bespoke malware and theft of defence research with no demand are classic nation-state (APT) indicators.",
+          "concept": "actor-nation-state"
+        }
+      ],
+      "explanation": "Read the attributes. Resources and capability are very high (a zero-day and custom malware), persistence is extreme (14 months), and the target is strategically valuable research. The motivation is espionage: there is no ransom and no publicity. That combination is the profile of a nation-state, often described as an advanced persistent threat. Organised crime would almost always try to turn access into money, and hacktivists want to be seen.",
+      "teaching_point": "Stealth, long dwell time, custom tools and intelligence-value targets with no demand indicate a nation-state actor pursuing espionage.",
+      "reinforcement_example": "A foreign ministry finds that its diplomats' mailboxes have been quietly forwarded to an external server for two years using a flaw nobody had reported: again a nation-state profile.",
+      "refs": [
+        "official:2.1",
+        "guide:p13"
+      ]
+    },
+    {
+      "id": "2.1-004",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.actors",
+        "2.1.attributes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "actor-shadow-it",
+      "stem": "During a cloud usage review at a law firm, the security team finds that the marketing department has been paying for its own online file-sharing service on a company credit card. Client case notes have been uploaded to it. IT never approved the service and it is not covered by the firm's backup or monitoring. Which threat actor does this represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Shadow IT",
+          "correct": true,
+          "rationale": "Staff adopted technology without IT approval, creating an unmanaged and unmonitored store of sensitive data.",
+          "concept": "actor-shadow-it"
+        },
+        {
+          "key": "B",
+          "text": "Insider threat",
+          "correct": false,
+          "rationale": "Insider threat is misuse of authorised access; here the problem is unapproved technology, adopted for convenience.",
+          "misconception": "Treats every internal risk as an insider threat.",
+          "concept": "actor-insider-threat"
+        },
+        {
+          "key": "C",
+          "text": "Unskilled attacker",
+          "correct": false,
+          "rationale": "No attacker is involved; the staff are trying to do their jobs.",
+          "misconception": "Assumes a threat actor must be an attacker.",
+          "concept": "actor-unskilled-attacker"
+        },
+        {
+          "key": "D",
+          "text": "Organised crime",
+          "correct": false,
+          "rationale": "Nothing suggests a criminal group or financial motive.",
+          "misconception": "Jumps to an external attacker without evidence.",
+          "concept": "actor-organised-crime"
+        }
+      ],
+      "explanation": "Shadow IT is technology used without the approval or knowledge of IT and security. It is internal and usually not malicious, but it is a threat because the service sits outside the firm's patching, monitoring, backup and data protection controls. Insider threat would require someone misusing access they were given, deliberately or accidentally; the giveaway here is the unapproved service itself.",
+      "teaching_point": "Unapproved technology adopted by staff for convenience is shadow IT, an internal threat actor without malicious intent.",
+      "reinforcement_example": "A hospital ward manager buys consumer smart speakers to set reminders for staff, connecting them to the clinical Wi-Fi without IT's knowledge: shadow IT.",
+      "refs": [
+        "official:2.1",
+        "guide:p14"
+      ]
+    },
+    {
+      "id": "2.1-005",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.motivations",
+        "2.1.actors"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "motivation-political",
+      "stem": "A local council's website is defaced with a banner condemning its decision to approve a new incinerator. The same group posts on social media, naming the council and urging supporters to protest. No data was taken and no payment was demanded. What is the attacker's MOST likely motivation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Financial gain",
+          "correct": false,
+          "rationale": "No money was demanded or stolen.",
+          "misconception": "Assumes all attacks are ultimately about money.",
+          "concept": "motivation-financial-gain"
+        },
+        {
+          "key": "B",
+          "text": "Espionage",
+          "correct": false,
+          "rationale": "Espionage is covert intelligence gathering; this attack was loud and public and took no data.",
+          "misconception": "Assumes attacks on public bodies must be intelligence operations.",
+          "concept": "motivation-espionage"
+        },
+        {
+          "key": "C",
+          "text": "Philosophical/political beliefs",
+          "correct": true,
+          "rationale": "The attacker is promoting a cause and seeking publicity, the typical hacktivist motivation.",
+          "concept": "motivation-political"
+        },
+        {
+          "key": "D",
+          "text": "Revenge",
+          "correct": false,
+          "rationale": "Revenge is personal harm to someone who wronged the attacker; this is campaigning about a public policy.",
+          "misconception": "Confuses opposition to a policy with a personal grievance.",
+          "concept": "motivation-revenge"
+        }
+      ],
+      "explanation": "Defacement with a message about a policy, plus a public call to action, shows an attacker driven by philosophical or political beliefs. The actor is a hacktivist, but the question asks for the motivation, so answer with the motivation. Espionage would be quiet and would take information; financial gain would involve a demand or theft.",
+      "teaching_point": "Attacks that publicise a cause, such as defacement with a political message, are motivated by philosophical/political beliefs.",
+      "reinforcement_example": "An animal rights group leaks internal emails from a cosmetics manufacturer to show it tests on animals: political or philosophical motivation, hacktivist actor.",
+      "refs": [
+        "official:2.1",
+        "guide:p13"
+      ]
+    },
+    {
+      "id": "2.1-006",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.motivations",
+        "2.1.actors"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "motivation-revenge",
+      "stem": "Two days after being told he would not be promoted, a database administrator at a manufacturer used his still-active privileged account to delete the production scheduling database and its most recent backup. He made no demands and did not copy any data. Which motivation BEST explains his actions?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Data exfiltration",
+          "correct": false,
+          "rationale": "No data was copied out; the data was destroyed.",
+          "misconception": "Treats any insider data incident as exfiltration.",
+          "concept": "motivation-data-exfiltration"
+        },
+        {
+          "key": "B",
+          "text": "Revenge",
+          "correct": true,
+          "rationale": "Harm to the employer immediately after a personal grievance, with no demand, indicates revenge.",
+          "concept": "motivation-revenge"
+        },
+        {
+          "key": "C",
+          "text": "Blackmail",
+          "correct": false,
+          "rationale": "Blackmail requires a threat used as leverage; no demand was made.",
+          "misconception": "Confuses destructive sabotage with coercion.",
+          "concept": "motivation-blackmail"
+        },
+        {
+          "key": "D",
+          "text": "Disruption/chaos",
+          "correct": false,
+          "rationale": "Disruption/chaos is indiscriminate mischief; this was targeted at the employer after a specific grievance.",
+          "misconception": "Picks the effect (disruption) instead of the personal reason behind it.",
+          "concept": "motivation-disruption-chaos"
+        }
+      ],
+      "explanation": "The actor is an insider threat (authorised, privileged access) and the timing ties the act to a personal grievance. With no demand and no data taken, revenge is the best fit. Disruption certainly resulted, but disruption/chaos describes indiscriminate mischief, not a targeted response to being wronged.",
+      "teaching_point": "Sabotage by an insider after a personal grievance, with no demand, is motivated by revenge.",
+      "reinforcement_example": "A contractor whose invoice was disputed changes the passwords on a client's social media accounts and posts insulting messages: revenge by someone with authorised access.",
+      "refs": [
+        "official:2.1",
+        "guide:p14"
+      ]
+    },
+    {
+      "id": "2.1-007",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.attributes",
+        "2.1.actors"
+      ],
+      "type": "multi",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "actor-attributes-compare",
+      "stem": "A security analyst is comparing a nation-state actor with an unskilled attacker for a threat assessment. Which TWO attributes MOST clearly distinguish these two actors? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Resources/funding",
+          "correct": true,
+          "rationale": "A nation-state has state budgets and teams; an unskilled attacker has almost no resources.",
+          "concept": "attribute-resources"
+        },
+        {
+          "key": "B",
+          "text": "Internal/external",
+          "correct": false,
+          "rationale": "Both actors are normally external, so this attribute does not separate them.",
+          "misconception": "Assumes every attribute differs between any two actors.",
+          "concept": "attribute-internal-external"
+        },
+        {
+          "key": "C",
+          "text": "Level of sophistication/capability",
+          "correct": true,
+          "rationale": "Nation-states develop custom tools and zero-days; unskilled attackers run others' tools.",
+          "concept": "attribute-sophistication"
+        },
+        {
+          "key": "D",
+          "text": "Use of the internet to reach the target",
+          "correct": false,
+          "rationale": "Both use networks to reach targets; this is not an SY0-701 attribute and does not distinguish them.",
+          "misconception": "Treats a shared characteristic as a distinguishing one."
+        },
+        {
+          "key": "E",
+          "text": "Ability to cause any damage",
+          "correct": false,
+          "rationale": "Both can cause damage; unskilled attackers using powerful tools can still cause outages.",
+          "misconception": "Believes unskilled attackers are harmless.",
+          "concept": "actor-unskilled-attacker"
+        }
+      ],
+      "explanation": "The three SY0-701 attributes are internal/external, resources/funding and level of sophistication/capability. Both actors start outside the organisation, so internal/external does not help. Funding and capability are at opposite ends of the scale: very high for a nation-state, very low for an unskilled attacker.",
+      "teaching_point": "To distinguish actors, compare them on internal/external, resources/funding and sophistication; pick the attributes where they actually differ.",
+      "reinforcement_example": "Comparing a malicious insider with a hacktivist, the most useful attribute is internal/external, because their funding may be similarly modest.",
+      "refs": [
+        "official:2.1"
+      ],
+      "select": 2
+    },
+    {
+      "id": "2.1-008",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.motivations"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "motivation-espionage",
+      "stem": "Over several months an attacker quietly reads the email of a trade negotiation team at a government department, forwarding drafts of the department's negotiating positions to an overseas server. Nothing is sold, leaked or encrypted. Which motivation BEST describes this activity?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Data exfiltration",
+          "correct": false,
+          "rationale": "Data is being moved out, but that is the method; the purpose is intelligence advantage in the negotiations.",
+          "misconception": "Picks the technique (data leaving) rather than the strategic goal.",
+          "concept": "motivation-data-exfiltration"
+        },
+        {
+          "key": "B",
+          "text": "Financial gain",
+          "correct": false,
+          "rationale": "No money is made from selling or ransoming the data.",
+          "misconception": "Assumes stolen data is always monetised.",
+          "concept": "motivation-financial-gain"
+        },
+        {
+          "key": "C",
+          "text": "Service disruption",
+          "correct": false,
+          "rationale": "Services keep running; the attacker deliberately avoids disruption to stay hidden.",
+          "misconception": "Assumes every intrusion aims to cause an outage.",
+          "concept": "motivation-service-disruption"
+        },
+        {
+          "key": "D",
+          "text": "Espionage",
+          "correct": true,
+          "rationale": "Covert, long-term collection of secret information for strategic advantage is espionage.",
+          "concept": "motivation-espionage"
+        }
+      ],
+      "explanation": "Data exfiltration and espionage are easy to confuse. Exfiltration is the act of taking data out, and it is a motivation in its own right when the data itself is the prize, for example to sell or leak. Here the value lies in knowing a government's negotiating positions, the stealth is deliberate, and nothing is sold or published. That is espionage, which uses exfiltration as its method.",
+      "teaching_point": "When stolen information is valued for secret strategic or competitive advantage, the motivation is espionage; exfiltration is only the method.",
+      "reinforcement_example": "A competitor's agent copies a pharmaceutical firm's unpublished trial results to gain an advantage in a race to market: corporate espionage, even though data is exfiltrated.",
+      "refs": [
+        "official:2.1"
+      ]
+    },
+    {
+      "id": "2.1-009",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.attributes",
+        "2.1.actors"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "attribute-internal-external",
+      "stem": "A university's risk team is classifying threat actors as internal or external. Which of the following would NOT normally be classified as an internal threat actor?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A hacktivist group angry about the university's research funding",
+          "correct": true,
+          "rationale": "A hacktivist group starts outside the organisation with no authorised access, so it is external.",
+          "concept": "actor-hacktivist"
+        },
+        {
+          "key": "B",
+          "text": "A contractor whose account is used to steal exam papers",
+          "correct": false,
+          "rationale": "Contractors with authorised access are insiders, even though they are not employees.",
+          "misconception": "Believes only permanent employees count as internal.",
+          "concept": "actor-insider-threat"
+        },
+        {
+          "key": "C",
+          "text": "A research group running an unapproved cloud server for its data",
+          "correct": false,
+          "rationale": "This is shadow IT, which is internal: staff using unapproved technology inside the organisation.",
+          "misconception": "Thinks shadow IT is external because the cloud service is hosted elsewhere.",
+          "concept": "actor-shadow-it"
+        },
+        {
+          "key": "D",
+          "text": "A lecturer who accidentally emails student grades to a mailing list",
+          "correct": false,
+          "rationale": "This is an unintentional insider threat; insiders include accidental misuse of authorised access.",
+          "misconception": "Believes insider threats must be malicious.",
+          "concept": "actor-insider-threat"
+        }
+      ],
+      "explanation": "Internal actors already have legitimate access or operate inside the organisation's own IT estate. Contractors are insiders when they hold authorised accounts. Shadow IT is internal even when the unapproved service is hosted in a public cloud, because it is staff inside the organisation who adopted it. Accidental misuse still counts as insider threat. A hacktivist group, unless it has recruited an insider, starts outside and is external.",
+      "teaching_point": "Internal actors hold legitimate access (employees, contractors, partners) or create shadow IT; hacktivists and other outside groups are external.",
+      "reinforcement_example": "A cleaning contractor with a building pass who plugs a found USB stick into a reception PC is an internal (accidental) actor; the stranger who left the stick is external.",
+      "refs": [
+        "official:2.1",
+        "guide:p14"
+      ]
+    },
+    {
+      "id": "2.1-010",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.motivations",
+        "2.1.actors"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "motivation-war",
+      "stem": "During an armed border conflict between two countries, destructive malware wipes the control systems of one country's electricity distribution operator, and its military communications networks are flooded with traffic at the same time. Which motivation BEST describes these attacks?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Financial gain",
+          "correct": false,
+          "rationale": "No ransom or theft is involved; the malware destroys systems.",
+          "misconception": "Assumes destructive malware is always ransomware in disguise.",
+          "concept": "motivation-financial-gain"
+        },
+        {
+          "key": "B",
+          "text": "War",
+          "correct": true,
+          "rationale": "Coordinated destructive attacks on infrastructure and military systems during armed conflict serve military or strategic advantage.",
+          "concept": "motivation-war"
+        },
+        {
+          "key": "C",
+          "text": "Disruption/chaos",
+          "correct": false,
+          "rationale": "The effect is disruptive, but the targets are chosen for military advantage, not at random for notoriety.",
+          "misconception": "Picks the effect rather than the strategic purpose.",
+          "concept": "motivation-disruption-chaos"
+        },
+        {
+          "key": "D",
+          "text": "Ethical",
+          "correct": false,
+          "rationale": "Ethical hacking is authorised and aims to improve security.",
+          "misconception": "Confuses state-sanctioned action with authorised security testing.",
+          "concept": "motivation-ethical"
+        }
+      ],
+      "explanation": "War as a motivation describes cyber operations conducted as part of armed conflict, usually by nation-states or groups acting for them. The timing (during a border conflict), the targets (power and military communications) and the destructive effect all indicate strategic military aims rather than random chaos or money.",
+      "teaching_point": "Destructive cyber attacks on infrastructure and military systems as part of armed conflict are motivated by war.",
+      "reinforcement_example": "A state's cyber unit disables a rival's port logistics systems on the day its navy begins a blockade: war as the motivation.",
+      "refs": [
+        "official:2.1",
+        "guide:p13"
+      ]
+    },
+    {
+      "id": "2.1-011",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.motivations"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "motivation-blackmail",
+      "stem": "The finance director of a building society receives an email containing screenshots of her private messages taken from a compromised personal account. The sender threatens to send them to the board and the press unless she approves a payment to a named account. Which motivation is the attacker's message MOST directly built around?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Blackmail",
+          "correct": true,
+          "rationale": "The attacker coerces the victim by threatening exposure unless she complies.",
+          "concept": "motivation-blackmail"
+        },
+        {
+          "key": "B",
+          "text": "Espionage",
+          "correct": false,
+          "rationale": "The attacker is not quietly gathering intelligence; they are openly threatening the victim.",
+          "misconception": "Assumes any theft of private messages is espionage.",
+          "concept": "motivation-espionage"
+        },
+        {
+          "key": "C",
+          "text": "Philosophical/political beliefs",
+          "correct": false,
+          "rationale": "No cause or ideology is mentioned.",
+          "misconception": "Treats threats to contact the press as a sign of activism.",
+          "concept": "motivation-political"
+        },
+        {
+          "key": "D",
+          "text": "Revenge",
+          "correct": false,
+          "rationale": "There is no sign of a personal grievance; the threat is used as leverage for a payment.",
+          "misconception": "Reads a personal attack as revenge without evidence of a grievance.",
+          "concept": "motivation-revenge"
+        }
+      ],
+      "explanation": "Blackmail is coercion through a threat, usually of exposure. The attacker's ultimate aim is money, but the question asks what the message is built around, and that is the threat to expose unless the victim complies. When a scenario centres on the money itself (fraud, card theft, payment diversion), choose financial gain; when it centres on a threat as leverage, choose blackmail.",
+      "teaching_point": "Threatening to expose information unless the victim pays or acts is blackmail.",
+      "reinforcement_example": "Criminals who have stolen a dental practice's patient list tell the owner they will publish it unless paid: blackmail, the second half of a double extortion attack.",
+      "refs": [
+        "official:2.1"
+      ]
+    },
+    {
+      "id": "2.1-012",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.motivations"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "motivation-ethical",
+      "stem": "A security researcher joins a retailer's published bug bounty programme, tests only the systems listed in its scope, and reports a flaw privately so it can be fixed. Which motivation does this BEST represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Financial gain",
+          "correct": false,
+          "rationale": "A bounty may be paid, but the activity is authorised security improvement, which defines the ethical motivation.",
+          "misconception": "Focuses on the reward rather than the authorised, protective purpose.",
+          "concept": "motivation-financial-gain"
+        },
+        {
+          "key": "B",
+          "text": "Disruption/chaos",
+          "correct": false,
+          "rationale": "The researcher stays within scope and avoids harm.",
+          "misconception": "Assumes all hacking is disruptive.",
+          "concept": "motivation-disruption-chaos"
+        },
+        {
+          "key": "C",
+          "text": "Ethical",
+          "correct": true,
+          "rationale": "Authorised testing aimed at improving security, with responsible disclosure, is the ethical motivation.",
+          "concept": "motivation-ethical"
+        },
+        {
+          "key": "D",
+          "text": "Data exfiltration",
+          "correct": false,
+          "rationale": "No data is taken; a flaw is reported.",
+          "misconception": "Believes finding a flaw implies taking data.",
+          "concept": "motivation-data-exfiltration"
+        }
+      ],
+      "explanation": "The ethical motivation describes white-hat activity: penetration testing under contract, or research within a bug bounty programme's rules followed by responsible disclosure. Authorisation is the key feature. Someone who breaks in without permission and then reports the flaw may claim good intentions, but unauthorised access remains an offence under laws such as the UK Computer Misuse Act 1990.",
+      "teaching_point": "Authorised testing to improve security, with responsible disclosure, is the ethical motivation.",
+      "reinforcement_example": "A bank hires a penetration testing firm under a signed rules-of-engagement document to try to breach its mobile app: ethical motivation.",
+      "refs": [
+        "official:2.1"
+      ]
+    },
+    {
+      "id": "2.1-pbq01",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.actors",
+        "2.1.attributes"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "actor-identification",
+      "stem": "You are preparing a threat briefing for a group of organisations. Match each incident summary to the threat actor it BEST describes. Each actor may be used once, more than once or not at all.",
+      "categories": [
+        "Nation-state",
+        "Unskilled attacker",
+        "Hacktivist",
+        "Insider threat",
+        "Organized crime",
+        "Shadow IT"
+      ],
+      "pairs": [
+        {
+          "item": "A retailer's servers are encrypted by ransomware rented from a criminal affiliate programme and a payment is demanded.",
+          "answer": "Organized crime",
+          "rationale": "Ransom demands and ransomware-as-a-service indicate profit-driven criminal groups."
+        },
+        {
+          "item": "A research council finds a covert implant that has collected grant review documents for two years using a flaw no vendor knew about.",
+          "answer": "Nation-state",
+          "rationale": "Long dwell time, a zero-day and intelligence targets point to a state-sponsored APT."
+        },
+        {
+          "item": "A teenager uses a downloaded exploit tool against hundreds of random websites and boasts about it online.",
+          "answer": "Unskilled attacker",
+          "rationale": "Off-the-shelf tools, random targets and bragging indicate low capability."
+        },
+        {
+          "item": "An activist collective floods an oil company's website with traffic and posts a statement about climate change.",
+          "answer": "Hacktivist",
+          "rationale": "Disruption tied to a public cause is hacktivism."
+        },
+        {
+          "item": "A sales manager exports the full customer list from the CRM the week before joining a competitor.",
+          "answer": "Insider threat",
+          "rationale": "Misuse of authorised access by an employee is an insider threat."
+        },
+        {
+          "item": "A finance team installs an unapproved browser extension to convert currencies, which reads every page they visit.",
+          "answer": "Shadow IT",
+          "rationale": "Unapproved technology adopted by staff for convenience is shadow IT."
+        },
+        {
+          "item": "A contractor at a logistics firm accidentally makes a storage share containing driver records readable by everyone.",
+          "answer": "Insider threat",
+          "rationale": "Insider threats include accidental misuse by people with authorised access, including contractors."
+        }
+      ],
+      "explanation": "Each summary contains a decisive clue. Money and ransomware-as-a-service mean organised crime. Covert, long-term collection using an unknown flaw means a nation-state. Downloaded tools and bragging mean an unskilled attacker. A public cause means a hacktivist. Misuse of legitimate access, whether deliberate (the sales manager) or accidental (the contractor), means insider threat. Unapproved technology chosen for convenience means shadow IT.",
+      "teaching_point": "Identify an actor from its goal, its capability and whether it starts inside or outside the organisation.",
+      "reinforcement_example": "A university porter who props open a server room door so a friend can borrow equipment is an insider threat; the friend who then steals a laptop is external.",
+      "refs": [
+        "official:2.1",
+        "guide:p13",
+        "guide:p14"
+      ]
+    },
+    {
+      "id": "2.1-pbq02",
+      "objective_id": "2.1",
+      "topics": [
+        "2.1.motivations"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "motivation-identification",
+      "stem": "Match each attacker's goal to the motivation it BEST represents. Each motivation may be used once or not at all.",
+      "categories": [
+        "Data exfiltration",
+        "Espionage",
+        "Service disruption",
+        "Blackmail",
+        "Financial gain",
+        "Philosophical/political beliefs",
+        "Ethical",
+        "Revenge",
+        "Disruption/chaos",
+        "War"
+      ],
+      "pairs": [
+        {
+          "item": "Copy a gaming company's entire 2-million-record user database to an attacker-controlled server; no ransom, fraud or publication has yet been attempted.",
+          "answer": "Data exfiltration",
+          "rationale": "The goal described is getting the data out; nothing yet centres on money, a threat or a cause. The data itself is the prize."
+        },
+        {
+          "item": "Steal card numbers from an online shop's checkout page and use them to buy gift cards.",
+          "answer": "Financial gain",
+          "rationale": "The scenario centres on directly making money through fraud."
+        },
+        {
+          "item": "Flood a national ticketing website with traffic on the morning a major concert goes on sale so that nobody can buy tickets.",
+          "answer": "Service disruption",
+          "rationale": "A specific service is deliberately made unavailable at the moment it matters most."
+        },
+        {
+          "item": "Threaten to release a chief executive's private emails unless he resigns.",
+          "answer": "Blackmail",
+          "rationale": "Coercion through a threat of exposure."
+        },
+        {
+          "item": "Quietly collect a rival state's defence procurement plans over many months.",
+          "answer": "Espionage",
+          "rationale": "Covert intelligence gathering for strategic advantage."
+        },
+        {
+          "item": "Release a worm on a school network simply to see how far it spreads and post the results for attention.",
+          "answer": "Disruption/chaos",
+          "rationale": "Indiscriminate mischief for notoriety, with no demand or cause."
+        },
+        {
+          "item": "Test a hospital's web portal under a signed penetration testing contract.",
+          "answer": "Ethical",
+          "rationale": "Authorised activity to improve security."
+        },
+        {
+          "item": "Leak a mining company's environmental reports to support a campaign against new mines.",
+          "answer": "Philosophical/political beliefs",
+          "rationale": "The leak promotes a cause."
+        }
+      ],
+      "explanation": "Several of these are deliberately close. Copying a whole database where obtaining the data is the stated goal is data exfiltration; using stolen card numbers to buy goods is financial gain because it stresses making money. Taking a specific service offline for a reason is service disruption, while releasing a worm to see what happens is disruption/chaos. Collecting a rival state's plans covertly is espionage. Coercion through threatened exposure is blackmail. Authorised testing is ethical, and leaking documents to support a campaign is political or philosophical.",
+      "teaching_point": "Choose the motivation that the scenario's goal centres on, separating method (exfiltration, disruption) from purpose (espionage, extortion, a cause).",
+      "reinforcement_example": "A disgruntled former IT technician publishes his old employer's network diagrams online to embarrass the manager who sacked him: revenge, not philosophical beliefs.",
+      "refs": [
+        "official:2.1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+ "id": "L4.2",
+ "objective_id": "4.2",
+ "title": "Asset management: from procurement to secure disposal",
+ "order": 1,
+ "estimated_minutes": 45,
+ "topics": [
+  "4.2.acquisition-assignment",
+  "4.2.tracking",
+  "4.2.disposal"
+ ],
+ "learning_objectives": [
+  "Explain why asset management is a security control across the whole hardware, software and data lifecycle.",
+  "Describe security checks in the acquisition and procurement process, and how assignment and accounting establish ownership and classification.",
+  "Distinguish inventory from enumeration and explain how comparing them finds unmanaged assets.",
+  "Choose between clear, purge and destroy using NIST SP 800-88 for different media types and sensitivity levels.",
+  "Explain certification of sanitisation or destruction and how data retention requirements affect decommissioning."
+ ],
+ "sections": [
+  {
+   "heading": "Why asset management is a security control",
+   "topics": [
+    "4.2.acquisition-assignment",
+    "4.2.tracking",
+    "4.2.disposal"
+   ],
+   "body": "The first question in almost every security framework is \"what do you have?\" You cannot patch a server you do not know exists, monitor a laptop no one recorded, or securely wipe a drive that left the building in a skip. Unknown assets are where attackers find unpatched software, default passwords and forgotten data.\n\nAsset management tracks **hardware** (laptops, servers, network devices, phones, IoT devices, storage media), **software** (applications, licences, cloud services, firmware) and **data** (databases, file shares, backups) through their whole lifecycle:\n\n1. **Acquisition or procurement**: deciding what to buy and from whom, with security requirements built in.\n2. **Assignment and accounting**: recording the asset, giving it an owner and a classification, and assigning it to people or services.\n3. **Monitoring and asset tracking**: keeping the record accurate as assets move, change and age, and discovering assets nobody recorded.\n4. **Disposal and decommissioning**: removing the asset from service, dealing with its data according to retention rules, sanitising or destroying media, and documenting the result.\n\nEach stage has a security failure mode. Buying from an unvetted supplier introduces supply chain risk. An asset with no owner has no one accountable for patching it. Inaccurate tracking leaves shadow IT unprotected. Careless disposal leaks data long after the asset stopped being useful.\n\n> **Exam tip:** If a scenario describes data recovered from second-hand equipment, an unknown device on the network, or nobody knowing who is responsible for a server, the root cause is an asset management failure."
+  },
+  {
+   "heading": "Acquisition, procurement and assignment",
+   "topics": [
+    "4.2.acquisition-assignment"
+   ],
+   "body": "#### Acquisition and procurement\n\nSecurity is cheapest to build in before a purchase. A secure **acquisition/procurement process** typically:\n\n- routes all purchases (including cloud subscriptions and free software) through an approved process, which reduces **shadow IT**\n- assesses vendors and products: security track record, support and patching lifetime, end-of-life dates, certifications, and how the vendor handles vulnerabilities\n- buys from authorised channels to reduce the risk of counterfeit or tampered hardware\n- writes security requirements into contracts: patch commitments, breach notification, data handling, right to audit\n- checks licensing so software is legal and supported\n- confirms that the item fits standard, hardened configurations the organisation can manage\n\nFor example, before buying 200 IP cameras, a retailer's security team checks that the manufacturer issues firmware updates, supports changing default credentials and can be managed centrally, and rejects a cheaper model with an abandoned firmware line.\n\n#### Assignment and accounting\n\nOnce an asset arrives, it is recorded in an asset register or configuration management database (CMDB) with details such as asset tag, serial number, model, location, purchase date, warranty and the person or team it is assigned to. **Assignment/accounting** means always being able to answer \"where is it, who has it, and who is responsible for it?\" This matters when an employee leaves (did they return everything?), when equipment is lost (what data was on it?) and when a vulnerability is announced (which assets are affected?).\n\nTwo official items sit here.\n\n**Ownership.** Every asset needs an owner who is accountable for it. The **asset owner** or **data owner** is usually a senior business role, such as the head of HR for the HR system, who decides classification, approves access and accepts risk. The day-to-day care is delegated to a **custodian**, such as the IT team that administers and backs up the system. Without a named owner, no one approves access, no one decides on retention and no one funds remediation.\n\n| Role | Responsibility | Example |\n|---|---|---|\n| Owner | Accountable: sets classification, approves access, decides retention, accepts risk | Finance director for the finance system |\n| Custodian | Implements and operates controls on the owner's behalf | Database administrators running backups and permissions |\n| User | Uses the asset in line with policy | Accounts payable clerks |\n\n**Classification.** Assets are classified by the sensitivity of the data they hold and by how critical they are to the business (see objective 3.3 for data classification labels). Classification decides the controls: a laptop used for payroll might require full-disk encryption, stricter tracking and destruction rather than reuse at end of life, while a meeting-room display needs far less.\n\n> **Watch out:** The owner is not necessarily the person who has the device or administers the system. The IT administrator is usually a custodian; the accountable business manager is the owner."
+  },
+  {
+   "heading": "Monitoring and asset tracking: inventory versus enumeration",
+   "topics": [
+    "4.2.tracking"
+   ],
+   "body": "An asset register is only useful if it is accurate. Two complementary activities keep it so.\n\n**Inventory** is the authoritative *record* of what the organisation owns and where it is: the CMDB, asset register, software licence inventory or cloud resource list. It is built from procurement and assignment records, asset tags, barcodes or RFID labels, and agents on managed devices. An inventory tells you what you *should* have.\n\n**Enumeration** is actively *discovering* what is actually present, typically by scanning and querying: network discovery scans (for example with Nmap), vulnerability scanners, DHCP and switch tables, network access control (NAC) logs, endpoint management agents, wireless surveys and cloud provider APIs that list every resource in every account. Enumeration tells you what you *really* have, including things nobody recorded.\n\n| | Inventory | Enumeration |\n|---|---|---|\n| Nature | A maintained record or list | An active discovery process |\n| Source | Procurement, assignment, asset tags, agents | Network scans, NAC, DHCP, cloud APIs, software discovery |\n| Answers | What do we believe we own and where is it? | What is actually connected or running right now? |\n| Weakness | Goes stale; misses unrecorded assets | A point-in-time view; may miss devices that are offline |\n\nThe power comes from **comparing the two**. A device found by enumeration but missing from the inventory may be shadow IT, a rogue access point or an attacker's implant. An asset in the inventory that enumeration never sees may be lost, stolen or switched off and unpatched. Continuous or frequent automated enumeration is far better than an annual stocktake, because devices appear and disappear daily.\n\nAsset tracking also includes physical tracking (asset tags, RFID for expensive equipment, check-in and check-out of loan devices) and software tracking (licence counts, versions installed, end-of-support dates). Mobile device management (MDM) can locate and remotely wipe phones and tablets.\n\n#### Scenario\n\nA university runs weekly automated network discovery and compares the results against its CMDB. One week it finds 14 devices that are not in the register: a research group's unmanaged NAS boxes, two smart TVs and a wireless access point plugged into a lecture-theatre socket. The NAS boxes are brought under management, the TVs are moved to an IoT VLAN and the rogue access point is removed.\n\n> **Exam tip:** \"List of what we own\" is inventory. \"Scan to find what is actually on the network\" is enumeration."
+  },
+  {
+   "heading": "Disposal and decommissioning: sanitisation versus destruction",
+   "topics": [
+    "4.2.disposal"
+   ],
+   "body": "When an asset reaches the end of its life, the data on it does not disappear by itself. Deleting files removes only the pointers to them, and a quick format rebuilds the file system without erasing the underlying data. Recovery tools can read both. Disposal is therefore a security process, not a facilities task.\n\n**Sanitisation** is the process of making data on media infeasible to recover for a given level of effort. NIST SP 800-88, *Guidelines for Media Sanitization*, defines three categories. (The supplied study guide describes clearing as \"formatting a drive\" and purging as \"multiple overwrites\"; both are inaccurate. Use the definitions below.)\n\n| Category | What it means | Protects against | Example techniques | Media reusable? |\n|---|---|---|---|---|\n| Clear | Logical techniques applied to all user-addressable storage locations | Simple, non-invasive recovery using standard tools | Overwriting every user-addressable location with a fixed pattern such as zeros; factory reset where it fully overwrites | Yes |\n| Purge | Physical or logical techniques that make recovery infeasible even with state-of-the-art laboratory techniques | Laboratory-level recovery | Cryptographic erase, block erase and the drive's built-in sanitise commands, ATA Secure Erase, degaussing (magnetic media only) | Usually yes, except degaussing which normally ruins modern hard drives and tapes |\n| Destroy | Physical destruction so the media cannot be used and recovery is infeasible | Laboratory-level recovery, and reuse | Shredding, disintegrating, pulverising, melting, incinerating | No |\n\nKey points about the techniques:\n\n- **Overwriting** works well for magnetic hard drives; NIST guidance treats a single overwrite pass as sufficient for clearing, so old multi-pass schemes are not required. Overwriting is **unreliable for SSDs and flash**, because wear levelling and spare (over-provisioned) blocks mean some data is never addressed by the overwrite.\n- **Cryptographic erase** destroys the encryption key of a self-encrypting drive or encrypted device. Without the key, the remaining ciphertext is unreadable. It is fast and suits SSDs and modern smartphones, provided encryption was enabled from the start and the key really is destroyed.\n- **Degaussing** applies a strong magnetic field. It works only on **magnetic media** (hard disk drives and tapes) and has no effect on SSDs, flash memory or optical discs. It usually renders modern hard drives unusable because it erases the servo tracks the drive needs.\n- **Destruction** is used when media will not be reused, when the data is highly sensitive, when the media has failed and cannot run sanitise commands, or for media such as optical discs that cannot be reliably cleared or purged. Shred particle sizes must suit the media; flash chips are small, so SSDs need finer destruction than hard drives.\n\n#### Sanitisation versus destruction in exam terms\n\nSY0-701 lists **sanitization** and **destruction** separately. In exam questions, sanitisation usually means removing data so that the media can be **reused, resold, returned or donated**, and destruction means **physically ruining the media** so it cannot be used again. NIST treats destruction as one of the three sanitisation categories; both views agree that the choice depends on the media type, the data's classification and whether the device will leave the organisation's control.\n\n| Situation | Typical choice |\n|---|---|\n| Internal reuse of an HDD holding low-sensitivity data | Clear (overwrite) |\n| SSD or self-encrypting drive being returned to a leasing company | Purge (cryptographic erase or the drive's sanitise command) |\n| Magnetic tapes or HDDs with sensitive data, not to be reused | Purge by degaussing, or destroy |\n| Failed drive that will not power on, holding restricted data | Destroy |\n| Optical discs (CD, DVD, Blu-ray) | Destroy |\n\n> **Watch out:** Degaussing an SSD does nothing to the data. It is a classic distractor.\n\n> **Exam tip:** If the media must be reused and is an SSD, look for cryptographic erase or a manufacturer sanitise command. If the media will not be reused and the data is very sensitive, destruction is the safest answer."
+  },
+  {
+   "heading": "Certification and data retention",
+   "topics": [
+    "4.2.disposal"
+   ],
+   "body": "#### Certification\n\nDisposal must be provable. **Certification** means documenting that sanitisation or destruction was carried out, by whom, how and on which items. When a specialist disposal company is used, it issues a **certificate of destruction** (or certificate of sanitisation) listing asset tags and serial numbers, the method used, the date, the location and the responsible person, sometimes with a witness. NIST SP 800-88 recommends recording sanitisation in this way.\n\nCertificates matter for audits, for regulators after a suspected breach, and for contracts with clients who require proof that their data was destroyed. They should be matched against the asset register so that every drive that left the building is accounted for, and the disposal company should be vetted, with **chain of custody** records covering collection, transport and processing. Organisations handling very sensitive data often destroy drives on site or witness destruction.\n\n#### Data retention\n\nBefore any system or media is sanitised, someone must ask: **are we required to keep this data, and for how long?** **Data retention** policies set how long each type of data is kept, based on:\n\n- legal and regulatory requirements (for example tax and accounting records, employment records, health records, financial services rules)\n- contractual obligations\n- business need\n- **legal hold**: if litigation or an investigation is pending or reasonably expected, relevant data must be preserved even if its normal retention period has expired\n\nRetention works in both directions. Keeping data too briefly can breach the law or destroy evidence. Keeping it too long increases breach impact and storage costs and, for personal data, conflicts with the storage limitation principle of UK GDPR: personal data should be kept no longer than necessary for its purpose. A good retention schedule states periods for each data type and what happens at the end (deletion, anonymisation or archiving).\n\nFor decommissioning this means:\n\n1. check the retention schedule and any legal holds for the data on the asset\n2. migrate or archive data that must be kept, to a protected location, and confirm it is readable\n3. only then sanitise or destroy the original media\n\n#### Putting the disposal process together\n\n1. Confirm retention requirements and legal holds; archive data that must be kept.\n2. Decommission the asset: remove it from production, revoke its accounts, certificates and network access, and update dependent systems.\n3. Sanitise or destroy the media using a method suited to the media type and classification.\n4. Verify the result, for example by sampling or checking tool reports.\n5. Obtain and file the certificate of sanitisation or destruction.\n6. Update the inventory to show the asset as disposed, and close out licences and support contracts.\n\n#### Scenario\n\nA law firm retires a file server. The records manager confirms that client files must be kept for at least six years after matters close and that two matters are under legal hold. The files are migrated to the new document management system and verified. The server's drives are then collected by an accredited disposal contractor, shredded, and a certificate of destruction listing each drive's serial number is filed and matched against the asset register.\n\n> **Exam tip:** In a question asking what to do FIRST when decommissioning a system holding records, look for checking retention requirements and legal holds before any wiping or destruction."
+  }
+ ],
+ "exam_relevance": "Objective 4.2 asks you to *explain the security implications* of asset management, so questions usually describe a failure or a decision point:\n\n- Procurement: vetting vendors, support lifetimes and authorised sources; reducing shadow IT.\n- Ownership: the accountable business owner, not the administrator (custodian), decides classification and access.\n- Classification: drives controls such as encryption and disposal method.\n- Inventory is the record; enumeration is active discovery; compare them to find unknown or missing assets.\n- Disposal: clear (overwrite) for low risk and reuse, purge (cryptographic erase, sanitise commands, degaussing for magnetic media only) for higher risk, destroy when media will not be reused, has failed, or is very sensitive.\n- Certification: certificates of destruction or sanitisation provide proof.\n- Data retention and legal hold must be checked before data is destroyed.\n\nCommon traps: degaussing SSDs, treating a quick format as sanitisation, and wiping data that is still under a retention requirement.",
+ "misconceptions": [
+  {
+   "misconception": "Formatting a drive clears the data.",
+   "correction": "A quick format rebuilds the file system and leaves data recoverable. Clearing means overwriting all user-addressable storage, per NIST SP 800-88."
+  },
+  {
+   "misconception": "Degaussing works on any storage device.",
+   "correction": "Degaussing works only on magnetic media such as hard disk drives and tapes. It has no effect on SSDs, flash memory or optical discs."
+  },
+  {
+   "misconception": "Overwriting an SSD several times guarantees the data is gone.",
+   "correction": "Wear levelling and over-provisioned blocks mean overwrites may not reach all data on flash. Use cryptographic erase, the drive's sanitise command or destruction."
+  },
+  {
+   "misconception": "Purging means multiple overwrite passes.",
+   "correction": "Purge covers techniques that defeat laboratory recovery, such as cryptographic erase, block erase, sanitise commands and degaussing for magnetic media. NIST does not require multiple passes."
+  },
+  {
+   "misconception": "An inventory and an enumeration are the same thing.",
+   "correction": "An inventory is the maintained record of assets; enumeration actively discovers what is present. Comparing them reveals unmanaged or missing assets."
+  },
+  {
+   "misconception": "Old data should always be destroyed as soon as a system is retired.",
+   "correction": "Retention requirements and legal holds may require the data to be preserved; check them and archive the data before sanitising media."
+  }
+ ],
+ "key_terms": [
+  {
+   "term": "Acquisition/procurement process",
+   "definition": "The controlled process for selecting and buying assets, with vendor assessment, approved sources and security requirements in contracts."
+  },
+  {
+   "term": "Assignment/accounting",
+   "definition": "Recording each asset, who holds it, where it is and who is responsible for it."
+  },
+  {
+   "term": "Ownership",
+   "definition": "Accountability for an asset or data, held by a senior business role that sets classification and approves access."
+  },
+  {
+   "term": "Classification (asset)",
+   "definition": "Labelling assets by data sensitivity and business criticality to decide the controls they need."
+  },
+  {
+   "term": "Custodian",
+   "definition": "The role that operates and protects an asset day to day on the owner's behalf, often IT staff."
+  },
+  {
+   "term": "Monitoring/asset tracking",
+   "definition": "Keeping asset records accurate as assets move and change, using tags, agents and discovery."
+  },
+  {
+   "term": "Inventory",
+   "definition": "The maintained record of the hardware, software and data assets an organisation owns."
+  },
+  {
+   "term": "Enumeration",
+   "definition": "Actively discovering assets actually present, for example by network scanning or querying cloud APIs."
+  },
+  {
+   "term": "CMDB (configuration management database)",
+   "definition": "A database recording configuration items, their attributes and relationships."
+  },
+  {
+   "term": "Disposal/decommissioning",
+   "definition": "Removing an asset from service and dealing securely with its data and media."
+  },
+  {
+   "term": "Sanitization",
+   "definition": "Making data on media infeasible to recover; NIST SP 800-88 defines clear, purge and destroy."
+  },
+  {
+   "term": "Clear",
+   "definition": "Logical sanitisation of all user-addressable locations, such as overwriting, protecting against simple non-invasive recovery."
+  },
+  {
+   "term": "Purge",
+   "definition": "Sanitisation that defeats laboratory recovery, such as cryptographic erase, sanitise commands or degaussing magnetic media."
+  },
+  {
+   "term": "Cryptographic erase",
+   "definition": "Destroying the encryption key of encrypted media so the stored ciphertext cannot be read."
+  },
+  {
+   "term": "Degaussing",
+   "definition": "Erasing magnetic media with a strong magnetic field; ineffective on SSDs, flash and optical media."
+  },
+  {
+   "term": "Destruction",
+   "definition": "Physically destroying media by shredding, disintegrating, pulverising, melting or incinerating so it cannot be reused."
+  },
+  {
+   "term": "Certification",
+   "definition": "Documented proof of sanitisation or destruction, such as a certificate of destruction listing serial numbers, method and date."
+  },
+  {
+   "term": "Data retention",
+   "definition": "Policy setting how long each type of data is kept, based on law, contracts and business need."
+  },
+  {
+   "term": "Legal hold",
+   "definition": "A requirement to preserve data relevant to litigation or investigation, overriding normal deletion."
+  }
+ ],
+ "key_distinctions": [
+  {
+   "concepts": [
+    "Inventory",
+    "Enumeration"
+   ],
+   "distinction": "Inventory is the record of what you believe you own; enumeration is active discovery of what is actually present.",
+   "tags": [
+    "asset-inventory",
+    "asset-enumeration"
+   ]
+  },
+  {
+   "concepts": [
+    "Clear",
+    "Purge",
+    "Destroy"
+   ],
+   "distinction": "Clear overwrites user-addressable storage against simple recovery; purge defeats laboratory recovery (cryptographic erase, sanitise commands, degaussing magnetic media); destroy physically ruins the media.",
+   "tags": [
+    "media-sanitisation",
+    "cryptographic-erase",
+    "degaussing",
+    "media-destruction"
+   ]
+  },
+  {
+   "concepts": [
+    "Sanitization",
+    "Destruction"
+   ],
+   "distinction": "In exam usage, sanitisation removes data so media can be reused; destruction physically ruins the media.",
+   "tags": [
+    "media-sanitisation",
+    "media-destruction"
+   ]
+  },
+  {
+   "concepts": [
+    "Owner",
+    "Custodian"
+   ],
+   "distinction": "The owner is accountable and makes decisions about the asset; the custodian operates and protects it day to day.",
+   "tags": [
+    "asset-ownership",
+    "data-custodian"
+   ]
+  }
+ ],
+ "summary": "- You cannot secure what you do not know you have; asset management spans hardware, software and data.\n- Procurement builds in security: vetted vendors, supported products, authorised sources, contract requirements.\n- Assignment and accounting record who has each asset and who owns it; the owner decides classification and access, custodians operate it.\n- Classification drives controls, including the disposal method.\n- Inventory is the record; enumeration is active discovery; compare them to find shadow IT and lost assets.\n- NIST SP 800-88: clear (overwrite), purge (cryptographic erase, sanitise commands, degaussing for magnetic media only), destroy (shred, disintegrate, incinerate).\n- Formatting is not sanitisation; degaussing does not work on SSDs; overwriting is unreliable on flash.\n- Obtain certificates of sanitisation or destruction and match them to the asset register.\n- Check retention schedules and legal holds before destroying any data.",
+ "explain_prompts": [
+  {
+   "prompt": "Explain why degaussing is the wrong choice for a batch of laptop SSDs being returned to a leasing company, and what you would do instead.",
+   "model_answer": "Degaussing only affects magnetic media; SSDs store data in flash cells, so the data would remain. Because the drives must be returned in working order, I would use cryptographic erase or the manufacturer's sanitise command (a purge method), verify the result and keep a record or certificate."
+  },
+  {
+   "prompt": "In your own words, how do inventory and enumeration work together?",
+   "model_answer": "The inventory is our record of what we own. Enumeration scans the network and cloud accounts to find what is really there. Comparing them shows devices we did not know about, which may be shadow IT or rogue, and recorded assets that have disappeared."
+  },
+  {
+   "prompt": "Why must data retention be checked before a server is decommissioned?",
+   "model_answer": "Laws, contracts or a legal hold may require some of its data to be kept. If the drives are wiped first, the organisation may breach those obligations or destroy evidence. Required data should be archived and verified before sanitisation."
+  }
+ ],
+ "guide_refs": [
+  {
+   "pages": [
+    31,
+    32
+   ],
+   "section": "4.2 Asset Management and Lifecycle",
+   "coverage": "partial",
+   "note": "Covers inventory and lifecycle phases. Its definitions of clearing (formatting) and purging (multiple overwrites) are inaccurate; this lesson uses NIST SP 800-88. Certification and data retention are not covered."
+  }
+ ],
+ "supplementary_sources": [
+  {
+   "title": "NIST SP 800-88 Rev. 2, Guidelines for Media Sanitization (current revision, 2025)",
+   "url": "https://csrc.nist.gov/pubs/sp/800/88/r2/final",
+   "used_for": "Current NIST media sanitisation guidance; Rev. 1 is retained below for its detailed clear, purge and destroy technique tables"
+  },
+  {
+   "title": "NIST SP 800-88 Rev. 1, Guidelines for Media Sanitization",
+   "url": "https://csrc.nist.gov/pubs/sp/800/88/r1/final",
+   "used_for": "Clear, purge and destroy definitions, media-specific techniques and certificates of sanitisation"
+  },
+  {
+   "title": "NIST SP 1800-5, IT Asset Management",
+   "url": "https://csrc.nist.gov/pubs/sp/1800/5/final",
+   "used_for": "Asset inventory, discovery and tracking"
+  },
+  {
+   "title": "NIST Cybersecurity Framework",
+   "url": "https://www.nist.gov/cyberframework",
+   "used_for": "Asset management as a foundational security outcome"
+  },
+  {
+   "title": "GDPR Article 5, Principles relating to processing of personal data",
+   "url": "https://gdpr-info.eu/art-5-gdpr/",
+   "used_for": "Storage limitation principle for data retention"
+  }
+ ]
+}

@@ -1,0 +1,249 @@
+{
+  "id": "L3.4b",
+  "objective_id": "3.4",
+  "title": "Resilience testing and backups",
+  "order": 2,
+  "estimated_minutes": 45,
+  "topics": [
+    "3.4.testing",
+    "3.4.backups"
+  ],
+  "learning_objectives": [
+    "Compare tabletop exercises, simulations, fail over tests and parallel processing by realism, cost and risk to production.",
+    "Choose full, incremental or differential backups and explain the effect on backup time and restore time.",
+    "Explain onsite and offsite backups, backup frequency and backup encryption, including the role of RPO.",
+    "Distinguish snapshots, replication and journaling and explain why none of them replaces a proper backup on its own.",
+    "Explain why recovery must be tested and how restores are prioritised."
+  ],
+  "sections": [
+    {
+      "heading": "Why test resilience at all",
+      "topics": [
+        "3.4.testing"
+      ],
+      "body": "A recovery plan that has never been tested is a hypothesis. Tests reveal out-of-date contact lists, missing passwords for the recovery site, backups that will not restore, licences that do not cover the standby servers, and staff who do not know their role. Each test produces lessons learned and updates to the plan.\n\nSY0-701 names four kinds of test. They form a ladder from cheap and safe to realistic and risky.\n\n**Tabletop exercises** are discussion-based. Key people sit together (or join a call), a facilitator presents a scenario such as \"ransomware has encrypted the file servers at 07:00 on a Monday\", and participants talk through what they would do, step by step, with injects that change the situation. No systems are touched. Tabletops are cheap, low risk and excellent for checking roles, decision-making, communication and the plan's logic.\n\n**Simulation** exercises go further: participants actually carry out their responses against a realistic, simulated scenario, without disrupting live services. Examples include an incident response team working through a staged attack in an isolated lab, a simulated phishing campaign to test staff reporting, or recovery staff building systems at the alternate site from backups while production keeps running. Simulations test practical skills and timings, not just knowledge.\n\n**Fail over** tests deliberately switch a service from its primary system or site to the secondary one, then (usually) switch back. This proves that the recovery capability really works under real conditions, including DNS changes, replication, licences and staff procedures. Because live service is moved, a fail over test carries the greatest risk of disruption and needs careful planning, change approval and a rollback plan.\n\n**Parallel processing** tests run the recovery systems alongside the primary systems, processing the same real workload at the same time, and then compare the results. The primary systems remain in charge of live service, so the test proves the backup environment can handle real transactions accurately without interrupting customers. It is resource-intensive because you are effectively running two environments.\n\n| Test | What happens | Systems affected | Realism | Risk to live service | Typical use |\n|---|---|---|---|---|---|\n| Tabletop exercise | Discussion of a scenario | None | Low | None | Validating roles, communication and plan logic |\n| Simulation | Hands-on response to a realistic simulated event | Test or isolated systems | Medium to high | Low | Practising technical response and measuring timings |\n| Parallel processing | Recovery systems process the real workload alongside production | Recovery systems run in parallel | High | Low, production stays primary | Proving the recovery environment produces correct results |\n| Fail over | Production is actually moved to the secondary system or site | Live systems | Highest | Highest | Proving full recovery works end to end |\n\n#### Scenario\n\nA regional bank tests its recovery programme in stages across a year. In spring, executives run a tabletop on a data centre fire. In summer, the infrastructure team runs a simulation, rebuilding core systems at the recovery site from backups in an isolated network and timing each step. In autumn, the recovery site processes a day's real transactions in parallel and the outputs are reconciled against production. Finally, in a planned maintenance window, the bank performs a fail over of its online banking service to the recovery site and back.\n\n> **Exam tip:** \"No systems touched, people talk it through\" is a tabletop. \"Process real transactions on both and compare\" is parallel processing. \"Actually switch production to the secondary\" is fail over. \"Practise the response in a realistic but non-live environment\" is simulation.\n\n> **Watch out:** The supplied guide lists only tabletop and simulation. SY0-701 also lists fail over and parallel processing, so learn all four."
+    },
+    {
+      "heading": "Backup types and frequency",
+      "topics": [
+        "3.4.backups"
+      ],
+      "body": "A backup is a separate copy of data that can be used to restore it after deletion, corruption, hardware failure, ransomware or disaster. Two practical questions define a backup design: *how often* do we take copies, and *what* does each copy include?\n\n#### Frequency\n\nBackup **frequency** is set by the RPO. If the business can lose no more than four hours of data, backups (or another mechanism such as replication or journaling) must capture changes at least every four hours. Nightly backups give an RPO of up to roughly 24 hours. Different datasets can have different frequencies: a busy order database might be protected every 15 minutes while an archive share is backed up weekly.\n\n#### Full, incremental and differential\n\n| Type | What it copies | Backup speed and size | Restore needs | Restore speed |\n|---|---|---|---|---|\n| Full | Everything selected | Slowest, largest | Just the latest full | Fastest |\n| Incremental | Changes since the **last backup of any kind** | Fastest, smallest | Last full plus **every** incremental since, in order | Slowest |\n| Differential | Changes since the **last full** backup | Grows each day until the next full | Last full plus the **latest** differential only | Middle |\n\nTraditional Windows backup software uses the archive bit to track changes: full and incremental backups clear it, differential backups leave it set, which is why each differential keeps growing. Modern tools often use change tracking instead, but the logic is the same.\n\n**Worked example.** A college takes a full backup every Sunday night and a backup on each of the other nights. The file server fails on Thursday morning.\n\n- With incrementals (Mon, Tue, Wed nights), the restore needs Sunday's full plus Monday's, Tuesday's and Wednesday's incrementals: four sets.\n- With differentials, the restore needs Sunday's full plus Wednesday's differential: two sets.\n\nIn both cases, any changes made on Thursday morning before the failure are lost, which is the RPO in action.\n\n> **Exam tip:** Incremental means fast backups, slow restores. Differential means slower backups, faster restores. If a question asks for the fewest sets to restore, think full or differential.\n\n> **Watch out:** \"Since the last backup\" is incremental; \"since the last full backup\" is differential. Exam distractors swap these phrases."
+    },
+    {
+      "heading": "Onsite and offsite, encryption and protecting backups",
+      "topics": [
+        "3.4.backups"
+      ],
+      "body": "**Onsite** backups (on a backup appliance or library in the same building) restore quickly and conveniently, but they share the site's fate: fire, flood, theft or ransomware that reaches the backup server can destroy them along with production. **Offsite** backups (another site, a vaulting company, or cloud storage) survive local disasters but may take longer to restore, especially for large datasets over limited bandwidth.\n\nMost organisations use both. A widely used rule of thumb is **3-2-1**: at least three copies of data, on two different types of media or storage, with one copy offsite. Many now add an **offline or immutable** copy, because ransomware operators deliberately seek out and delete or encrypt backups. Immutable storage (for example object storage with a retention lock) prevents modification or deletion until a set date, and an offline or air-gapped copy cannot be reached over the network.\n\n#### Encryption\n\nBackups contain everything, so they are a high-value target. **Backup encryption** protects confidentiality if media is lost or stolen in transit (tapes in a courier van, a USB drive in a car) or if cloud storage is misconfigured. Two rules matter:\n\n- Keep encryption keys separate from the backups and protected, ideally in a key management system or HSM. If the key is stored with the tapes, the encryption achieves little.\n- Make sure keys are themselves backed up and available at the recovery site. Lost keys turn backups into unreadable data.\n\nAlso protect backup **integrity and access**: use separate administrative credentials for backup systems (ideally not domain accounts that ransomware can reuse), restrict who can delete backups, monitor for unusual deletion and verify backups with checksums.\n\n#### Scenario\n\nA law firm keeps nightly backups on a disk appliance in its server room and copies them to a cloud storage bucket with a 30-day immutability lock, using a separate account with MFA. Ransomware encrypts the file servers and deletes the onsite backup catalogue using a compromised domain administrator account. The cloud copies cannot be altered, so the firm restores from them. The onsite copy gave speed; the offsite immutable copy gave survival."
+    },
+    {
+      "heading": "Snapshots, replication and journaling",
+      "topics": [
+        "3.4.backups"
+      ],
+      "body": "These three techniques capture data in different ways and are often confused with each other and with backups.\n\nA **snapshot** records the state of a virtual machine, volume or file system at a point in time, usually in seconds. Most snapshots use copy-on-write or redirect-on-write: they record changes after the snapshot rather than copying all the data, so they depend on the original storage. Snapshots are ideal before risky changes (\"snapshot the VM, apply the patch, roll back if it fails\") and for frequent short-term recovery points. Because they normally live on the same storage system, they do not protect against failure or loss of that storage, and long chains of snapshots can hurt performance.\n\n**Replication** copies data continuously or frequently to another system, often at another site. **Synchronous** replication writes to both locations before confirming each write, giving an RPO of effectively zero but requiring low latency, so sites are relatively close. **Asynchronous** replication confirms locally and sends changes shortly afterwards, allowing long distances at the cost of a small RPO. Replication supports hot sites and fast failover. Its weakness is that it faithfully copies *everything*, including accidental deletions, corruption and ransomware encryption, so it is not a substitute for backups with history.\n\n**Journaling** records changes in a log (journal) before or as they are applied. File systems such as NTFS and ext4 journal metadata changes so that they can recover a consistent state after a crash. Databases keep transaction logs that can be **replayed**: restore last night's full backup, then roll forward the logged transactions to a precise point, such as one minute before an erroneous bulk delete. Journaling therefore enables point-in-time recovery and a very low RPO.\n\n| Technique | What it gives you | Typical use | Key limitation |\n|---|---|---|---|\n| Snapshot | Fast point-in-time image of a VM or volume | Rollback before changes, frequent short-term recovery points | Usually depends on the same storage, so not a full backup |\n| Replication | Up-to-date copy elsewhere | Hot sites, failover, low RPO | Replicates deletions, corruption and ransomware too |\n| Journaling | Log of changes that can be replayed | Crash consistency, point-in-time database recovery | Needs a base backup and an intact log |\n| Backup (full, incremental, differential) | Separate, versioned copies kept over time | Restoring after loss, corruption or ransomware | Restore time and the gap since the last backup |\n\n> **Exam tip:** \"Roll back the VM to before the update\" points to snapshots. \"Keep a live copy at the other data centre\" points to replication. \"Replay transactions to a point in time\" points to journaling.\n\n> **Watch out:** RAID and replication are redundancy, not backup. If a user deletes a file or ransomware encrypts it, the change is mirrored instantly."
+    },
+    {
+      "heading": "Recovery: proving backups work and restoring in the right order",
+      "topics": [
+        "3.4.backups",
+        "3.4.testing"
+      ],
+      "body": "The purpose of a backup is **recovery**. A backup job that reports success does not prove the data can be restored. Recovery planning and testing include:\n\n- **Regular test restores** of individual files, whole servers and complete applications, with results recorded. Restore to an isolated environment so that tests do not disturb production.\n- **Measuring restore times** against the RTO. A 40 TB restore over a 1 Gbps link takes most of four days at full line speed, which may be far beyond the RTO.\n- **Integrity checks**: verify checksums and confirm that applications start and data is consistent.\n- **Restore order** based on dependencies and business priority. Identity services (for example directory services and DNS) usually come first, because almost everything else needs them; then core databases; then the applications that depend on them.\n- **Clean restores after an attack**: make sure the restore point predates the compromise, and scan restored systems, so you do not reinstate the attacker's malware or persistence.\n- **Documentation**: up-to-date runbooks, credentials stored in a recoverable vault, and decryption keys available at the recovery site.\n\n#### Scenario\n\nA logistics company's annual audit asks for evidence that backups work. The IT team had daily success reports but had never restored a full server. During a test, it discovers that the warehouse management database backup is application-inconsistent because the database was not quiesced, and the restored copy will not start. Fixing this, then rerunning the test and recording a restore time of three hours against an RTO of eight, turns a hopeful backup into a proven recovery capability.\n\n> **Exam tip:** If the question asks how to be sure backups can be used in an emergency, the answer is to test restores, not to check job logs."
+    }
+  ],
+  "exam_relevance": "Expect questions that give a business requirement and ask which test, backup type or technique fits:\n\n- Discussion only: tabletop. Hands-on but not live: simulation. Real transactions on both systems compared: parallel processing. Actually moving production: fail over.\n- Fewest tapes to restore or fastest restore: full, then differential. Shortest nightly backup window: incremental.\n- RPO requirements drive backup frequency, replication and journaling.\n- Lost or stolen backup media: encryption, with keys stored separately. Site-wide disaster: offsite copies. Ransomware: offline or immutable copies with separate credentials.\n- Rollback before a change: snapshot. Live copy elsewhere: replication. Point-in-time replay: journaling.\n\nA common trap is choosing replication or RAID to protect against deletion or ransomware; they copy the damage.",
+  "misconceptions": [
+    {
+      "misconception": "Replication is a backup, so separate backups are unnecessary.",
+      "correction": "Replication copies deletions, corruption and ransomware encryption to the replica. Versioned backups with retention, ideally including an immutable or offline copy, are still needed."
+    },
+    {
+      "misconception": "Incremental backups make restores faster.",
+      "correction": "Incremental backups are fast to take but slowest to restore, because the full and every subsequent incremental are needed in order."
+    },
+    {
+      "misconception": "A successful backup job means the data can be recovered.",
+      "correction": "Only a test restore proves recoverability, consistency and restore time."
+    },
+    {
+      "misconception": "A tabletop exercise tests whether systems can actually fail over.",
+      "correction": "A tabletop is discussion only. Fail over and parallel processing tests exercise real systems."
+    },
+    {
+      "misconception": "Snapshots stored on the same storage array protect against losing that array.",
+      "correction": "Most snapshots depend on the original storage. If it fails, the snapshots are lost too, so copy data to separate backup storage."
+    },
+    {
+      "misconception": "Encrypting backups is enough to keep them safe.",
+      "correction": "Encryption protects confidentiality only. Keys must be stored separately and available for recovery, and backups also need protection from deletion and tampering."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Tabletop exercises",
+      "definition": "Discussion-based walkthroughs of a scenario in which participants talk through their responses without touching systems."
+    },
+    {
+      "term": "Simulation",
+      "definition": "Hands-on exercise in which participants carry out their responses to a realistic simulated event without disrupting live services."
+    },
+    {
+      "term": "Fail over",
+      "definition": "Test that actually switches a service from primary to secondary systems or site to prove recovery works."
+    },
+    {
+      "term": "Parallel processing",
+      "definition": "Test in which recovery systems process the real workload alongside production so results can be compared without interrupting live service."
+    },
+    {
+      "term": "Onsite/offsite",
+      "definition": "Backups kept at the same location for fast restores, or at a separate location so they survive a site-wide disaster."
+    },
+    {
+      "term": "Frequency",
+      "definition": "How often backups are taken; set by the recovery point objective."
+    },
+    {
+      "term": "Encryption (backups)",
+      "definition": "Protecting backup confidentiality with keys stored and managed separately from the backup media."
+    },
+    {
+      "term": "Snapshots",
+      "definition": "Point-in-time images of a VM, volume or file system, usually dependent on the original storage."
+    },
+    {
+      "term": "Recovery",
+      "definition": "Restoring data and services from backups or other copies, proven by regular test restores against the RTO."
+    },
+    {
+      "term": "Replication",
+      "definition": "Copying data to another system continuously or frequently, synchronously or asynchronously."
+    },
+    {
+      "term": "Journaling",
+      "definition": "Recording changes in a log before or as they are applied so the system can recover consistency or roll forward to a point in time."
+    },
+    {
+      "term": "Full backup",
+      "definition": "Copy of all selected data; fastest to restore, slowest to take."
+    },
+    {
+      "term": "Incremental backup",
+      "definition": "Copy of changes since the last backup of any type; fast to take, slow to restore."
+    },
+    {
+      "term": "Differential backup",
+      "definition": "Copy of changes since the last full backup; restore needs the full plus the latest differential."
+    },
+    {
+      "term": "Immutable backup",
+      "definition": "Backup that cannot be altered or deleted until its retention period expires."
+    },
+    {
+      "term": "3-2-1 rule",
+      "definition": "Keep three copies of data on two types of storage with one copy offsite."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Tabletop exercises",
+        "Simulation",
+        "Fail over",
+        "Parallel processing"
+      ],
+      "distinction": "Tabletop is discussion only; simulation is hands-on but not live; parallel processing runs recovery systems on real workload beside production; fail over actually moves production.",
+      "tags": [
+        "tabletop-exercise",
+        "simulation-exercise",
+        "fail-over-test",
+        "parallel-processing"
+      ]
+    },
+    {
+      "concepts": [
+        "Incremental backup",
+        "Differential backup"
+      ],
+      "distinction": "Incremental copies changes since the last backup of any kind; differential copies changes since the last full.",
+      "tags": [
+        "incremental-backup",
+        "differential-backup"
+      ]
+    },
+    {
+      "concepts": [
+        "Snapshots",
+        "Replication",
+        "Journaling"
+      ],
+      "distinction": "Snapshots capture a point-in-time image; replication keeps a live copy elsewhere; journaling logs changes for replay.",
+      "tags": [
+        "snapshot",
+        "replication",
+        "journaling"
+      ]
+    },
+    {
+      "concepts": [
+        "Onsite backup",
+        "Offsite backup"
+      ],
+      "distinction": "Onsite restores fastest but shares the site's risks; offsite survives site disasters but may restore more slowly.",
+      "tags": [
+        "offsite-backup",
+        "backup-protection"
+      ]
+    }
+  ],
+  "summary": "- Untested plans are hypotheses; tests produce lessons learned and plan updates.\n- Tabletop is discussion, simulation is hands-on but not live, parallel processing runs recovery systems on real work beside production, fail over really moves production.\n- Backup frequency follows the RPO.\n- Full: slow backup, fast restore. Incremental: fast backup, slow restore. Differential: in between, restore needs full plus latest differential.\n- Keep onsite copies for speed and offsite copies for survival; add an offline or immutable copy against ransomware.\n- Encrypt backups and keep keys separate but recoverable.\n- Snapshots, replication and journaling complement backups but do not replace versioned backup copies.\n- Prove recovery with regular test restores, measured against the RTO, in dependency order.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why a company with synchronous replication to a second data centre still needs backups.",
+      "model_answer": "Replication copies every change immediately, including accidental deletions, corruption and ransomware encryption. Backups keep older versions separate from production, so the company can restore data from before the problem occurred."
+    },
+    {
+      "prompt": "Describe the difference between a parallel processing test and a fail over test, and say which is riskier.",
+      "model_answer": "In parallel processing the recovery systems process the same real workload alongside production and results are compared, while production stays in charge. In a fail over test production is actually switched to the secondary. Fail over is riskier because live service depends on the secondary during the test."
+    },
+    {
+      "prompt": "A backup administrator says nightly incremental backups are best because they are quickest. What would you point out?",
+      "model_answer": "They are quickest to take but slowest to restore, because a restore needs the last full plus every incremental since then, in order. If any one set is damaged the chain breaks. The choice must consider the RTO, not just the backup window."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        27,
+        28
+      ],
+      "section": "3.4 Resilience and Redundancy",
+      "coverage": "partial",
+      "note": "Covers full, incremental and differential backups, tabletop and simulation exercises. Does not cover fail over or parallel processing tests, snapshots, replication, journaling, backup encryption or offsite considerations in depth."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "used_for": "Backup strategies, testing types and plan maintenance"
+    },
+    {
+      "title": "NIST SP 800-84, Guide to Test, Training, and Exercise Programs for IT Plans and Capabilities",
+      "url": "https://csrc.nist.gov/pubs/sp/800/84/final",
+      "used_for": "Tabletop and functional exercises"
+    },
+    {
+      "title": "NIST SP 800-209, Security Guidelines for Storage Infrastructure",
+      "url": "https://csrc.nist.gov/pubs/sp/800/209/final",
+      "used_for": "Snapshots, replication and backup protection"
+    },
+    {
+      "title": "CISA Tabletop Exercise Packages",
+      "url": "https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages",
+      "used_for": "Examples of tabletop exercise design"
+    }
+  ]
+}

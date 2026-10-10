@@ -1,0 +1,325 @@
+{
+  "id": "L1.4b",
+  "objective_id": "1.4",
+  "title": "Hashing, digital signatures, PKI, certificates and blockchain",
+  "order": 2,
+  "estimated_minutes": 50,
+  "topics": [
+    "1.4.hashing",
+    "1.4.signatures",
+    "1.4.pki",
+    "1.4.certificates",
+    "1.4.blockchain"
+  ],
+  "learning_objectives": [
+    "Explain hashing and its properties, and why salting and key stretching are essential for password storage.",
+    "Describe how a digital signature is created and verified, which keys are used, and what it does and does not provide.",
+    "Explain the roles of public keys, private keys, certificate authorities and key escrow in a PKI.",
+    "Compare CRL, OCSP and OCSP stapling, and choose between self-signed, third-party and wildcard certificates.",
+    "Describe the contents of a certificate signing request and the steps to obtain a certificate.",
+    "Explain how a blockchain and an open public ledger provide tamper evidence and transparency."
+  ],
+  "sections": [
+    {
+      "heading": "Hashing",
+      "topics": [
+        "1.4.hashing"
+      ],
+      "body": "A **hash function** takes input of any size and produces a **fixed-length output** called a hash, digest or fingerprint. SHA-256 always produces 256 bits, whether the input is one word or a 4 GB disk image.\n\nCryptographic hash functions have these properties:\n\n- **One-way (pre-image resistant)**: you cannot work backwards from the hash to the input.\n- **Deterministic**: the same input always gives the same hash.\n- **Avalanche effect**: changing a single bit of input changes roughly half the output bits, so similar inputs give completely different hashes.\n- **Collision resistant**: it is computationally infeasible to find two different inputs with the same hash.\n\nHashing is **not encryption**. There is **no key** and **no way to decrypt**. Hashing proves **integrity** (has this changed?), while encryption provides **confidentiality** (who can read this?).\n\nUses include verifying downloads and evidence integrity, file integrity monitoring, identifying known malware by hash, password storage and digital signatures. **HMAC** combines a hash with a secret key to prove integrity and authenticity between parties who share that key.\n\n| Algorithm | Output size | Status |\n|---|---|---|\n| MD5 | 128 bits | Broken (practical collisions); do not use for security |\n| SHA-1 | 160 bits | Deprecated (practical collisions demonstrated) |\n| SHA-256 / SHA-384 / SHA-512 (SHA-2 family) | 256 / 384 / 512 bits | Current |\n| SHA-3 | 224 to 512 bits | Current; different internal design from SHA-2 |\n\n> **Exam tip:** A question asking which technique verifies that a file has not been altered usually wants **hashing**. If it also needs to prove **who** produced the file, the answer moves to a **digital signature**."
+    },
+    {
+      "heading": "Salting and key stretching for passwords",
+      "topics": [
+        "1.4.hashing"
+      ],
+      "body": "Systems should never store passwords in plaintext or with reversible encryption. They store a **hash** of the password; at login, they hash what the user typed and compare. But if attackers steal the hash database, they can attack it **offline** at enormous speed.\n\n### Why plain hashes are weak\n\nBecause hashing is deterministic, everyone who chose `Summer2025!` has the same unsalted SHA-256 hash. Attackers use:\n\n- **Dictionary and brute-force attacks**: hash millions or billions of candidate passwords per second on GPUs and look for matches.\n- **Rainbow tables**: huge **precomputed** tables that map hashes back to likely passwords for a specific hash algorithm. Lookups are almost instant because the expensive work was done in advance.\n\n### Salting\n\nA **salt** is a **random, unique value generated for each password** and combined with it before hashing. The salt is stored **alongside the hash in plaintext**; it does not need to be secret.\n\nSalting means:\n\n1. **Identical passwords produce different hashes**, so an attacker cannot see which users share a password or crack many accounts at once.\n2. **Rainbow tables become useless**, because a precomputed table would have to be built separately for every possible salt value, which is infeasible.\n3. The attacker must attack **each hash individually**, with that hash's salt.\n\nSalting does **not** make one weak password slow to guess if the attacker targets that single account. That is the job of key stretching.\n\n### Key stretching\n\n**Key stretching** deliberately makes each password-hashing operation **slow and expensive**, typically by running thousands or hundreds of thousands of iterations, or by requiring large amounts of memory. A legitimate login computes it once, which takes a fraction of a second. An attacker trying billions of guesses has every guess slowed by the same factor.\n\nPurpose-built algorithms combine salting and stretching:\n\n| Algorithm | Approach |\n|---|---|\n| PBKDF2 | Repeats an HMAC many times (configurable iteration count); FIPS-approved |\n| bcrypt | Adaptive cost factor; built-in salt |\n| scrypt | Memory-hard, making GPU and custom hardware attacks costlier |\n| Argon2 (Argon2id) | Memory-hard, configurable time and memory cost; a current recommendation for new systems |\n\nKey stretching also has a second use: deriving a **strong encryption key from a human password** (a key derivation function), for example to unlock an encrypted archive or password manager.\n\n> **Watch out:** General-purpose hashes such as SHA-256 are designed to be **fast**, which is good for file integrity but bad for passwords. For password storage, use a slow, salted algorithm such as Argon2id, bcrypt, scrypt or PBKDF2. A secret **pepper** (a value kept separately from the database, for example in an HSM) can add protection, but it complements rather than replaces per-user salts.\n\n#### Scenario: a breached loyalty scheme\n\nA coffee chain's loyalty app database is stolen. The passwords were stored as unsalted MD5: within hours, attackers recover most passwords using rainbow tables and GPU cracking, and spot that thousands of users share the same few passwords. A competitor that suffered a similar theft had used Argon2id with unique salts: the attackers had to attack each account separately, at a tiny fraction of the guessing speed possible against MD5, and only the very weakest passwords fell."
+    },
+    {
+      "heading": "Digital signatures",
+      "topics": [
+        "1.4.signatures",
+        "1.4.pki"
+      ],
+      "body": "A **digital signature** proves that data came from the holder of a particular private key and has not been altered since it was signed. It combines **hashing** with **asymmetric cryptography**.\n\n### How signing and verification work\n\n1. The sender **hashes** the message.\n2. The sender **signs the hash with their own private key**, producing the signature.\n3. The message and signature are sent (usually with the sender's certificate).\n4. The recipient **hashes the received message** themselves.\n5. The recipient **verifies the signature using the sender's public key**. If the verification confirms that the signature matches the freshly computed hash, the message is unaltered and was signed by the private key holder.\n\nA digital signature provides:\n\n- **Integrity**: any change to the message breaks verification.\n- **Authentication of origin**: only the private key holder could have created it.\n- **Non-repudiation**: the signer cannot credibly deny signing, provided the private key was properly protected.\n\nIt does **not** provide **confidentiality**: the message itself is not encrypted by signing. If secrecy is also required, the message must additionally be encrypted (with the recipient's public key, or with a symmetric key that is wrapped with the recipient's public key).\n\n### Which key does what?\n\n| Goal | Key used | Whose key |\n|---|---|---|\n| Encrypt a message so only Bob can read it | Public key | Bob's (recipient) |\n| Bob decrypts the message | Private key | Bob's |\n| Alice signs a message | Private key | Alice's (sender) |\n| Bob verifies Alice's signature | Public key | Alice's |\n\n> **Exam tip:** \"Encrypt with the **recipient's public** key, sign with the **sender's private** key.\" If an answer option says to sign with the recipient's key or encrypt with the sender's private key for confidentiality, it is wrong.\n\nSignature algorithms include **RSA**, **DSA**, **ECDSA** and **EdDSA** (for example Ed25519). Common uses: **code signing** of software and drivers, signed email (S/MIME), signed PDFs and contracts, signed software updates and firmware, DNSSEC, and certificates themselves (each certificate is signed by the issuing CA)."
+    },
+    {
+      "heading": "Public key infrastructure and key escrow",
+      "topics": [
+        "1.4.pki"
+      ],
+      "body": "Asymmetric cryptography has a trust problem: if someone gives you a public key claiming to be your bank's, how do you know it is genuine? A **public key infrastructure (PKI)** solves this. It is the combination of **policies, roles, hardware, software and procedures** used to create, manage, distribute, use, store and revoke **digital certificates**, which **bind a public key to an identity**.\n\nKey components:\n\n- **Public key**: shared freely, typically inside a certificate.\n- **Private key**: kept secret by its owner, ideally in a TPM, smart card or HSM. If it is compromised, anyone can impersonate the owner or decrypt data meant for them, and the certificate must be revoked.\n- **Certificate authority (CA)**: the trusted entity that verifies identities and signs certificates.\n- **Registration authority (RA)**: optionally handles identity verification on the CA's behalf.\n- **Revocation services**: CRLs and OCSP, so relying parties can check whether a certificate is still valid.\n\n### Key escrow\n\n**Key escrow** means a **copy of a cryptographic key is held by a trusted third party or a designated internal escrow agent** so that encrypted data can be **recovered** if the key is lost, the key holder leaves or is unavailable, or there is a lawful requirement to access the data. Typical examples:\n\n- BitLocker **recovery keys** escrowed to the organisation's directory, so IT can unlock a laptop when a user forgets their PIN or the TPM detects a change.\n- An organisation's PKI archiving users' **encryption** private keys so that encrypted email remains readable after an employee leaves.\n\nEscrowed keys are extremely sensitive. They should be stored securely (often in an HSM), protected with strong access control and **dual control** (more than one person required to recover a key), and every recovery should be logged.\n\n> **Watch out:** Organisations escrow **encryption** keys, not **signing** keys. If a copy of someone's signing key exists elsewhere, they could plausibly claim that someone else signed in their name, which weakens **non-repudiation**. This is why many PKIs issue users separate key pairs for signing and for encryption."
+    },
+    {
+      "heading": "Certificates, certificate authorities and revocation",
+      "topics": [
+        "1.4.certificates",
+        "1.4.pki"
+      ],
+      "body": "A digital **certificate** (X.509 format) contains, among other fields: a **serial number**, the **subject** (who it identifies), the **subject's public key**, the **issuer** (which CA signed it), a **validity period** (not before and not after dates), the **signature algorithm**, and **extensions** such as **Subject Alternative Names (SANs)** listing the DNS names it covers, **key usage**, and the locations of the CRL and OCSP services. The issuing CA signs the whole certificate with its private key.\n\n### Certificate authorities and the chain of trust\n\nA **root CA** sits at the top of the hierarchy. Its certificate is **self-signed** and distributed in operating system and browser **trust stores**. Because compromise of a root would be catastrophic, root CAs are usually kept **offline**, with keys in HSMs, and they sign certificates for **intermediate (subordinate) CAs**, which issue end-entity (leaf) certificates for servers, users and devices. A client validates a leaf certificate by following the **chain of trust**: leaf, signed by intermediate, signed by root, which is in its trust store.\n\n### Root of trust\n\nA **root of trust** is a component that is **inherently trusted** and from which trust in everything else is derived. In PKI, the root CA certificate in the trust store is the root of trust. In hardware, a TPM, HSM or the immutable boot ROM in a processor serves as a hardware root of trust for secure and measured boot. If a root of trust is compromised, everything that relies on it can no longer be trusted.\n\n### Third-party and self-signed certificates\n\n- **Third-party certificates** are issued by a **publicly trusted CA** after it has validated control of the domain (domain validation) and, for organisation or extended validation, the organisation's identity. Browsers and operating systems trust them automatically, so they are the right choice for **public-facing** websites and services.\n- **Self-signed certificates** are signed with their **own** private key. No independent party has vouched for them, so clients show warnings unless the certificate is manually added to their trust store. They are acceptable for **internal testing, lab devices or tightly controlled internal use**, but not for public services. Organisations that need many internal certificates usually run their own **private (internal) CA**, whose root is distributed to managed devices.\n\n### Wildcard certificates\n\nA **wildcard** certificate uses an asterisk in the left-most label, such as `*.example.co.uk`. It matches **exactly one level** of subdomain:\n\n| Name | Covered by `*.example.co.uk`? |\n|---|---|\n| `www.example.co.uk` | Yes |\n| `mail.example.co.uk` | Yes |\n| `example.co.uk` (the bare domain) | No, unless also listed as a SAN |\n| `api.dev.example.co.uk` (two levels) | No; would need `*.dev.example.co.uk` |\n\nWildcards are convenient, but the **same private key** is shared across many servers, so a compromise on one server exposes all of them. A **SAN certificate** that lists specific names is an alternative that limits scope.\n\n### Revocation: CRL, OCSP and stapling\n\nCertificates are revoked before expiry if, for example, the private key is compromised, the CA is compromised, the details change, or the service is retired.\n\n- **Certificate revocation list (CRL)**: a list of revoked certificate **serial numbers**, signed and **published periodically** by the CA at a CRL distribution point. Clients download and cache it. Drawbacks: lists can grow large, and a revocation is not visible until the next CRL is published and fetched.\n- **Online Certificate Status Protocol (OCSP)**: the client sends a certificate's serial number to the CA's **OCSP responder** and receives a **signed** response of **good, revoked or unknown** in near real time. Drawbacks: the responder sees which sites each client visits (a privacy concern), responders must handle heavy load, and clients often \"soft-fail\" (carry on) if the responder is unreachable.\n- **OCSP stapling**: the **web server** itself periodically fetches a signed, time-stamped OCSP response for its own certificate and **includes (\"staples\") it in the TLS handshake**. The client checks the CA's signature on the stapled response. Benefits: no separate client connection to the CA (faster), **better privacy**, and much **less load** on the OCSP responder.\n\n| | CRL | OCSP | OCSP stapling |\n|---|---|---|---|\n| Who asks the CA | Client downloads list | Client queries responder | Server queries responder |\n| Freshness | Periodic | Near real time | Recent (response is cached by the server for a limited time) |\n| Privacy | Good (whole list) | CA sees each lookup | Good (client does not contact CA) |\n| Load on CA | Distributing large files | Many individual queries | Few queries, one per server |\n\nRevocation practice continues to evolve; some large public CAs have recently moved back towards CRLs for privacy reasons. For the exam, know how each mechanism works and its trade-offs.\n\n### Certificate signing request (CSR) generation\n\nTo obtain a certificate:\n\n1. **Generate a key pair** on the server (or in its HSM). The **private key never leaves** the server.\n2. **Create the CSR** (PKCS #10 format). It contains the **public key**, the **subject details** (common name, organisation, organisational unit, locality, state or county, country), the requested **SANs** and extensions, and it is **signed with the private key** to prove possession of that key.\n3. **Submit the CSR** to the CA (or RA).\n4. The CA **validates** the request: domain control for DV, plus organisation checks for OV and EV.\n5. The CA **issues the certificate**, signed with the CA's private key.\n6. **Install** the certificate, along with the intermediate chain, on the server alongside its private key.\n\n> **Exam tip:** A CSR **never contains the private key**. If an option says to send the private key to the CA, it is wrong. And if a certificate's private key is compromised, the response is to **revoke** the certificate and issue a new one with a **new key pair**."
+    },
+    {
+      "heading": "Blockchain and the open public ledger",
+      "topics": [
+        "1.4.blockchain"
+      ],
+      "body": "A **blockchain** is a **distributed ledger**: a record of transactions or data held as a chain of **blocks**, with copies maintained by many participants (nodes) rather than one central authority.\n\nEach block contains a batch of records, a time stamp and the **hash of the previous block**. Because each block's hash depends on its contents *and* the previous block's hash, altering an old block changes its hash, which breaks the link to every later block. To make an alteration stick, an attacker would have to recompute all subsequent blocks and convince the majority of nodes to accept the altered version, which the network's **consensus mechanism** (for example proof of work or proof of stake) is designed to make infeasible. The result is a ledger that is **tamper-evident** and, in practice, very hard to change: it is often described as **immutable**.\n\nAn **open public ledger** is a blockchain that **anyone can read, verify and (typically) participate in**, such as the ledgers behind major cryptocurrencies. Its security benefit is **transparency**: every participant can independently verify the full history, so no single party can secretly rewrite it. Participants are usually identified only by pseudonymous addresses.\n\n> **Watch out:** A public ledger provides **integrity and transparency**, not **confidentiality**. Anything written to it can be read by everyone, forever. Never store personal or secret data on an open public ledger. Organisations that need privacy use **permissioned (private) blockchains** where only approved participants can read or write.\n\nUses beyond cryptocurrency include supply chain provenance (tracking goods from source to shelf), tamper-evident record keeping and smart contracts.\n\n#### Scenario: a food distributor\n\nA seafood distributor records each consignment's catch location, temperature readings and handovers on a shared blockchain with its suppliers and retailers. If a supplier later tries to alter a temperature record to hide a cold-chain failure, the change breaks the hash chain and the other participants' copies reveal the discrepancy.\n\n| Concept | Key point |\n|---|---|\n| Blockchain | Chain of blocks linked by hashes, replicated across many nodes |\n| Open public ledger | Anyone can view and verify every transaction |\n| Security property | Integrity, tamper evidence, transparency |\n| Not provided | Confidentiality of the recorded data |"
+    }
+  ],
+  "exam_relevance": "Expect requirement-to-mechanism questions and short scenarios:\n\n- Verifying a file is unchanged: **hashing**. Proving it is unchanged **and** who produced it: **digital signature**.\n- Defeating rainbow tables and identical-password detection: **salting**. Making brute force expensive: **key stretching** (PBKDF2, bcrypt, scrypt, Argon2).\n- Which key: encrypt with the **recipient's public** key; sign with the **sender's private** key; verify with the **sender's public** key.\n- Recovering encrypted data after a key holder leaves: **key escrow**.\n- Real-time revocation checks: **OCSP**; reducing client lookups and privacy leakage: **OCSP stapling**; periodic signed lists: **CRL**.\n- Covering many single-level subdomains: **wildcard**; internal test systems: **self-signed**; public websites: **third-party**.\n- CSR contents: public key and subject details, signed with the private key; never the private key.\n- Tamper-evident shared record visible to all: **blockchain / open public ledger**.",
+  "misconceptions": [
+    {
+      "misconception": "Hashing is a type of encryption.",
+      "correction": "Hashing is one-way, uses no key and cannot be decrypted; it provides integrity, while encryption provides confidentiality and is reversible with the key."
+    },
+    {
+      "misconception": "Salts must be kept secret to be effective.",
+      "correction": "Salts are stored alongside the hash. Their value comes from being unique and random per password, which defeats precomputed tables and stops identical passwords producing identical hashes."
+    },
+    {
+      "misconception": "A digital signature encrypts the message.",
+      "correction": "Signing provides integrity, authentication and non-repudiation but not confidentiality; the message must be encrypted separately if secrecy is needed."
+    },
+    {
+      "misconception": "A wildcard certificate for *.example.com also covers example.com and a.b.example.com.",
+      "correction": "A wildcard matches exactly one label in the left-most position: it covers www.example.com but not the bare domain (unless added as a SAN) or deeper subdomains."
+    },
+    {
+      "misconception": "The CSR sent to the CA includes the private key.",
+      "correction": "The CSR includes the public key and subject information and is signed with the private key, which never leaves the requester."
+    },
+    {
+      "misconception": "An open public ledger keeps transaction data confidential.",
+      "correction": "An open public ledger is readable by anyone; it provides integrity and transparency, not confidentiality."
+    },
+    {
+      "misconception": "Key escrow should include users' signing keys.",
+      "correction": "Escrowing signing keys undermines non-repudiation. Escrow is normally used for encryption keys so data can be recovered."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Hashing",
+      "definition": "A one-way function producing a fixed-length digest of data, used to verify integrity and store passwords."
+    },
+    {
+      "term": "Collision",
+      "definition": "Two different inputs producing the same hash; collision-resistant algorithms make this infeasible."
+    },
+    {
+      "term": "Salting",
+      "definition": "Adding a unique random value to each password before hashing so identical passwords hash differently and precomputed tables fail."
+    },
+    {
+      "term": "Rainbow table",
+      "definition": "A precomputed table used to reverse unsalted hashes of likely passwords quickly."
+    },
+    {
+      "term": "Key stretching",
+      "definition": "Deliberately slowing a hash or key derivation through many iterations or memory cost, as in PBKDF2, bcrypt, scrypt and Argon2."
+    },
+    {
+      "term": "HMAC",
+      "definition": "A hash-based message authentication code combining a hash with a shared secret key to prove integrity and authenticity."
+    },
+    {
+      "term": "Digital signature",
+      "definition": "A value created with a signer's private key over a hash of data, verified with the public key, providing integrity, authentication and non-repudiation."
+    },
+    {
+      "term": "Public key infrastructure (PKI)",
+      "definition": "The policies, roles, systems and procedures for issuing, managing and revoking certificates that bind public keys to identities."
+    },
+    {
+      "term": "Public key",
+      "definition": "The shareable half of a key pair, distributed in a certificate."
+    },
+    {
+      "term": "Private key",
+      "definition": "The secret half of a key pair that must be protected by its owner."
+    },
+    {
+      "term": "Key escrow",
+      "definition": "Holding a copy of a key with a trusted third party or escrow agent so encrypted data can be recovered."
+    },
+    {
+      "term": "Certificate authority (CA)",
+      "definition": "A trusted entity that verifies identities and signs digital certificates."
+    },
+    {
+      "term": "Root of trust",
+      "definition": "An inherently trusted component, such as a root CA certificate or a TPM, from which trust in other components is derived."
+    },
+    {
+      "term": "Third-party certificate",
+      "definition": "A certificate issued by a publicly trusted CA and trusted automatically by browsers and operating systems."
+    },
+    {
+      "term": "Self-signed certificate",
+      "definition": "A certificate signed with its own private key rather than by an independent CA; not trusted by default."
+    },
+    {
+      "term": "Wildcard certificate",
+      "definition": "A certificate with an asterisk in the left-most label, covering any single-level subdomain of the named domain."
+    },
+    {
+      "term": "Subject Alternative Name (SAN)",
+      "definition": "A certificate extension listing the additional names the certificate is valid for."
+    },
+    {
+      "term": "Certificate revocation list (CRL)",
+      "definition": "A signed list of revoked certificate serial numbers published periodically by a CA."
+    },
+    {
+      "term": "Online Certificate Status Protocol (OCSP)",
+      "definition": "A protocol for querying a CA's responder about a certificate's status in near real time."
+    },
+    {
+      "term": "OCSP stapling",
+      "definition": "A TLS feature in which the server attaches a recent, CA-signed OCSP response to its handshake so clients need not query the CA."
+    },
+    {
+      "term": "Certificate signing request (CSR)",
+      "definition": "A request containing a public key and subject details, signed with the matching private key, submitted to a CA for a certificate."
+    },
+    {
+      "term": "Blockchain",
+      "definition": "A distributed ledger of blocks linked by hashes and replicated across many nodes, making tampering evident."
+    },
+    {
+      "term": "Open public ledger",
+      "definition": "A blockchain that anyone can read and verify, providing transparency and integrity but not confidentiality."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Salting",
+        "Key stretching"
+      ],
+      "distinction": "Salting makes every hash unique and defeats precomputed tables; key stretching makes each guess slow and expensive.",
+      "tags": [
+        "salting",
+        "key-stretching"
+      ]
+    },
+    {
+      "concepts": [
+        "Hashing",
+        "Digital signature"
+      ],
+      "distinction": "A hash shows data has not changed; a signature also proves who signed it and provides non-repudiation.",
+      "tags": [
+        "hashing",
+        "digital-signature"
+      ]
+    },
+    {
+      "concepts": [
+        "CRL",
+        "OCSP",
+        "OCSP stapling"
+      ],
+      "distinction": "A CRL is a periodic list clients download; OCSP is a real-time client query; stapling has the server fetch and attach the OCSP response.",
+      "tags": [
+        "crl",
+        "ocsp",
+        "ocsp-stapling"
+      ]
+    },
+    {
+      "concepts": [
+        "Self-signed",
+        "Third-party"
+      ],
+      "distinction": "Self-signed certificates vouch for themselves and suit internal testing; third-party certificates are signed by a publicly trusted CA and suit public services.",
+      "tags": [
+        "self-signed-certificate",
+        "third-party-certificate"
+      ]
+    },
+    {
+      "concepts": [
+        "Wildcard",
+        "SAN certificate"
+      ],
+      "distinction": "A wildcard covers any single-level subdomain of one domain; a SAN certificate lists specific names, possibly across domains.",
+      "tags": [
+        "wildcard-certificate",
+        "san-certificate"
+      ]
+    }
+  ],
+  "summary": "- **Hashing** is one-way, fixed-length and keyless; it proves integrity. Use SHA-2 or SHA-3; MD5 and SHA-1 are broken or deprecated.\n- **Salts** are unique per password and stored with the hash; they defeat rainbow tables and hide identical passwords.\n- **Key stretching** (PBKDF2, bcrypt, scrypt, Argon2) slows every guess and derives keys from passwords.\n- **Digital signatures**: hash, sign with the sender's private key, verify with the sender's public key. They give integrity, authentication and non-repudiation, not confidentiality.\n- **PKI** binds public keys to identities via CA-signed certificates. Protect private keys; **key escrow** stores recovery copies of encryption keys under dual control.\n- **Root CAs** are self-signed, kept offline and form the **root of trust**; intermediates issue leaf certificates.\n- **CRL** (periodic list), **OCSP** (real-time query), **OCSP stapling** (server attaches the response).\n- **Wildcards** cover one subdomain level only; **self-signed** for internal testing; **third-party** for public services.\n- A **CSR** contains the public key and subject details, signed with the private key, which never leaves the requester.\n- **Blockchain / open public ledger**: hash-linked, replicated, tamper-evident and transparent, but not confidential.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why adding a unique salt to each password defeats rainbow tables, and why salting alone does not stop a determined attack on one weak password.",
+      "model_answer": "A rainbow table is precomputed for unsalted hashes of one algorithm. With a unique random salt per password, each hash depends on a different salt, so a table would have to be built for every salt value, which is infeasible, and identical passwords no longer give identical hashes. But the salt is stored with the hash, so an attacker targeting one account can still try guesses with that salt; key stretching is needed to make each guess slow."
+    },
+    {
+      "prompt": "Walk through how Bob verifies a digitally signed contract from Alice, naming each key used.",
+      "model_answer": "Alice hashed the contract and signed the hash with her private key. Bob receives the contract and signature, hashes the contract himself, and verifies the signature with Alice's public key, usually taken from her certificate after checking it chains to a trusted CA and is not revoked. If verification succeeds, the contract is unchanged and was signed by Alice's private key."
+    },
+    {
+      "prompt": "A web server's certificate is for *.shop.example.com. A developer wants to use it for checkout.eu.shop.example.com and for shop.example.com. Explain whether this works.",
+      "model_answer": "No. A wildcard matches exactly one label in the left-most position, so it covers names like checkout.shop.example.com but not checkout.eu.shop.example.com (two levels) and not the bare shop.example.com, unless that name is added as a Subject Alternative Name."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        10,
+        11
+      ],
+      "section": "1.8 Basic Cryptographic Solutions",
+      "coverage": "partial",
+      "note": "Covers hashing, digital signatures, CAs, CRL/OCSP and blockchain at a basic level. Salting and key stretching detail, key escrow, self-signed, third-party and wildcard certificates, CSR generation, OCSP stapling and root of trust are taught here from supplementary sources."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "OWASP Password Storage Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "used_for": "Salting, key stretching and recommended password hashing algorithms"
+    },
+    {
+      "title": "FIPS 180-4, Secure Hash Standard",
+      "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "used_for": "SHA-2 hash functions"
+    },
+    {
+      "title": "FIPS 186-5, Digital Signature Standard",
+      "url": "https://csrc.nist.gov/pubs/fips/186-5/final",
+      "used_for": "Digital signature algorithms"
+    },
+    {
+      "title": "RFC 5280, Internet X.509 PKI Certificate and CRL Profile",
+      "url": "https://datatracker.ietf.org/doc/html/rfc5280",
+      "used_for": "Certificate fields, chains and CRLs"
+    },
+    {
+      "title": "RFC 6960, Online Certificate Status Protocol (OCSP)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6960",
+      "used_for": "OCSP request and response behaviour"
+    },
+    {
+      "title": "RFC 6066, TLS Extensions (Certificate Status Request)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6066",
+      "used_for": "OCSP stapling in the TLS handshake"
+    },
+    {
+      "title": "RFC 2986, PKCS #10 Certification Request Syntax",
+      "url": "https://datatracker.ietf.org/doc/html/rfc2986",
+      "used_for": "CSR contents"
+    },
+    {
+      "title": "RFC 9525, Service Identity in TLS",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9525",
+      "used_for": "Wildcard matching rules"
+    },
+    {
+      "title": "NIST IR 8202, Blockchain Technology Overview",
+      "url": "https://csrc.nist.gov/pubs/ir/8202/final",
+      "used_for": "Blockchain structure, consensus and public ledgers"
+    }
+  ]
+}

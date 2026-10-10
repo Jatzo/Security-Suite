@@ -1,0 +1,1119 @@
+{
+  "objective_id": "4.5",
+  "questions": [
+    {
+      "id": "4.5-001",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "implicit-deny",
+      "stem": "A network engineer is reviewing an access control list on a branch office router. A packet arrives that does not match any of the twelve permit or deny statements in the list. What happens to the packet?",
+      "options": [
+        {
+          "key": "A",
+          "text": "It is permitted, because only explicitly denied traffic is blocked",
+          "correct": false,
+          "rationale": "ACLs do not default to allow; unmatched traffic is not permitted.",
+          "misconception": "Assumes a firewall is default-allow and only blocks what it is told to.",
+          "concept": "default-allow"
+        },
+        {
+          "key": "B",
+          "text": "It is denied by the implicit deny at the end of the list",
+          "correct": true,
+          "rationale": "Every ACL ends with an implicit deny that blocks anything not explicitly permitted.",
+          "concept": "implicit-deny"
+        },
+        {
+          "key": "C",
+          "text": "It is matched against the most specific statement in the list",
+          "correct": false,
+          "rationale": "ACLs do not search for the most specific statement; they process in order and stop at the first match, and here nothing matched.",
+          "misconception": "Believes ACLs use best-match logic like routing tables.",
+          "concept": "rule-order-first-match"
+        },
+        {
+          "key": "D",
+          "text": "It is forwarded and logged for an administrator to review",
+          "correct": false,
+          "rationale": "Logging does not change the decision; unmatched packets are dropped.",
+          "misconception": "Confuses detection (logging) with the filtering decision.",
+          "concept": "logging"
+        }
+      ],
+      "explanation": "Access lists and firewall rule bases are processed from top to bottom. If no statement matches, the packet reaches the implicit deny, an unwritten final rule that blocks everything not explicitly allowed. Administrators often add an explicit 'deny any any' with logging at the end so that these drops are recorded, but the blocking happens either way.",
+      "teaching_point": "Traffic not explicitly permitted by any rule is blocked by the implicit deny.",
+      "reinforcement_example": "A cloud security group with rules only for TCP 443 silently refuses an inbound SSH attempt on TCP 22, because nothing allows it.",
+      "refs": [
+        "official:4.5",
+        "guide:p24"
+      ]
+    },
+    {
+      "id": "4.5-002",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "rule-order-first-match",
+      "stem": "An online retailer's perimeter firewall has the rules below. Threat intelligence says attackers in 198.51.100.0/24 are probing the web server, yet the firewall log shows their HTTPS connections being allowed.\n\n```\n1  ALLOW  TCP  any               203.0.113.10  443\n2  DENY   any  198.51.100.0/24   any           any\n3  DENY   any  any               any           any\n```\n\nWhich change BEST fixes the problem?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Change rule 3 to log all denied traffic",
+          "correct": false,
+          "rationale": "Logging the catch-all deny does not affect traffic that rule 1 has already allowed.",
+          "misconception": "Thinks visibility alone changes the filtering outcome.",
+          "concept": "logging"
+        },
+        {
+          "key": "B",
+          "text": "Delete rule 3 because it duplicates the implicit deny",
+          "correct": false,
+          "rationale": "Removing the explicit deny changes nothing for the attackers, who match rule 1 first.",
+          "misconception": "Focuses on tidiness rather than the rule actually matching the traffic.",
+          "concept": "implicit-deny"
+        },
+        {
+          "key": "C",
+          "text": "Change rule 1 to allow TCP 80 as well as 443",
+          "correct": false,
+          "rationale": "This widens access and does nothing to block the hostile range.",
+          "misconception": "Misreads the requirement as a service availability problem.",
+          "concept": "ports-protocols"
+        },
+        {
+          "key": "D",
+          "text": "Move rule 2 above rule 1",
+          "correct": true,
+          "rationale": "With the deny first, traffic from 198.51.100.0/24 matches it before reaching the allow, so it is blocked; everyone else still reaches the web server.",
+          "concept": "rule-order-first-match"
+        }
+      ],
+      "explanation": "Firewalls act on the first matching rule. Rule 1 allows anyone, including the hostile range, to reach TCP 443, so rule 2 never sees that traffic; it is a shadowed rule for HTTPS. Placing the specific deny above the general allow is the standard fix. The other options either change nothing for the attacker or make exposure worse.",
+      "teaching_point": "Specific deny rules must sit above broader allow rules because the first match wins.",
+      "reinforcement_example": "A university blocks a compromised student subnet from the VPN concentrator, but the block only works once it is moved above the rule allowing all campus addresses to the VPN.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-003",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "stateless-vs-stateful",
+      "stem": "A logistics company replaces an old stateful firewall at a depot with a router ACL that permits outbound TCP 443 from the depot LAN. Users can now start HTTPS connections, but pages never load and replies appear to be dropped. Which explanation is MOST likely?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The ACL is stateless and has no rule for return traffic",
+          "correct": true,
+          "rationale": "Stateless ACLs judge each packet alone, so replies from web servers to high-numbered client ports must be explicitly permitted.",
+          "concept": "stateless-vs-stateful"
+        },
+        {
+          "key": "B",
+          "text": "HTTPS requires UDP 443 to be opened for the TLS handshake",
+          "correct": false,
+          "rationale": "Classic HTTPS uses TCP 443 for the handshake and data; UDP 443 is only used by HTTP/3 (QUIC) and is not needed for pages to load.",
+          "misconception": "Believes TLS negotiation runs over a separate UDP channel.",
+          "concept": "ports-protocols"
+        },
+        {
+          "key": "C",
+          "text": "The implicit deny is blocking the outbound requests",
+          "correct": false,
+          "rationale": "Outbound requests are explicitly permitted and are leaving the network; the replies are the problem.",
+          "misconception": "Applies implicit deny to traffic that already matches an allow rule.",
+          "concept": "implicit-deny"
+        },
+        {
+          "key": "D",
+          "text": "The router is performing deep packet inspection and dropping encrypted traffic",
+          "correct": false,
+          "rationale": "A basic router ACL does not inspect payloads; it filters on header fields.",
+          "misconception": "Credits a simple ACL with next-generation firewall features.",
+          "concept": "ngfw"
+        }
+      ],
+      "explanation": "The old stateful firewall tracked each outbound connection and automatically allowed the matching replies. A router ACL is stateless: it has no state table, so packets returning from web servers to the clients' ephemeral ports are evaluated on their own and hit the implicit deny. The fix is an inbound rule for return traffic (for example matching established TCP sessions or the ephemeral port range) or using a stateful firewall.",
+      "teaching_point": "Stateless ACLs need explicit rules for return traffic; stateful firewalls allow replies automatically.",
+      "reinforcement_example": "A cloud network ACL (stateless) blocks database replies to an application subnet until an outbound rule for ephemeral ports is added, whereas the stateful security group on the same instance needed no such rule.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-004",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "select": 2,
+      "concept": "screened-subnet",
+      "stem": "A solicitors' firm is placing a new client portal server (172.16.5.10) in its screened subnet. The portal must be reachable by clients over HTTPS, and only the IT jump host (10.20.9.5) should administer it over SSH. Which TWO firewall rules should be added? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "ALLOW TCP any to 172.16.5.10 port 22",
+          "correct": false,
+          "rationale": "This exposes SSH administration to the entire Internet.",
+          "misconception": "Treats 'needed for administration' as needing access from anywhere.",
+          "concept": "least-privilege-rules"
+        },
+        {
+          "key": "B",
+          "text": "ALLOW TCP any to 172.16.5.10 port 443",
+          "correct": true,
+          "rationale": "Clients anywhere must reach the portal over HTTPS, so source any and port 443 is the correct, narrow public rule.",
+          "concept": "screened-subnet"
+        },
+        {
+          "key": "C",
+          "text": "ALLOW any 172.16.5.0/24 to 10.20.0.0/16 any",
+          "correct": false,
+          "rationale": "This lets the whole screened subnet reach the whole internal network, defeating its purpose.",
+          "misconception": "Believes servers in the screened subnet are trusted like internal hosts.",
+          "concept": "screened-subnet"
+        },
+        {
+          "key": "D",
+          "text": "ALLOW TCP 10.20.9.5 to 172.16.5.10 port 22",
+          "correct": true,
+          "rationale": "Restricting SSH to the jump host's single address applies least privilege to administration.",
+          "concept": "least-privilege-rules"
+        },
+        {
+          "key": "E",
+          "text": "ALLOW TCP any to 172.16.5.10 ports 1-65535",
+          "correct": false,
+          "rationale": "Opening every port exposes any service running on the server.",
+          "misconception": "Opens broad port ranges to avoid troubleshooting.",
+          "concept": "ports-protocols"
+        },
+        {
+          "key": "F",
+          "text": "ALLOW TCP any to 172.16.5.10 port 3389",
+          "correct": false,
+          "rationale": "Remote Desktop is not required and should never be exposed to the Internet.",
+          "misconception": "Adds remote access 'just in case'.",
+          "concept": "ports-protocols"
+        }
+      ],
+      "explanation": "The requirement has two flows: public HTTPS to the portal, and SSH from one internal jump host. Each rule should name the exact source, destination and port needed. Broad sources for administrative ports, any-to-any rules from the screened subnet to the internal network, and wide port ranges all break least privilege and undermine the screened subnet.",
+      "teaching_point": "Rules for a screened subnet server should expose only the public service and restrict administration to specific management hosts.",
+      "reinforcement_example": "A council's planning application site in its screened subnet allows TCP 443 from anywhere, TCP 22 only from the admin bastion, and a single rule letting the web server reach the internal planning database on its database port.",
+      "refs": [
+        "official:4.5",
+        "guide:p23"
+      ]
+    },
+    {
+      "id": "4.5-005",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.ids-ips"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 1,
+      "concept": "signature-vs-anomaly",
+      "stem": "A security team worries that its network IDS will not detect a brand-new exploit for which no public information exists yet. Which detection approach is MOST likely to identify such an attack?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Signature-based detection with daily updates",
+          "correct": false,
+          "rationale": "Even daily updates cannot include a signature for an attack nobody has analysed yet.",
+          "misconception": "Believes frequent updates make signatures able to detect the unknown.",
+          "concept": "signature-detection"
+        },
+        {
+          "key": "B",
+          "text": "Port mirroring to a second IDS sensor",
+          "correct": false,
+          "rationale": "A SPAN port is a way of feeding traffic to a sensor, not a detection method.",
+          "misconception": "Confuses sensor placement with detection logic.",
+          "concept": "ids-placement"
+        },
+        {
+          "key": "C",
+          "text": "Anomaly-based detection against a learned baseline",
+          "correct": true,
+          "rationale": "Anomaly detection flags deviations from normal behaviour, so it can notice activity that no signature describes.",
+          "concept": "signature-vs-anomaly"
+        },
+        {
+          "key": "D",
+          "text": "Reputation-based URL filtering",
+          "correct": false,
+          "rationale": "Reputation filtering applies to web destinations, not to detecting a new exploit in network traffic.",
+          "misconception": "Mixes up web filtering features with IDS detection.",
+          "concept": "reputation-filtering"
+        }
+      ],
+      "explanation": "Signature-based systems match known patterns, so a zero-day with no signature is a likely false negative. Anomaly (behaviour or trend-based) detection compares activity to a learned baseline and alerts on significant deviations, which makes it capable of spotting new attacks, at the cost of more false positives. Placement methods such as SPAN ports and web reputation feeds do not change detection logic.",
+      "teaching_point": "Signature detection finds known attacks; anomaly and trend-based detection can find unknown ones.",
+      "reinforcement_example": "A hospital's anomaly-based sensor alerts when a medical imaging server suddenly starts making outbound SMB connections it has never made before, even though no signature matches.",
+      "refs": [
+        "official:4.5",
+        "guide:p34"
+      ]
+    },
+    {
+      "id": "4.5-006",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.ids-ips"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "ids-tuning",
+      "stem": "After a signature update, a manufacturer's inline IPS begins blocking traffic from the payroll application, and the payroll team cannot submit this month's pay run. What should the security team do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Switch the IPS to detection-only mode for all traffic until the next update",
+          "correct": false,
+          "rationale": "This removes protection for the whole network to fix one application.",
+          "misconception": "Treats a single false positive as a reason to stop prevention everywhere.",
+          "concept": "ids-vs-ips"
+        },
+        {
+          "key": "B",
+          "text": "Verify the false positive, then tune that specific signature",
+          "correct": true,
+          "rationale": "Validating the false positive and tuning the specific rule restores the business process while keeping other protection in place.",
+          "concept": "ids-tuning"
+        },
+        {
+          "key": "C",
+          "text": "Roll back every signature to the previous version",
+          "correct": false,
+          "rationale": "This discards all new protections, including ones that may cover active threats.",
+          "misconception": "Assumes the whole update is bad when one rule misfires.",
+          "concept": "signature-detection"
+        },
+        {
+          "key": "D",
+          "text": "Move the payroll servers into the screened subnet",
+          "correct": false,
+          "rationale": "Changing network placement does not stop the IPS signature matching the traffic and exposes the servers more.",
+          "misconception": "Uses network redesign to solve a detection tuning problem.",
+          "concept": "screened-subnet"
+        }
+      ],
+      "explanation": "The correct response to a suspected false positive is to verify it and then tune narrowly: adjust or create an exception for the specific signature and the specific application traffic. Disabling prevention, rolling back all updates or moving servers either removes protection broadly or does not address the cause.",
+      "teaching_point": "Tune IPS false positives at the level of the specific signature after confirming the traffic is legitimate.",
+      "reinforcement_example": "An email gateway starts quarantining every invoice from a known supplier after a rule change; the team confirms the messages are clean and adds a narrow exception for that sender's signed messages instead of turning filtering off.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-007",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.ids-ips"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "ids-trend-analysis",
+      "stem": "A SOC analyst reviews four weeks of IDS data for a university. No single day crossed the alerting threshold, but low-severity SMB scanning alerts from the halls-of-residence subnet have doubled each week. What does this BEST demonstrate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The SMB signatures are producing false positives and should be disabled",
+          "correct": false,
+          "rationale": "Steadily growing alerts from one subnet are a pattern to investigate, not proof of a faulty rule.",
+          "misconception": "Assumes low-severity alerts are noise by default.",
+          "concept": "ids-tuning"
+        },
+        {
+          "key": "B",
+          "text": "The IDS should be replaced with an IPS so the scans are blocked",
+          "correct": false,
+          "rationale": "Blocking might help later, but the question is what the data shows; the value here came from analysing the trend.",
+          "misconception": "Jumps to a tool change instead of interpreting the evidence.",
+          "concept": "ids-vs-ips"
+        },
+        {
+          "key": "C",
+          "text": "Signature-based detection cannot see SMB traffic",
+          "correct": false,
+          "rationale": "The signatures are firing; the issue is that each day's volume is low.",
+          "misconception": "Misreads the scenario as a detection blind spot.",
+          "concept": "signature-detection"
+        },
+        {
+          "key": "D",
+          "text": "Trend analysis reveals slow activity that single alerts miss",
+          "correct": true,
+          "rationale": "Looking at alert volumes over time exposed a growing scan pattern, consistent with spreading malware, that per-day thresholds hid.",
+          "concept": "ids-trend-analysis"
+        }
+      ],
+      "explanation": "Trends are one of the two IDS/IPS items in the objectives. Reviewing alert data over weeks shows patterns that are invisible in a single alert or a single day: here a doubling rate of SMB scanning from one subnet suggests worm-like propagation or a growing number of infected devices. Trend review then informs tuning, containment and new rules.",
+      "teaching_point": "Analysing IDS/IPS data over time reveals slow, low-volume or spreading attacks that per-event thresholds miss.",
+      "reinforcement_example": "A bank notices that failed VPN sign-ins from one hosting provider have risen gradually over a month; each day looked normal, but the trend exposes a slow password-spraying campaign.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-008",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.web-dns-filtering"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "agent-vs-proxy-filtering",
+      "stem": "A consultancy routes all office web traffic through an on-premises filtering proxy. Most consultants now work at client sites and hotels, and their laptops connect directly to the Internet without a VPN. Which change BEST extends web filtering to these users?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Deploy an agent-based web filter on the laptops",
+          "correct": true,
+          "rationale": "An agent enforces the filtering policy on the device itself, wherever it connects.",
+          "concept": "agent-vs-proxy-filtering"
+        },
+        {
+          "key": "B",
+          "text": "Add more block rules to the on-premises proxy",
+          "correct": false,
+          "rationale": "The laptops' traffic never passes through the proxy, so extra rules there have no effect.",
+          "misconception": "Assumes proxy policy applies to devices that bypass the proxy.",
+          "concept": "block-rules"
+        },
+        {
+          "key": "C",
+          "text": "Enable reputation scoring on the on-premises proxy",
+          "correct": false,
+          "rationale": "Reputation is a filtering technique; it still only applies to traffic sent through the proxy.",
+          "misconception": "Confuses a filtering technique with the deployment model.",
+          "concept": "reputation-filtering"
+        },
+        {
+          "key": "D",
+          "text": "Configure DNS filtering on the office resolver",
+          "correct": false,
+          "rationale": "Off-site laptops use the hotel's or client's DNS resolver, not the office one.",
+          "misconception": "Forgets that DNS settings come from the network the device is on.",
+          "concept": "dns-filtering"
+        }
+      ],
+      "explanation": "A centralised proxy only filters traffic routed through it. Agent-based filtering travels with the device, so policy applies at client sites and hotels too. Adding rules or features to the office proxy or resolver cannot affect traffic that never reaches them. (Forcing traffic through a cloud proxy via an agent or always-on VPN would be an alternative design.)",
+      "teaching_point": "Agent-based filtering protects devices off the corporate network; a centralised proxy protects only traffic that passes through it.",
+      "reinforcement_example": "A charity's fundraisers use tablets at public events; installing a filtering agent on the tablets enforces the acceptable use policy on venue Wi-Fi.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-009",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.web-dns-filtering"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "dns-filtering",
+      "stem": "A food manufacturer has 400 networked sensors and cameras that cannot run security software. It wants to stop them contacting domains listed by a threat-intelligence reputation feed as malware command-and-control servers. Which control is MOST appropriate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Agent-based web filtering on each device",
+          "correct": false,
+          "rationale": "The devices cannot run agents.",
+          "misconception": "Ignores the stated constraint that no software can be installed.",
+          "concept": "agent-vs-proxy-filtering"
+        },
+        {
+          "key": "B",
+          "text": "A host-based IPS on each sensor",
+          "correct": false,
+          "rationale": "This also requires software on the devices.",
+          "misconception": "Chooses a host-based control for devices that cannot host it.",
+          "concept": "ids-vs-ips"
+        },
+        {
+          "key": "C",
+          "text": "DNS filtering at the site resolver, with outbound DNS to other resolvers blocked",
+          "correct": true,
+          "rationale": "Filtering name resolution protects every device that uses DNS without installing anything, and blocking other resolvers stops bypass.",
+          "concept": "dns-filtering"
+        },
+        {
+          "key": "D",
+          "text": "Content categorisation on the web proxy for the gambling category",
+          "correct": false,
+          "rationale": "Categorisation of gambling sites is irrelevant to malware command-and-control domains, and the devices may not use the proxy.",
+          "misconception": "Picks a web filtering feature without matching the threat.",
+          "concept": "content-categorisation"
+        }
+      ],
+      "explanation": "DNS filtering refuses to resolve known malicious domains, so the device never learns the address to connect to. It works for any protocol and any device that uses the filtering resolver, which suits IoT and operational equipment that cannot run agents. Blocking outbound DNS (and DNS over TLS) to other resolvers prevents easy bypass.",
+      "teaching_point": "DNS filtering protects devices that cannot run agents by blocking resolution of malicious domains, but it must be paired with controls that force DNS through the filtering resolver.",
+      "reinforcement_example": "A school blocks newly registered and malware-associated domains at its DNS resolver, protecting interactive whiteboards and printers as well as laptops.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-010",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.os-security-protocols"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 1,
+      "concept": "group-policy-vs-selinux",
+      "stem": "An NHS-style trust must make 3,000 domain-joined Windows PCs lock the screen after five minutes and block USB storage devices. Which tool should the desktop team use?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SELinux in enforcing mode",
+          "correct": false,
+          "rationale": "SELinux is a Linux kernel mandatory access control module, not a Windows configuration tool.",
+          "misconception": "Confuses Linux MAC enforcement with Windows central configuration.",
+          "concept": "selinux"
+        },
+        {
+          "key": "B",
+          "text": "Group Policy Objects linked to the PCs' organisational unit",
+          "correct": true,
+          "rationale": "Group Policy pushes consistent settings such as screen lock and removable storage restrictions to domain-joined Windows machines.",
+          "concept": "group-policy"
+        },
+        {
+          "key": "C",
+          "text": "A file integrity monitoring agent",
+          "correct": false,
+          "rationale": "FIM detects changes to files; it does not configure screen locks or device restrictions.",
+          "misconception": "Treats a detective tool as a configuration tool.",
+          "concept": "fim"
+        },
+        {
+          "key": "D",
+          "text": "Network access control posture checks",
+          "correct": false,
+          "rationale": "NAC checks a device when it joins the network; it does not set local screen lock or USB policy.",
+          "misconception": "Mixes up admission checks with OS hardening.",
+          "concept": "nac-posture"
+        }
+      ],
+      "explanation": "Group Policy is the Windows Active Directory mechanism for applying configuration and security settings to many computers and users at once. Linking a GPO to the organisational unit containing the PCs applies the settings automatically, including to new machines. SELinux applies to Linux, FIM detects file changes, and NAC controls network admission.",
+      "teaching_point": "Group Policy centrally applies security settings to domain-joined Windows systems.",
+      "reinforcement_example": "A law firm uses a GPO to enforce BitLocker and a sign-in warning banner on every laptop in its 'Fee Earners' OU.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-011",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.os-security-protocols"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "selinux",
+      "stem": "A web application on a Red Hat-family server cannot read files it needs after they were copied from an administrator's home directory into the web root. The audit log shows:\n\n```\navc: denied { read } for comm=\"httpd\" name=\"rates.json\"\n  scontext=system_u:system_r:httpd_t:s0\n  tcontext=unconfined_u:object_r:user_home_t:s0 tclass=file\n```\n\nA junior administrator suggests running `setenforce 0`. What is the BEST course of action?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Relabel the files with the correct SELinux context",
+          "correct": true,
+          "rationale": "The files kept their home directory label; relabelling them to the web content type lets httpd read them while SELinux stays enforcing.",
+          "concept": "selinux"
+        },
+        {
+          "key": "B",
+          "text": "Set SELinux to permissive mode permanently",
+          "correct": false,
+          "rationale": "Permissive mode stops enforcement entirely, removing protection from every confined service.",
+          "misconception": "Treats disabling a control as a fix.",
+          "concept": "selinux"
+        },
+        {
+          "key": "C",
+          "text": "Change the Linux file permissions to 777",
+          "correct": false,
+          "rationale": "Discretionary permissions are not the cause, and world-writable files create a new weakness.",
+          "misconception": "Assumes all access denials come from standard file permissions.",
+          "concept": "dac"
+        },
+        {
+          "key": "D",
+          "text": "Create a Group Policy Object allowing httpd to read the web root",
+          "correct": false,
+          "rationale": "Group Policy manages Windows systems, not SELinux policy on Linux.",
+          "misconception": "Confuses Windows and Linux OS security tools.",
+          "concept": "group-policy"
+        }
+      ],
+      "explanation": "The AVC denial shows a label mismatch: the httpd_t process is trying to read a file labelled user_home_t, because copying preserved the original context. Relabelling the files (restorecon, or semanage fcontext for a non-default path) fixes the cause while SELinux keeps confining the web server. setenforce 0 or permanent permissive mode turns off protection, and 777 permissions add risk without addressing the denial.",
+      "teaching_point": "Fix SELinux denials by correcting labels or policy, not by disabling enforcement.",
+      "reinforcement_example": "A database moved to a new data directory fails to start under SELinux; the administrator registers the new path with the database's file context and relabels it instead of disabling SELinux.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-012",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.os-security-protocols"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 2,
+      "concept": "secure-protocol-selection",
+      "stem": "A housing association is auditing management traffic on its network. Which of the following protocol choices does NOT protect credentials in transit?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SSH on TCP 22 for switch administration",
+          "correct": false,
+          "rationale": "SSH encrypts the whole session, including credentials.",
+          "misconception": "Confuses SSH with Telnet.",
+          "concept": "secure-protocol-selection"
+        },
+        {
+          "key": "B",
+          "text": "LDAPS on TCP 636 for directory queries",
+          "correct": false,
+          "rationale": "LDAPS wraps LDAP in TLS, protecting binds.",
+          "misconception": "Thinks any LDAP traffic is cleartext.",
+          "concept": "ldaps"
+        },
+        {
+          "key": "C",
+          "text": "IMAPS on TCP 993 for mail retrieval",
+          "correct": false,
+          "rationale": "IMAPS is IMAP over TLS.",
+          "misconception": "Mixes up IMAPS 993 with IMAP 143.",
+          "concept": "secure-protocol-selection"
+        },
+        {
+          "key": "D",
+          "text": "SNMPv2c on UDP 161 for device monitoring",
+          "correct": true,
+          "rationale": "SNMPv2c sends community strings in cleartext; SNMPv3 with authPriv is needed for authentication and encryption.",
+          "concept": "snmpv3"
+        }
+      ],
+      "explanation": "SSH, LDAPS and IMAPS all use encryption on their standard ports. SNMPv1 and v2c rely on community strings sent in cleartext, so anyone capturing the traffic can read them and potentially reconfigure devices. The secure choice is SNMPv3 with authentication and privacy (encryption), which uses the same UDP 161 and 162 ports.",
+      "teaching_point": "SNMPv1/v2c are insecure; SNMPv3 adds authentication and encryption on the same ports.",
+      "reinforcement_example": "A school replaces Telnet on its access switches with SSH and moves its monitoring system from SNMPv2c community 'public' to SNMPv3 users with authPriv.",
+      "refs": [
+        "official:4.5",
+        "guide:p53"
+      ]
+    },
+    {
+      "id": "4.5-013",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.email-security"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "spf",
+      "stem": "A mail administrator wants receiving servers to be able to check whether the server sending a message is authorised to send email for the company's envelope sender domain. Which DNS record should be published?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A DKIM public key record",
+          "correct": false,
+          "rationale": "DKIM verifies a message signature, not whether the sending IP address is authorised.",
+          "misconception": "Confuses signing with authorised sender lists.",
+          "concept": "dkim"
+        },
+        {
+          "key": "B",
+          "text": "A DMARC policy record",
+          "correct": false,
+          "rationale": "DMARC sets the policy and reporting based on SPF and DKIM results; it does not list sending servers.",
+          "misconception": "Thinks DMARC replaces SPF.",
+          "concept": "dmarc"
+        },
+        {
+          "key": "C",
+          "text": "An SPF record",
+          "correct": true,
+          "rationale": "SPF lists the servers and IP addresses authorised to send mail for the domain.",
+          "concept": "spf"
+        },
+        {
+          "key": "D",
+          "text": "An MX record",
+          "correct": false,
+          "rationale": "MX records say which servers receive mail for a domain, not which may send it.",
+          "misconception": "Confuses inbound mail routing with sender authorisation.",
+          "concept": "mx-record"
+        }
+      ],
+      "explanation": "Sender Policy Framework (SPF) is a DNS TXT record listing the IP addresses and services allowed to send mail for a domain. The receiving server compares the connecting IP with the SPF record of the envelope sender (MAIL FROM) domain. DKIM signs messages, DMARC sets policy using both, and MX records direct inbound mail.",
+      "teaching_point": "SPF publishes which servers may send email for a domain.",
+      "reinforcement_example": "When a council starts using a cloud service to send council tax reminders, it adds that service's include mechanism to the council's SPF record so recipients' servers accept the mail.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-014",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.email-security"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "dkim",
+      "stem": "A bank's customers forward suspicious-looking statements to the fraud team. The team wants a way to prove that genuine statement emails were sent by the bank's domain and that the body was not altered after leaving the bank's mail system. Which control provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SPF with a hard fail (-all) mechanism",
+          "correct": false,
+          "rationale": "SPF checks the sending IP address for the envelope domain; it says nothing about whether content was altered.",
+          "misconception": "Assumes SPF validates message content.",
+          "concept": "spf"
+        },
+        {
+          "key": "B",
+          "text": "DKIM signing of outbound messages",
+          "correct": true,
+          "rationale": "DKIM adds a digital signature over headers and body; a valid signature proves the signing domain and that the signed content is unchanged.",
+          "concept": "dkim"
+        },
+        {
+          "key": "C",
+          "text": "A secure email gateway with spam filtering",
+          "correct": false,
+          "rationale": "Spam filtering scores messages but does not provide cryptographic proof of origin and integrity.",
+          "misconception": "Treats filtering as authentication.",
+          "concept": "email-gateway"
+        },
+        {
+          "key": "D",
+          "text": "A DMARC record with p=none",
+          "correct": false,
+          "rationale": "p=none only monitors and reports; it relies on SPF and DKIM and does not itself sign anything.",
+          "misconception": "Thinks DMARC performs the cryptographic check.",
+          "concept": "dmarc"
+        }
+      ],
+      "explanation": "DomainKeys Identified Mail (DKIM) has the sending server sign selected headers and the body with a private key. Receivers fetch the public key from DNS using the selector and verify the signature. A valid signature shows the message came from a server holding the domain's key and that the signed parts were not changed. SPF validates the sending IP only; DMARC builds on SPF and DKIM.",
+      "teaching_point": "DKIM provides origin and integrity assurance for email through a digital signature verified with a key in DNS.",
+      "reinforcement_example": "A payroll provider signs every payslip notification with DKIM so that employers' mail systems can detect any message altered in transit.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-015",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.email-security"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "dmarc",
+      "stem": "An insurer has correct SPF and DKIM records. Customers still receive phishing emails whose visible From address is exactly the insurer's domain, sent from servers the insurer does not control, using the attackers' own domain as the envelope sender. What is the BEST next step?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Publish DMARC, monitor reports, then enforce quarantine or reject",
+          "correct": true,
+          "rationale": "DMARC requires an SPF or DKIM pass aligned with the From domain and tells receivers to quarantine or reject failures, which stops exact-domain From spoofing.",
+          "concept": "dmarc"
+        },
+        {
+          "key": "B",
+          "text": "Change the SPF record to end with +all",
+          "correct": false,
+          "rationale": "+all authorises every server on the Internet to send for the domain, making spoofing easier.",
+          "misconception": "Misunderstands SPF qualifiers.",
+          "concept": "spf"
+        },
+        {
+          "key": "C",
+          "text": "Rotate the DKIM signing keys and publish the new public keys in DNS",
+          "correct": false,
+          "rationale": "The attackers are not using the insurer's keys; their messages are simply unsigned or signed by another domain.",
+          "misconception": "Assumes spoofing means the signing key was stolen.",
+          "concept": "dkim"
+        },
+        {
+          "key": "D",
+          "text": "Add the attackers' IP addresses to the SPF record",
+          "correct": false,
+          "rationale": "Adding them would authorise the attackers.",
+          "misconception": "Confuses the SPF list with a block list.",
+          "concept": "spf"
+        }
+      ],
+      "explanation": "The attackers set their own domain as the envelope sender, so SPF passes for their domain and says nothing about the visible From. Only DMARC connects authentication to the From domain through alignment. Rolling out DMARC with monitoring first (p=none and rua reports) and then enforcing (quarantine, then reject) protects customers without breaking legitimate senders.",
+      "teaching_point": "DMARC is the control that protects the visible From domain, by requiring aligned SPF or DKIM and setting an enforcement policy.",
+      "reinforcement_example": "A university discovers fake 'IT service desk' emails using its exact domain; after a month of DMARC reports it moves from p=none to p=reject and the spoofed messages stop reaching staff at major mail providers.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-016",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.endpoint-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "edr-vs-xdr",
+      "stem": "A SaaS start-up already runs EDR on all laptops. Analysts complain that a phishing email, the malicious file it delivered, and a later suspicious cloud sign-in by the same user appear as three unrelated alerts in three consoles. Which capability BEST addresses this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "File integrity monitoring on the laptops",
+          "correct": false,
+          "rationale": "FIM detects changes to critical files on hosts; it does not link email, endpoint and identity events.",
+          "misconception": "Picks a host-level detective control for a correlation problem.",
+          "concept": "fim"
+        },
+        {
+          "key": "B",
+          "text": "User behaviour analytics for the cloud application only",
+          "correct": false,
+          "rationale": "UBA can flag the unusual sign-in, but on one source it will not join it to the email and endpoint events.",
+          "misconception": "Thinks anomaly detection on one source provides cross-source correlation.",
+          "concept": "uba"
+        },
+        {
+          "key": "C",
+          "text": "Extended detection and response (XDR)",
+          "correct": true,
+          "rationale": "XDR collects and correlates telemetry across endpoint, email, identity and cloud, presenting the activity as one incident with coordinated response.",
+          "concept": "edr-vs-xdr"
+        },
+        {
+          "key": "D",
+          "text": "Network access control with posture checks",
+          "correct": false,
+          "rationale": "NAC controls device admission; it does not correlate attack activity across services.",
+          "misconception": "Confuses admission control with detection and response.",
+          "concept": "nac-posture"
+        }
+      ],
+      "explanation": "EDR covers endpoints. The gap here is correlation across different layers: email, endpoint and identity. XDR extends detection and response across these sources, linking related events into a single incident and allowing coordinated actions such as quarantining the email, isolating the laptop and revoking the user's sessions.",
+      "teaching_point": "XDR's distinctive value over EDR is correlation and response across multiple security layers.",
+      "reinforcement_example": "A retailer's XDR platform links a malicious link click in email, a script launched on a till-office PC and unusual access to a cloud file share into one incident timeline.",
+      "refs": [
+        "official:4.5",
+        "guide:p52"
+      ]
+    },
+    {
+      "id": "4.5-017",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.endpoint-data"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "select": 2,
+      "concept": "nac-posture",
+      "stem": "A college is introducing network access control so that staff laptops are checked before joining the staff network. Which TWO checks are typical NAC posture assessments? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Anti-malware is running with up-to-date signatures",
+          "correct": true,
+          "rationale": "Endpoint protection status is a core posture check.",
+          "concept": "nac-posture"
+        },
+        {
+          "key": "B",
+          "text": "The user has not emailed confidential data in the last week",
+          "correct": false,
+          "rationale": "That is a DLP concern, not a device posture attribute checked at connection.",
+          "misconception": "Confuses data loss prevention with admission control.",
+          "concept": "dlp"
+        },
+        {
+          "key": "C",
+          "text": "Critical system files match their baseline hashes",
+          "correct": false,
+          "rationale": "Baseline hash comparison is file integrity monitoring, not a standard NAC admission check.",
+          "misconception": "Mixes up FIM with NAC.",
+          "concept": "fim"
+        },
+        {
+          "key": "D",
+          "text": "The operating system has the latest security updates",
+          "correct": true,
+          "rationale": "Patch level is a standard posture requirement; unpatched devices are quarantined for remediation.",
+          "concept": "nac-posture"
+        },
+        {
+          "key": "E",
+          "text": "The user's sign-in times match their normal pattern",
+          "correct": false,
+          "rationale": "Behavioural baselining is user behaviour analytics.",
+          "misconception": "Confuses UBA with device posture.",
+          "concept": "uba"
+        }
+      ],
+      "explanation": "NAC posture checks examine the device's health and compliance at connection time: anti-malware status, patch level, host firewall, disk encryption and whether the device is managed. Devices that fail are placed in a remediation network. Data movement (DLP), file baselines (FIM) and user behaviour (UBA) are handled by other tools.",
+      "teaching_point": "NAC admits devices based on identity and posture, such as patch level and anti-malware status, before granting access.",
+      "reinforcement_example": "A hospital's NAC moves any laptop without disk encryption enabled into a remediation VLAN that can reach only the encryption deployment server.",
+      "refs": [
+        "official:4.5",
+        "guide:p24"
+      ]
+    },
+    {
+      "id": "4.5-pbq01",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "firewall-rule-analysis",
+      "stem": "A building society's stateful firewall protects a screened subnet (172.16.10.0/24) and an internal LAN (10.1.0.0/16). The rules are processed in order, first match wins:\n\n```\n#  Action  Proto  Source            Destination      Dst port\n1  DENY    TCP    198.51.100.0/24   any              any\n2  ALLOW   TCP    any               172.16.10.20     443\n3  ALLOW   TCP    any               172.16.10.25     25\n4  ALLOW   TCP    10.1.0.0/16       172.16.10.0/24   22\n5  DENY    TCP    any               172.16.10.0/24   22\n6  ALLOW   UDP    10.1.0.0/16       any              53\n7  DENY    any    any               any              any\n```\n\nFor each connection attempt, choose the rule that decides it.",
+      "categories": [
+        "Allowed by rule 2",
+        "Allowed by rule 3",
+        "Allowed by rule 4",
+        "Allowed by rule 6",
+        "Denied by rule 1",
+        "Denied by rule 5",
+        "Denied by rule 7"
+      ],
+      "pairs": [
+        {
+          "item": "203.0.113.50 to 172.16.10.20, TCP 443",
+          "answer": "Allowed by rule 2",
+          "rationale": "Rule 1 does not match the source; rule 2 allows any source to the web server on 443."
+        },
+        {
+          "item": "198.51.100.77 to 172.16.10.20, TCP 443",
+          "answer": "Denied by rule 1",
+          "rationale": "The source is in 198.51.100.0/24, so rule 1 matches first, before the HTTPS allow."
+        },
+        {
+          "item": "203.0.113.9 to 172.16.10.25, TCP 25",
+          "answer": "Allowed by rule 3",
+          "rationale": "Inbound mail to the mail relay on port 25 matches rule 3."
+        },
+        {
+          "item": "10.1.4.12 to 172.16.10.25, TCP 22",
+          "answer": "Allowed by rule 4",
+          "rationale": "An internal LAN host reaching the screened subnet on SSH matches rule 4 before the SSH deny."
+        },
+        {
+          "item": "203.0.113.50 to 172.16.10.25, TCP 22",
+          "answer": "Denied by rule 5",
+          "rationale": "An Internet source does not match rule 4, so the SSH deny in rule 5 applies."
+        },
+        {
+          "item": "10.1.4.12 to 192.0.2.53, UDP 53",
+          "answer": "Allowed by rule 6",
+          "rationale": "Internal DNS queries over UDP 53 to any destination match rule 6."
+        },
+        {
+          "item": "203.0.113.50 to 172.16.10.20, TCP 3389",
+          "answer": "Denied by rule 7",
+          "rationale": "No earlier rule allows Remote Desktop, so the explicit deny-all catches it."
+        },
+        {
+          "item": "10.1.4.12 to 172.16.10.20, TCP 80",
+          "answer": "Denied by rule 7",
+          "rationale": "Only 443 is allowed to the web server; HTTP on port 80 falls through to rule 7."
+        }
+      ],
+      "explanation": "Evaluate each connection against every field of each rule in order and stop at the first match. Rule 1 blocks the hostile range before the HTTPS allow; rule 4 lets the internal LAN administer the screened subnet before rule 5 denies SSH from anywhere else; anything not explicitly allowed, such as RDP or plain HTTP, reaches rule 7. Because the firewall is stateful, return traffic for allowed connections needs no extra rules.",
+      "teaching_point": "In an ordered rule base, the first rule whose protocol, source, destination and port all match decides the traffic; unmatched traffic is denied.",
+      "reinforcement_example": "On a cloud network ACL with numbered rules, a deny for a known botnet range at rule 100 blocks it even though rule 200 allows HTTPS from anywhere, because lower numbers are evaluated first.",
+      "refs": [
+        "official:4.5",
+        "guide:p23"
+      ]
+    },
+    {
+      "id": "4.5-pbq02",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.os-security-protocols"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "secure-protocol-replacement",
+      "stem": "A city council is removing insecure protocols from its network. For each current use, choose the secure protocol and port that should replace it.",
+      "categories": [
+        "SSH, TCP 22",
+        "SFTP, TCP 22",
+        "HTTPS, TCP 443",
+        "LDAPS, TCP 636",
+        "SNMPv3, UDP 161",
+        "IMAPS, TCP 993",
+        "POP3S, TCP 995",
+        "SMTP submission with STARTTLS, TCP 587",
+        "TFTP, UDP 69",
+        "LDAP, TCP 389"
+      ],
+      "pairs": [
+        {
+          "item": "Telnet used to manage core switches",
+          "answer": "SSH, TCP 22",
+          "rationale": "SSH provides an encrypted remote shell in place of cleartext Telnet on 23."
+        },
+        {
+          "item": "FTP scripts copying backups between Linux servers",
+          "answer": "SFTP, TCP 22",
+          "rationale": "SFTP runs over SSH, encrypting both credentials and file content."
+        },
+        {
+          "item": "HTTP intranet portal with a staff sign-in page",
+          "answer": "HTTPS, TCP 443",
+          "rationale": "HTTPS protects the sign-in and session with TLS."
+        },
+        {
+          "item": "Application binding to the directory on TCP 389 with a simple bind",
+          "answer": "LDAPS, TCP 636",
+          "rationale": "LDAPS protects directory binds and queries with TLS."
+        },
+        {
+          "item": "SNMPv2c polling of printers with the community string 'public'",
+          "answer": "SNMPv3, UDP 161",
+          "rationale": "SNMPv3 adds user authentication and encryption on the same port."
+        },
+        {
+          "item": "Mail clients reading mailboxes with IMAP on TCP 143",
+          "answer": "IMAPS, TCP 993",
+          "rationale": "IMAPS is IMAP over implicit TLS."
+        },
+        {
+          "item": "Legacy mail clients downloading mail with POP3 on TCP 110",
+          "answer": "POP3S, TCP 995",
+          "rationale": "POP3S is POP3 over implicit TLS."
+        },
+        {
+          "item": "Mail clients sending outgoing mail to the server on TCP 25 without authentication",
+          "answer": "SMTP submission with STARTTLS, TCP 587",
+          "rationale": "Port 587 is the submission port, with STARTTLS and authentication required; port 25 is kept for server-to-server relay."
+        }
+      ],
+      "explanation": "Secure protocol implementation means choosing the encrypted protocol and its standard port. Note the distractors: TFTP has no authentication or encryption, and plain LDAP on 389 is the protocol being replaced. SFTP and SSH share port 22 because SFTP runs inside SSH; SNMPv3 keeps the same port as older SNMP and gains security from the protocol version.",
+      "teaching_point": "Each insecure protocol has a specific secure replacement and port, and the exam expects you to know the pairs.",
+      "reinforcement_example": "A dental practice replaces FTP uploads to its imaging supplier with FTPS on TCP 990 because the supplier's software supports FTP with TLS but not SSH.",
+      "refs": [
+        "official:4.5",
+        "guide:p24",
+        "guide:p53"
+      ]
+    },
+    {
+      "id": "4.5-pbq03",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.endpoint-data",
+        "4.5.email-security",
+        "4.5.web-dns-filtering"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "security-tool-selection",
+      "stem": "A logistics company is deciding which capability to deploy for each requirement below. Match each requirement to the BEST capability.",
+      "categories": [
+        "File integrity monitoring",
+        "Data loss prevention",
+        "Network access control",
+        "EDR",
+        "XDR",
+        "User behaviour analytics",
+        "Secure email gateway",
+        "DNS filtering"
+      ],
+      "pairs": [
+        {
+          "item": "Alert when the configuration files on the payment server change outside a change window",
+          "answer": "File integrity monitoring",
+          "rationale": "FIM compares critical files with a hashed baseline."
+        },
+        {
+          "item": "Stop staff copying spreadsheets containing customer bank details to USB drives",
+          "answer": "Data loss prevention",
+          "rationale": "Endpoint DLP recognises sensitive data and blocks the transfer."
+        },
+        {
+          "item": "Keep contractor laptops that lack current patches off the corporate network",
+          "answer": "Network access control",
+          "rationale": "NAC posture checks decide admission and quarantine non-compliant devices."
+        },
+        {
+          "item": "Isolate a depot PC from the network after it launches a suspicious encoded PowerShell command",
+          "answer": "EDR",
+          "rationale": "EDR detects malicious behaviour on the endpoint and can isolate the host."
+        },
+        {
+          "item": "Correlate a phishing email, a compromised laptop and a suspicious cloud sign-in into one incident",
+          "answer": "XDR",
+          "rationale": "XDR correlates detection across email, endpoint, identity and cloud."
+        },
+        {
+          "item": "Flag a dispatcher whose account suddenly downloads ten times its normal volume of files at 03:00",
+          "answer": "User behaviour analytics",
+          "rationale": "UBA baselines user behaviour and flags deviations."
+        },
+        {
+          "item": "Sandbox attachments and block impersonation of the finance director before mail reaches inboxes",
+          "answer": "Secure email gateway",
+          "rationale": "The gateway filters inbound mail for malware, phishing and impersonation."
+        },
+        {
+          "item": "Prevent warehouse scanners, which cannot run agents, resolving known malware domains",
+          "answer": "DNS filtering",
+          "rationale": "DNS filtering protects any device using the filtering resolver."
+        }
+      ],
+      "explanation": "Each capability answers a different question: has a file changed (FIM), is sensitive data leaving (DLP), should this device connect (NAC), is something malicious happening on this host (EDR), is this one attack across several layers (XDR), is this user acting abnormally (UBA), is this email dangerous (gateway), and should this domain be resolved (DNS filtering).",
+      "teaching_point": "Pick the security capability by the trigger in the scenario: file change, data movement, device admission, host behaviour, cross-layer correlation, user anomaly, email threat or domain lookup.",
+      "reinforcement_example": "A law firm uses FIM on its document management servers, DLP on outbound email, NAC on its office switches, and UBA to spot a departing associate downloading an unusual number of client files.",
+      "refs": [
+        "official:4.5",
+        "guide:p34"
+      ]
+    }
+  ]
+}

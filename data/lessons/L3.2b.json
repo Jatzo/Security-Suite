@@ -1,0 +1,278 @@
+{
+  "id": "L3.2b",
+  "objective_id": "3.2",
+  "title": "Firewall types, secure communication and selecting effective controls",
+  "order": 2,
+  "estimated_minutes": 50,
+  "topics": [
+    "3.2.firewalls",
+    "3.2.secure-communication",
+    "3.2.control-selection"
+  ],
+  "learning_objectives": [
+    "Distinguish Layer 4 and Layer 7 filtering and choose between an NGFW, a UTM and a WAF for a requirement.",
+    "Compare site-to-site and remote access VPNs, full and split tunnelling, and IPSec and TLS tunnels.",
+    "Explain IPSec AH vs ESP and transport vs tunnel mode.",
+    "Contrast SD-WAN with SASE.",
+    "Select an effective control for a stated requirement, including its placement and failure behaviour."
+  ],
+  "sections": [
+    {
+      "heading": "Firewall types: Layer 4, Layer 7, NGFW, UTM and WAF",
+      "topics": [
+        "3.2.firewalls"
+      ],
+      "body": "A firewall enforces rules about which traffic may pass between zones. The exam expects you to tell firewall types apart by **how deeply they look** and **what they are designed to protect**.\n\n### Layer 4 vs Layer 7\n\nThe layer numbers come from the OSI model.\n\n- A **Layer 4 firewall** makes decisions using network and transport information: source and destination IP address, protocol (TCP, UDP, ICMP), port numbers and, for a **stateful** firewall, whether a packet belongs to an established connection. It is fast and simple but cannot tell *what* is inside the connection. A rule allowing TCP 443 allows anything that uses TCP 443, whether it is a legitimate website, a tunnelling tool or malware command and control.\n- A **Layer 7 firewall** (application-aware or application-layer firewall) inspects the application data itself: HTTP methods and URLs, DNS queries, file types, specific application signatures. It can allow a business application while blocking a file-sharing app on the same port. It needs more processing and, for encrypted traffic, TLS inspection to see inside.\n\n```\nLayer 4 rule:  ALLOW  src=10.20.0.0/16  dst=any  proto=TCP  dport=443\nLayer 7 rule:  ALLOW  app=office-suite  users=Staff\n               BLOCK  app=anonymising-proxy  any port\n               BLOCK  http.method=PUT  url=/admin/*\n```\n\n### Next-generation firewall (NGFW)\n\nAn **NGFW** combines stateful Layer 4 filtering with Layer 7 application awareness and adds features such as:\n\n- Application identification regardless of port.\n- User and group identity in rules (integration with the directory).\n- Integrated intrusion prevention.\n- TLS inspection, URL categorisation and threat-intelligence feeds.\n\nNGFWs are general-purpose network firewalls placed at zone boundaries, from the internet edge to internal segmentation points.\n\n### Unified threat management (UTM)\n\nA **UTM** appliance puts many security functions into one box, managed from one console: firewall, IPS, gateway anti-malware, URL and content filtering, spam filtering, VPN and sometimes data loss prevention. It suits small and medium organisations with few security staff.\n\nTrade-offs: one device to buy and manage, but also a **single point of failure** and a potential performance bottleneck when every function is enabled. The line between modern NGFWs and UTMs has blurred commercially; for the exam, think \"UTM = all-in-one for simplicity, often for smaller organisations\" and \"NGFW = application-aware enterprise firewall\".\n\n### Web application firewall (WAF)\n\nA **WAF** protects *web applications*. It sits in front of web servers (usually as a reverse proxy, or as a cloud service) and inspects HTTP and HTTPS requests and responses for application-layer attacks such as SQL injection, cross-site scripting, path traversal and malicious file uploads. It works from rule sets (the OWASP Core Rule Set is a widely used open example) and custom rules, and it can provide **virtual patching**: blocking exploitation of a known flaw while developers fix the code.\n\nA WAF does not replace secure coding, and it does not protect non-web services such as SSH or databases.\n\n| | Layer 4 firewall | NGFW | UTM | WAF |\n|---|---|---|---|---|\n| Inspects | IPs, ports, protocol, connection state | Plus applications, users, threats | Plus anti-malware, content, spam, VPN | HTTP/HTTPS requests to web apps |\n| Protects | Network boundaries | Network boundaries with app awareness | Whole small network from one box | Specific web applications |\n| Placement | Zone boundaries | Zone boundaries, internet edge | Small-office internet edge | Directly in front of web servers |\n| Typical scenario clue | \"Allow only port 443 to the web server\" | \"Block a specific application on any port\" | \"Small firm, one IT person, wants one appliance\" | \"SQL injection against our online shop\" |\n| Weakness | Blind to content | Cost, complexity, needs TLS inspection | Single point of failure, bottleneck | Only web traffic; rules need tuning |\n\n**Scenario.** An online retailer's logs show repeated SQL injection attempts against its checkout page. The developers need three weeks to fix the vulnerable query. A Layer 4 firewall cannot help, because the attacks arrive on the same port 443 as genuine customers. A WAF in front of the web servers can block the injection patterns now (virtual patching) while the code is corrected.\n\n> **Exam tip:** \"Web application\" plus an attack such as SQL injection or XSS points to a WAF. \"Identify or block an application regardless of port\" points to Layer 7 or an NGFW. \"All-in-one\" or a small organisation with limited staff points to UTM."
+    },
+    {
+      "heading": "Secure communication and access: VPN, remote access, IPSec, TLS, SD-WAN and SASE",
+      "topics": [
+        "3.2.secure-communication"
+      ],
+      "body": "### Virtual private network (VPN)\n\nA **VPN** creates an encrypted, authenticated tunnel across an untrusted network so that traffic is protected as if it were on a private link.\n\n- **Site-to-site VPN:** connects two networks, gateway to gateway, usually always on. Users are unaware of it. Typical use: branch offices to head office, or on-premises to a cloud virtual network.\n- **Remote access VPN:** connects an individual device to the organisation through a VPN concentrator or gateway, using client software or a browser.\n- **Full tunnel:** all the remote device's traffic, including internet browsing, goes through the VPN so corporate inspection applies to everything.\n- **Split tunnel:** only traffic for corporate networks goes through the VPN; internet traffic goes directly. It saves bandwidth but bypasses corporate web filtering and monitoring for that traffic.\n- **Always-on VPN:** connects automatically whenever the device has a network, so users cannot forget or choose not to use it.\n\n### Remote access\n\n**Remote access** covers every way people reach internal resources from outside: remote access VPNs, remote desktop through a gateway, SSH, virtual desktop infrastructure, vendor support tools and zero trust network access services. Principles:\n\n- Never expose RDP or other admin protocols directly to the internet; publish them through a VPN, gateway or jump server.\n- Require MFA for every remote access path.\n- Check device posture where possible (managed, patched, protected).\n- Give vendors time-limited, monitored access to only what they support.\n- Log remote sessions and review them.\n\n### Tunnelling with IPSec\n\n**IPSec** is a suite of protocols that protects IP packets at the network layer, so it can protect any application. Keys and security associations are negotiated with **IKE** (Internet Key Exchange, UDP port 500, with UDP 4500 used when NAT traversal is needed). Two protocols and two modes matter:\n\n| | Authentication Header (AH) | Encapsulating Security Payload (ESP) |\n|---|---|---|\n| IP protocol number | 51 | 50 |\n| Confidentiality (encryption) | **No** | **Yes** |\n| Integrity and origin authentication | Yes, including the unchanging parts of the IP header | Yes, for the payload (ESP header onwards) |\n| Anti-replay | Yes | Yes |\n| Works through NAT | No (NAT changes the header AH protects) | Yes, with NAT traversal |\n| Typical use today | Rare | Almost all IPSec VPNs |\n\n| | Transport mode | Tunnel mode |\n|---|---|---|\n| What is protected | The payload; the original IP header stays visible | The entire original packet, which is wrapped inside a new IP packet |\n| Header seen on the wire | Original source and destination | Gateway addresses only; internal addresses hidden |\n| Typical use | Host-to-host protection inside a network | Site-to-site VPNs between gateways, and most remote access IPSec VPNs |\n\n```\nOriginal:        [IP hdr][TCP][Data]\nESP transport:   [IP hdr][ESP][TCP][Data][ESP trailer][ICV]\nESP tunnel:      [New IP hdr][ESP][IP hdr][TCP][Data][ESP trailer][ICV]\n\nEncrypted by ESP: everything after the ESP header up to and including the\nESP trailer. In tunnel mode that includes the original (inner) IP header.\n```\n\n### Tunnelling with TLS\n\n**TLS** (Transport Layer Security, the successor to SSL) protects application sessions and is what secures HTTPS. A **TLS VPN** (often still called an SSL VPN) builds the remote access tunnel over TLS, normally on TCP 443 (some products use DTLS over UDP for performance).\n\n- **Advantage:** port 443 is open on almost every network, so a TLS VPN works from hotels, airports and customer sites where IPSec is often blocked.\n- Can be **clientless** (access to web applications through a browser portal) or use a lightweight client for full network access.\n- Use current TLS versions (1.2 or 1.3) and disable SSL and early TLS.\n\n| | IPSec VPN | TLS VPN |\n|---|---|---|\n| Layer | Network layer | Transport/session layer, above TCP |\n| Typical use | Site-to-site, managed remote clients | Remote users, clientless web access |\n| Ports | IKE UDP 500/4500, ESP protocol 50 | TCP 443 (or DTLS on UDP) |\n| Firewall traversal | Often blocked on guest networks | Usually allowed |\n\n### SD-WAN\n\nA **software-defined wide area network (SD-WAN)** applies SDN ideas to the WAN. Branch devices connect over several transports at once (broadband, MPLS, 4G/5G) and a central controller steers each application over the best path according to policy, for example video calls over the lowest-latency link. Branches can send cloud traffic directly to the internet (local breakout) rather than backhauling it through head office.\n\nSecurity implications: SD-WAN overlays are normally encrypted (often with IPSec) and centrally managed, which is good; but local breakout means each branch now has a direct internet path that needs security inspection, and SD-WAN on its own is primarily a **connectivity** technology.\n\n### SASE\n\n**Secure access service edge (SASE)** combines networking and security into a cloud-delivered service. Users and branches connect to the nearest provider point of presence, where security policy is applied based on identity and context, wherever the user is. Typical components:\n\n- SD-WAN for connectivity.\n- Secure web gateway (SWG) for web filtering.\n- Cloud access security broker (CASB) for SaaS visibility and control.\n- Zero trust network access (ZTNA) to replace broad VPN access with per-application access.\n- Firewall as a service (FWaaS).\n\n| | SD-WAN | SASE |\n|---|---|---|\n| Main purpose | Efficient, resilient connectivity between sites and to cloud | Consistent security plus connectivity for users and sites anywhere |\n| Where security is applied | Must be added at the branch or head office | In the provider's cloud points of presence |\n| Policy basis | Application and path performance | User identity, device posture and context |\n| Remote users | Not directly addressed | First-class: same policy at home or in the office |\n\n> **Exam tip:** \"Choose the best link per application\" or \"replace MPLS with multiple broadband links\" points to SD-WAN. \"Cloud-delivered security for branches and remote users with one policy based on identity\" points to SASE."
+    },
+    {
+      "heading": "Selecting effective controls",
+      "topics": [
+        "3.2.control-selection",
+        "3.2.firewalls",
+        "3.2.secure-communication"
+      ],
+      "body": "**Selection of effective controls** is the skill that ties 3.2 together: given a requirement, pick the control that actually addresses it, in the right place, with the right behaviour on failure. A practical method:\n\n1. **State the requirement precisely.** What asset, what threat, what must happen (prevent, detect, recover)?\n2. **Trace the traffic or access path.** The control must sit where it can see and act on that path.\n3. **Match the control's capability to the threat.** A Layer 4 rule cannot stop SQL injection; a WAF cannot protect SSH.\n4. **Decide active or passive, inline or tap,** based on how much disruption the business can tolerate.\n5. **Decide the failure mode** from the priority: confidentiality or availability.\n6. **Check cost, performance and manageability.** A control nobody can operate is not effective.\n7. **Layer controls (defence in depth),** so one failure does not expose the asset.\n\n| Requirement | Effective control | Ineffective choice and why |\n|---|---|---|\n| Stop SQL injection against a public web app now | WAF in front of the web servers | Layer 4 firewall: cannot see inside HTTP |\n| Detect threats on an ICS network without risking the process | Passive IDS sensor on a TAP | Inline IPS: could block or delay control traffic |\n| Control administrator access to servers | Jump server with MFA, servers accept admin only from it | Allowing RDP from the VPN pool: every remote device becomes a path |\n| Stop unknown devices joining the wired network | 802.1X with RADIUS | MAC filtering: easily spoofed |\n| Filter and log staff web browsing | Forward proxy or secure web gateway | Reverse proxy: protects servers, not users |\n| Remote staff in hotels need reliable access | TLS VPN with MFA | IPSec VPN: often blocked on guest networks |\n| Branches need direct cloud access with identical security | SASE | SD-WAN alone: connectivity without built-in security inspection |\n| Join two offices securely over the internet, hiding internal addressing | IPSec site-to-site VPN, ESP in tunnel mode | AH: no encryption |\n\n**Scenario.** A regional law firm has three requirements: lawyers working from courts and client sites must reach the document system; staff browsing must be filtered for malicious sites; and the public client portal has been probed for cross-site scripting. Effective selections are a TLS VPN (or ZTNA) with MFA for lawyers, a forward proxy or cloud secure web gateway for browsing, and a WAF in front of the client portal. Buying a second perimeter Layer 4 firewall would address none of them.\n\n> **Exam tip:** When several answers are \"good security\", choose the one that addresses the *specific* threat in the scenario at the right point in the path. Generic answers such as \"add another firewall\" or \"increase logging\" are usually distractors."
+    }
+  ],
+  "exam_relevance": "Scenario questions in this area give a requirement and ask for the BEST device, protocol or mode.\n\n- **Firewall clues:** web-application attacks (SQL injection, XSS) mean WAF; \"regardless of port\" or \"specific application\" means Layer 7/NGFW; \"all-in-one\" or \"small business\" means UTM; addresses and ports only means Layer 4.\n- **IPSec clues:** confidentiality needed means ESP, not AH; gateway-to-gateway or hiding internal addresses means tunnel mode; host-to-host inside a network means transport mode.\n- **TLS VPN clues:** restrictive hotel or guest networks, port 443, clientless browser access.\n- **Remote access clues:** split tunnelling bypasses corporate filtering; MFA and avoiding direct RDP exposure are expected.\n- **SD-WAN vs SASE:** connectivity and path selection versus cloud-delivered, identity-based security for users anywhere.\n\nWatch for distractors that are good controls in general but do not address the stated threat at the stated point.",
+  "misconceptions": [
+    {
+      "misconception": "A firewall rule that allows only port 443 stops malicious applications.",
+      "correction": "A Layer 4 rule cannot see what runs inside port 443; Layer 7 inspection (with TLS inspection where needed) is required to identify applications."
+    },
+    {
+      "misconception": "IPSec AH encrypts traffic.",
+      "correction": "AH provides integrity and origin authentication only; ESP provides encryption (and integrity)."
+    },
+    {
+      "misconception": "A WAF protects all of a server's services.",
+      "correction": "A WAF inspects HTTP/HTTPS for web application attacks; it does not protect SSH, databases or other protocols."
+    },
+    {
+      "misconception": "SD-WAN and SASE are the same thing.",
+      "correction": "SD-WAN is a connectivity technology; SASE is a cloud-delivered architecture combining SD-WAN with security services such as SWG, CASB, ZTNA and FWaaS."
+    },
+    {
+      "misconception": "Split tunnelling is more secure because less traffic crosses the VPN.",
+      "correction": "Split tunnelling sends internet traffic directly, bypassing corporate inspection and filtering; full tunnelling keeps it under corporate control."
+    },
+    {
+      "misconception": "A UTM is always better than separate devices because it does everything.",
+      "correction": "A UTM simplifies management but is a single point of failure and can become a performance bottleneck."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Layer 4/Layer 7",
+      "definition": "Layer 4 filtering uses addresses, ports, protocols and connection state; Layer 7 filtering inspects application content and identifies applications."
+    },
+    {
+      "term": "Stateful firewall",
+      "definition": "A firewall that tracks connections and permits return traffic belonging to established sessions."
+    },
+    {
+      "term": "Next-generation firewall (NGFW)",
+      "definition": "An application-aware firewall combining stateful filtering with application identification, user identity, intrusion prevention and threat intelligence."
+    },
+    {
+      "term": "Unified threat management (UTM)",
+      "definition": "An all-in-one appliance combining firewall, IPS, anti-malware, content filtering, spam filtering and VPN, typically for smaller organisations."
+    },
+    {
+      "term": "Web application firewall (WAF)",
+      "definition": "A device or service that inspects HTTP/HTTPS traffic to protect web applications from attacks such as SQL injection and XSS."
+    },
+    {
+      "term": "Virtual patching",
+      "definition": "Using a WAF or IPS rule to block exploitation of a known vulnerability until the code is fixed."
+    },
+    {
+      "term": "Virtual private network (VPN)",
+      "definition": "An encrypted, authenticated tunnel across an untrusted network."
+    },
+    {
+      "term": "Remote access",
+      "definition": "Methods that let users and vendors reach internal resources from outside, such as VPNs, gateways, VDI and ZTNA."
+    },
+    {
+      "term": "Split tunnel / full tunnel",
+      "definition": "Split tunnel sends only corporate traffic through the VPN; full tunnel sends all traffic through it."
+    },
+    {
+      "term": "Tunneling",
+      "definition": "Encapsulating one protocol's traffic inside another to carry and protect it across a network."
+    },
+    {
+      "term": "Internet protocol security (IPSec)",
+      "definition": "A network-layer protocol suite providing authentication, integrity and optionally encryption for IP packets."
+    },
+    {
+      "term": "Authentication Header (AH)",
+      "definition": "IPSec protocol (IP protocol 51) providing integrity and origin authentication without encryption."
+    },
+    {
+      "term": "Encapsulating Security Payload (ESP)",
+      "definition": "IPSec protocol (IP protocol 50) providing encryption plus integrity and authentication of the payload."
+    },
+    {
+      "term": "Transport mode / tunnel mode",
+      "definition": "Transport mode protects the payload and keeps the original IP header; tunnel mode encapsulates the whole packet inside a new IP header."
+    },
+    {
+      "term": "IKE",
+      "definition": "Internet Key Exchange: negotiates IPSec security associations and keys, using UDP 500 and UDP 4500 for NAT traversal."
+    },
+    {
+      "term": "Transport Layer Security (TLS)",
+      "definition": "Protocol protecting application sessions with encryption and authentication; used for HTTPS and TLS VPNs."
+    },
+    {
+      "term": "Software-defined wide area network (SD-WAN)",
+      "definition": "Centrally managed WAN that steers application traffic across multiple transport links."
+    },
+    {
+      "term": "Secure access service edge (SASE)",
+      "definition": "A cloud-delivered architecture combining SD-WAN with security services such as SWG, CASB, ZTNA and FWaaS, applied by identity."
+    },
+    {
+      "term": "Selection of effective controls",
+      "definition": "Choosing the control that addresses the specific threat, at a point in the path where it can act, with suitable failure behaviour and cost."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "AH",
+        "ESP"
+      ],
+      "distinction": "AH authenticates but never encrypts and breaks with NAT; ESP encrypts and authenticates the payload.",
+      "tags": [
+        "ipsec-ah-vs-esp"
+      ]
+    },
+    {
+      "concepts": [
+        "Transport mode",
+        "Tunnel mode"
+      ],
+      "distinction": "Transport protects the payload and keeps original addresses; tunnel wraps the whole packet and hides internal addresses, as used site to site.",
+      "tags": [
+        "ipsec-tunnel-mode"
+      ]
+    },
+    {
+      "concepts": [
+        "WAF",
+        "NGFW",
+        "UTM",
+        "Layer 4 firewall"
+      ],
+      "distinction": "WAF protects web apps; NGFW is an application-aware network firewall; UTM is an all-in-one box; a Layer 4 firewall sees only addresses, ports and state.",
+      "tags": [
+        "waf-sqli",
+        "layer4-vs-layer7",
+        "utm-small-business"
+      ]
+    },
+    {
+      "concepts": [
+        "SD-WAN",
+        "SASE"
+      ],
+      "distinction": "SD-WAN optimises connectivity; SASE delivers identity-based security and connectivity from the cloud.",
+      "tags": [
+        "sd-wan-vs-sase"
+      ]
+    },
+    {
+      "concepts": [
+        "IPSec VPN",
+        "TLS VPN"
+      ],
+      "distinction": "IPSec works at the network layer and is typical site to site; TLS VPN runs over port 443 and suits remote users on restrictive networks.",
+      "tags": [
+        "tls-vpn"
+      ]
+    }
+  ],
+  "summary": "- Layer 4 firewalls filter on addresses, ports and state; Layer 7 firewalls understand applications.\n- NGFW: application-aware enterprise firewall with user identity and integrated IPS.\n- UTM: all-in-one appliance for smaller organisations; simple but a single point of failure.\n- WAF: protects web applications from SQL injection, XSS and similar; can virtually patch.\n- Site-to-site VPNs join networks; remote access VPNs join devices. Full tunnel keeps all traffic under corporate inspection.\n- IPSec: AH authenticates only, ESP encrypts; tunnel mode for site to site, transport mode for host to host.\n- TLS VPNs use port 443 and work through restrictive networks.\n- SD-WAN steers traffic across multiple links; SASE adds cloud-delivered, identity-based security for users anywhere.\n- Select controls by matching the specific threat, the traffic path, the disruption tolerance and the failure mode.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why a Layer 4 firewall cannot stop SQL injection against a web shop, and what can.",
+      "model_answer": "SQL injection arrives inside normal HTTPS requests on port 443, the same port and protocol genuine customers use, so a Layer 4 firewall sees nothing to distinguish it. A WAF inspects the content of HTTP requests and can recognise and block injection patterns."
+    },
+    {
+      "prompt": "Describe the difference between IPSec transport mode and tunnel mode and give a use for each.",
+      "model_answer": "Transport mode protects only the payload and keeps the original IP header, which suits two hosts protecting their own traffic. Tunnel mode wraps the entire original packet, including internal addresses, inside a new packet between gateways, which suits site-to-site VPNs."
+    },
+    {
+      "prompt": "In your own words, explain how SASE differs from SD-WAN.",
+      "model_answer": "SD-WAN is about getting traffic between sites and to the cloud efficiently over several links. SASE delivers security services such as web filtering, CASB, ZTNA and firewalling from the cloud, together with that connectivity, applying the same identity-based policy whether the user is in a branch or at home."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        24,
+        25
+      ],
+      "section": "3.2 Securing Enterprise Infrastructure",
+      "coverage": "partial",
+      "note": "Mentions packet filtering, stateful inspection, NGFW and VPN protocols (IPSec, SSL/TLS). Omits WAF, UTM, Layer 4 vs Layer 7, AH vs ESP, transport vs tunnel mode, SD-WAN and SASE."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-41 Rev. 1, Guidelines on Firewalls and Firewall Policy",
+      "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "used_for": "Firewall technologies and policy"
+    },
+    {
+      "title": "NIST SP 800-77 Rev. 1, Guide to IPsec VPNs",
+      "url": "https://csrc.nist.gov/pubs/sp/800/77/r1/final",
+      "used_for": "IPSec protocols, modes and VPN architectures"
+    },
+    {
+      "title": "RFC 4301, Security Architecture for the Internet Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc4301",
+      "used_for": "IPSec architecture, transport and tunnel modes"
+    },
+    {
+      "title": "RFC 4303, IP Encapsulating Security Payload (ESP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc4303",
+      "used_for": "ESP services"
+    },
+    {
+      "title": "RFC 4302, IP Authentication Header",
+      "url": "https://www.rfc-editor.org/rfc/rfc4302",
+      "used_for": "AH services"
+    },
+    {
+      "title": "RFC 8446, The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446",
+      "used_for": "TLS"
+    },
+    {
+      "title": "NIST SP 800-46 Rev. 2, Guide to Enterprise Telework, Remote Access, and BYOD Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/46/r2/final",
+      "used_for": "Remote access methods and controls"
+    },
+    {
+      "title": "NIST SP 800-215, Guide to a Secure Enterprise Network Landscape",
+      "url": "https://csrc.nist.gov/pubs/sp/800/215/final",
+      "used_for": "SD-WAN and SASE"
+    },
+    {
+      "title": "OWASP Top Ten",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "used_for": "Web application attacks that WAFs address"
+    }
+  ]
+}

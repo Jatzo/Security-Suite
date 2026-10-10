@@ -1,0 +1,290 @@
+{
+  "id": "L4.7",
+  "objective_id": "4.7",
+  "title": "Automation and orchestration in secure operations",
+  "order": 1,
+  "estimated_minutes": 40,
+  "topics": [
+    "4.7.use-cases",
+    "4.7.benefits-considerations"
+  ],
+  "learning_objectives": [
+    "Explain the difference between scripting, automation and orchestration, and where SOAR fits.",
+    "Identify the official automation use cases (user and resource provisioning, guard rails, security groups, ticket creation, escalation, enabling and disabling services and access, continuous integration and testing, integrations and APIs) from a scenario.",
+    "Distinguish a guard rail from a security group and ticket creation from escalation.",
+    "Explain the benefits of automation: efficiency, enforcing baselines, standard configurations, secure scaling, employee retention, reaction time and workforce multiplication.",
+    "Weigh the other considerations: complexity, cost, single point of failure, technical debt and ongoing supportability."
+  ],
+  "sections": [
+    {
+      "heading": "Scripting, automation and orchestration",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "body": "Every security team has jobs that are repetitive, time-sensitive and easy to get wrong when a tired person does them by hand: creating accounts for new starters, removing access for leavers, building servers, checking that firewall rules match the standard, raising tickets for alerts. Automation means letting software carry out those jobs to a defined set of rules, every time, without someone clicking through the steps.\n\nThree words are used together and are worth separating:\n\n- **Scripting** is writing a small program (PowerShell, Bash, Python) that performs a task. A script that disables every account that has not logged in for 90 days is scripting.\n- **Automation** is running a task without human intervention, usually triggered by an event or a schedule. Scheduling that script to run every night, or triggering it whenever HR marks someone as a leaver, is automation.\n- **Orchestration** is coordinating many automated tasks across different systems into one workflow, with decisions and ordering between them. A workflow that receives an alert, looks up the user in the directory, checks the file hash against threat intelligence, isolates the laptop through the endpoint tool, disables the account in the identity provider and opens a ticket is orchestration.\n\n| | Automation | Orchestration |\n|---|---|---|\n| Scope | A single task or a short sequence | Many tasks across several tools |\n| Example | Nightly script that removes stale accounts | Phishing workflow that touches email, EDR, identity provider and ticketing |\n| Typical tooling | Scripts, scheduled jobs, configuration management | SOAR platforms, workflow engines, pipelines |\n| Question to ask | \"Can a machine do this step?\" | \"Can a machine run the whole process end to end?\" |\n\n**SOAR** (security orchestration, automation and response) platforms are the classic home of orchestration in a security operations centre (SOC). They run **playbooks**: predefined, often automated workflows for a type of event such as a suspected phishing email. A **runbook** is the step-by-step procedure for a specific task, which may be manual or automated. You will see both words used loosely; the exam cares that you understand they encode a repeatable response.\n\n> **Analogy:** Automation is a single musician who can play their part perfectly every time. Orchestration is the conductor making sure every musician comes in at the right moment.\n\n> **Exam tip:** If a scenario describes several tools being chained together in a defined sequence, the answer is orchestration. If it describes one task happening automatically, the answer is automation or scripting."
+    },
+    {
+      "heading": "Use cases 1: provisioning, guard rails and security groups",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "body": "### User provisioning\n\nUser provisioning means creating, changing and removing user accounts and their access. The joiner, mover, leaver lifecycle is the textbook example. In a well-automated organisation the HR system is the source of truth: when HR records a new starter, an identity governance tool creates the account, adds it to the groups for that role, licenses the right applications and emails the line manager. When the person changes role, the old access is removed and the new access is added. When they leave, everything is disabled at the moment HR records the leaving date. Standards such as **SCIM** (System for Cross-domain Identity Management) let an identity provider push account changes to SaaS applications automatically.\n\nWhy it matters for security: manual provisioning drifts. People accumulate rights as they move around (privilege creep), and leavers keep working accounts for days because a ticket sat in a queue.\n\n### Resource provisioning\n\nResource provisioning is the same idea applied to infrastructure: virtual machines, containers, storage, networks and cloud services are created from templates or code instead of by hand. **Infrastructure as code** (IaC) tools build an entire environment from a definition file, so every web server built on Monday is identical to the one built on Friday. Automation can also *de*-provision: removing test environments that are no longer needed reduces cost and attack surface.\n\n### Guard rails\n\nGuard rails are automated checks that keep people and processes within safe limits, stopping or flagging an action that would break policy before it causes harm. They do not do the work for you; they stop you doing it wrongly. Examples:\n\n- A cloud organisation policy that refuses to create any storage bucket with public access.\n- A deployment pipeline that blocks a release if the container image contains a critical vulnerability.\n- A script that refuses to run a bulk account deletion if the input file contains more than 50 names, asking for a second approver instead.\n- Input validation in an administration script so that a typo cannot delete the wrong resource.\n\n### Security groups\n\nThe phrase has two common meanings and both appear in practice:\n\n1. In cloud platforms, a **security group** is a virtual firewall attached to instances or network interfaces, with allow rules for inbound and outbound traffic. Automation applies the correct security group to every new resource, for example \"web tier: allow TCP 443 from the load balancer only\".\n1. In directory services, a **security group** is a collection of accounts that is granted permissions. Automation adds and removes users from these groups based on role, which is how role-based access control is enforced at scale.\n\nIn both cases the automation use case is the same: consistently assigning the right predefined set of permissions or rules, rather than configuring each resource or user individually.\n\n| | Guard rails | Security groups |\n|---|---|---|\n| Purpose | Prevent or flag actions that break policy | Grant a defined set of access or traffic rules |\n| Acts on | The *action* being attempted (deploy, create, delete) | The *resource or user* being protected |\n| Example | Block any deployment that opens SSH to the internet | Attach \"db-tier\" rules allowing only the app servers on TCP 5432 |\n| Failure mode prevented | Someone doing the wrong thing by mistake | Inconsistent, hand-built permissions |\n\n> **Watch out:** \"Security group\" in a cloud question nearly always means the virtual firewall attached to instances. In a user-access question it means a directory group. Read which kind of object is being protected."
+    },
+    {
+      "heading": "Use cases 2: tickets, escalation, access changes, CI and APIs",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "body": "### Ticket creation\n\nAutomation can open a ticket in the IT service management system the moment something happens: a SIEM correlation rule fires, a vulnerability scan finds a critical issue, or a user reports a phishing email. The ticket is pre-filled with the asset, the user, the evidence and a severity. This removes the delay and inconsistency of a human copying details from one console to another, and it creates an audit trail.\n\n### Escalation\n\nEscalation is automatically raising the priority of an issue or moving it to a more senior or specialist team when conditions are met. Examples: a critical alert not acknowledged within 15 minutes pages the on-call manager; an incident that touches a payment system is automatically routed to the incident commander; the same user triggering five data loss prevention alerts in an hour raises the case to the insider-risk team.\n\n| | Ticket creation | Escalation |\n|---|---|---|\n| Question it answers | \"Is this recorded and assigned?\" | \"Is the right level of person now involved?\" |\n| Trigger | An event occurs | A threshold, time limit or severity rule is met |\n| Example | Alert opens a ticket for the SOC queue | Unacknowledged critical ticket pages the duty manager |\n\n### Enabling and disabling services and access\n\nAutomation can switch things on and off far faster than a person. Typical security uses:\n\n- Disabling a user account, revoking its sessions and resetting its tokens when the identity provider detects impossible travel.\n- Isolating an endpoint from the network through the EDR agent when ransomware behaviour is seen.\n- Stopping an unneeded service (for example, Telnet or SMBv1) across hundreds of servers that drifted from the baseline.\n- Granting just-in-time administrator access for one hour and then removing it automatically.\n\n### Continuous integration and testing\n\nIn software development, **continuous integration** (CI) means developers merge code into a shared repository frequently, and every merge triggers an automated build and a suite of tests. Security testing belongs in that pipeline: static analysis (SAST), dependency and licence checks (software composition analysis), secret scanning, and container image scanning. A failed security test stops the build before insecure code reaches production. This is the practical heart of DevSecOps, sometimes described as \"shifting security left\".\n\n### Integrations and application programming interfaces (APIs)\n\nAn **API** is a defined interface that lets one program request data or actions from another. Almost every modern security product exposes a REST API, and integrations use those APIs to share information and take action across tools: the SIEM calls the threat-intelligence platform to enrich an IP address, the SOAR platform calls the firewall to add a block rule, the HR system calls the identity provider to create a user. APIs are what make orchestration possible. They also need protecting: API keys and tokens must be stored in a secrets manager, given least privilege and rotated, because a stolen automation credential often has wide rights.\n\n### Worked scenario\n\nA logistics company receives an EDR alert for credential theft tooling on a depot laptop. The SOAR playbook:\n\n1. Opens a high-severity ticket with the alert details (ticket creation).\n1. Calls the EDR API to isolate the laptop and the identity provider API to disable the user and revoke sessions (integrations and APIs; enabling and disabling access).\n1. Pages the on-call incident handler because the asset is tagged as having access to the warehouse management system (escalation).\n\nThe whole sequence takes under a minute, where a manual process at 03:00 might take an hour."
+    },
+    {
+      "heading": "Benefits of automation",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "body": "The exam lists seven benefits. Learn what each looks like in a scenario, because questions usually describe the outcome and ask you to name it.\n\n| Benefit | What it means | Scenario clue |\n|---|---|---|\n| Efficiency and time saving | Machines do repetitive work faster, freeing people for analysis | \"Account creation dropped from two days to ten minutes\" |\n| Enforcing baselines | Systems are checked against, and returned to, a defined secure configuration | \"A nightly job finds servers with SMBv1 enabled and turns it off\" |\n| Standard infrastructure configurations | Every resource is built the same way from a template or code | \"All new VMs are built from the same hardened image\" |\n| Scaling in a secure manner | The organisation can grow quickly without security falling behind | \"The retailer adds 200 web servers for the sales peak, each with the correct security group and logging\" |\n| Employee retention | Staff spend less time on boring, repetitive tasks and are less likely to burn out and leave | \"Analysts no longer copy alert details by hand overnight\" |\n| Reaction time | Response actions happen in seconds rather than hours | \"The compromised account was disabled 40 seconds after the alert\" |\n| Workforce multiplier | A small team achieves the output of a much larger one | \"Three analysts now cover 5,000 endpoints\" |\n\nTwo pairs are easy to confuse:\n\n- **Enforcing baselines vs standard infrastructure configurations.** Standard configurations are about *building* things the same way in the first place. Enforcing baselines is about *checking and correcting* things over their lifetime so they do not drift. A golden image is a standard configuration; a compliance job that resets drifted settings enforces the baseline.\n- **Efficiency vs workforce multiplier.** Efficiency is about a task taking less time. Workforce multiplier is about what the *team* can achieve: automation lets each person do the work of several. If the scenario talks about headcount, coverage or \"doing more with the same team\", choose workforce multiplier.\n\n> **Exam tip:** Reaction time is the benefit most associated with security response. If a scenario stresses how quickly something was contained after detection, that is the clue.\n\nAutomation also reduces human error, because a correctly written script does the same thing every time. That consistency is the reason behind several of the benefits above."
+    },
+    {
+      "heading": "Other considerations: the costs and risks",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "body": "Automation is not free and it is not risk-free. The exam lists five \"other considerations\". A good security professional raises these before a project starts, not after it fails.\n\n| Consideration | What can go wrong | Example | Mitigation |\n|---|---|---|---|\n| Complexity | Many interconnected workflows become hard to understand, test and troubleshoot | A SOAR playbook with 60 branches behaves unexpectedly and nobody can explain why | Modular design, documentation, testing in a non-production environment |\n| Cost | Licences, integration work, skilled staff and maintenance can exceed the savings | A SOAR platform is bought but only two playbooks are ever built | Business case, start with high-volume tasks, measure benefit |\n| Single point of failure | If the automation platform or its credential fails, everything that depends on it stops | The orchestration server goes down and no firewall changes or account disables can happen | Redundancy, a documented manual fallback, monitoring of the automation itself |\n| Technical debt | Quick, poorly designed automation accumulates rework that must be paid back later | A hastily written script with hard-coded paths and no error handling needs patching every time something changes | Code review, coding standards, refactoring time in the plan |\n| Ongoing supportability | The automation must be maintained as systems, APIs and staff change | Only one engineer understands the pipeline and the vendor API it relies on is being retired | Documentation, cross-training, version control, supported tools |\n\n### Technical debt vs ongoing supportability\n\nThese overlap, so look for the clue. **Technical debt** describes the *design shortcuts already taken* that now cost extra effort: hard-coded values, copied code, missing error handling, \"temporary\" fixes that became permanent. **Ongoing supportability** describes the *future ability to keep the automation running*: are there people with the skills, documentation, vendor support and budget to maintain it as everything around it changes? A script can have little technical debt and still be unsupportable if its only author leaves and nothing is documented.\n\n### Single point of failure in automation\n\nCentralising control is the whole point of orchestration, which is exactly why it creates a single point of failure. Consider also that the automation's service account often holds very broad rights (it can disable any user, change any firewall). If an attacker compromises the SOAR platform or steals its API key, they inherit that power. Protect automation credentials as privileged accounts, monitor the automation platform, and make sure there is a documented manual procedure if it is unavailable.\n\n> **Watch out:** Automation does *amplify* mistakes. A wrong rule applied by hand affects one server; the same mistake in a pipeline affects every server in minutes. Guard rails, testing and staged rollouts exist for this reason.\n\n### Scenario: deciding whether to automate\n\nA university IT team is asked to automate student account creation for 8,000 new students each September. Arguments for: high volume, a predictable rule set (course determines groups), a hard deadline (reaction time and efficiency), and fewer errors. Considerations: the student records system's API changes each year (supportability), the project needs a developer for three months (cost), and if the provisioning server fails on enrolment day nobody can log in (single point of failure). The team proceeds, but builds a manual bulk-import fallback and documents the integration so it does not depend on one person."
+    }
+  ],
+  "exam_relevance": "Questions on this objective are usually short scenarios that describe what an automated process does, then ask you to name the use case, the benefit or the risk. Key clues:\n\n- New starters, leavers, group membership changes: **user provisioning** (or **enabling/disabling access** when the action is switching an existing account off or on).\n- Templates, infrastructure as code, building servers or cloud resources: **resource provisioning** and **standard infrastructure configurations**.\n- Something is blocked *before* it can break policy: **guard rails**.\n- Predefined traffic or permission rules attached to resources or users: **security groups**.\n- Alerts opening tickets: **ticket creation**; timeouts or severity rules pulling in managers or specialists: **escalation**.\n- Build pipelines with automated tests on every merge: **continuous integration and testing**.\n- Tools talking to each other: **integrations and APIs**.\n- Risks: one platform everything depends on (**single point of failure**), shortcuts needing rework (**technical debt**), keeping it running as people and systems change (**ongoing supportability**).\n\nExpect BEST-answer questions where two benefits seem possible; pick the one the scenario's wording emphasises (speed of response, team capacity, consistency of build, or correction of drift).",
+  "misconceptions": [
+    {
+      "misconception": "Automation and orchestration are the same thing.",
+      "correction": "Automation performs individual tasks without human intervention; orchestration coordinates many automated tasks across multiple systems into one workflow."
+    },
+    {
+      "misconception": "Automation always reduces cost.",
+      "correction": "Licences, integration effort, skilled staff and maintenance are real costs. Automation pays off for high-volume, repeatable tasks and can cost more than it saves for rare ones."
+    },
+    {
+      "misconception": "Once a process is automated it no longer needs attention.",
+      "correction": "APIs change, staff leave and systems are upgraded. Ongoing supportability and technical debt must be managed for the life of the automation."
+    },
+    {
+      "misconception": "A guard rail and a security group are the same control.",
+      "correction": "A guard rail stops or flags a policy-breaking action; a security group is a predefined set of access or traffic rules applied to resources or users."
+    },
+    {
+      "misconception": "Centralising response in a SOAR platform removes risk.",
+      "correction": "It creates a single point of failure and a high-value target. The platform and its credentials need redundancy, monitoring and privileged-account protection."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Automation",
+      "definition": "Performing a task by software without human intervention, triggered by an event or schedule."
+    },
+    {
+      "term": "Orchestration",
+      "definition": "Coordinating multiple automated tasks across different systems into a single, ordered workflow."
+    },
+    {
+      "term": "Scripting",
+      "definition": "Writing small programs (for example PowerShell, Bash or Python) that carry out a defined task."
+    },
+    {
+      "term": "SOAR",
+      "definition": "Security orchestration, automation and response: a platform that runs playbooks to automate and coordinate security operations tasks."
+    },
+    {
+      "term": "Playbook",
+      "definition": "A predefined, often automated, workflow for responding to a particular type of event."
+    },
+    {
+      "term": "User provisioning",
+      "definition": "Creating, modifying and removing user accounts and access, ideally driven automatically by the HR joiner, mover, leaver process."
+    },
+    {
+      "term": "Resource provisioning",
+      "definition": "Creating and removing infrastructure such as virtual machines, storage and networks automatically from templates or code."
+    },
+    {
+      "term": "Infrastructure as code (IaC)",
+      "definition": "Defining infrastructure in machine-readable files so it can be built consistently and repeatably by automation."
+    },
+    {
+      "term": "Guard rails",
+      "definition": "Automated policy checks that prevent or flag actions that would break security policy before harm is done."
+    },
+    {
+      "term": "Security groups",
+      "definition": "Predefined sets of rules applied to many objects: in cloud platforms, virtual firewall rules attached to instances; in directories, groups of users granted permissions."
+    },
+    {
+      "term": "Ticket creation",
+      "definition": "Automatically opening a pre-filled record in the service management system when an event occurs."
+    },
+    {
+      "term": "Escalation",
+      "definition": "Automatically raising priority or involving more senior or specialist staff when time, severity or threshold rules are met."
+    },
+    {
+      "term": "Enabling/disabling services and access",
+      "definition": "Automatically switching accounts, sessions, services or network access on or off, for example isolating a host or disabling a compromised account."
+    },
+    {
+      "term": "Continuous integration (CI)",
+      "definition": "Frequent merging of code into a shared repository, each merge triggering an automated build and test run, including security tests."
+    },
+    {
+      "term": "Application programming interface (API)",
+      "definition": "A defined interface through which one program requests data or actions from another; the basis of tool integrations."
+    },
+    {
+      "term": "SCIM",
+      "definition": "System for Cross-domain Identity Management: a standard for automatically provisioning user accounts across systems."
+    },
+    {
+      "term": "Enforcing baselines",
+      "definition": "Continually checking systems against a defined secure configuration and correcting drift."
+    },
+    {
+      "term": "Standard infrastructure configurations",
+      "definition": "Building every resource from the same approved template so that builds are consistent."
+    },
+    {
+      "term": "Scaling in a secure manner",
+      "definition": "Growing capacity quickly while every new resource automatically receives the required security settings."
+    },
+    {
+      "term": "Employee retention",
+      "definition": "Keeping skilled staff by removing tedious, repetitive work that leads to burnout."
+    },
+    {
+      "term": "Reaction time",
+      "definition": "How quickly the organisation responds to an event; automation can cut it from hours to seconds."
+    },
+    {
+      "term": "Workforce multiplier",
+      "definition": "Automation allowing a small team to achieve the output of a much larger one."
+    },
+    {
+      "term": "Complexity",
+      "definition": "The difficulty of understanding, testing and troubleshooting interconnected automated workflows."
+    },
+    {
+      "term": "Cost",
+      "definition": "Licences, integration effort, staff skills and maintenance needed to build and run automation."
+    },
+    {
+      "term": "Single point of failure",
+      "definition": "A component whose failure stops everything that depends on it, such as a central orchestration server."
+    },
+    {
+      "term": "Technical debt",
+      "definition": "The future rework created by quick or poorly designed solutions, such as hard-coded values and missing error handling."
+    },
+    {
+      "term": "Ongoing supportability",
+      "definition": "The continuing ability to maintain automation as systems, APIs, vendors and staff change."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Automation",
+        "Orchestration"
+      ],
+      "distinction": "Automation runs a task without a person; orchestration chains many automated tasks across several systems into one workflow.",
+      "tags": [
+        "automation-vs-orchestration"
+      ]
+    },
+    {
+      "concepts": [
+        "Guard rails",
+        "Security groups"
+      ],
+      "distinction": "Guard rails block or flag a policy-breaking action; security groups are predefined access or traffic rules applied to resources or users.",
+      "tags": [
+        "guard-rails",
+        "security-groups"
+      ]
+    },
+    {
+      "concepts": [
+        "Ticket creation",
+        "Escalation"
+      ],
+      "distinction": "Ticket creation records and assigns an event; escalation raises priority or brings in more senior people when a rule is met.",
+      "tags": [
+        "ticket-creation-escalation"
+      ]
+    },
+    {
+      "concepts": [
+        "Technical debt",
+        "Ongoing supportability"
+      ],
+      "distinction": "Technical debt is rework owed because of past shortcuts; supportability is the future ability to keep the automation maintained.",
+      "tags": [
+        "technical-debt",
+        "ongoing-supportability"
+      ]
+    },
+    {
+      "concepts": [
+        "Enforcing baselines",
+        "Standard infrastructure configurations"
+      ],
+      "distinction": "Standard configurations build things identically; enforcing baselines detects and corrects drift afterwards.",
+      "tags": [
+        "enforcing-baselines",
+        "standard-configurations"
+      ]
+    }
+  ],
+  "summary": "- Scripting writes the task, automation runs it without a person, orchestration chains many automated tasks across tools; SOAR platforms run orchestration playbooks.\n- User provisioning automates the joiner, mover, leaver lifecycle; resource provisioning builds infrastructure from templates or code.\n- Guard rails stop policy-breaking actions; security groups apply predefined access or traffic rules consistently.\n- Ticket creation records events automatically; escalation brings in the right people when time or severity rules are met.\n- Automation can enable and disable accounts, services and network access in seconds, which cuts reaction time.\n- Continuous integration runs security tests on every code merge; APIs and integrations let tools share data and act on each other.\n- Benefits: efficiency, enforcing baselines, standard configurations, secure scaling, employee retention, reaction time, workforce multiplier.\n- Considerations: complexity, cost, single point of failure, technical debt and ongoing supportability. Protect automation credentials as privileged accounts.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain, using an example from a SOC, the difference between automation and orchestration.",
+      "model_answer": "Automation is one task done without a person, such as a script that disables an account. Orchestration links several automated tasks across different tools into a workflow, such as a phishing playbook that checks the URL, deletes the email from all inboxes, disables the clicked user's sessions and opens a ticket."
+    },
+    {
+      "prompt": "A manager says 'once we automate account removal we can forget about it'. Give two reasons this is wrong.",
+      "model_answer": "Ongoing supportability: the HR system or identity provider API will change and the integration must be maintained by people who understand it. Single point of failure: if the automation stops working, leavers silently keep access, so the automation itself must be monitored and have a manual fallback. Technical debt from rushed design could also cause rework."
+    },
+    {
+      "prompt": "Describe the difference between a guard rail and a security group with one cloud example of each.",
+      "model_answer": "A guard rail is a policy check that prevents a bad action, such as an organisation policy that refuses to create any public storage bucket. A security group is a set of allow rules attached to resources, such as a database security group that only allows TCP 5432 from the application servers."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        36
+      ],
+      "section": "4.6 Automation and Orchestration",
+      "coverage": "partial",
+      "note": "Brief overview of why to automate and DevSecOps. Does not cover guard rails, security groups, ticket creation, escalation, APIs or the official considerations, which this lesson teaches."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-204C, Implementation of DevSecOps for a Microservices-based Application with Service Mesh",
+      "url": "https://csrc.nist.gov/pubs/sp/800/204/c/final",
+      "used_for": "DevSecOps pipelines and continuous integration security testing"
+    },
+    {
+      "title": "RFC 7644, System for Cross-domain Identity Management: Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc7644",
+      "used_for": "Automated user provisioning standard"
+    },
+    {
+      "title": "Amazon VPC User Guide: Control traffic to your resources using security groups",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+      "used_for": "Cloud security group behaviour"
+    },
+    {
+      "title": "CISA Secure by Design",
+      "url": "https://www.cisa.gov/securebydesign",
+      "used_for": "Building security into development pipelines"
+    }
+  ]
+}

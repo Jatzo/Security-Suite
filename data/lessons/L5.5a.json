@@ -1,0 +1,219 @@
+{
+  "id": "L5.5a",
+  "objective_id": "5.5",
+  "title": "Audits and assessments: attestation, internal and external",
+  "order": 1,
+  "estimated_minutes": 35,
+  "topics": [
+    "5.5.attestation-internal",
+    "5.5.external"
+  ],
+  "learning_objectives": [
+    "Explain the purpose of audits and assessments and how they differ from each other.",
+    "Explain attestation and give examples from management, auditors and users.",
+    "Describe internal compliance audits, the role of the audit committee and self-assessments.",
+    "Distinguish regulatory examinations, external assessments and independent third-party audits."
+  ],
+  "sections": [
+    {
+      "heading": "Why organisations audit and assess",
+      "topics": [
+        "5.5.attestation-internal",
+        "5.5.external"
+      ],
+      "body": "Writing a security policy is easy; knowing whether people actually follow it, and whether the controls actually work, is harder. Audits and assessments answer the question \"how do we know?\" for boards, customers, regulators and the security team itself.\n\nThree words are used throughout this objective:\n\n- An **audit** is a formal, systematic and independent examination against defined criteria (a law, a standard, a contract or internal policy), producing findings and often an opinion on whether requirements are met. Audits rely on evidence: documents, records, configurations, interviews and observation.\n- An **assessment** is an evaluation of controls, risks or posture to understand strengths and weaknesses and recommend improvements. It may be less formal than an audit and need not produce a pass or fail opinion.\n- A **test** (such as a penetration test, covered in the next lesson) actively checks whether a control works by trying to defeat it.\n\n| | Audit | Assessment |\n|---|---|---|\n| Main question | \"Do we meet the requirement?\" | \"How good is our security, and what should improve?\" |\n| Criteria | Fixed criteria (standard, law, contract, policy) | Can be a framework, a risk model or expert judgement |\n| Output | Findings, nonconformities, an opinion or certificate | Ratings, gaps, prioritised recommendations |\n| Independence | Must be independent of the area audited | Can be internal or external, independence less critical |\n| Example | ISO/IEC 27001 certification audit | Consultancy review of cloud security maturity |\n\nAudits and assessments are usually described by **who carries them out**: internal (the organisation's own staff) or external (regulators, auditors, assessors). The next sections follow that structure."
+    },
+    {
+      "heading": "Attestation",
+      "topics": [
+        "5.5.attestation-internal"
+      ],
+      "body": "**Attestation** means formally declaring that something is true, usually in writing and by someone accountable for the statement. In security and compliance you will meet attestation at three levels:\n\n- **Auditor attestation:** an independent practitioner examines a subject and issues a report giving an opinion on it. Service organisation control reports (SOC 1 and SOC 2) are attestation reports issued by independent accountants under AICPA standards; equivalent international assurance reports are issued under ISAE standards. A SaaS provider gives its SOC 2 Type II report to customers so they do not each have to audit it.\n- **Management attestation:** senior management formally asserts that controls are in place and effective. Under the US Sarbanes-Oxley Act, for example, management must report on internal control over financial reporting and, for larger companies, the external auditor attests to that report. Payment card merchants and service providers complete a PCI DSS **Attestation of Compliance** (AOC) signed by an officer of the company.\n- **User and manager attestation:** individuals confirm something within their responsibility. During an access review, each manager attests that their team's access is still appropriate; a system owner may attest that a system's configuration meets the hardening standard. Staff simply confirming that they have read a policy such as the AUP is normally called **acknowledgement** (objective 5.4), not attestation.\n\nAttestation matters because it creates **accountability**. Someone has signed their name to a statement, which can be checked later and which carries consequences if false.\n\n> **Watch out:** Attestation is the *formal confirmation* that something is true. It is not the same as the work done to find out (an audit or self-assessment), although an attestation is often the output of that work.\n\n### Scenario\n\nA fintech start-up wants to sell to banks. Each bank's procurement team sends a 300-question security questionnaire. Instead of answering each one separately, the start-up commissions an independent SOC 2 Type II examination; the auditor's attestation report covers the controls over a six-month period, and the banks accept it as evidence. Internally, every quarter the start-up's team leads attest in the identity governance tool that each of their staff still needs their current access."
+    },
+    {
+      "heading": "Internal audits: compliance, audit committee and self-assessments",
+      "topics": [
+        "5.5.attestation-internal"
+      ],
+      "body": "**Internal audit** is an independent, objective assurance function inside the organisation. Internal auditors check whether controls are designed well and operating as intended, and report weaknesses so they can be fixed before an external auditor, regulator or attacker finds them. Their independence comes from their reporting line: they must not audit work they are responsible for, and they report to the board through the audit committee rather than to the managers they audit.\n\n### Compliance\n\nInternal **compliance** audits check whether the organisation is following its own policies and the external requirements it must meet (laws such as UK GDPR, standards such as PCI DSS, contractual obligations). Examples: sampling 25 leavers to check that their accounts were disabled within 24 hours as policy requires; checking that changes to production systems all have an approved change ticket; checking that encryption is enabled on all laptops.\n\n### Audit committee\n\nThe **audit committee** is a committee of the board of directors, typically made up of independent non-executive directors, that oversees financial reporting, internal controls, risk management, and both the internal and external audit functions. It approves the internal audit plan, receives audit reports, makes sure management acts on findings, and usually recommends the appointment of the external auditor. Because internal audit reports to the audit committee, it can raise uncomfortable findings about senior management without fear of being overruled. UK listed companies are expected under the UK Corporate Governance Code to have an audit committee of independent non-executive directors.\n\n### Self-assessments\n\nA **self-assessment** is an evaluation carried out by the organisation, or by a business unit, of its own controls, usually against a framework or questionnaire. Examples: a department completing a control self-assessment questionnaire before the annual internal audit; a small merchant completing the PCI DSS Self-Assessment Questionnaire (SAQ); a UK business completing the Cyber Essentials self-assessment questionnaire, which is then verified by a certification body. Self-assessments are cheap and build ownership, but they are only as reliable as the honesty and knowledge of the people completing them, which is why they are often followed by independent verification.\n\n| | Internal audit | Audit committee | Self-assessment |\n|---|---|---|---|\n| Who | Internal audit team, independent of the areas audited | Board committee of (usually independent) directors | The team or unit that owns the controls |\n| Role | Provides assurance that controls work | Oversees audit, controls and risk; holds management to account | Evaluates its own controls and gaps |\n| Independence | Organisationally independent | Independent of management | Low: people assess their own work |\n| Typical output | Audit report with findings and ratings | Decisions, challenge, approval of audit plans | Completed questionnaire, gap list, action plan |\n\n> **Exam tip:** If a scenario asks who internal audit should report to in order to stay independent, the answer is the audit committee (of the board), not the CIO or CISO whose areas it audits."
+    },
+    {
+      "heading": "External audits and assessments",
+      "topics": [
+        "5.5.external"
+      ],
+      "body": "External audits and assessments are carried out by people outside the organisation. They carry more weight with customers and regulators because the examiner is independent.\n\n### Regulatory audits and examinations\n\nRegulators have legal powers to inspect the organisations they supervise. A **regulatory** audit or **examination** is carried out by, or on behalf of, a regulator to check compliance with laws and regulations. The organisation does not choose whether to take part, and findings can lead to enforcement action, fines or restrictions. Examples: banking supervisors examining a bank's IT risk management and resilience; the UK Information Commissioner's Office carrying out a data protection audit, either by agreement or, in some circumstances, compulsorily through an assessment notice; a health regulator inspecting how patient records are protected. The word \"examination\" is especially common for financial regulators' supervisory reviews.\n\n### Assessments\n\nAn external **assessment** evaluates the organisation's controls or risk against a standard or framework, often producing recommendations. Some are formal compliance assessments: under PCI DSS, a Qualified Security Assessor (QSA) assesses a large merchant or service provider and produces a Report on Compliance (ROC). Others are advisory: a consultancy assessing cloud security maturity against the CIS Controls, or a supplier security assessment carried out by a customer.\n\n### Independent third-party audit\n\nAn **independent third-party audit** is carried out by an organisation that is independent of both the audited organisation and its customers, usually because a customer, contract or market expects it. The audited organisation chooses and pays the auditor, but the auditor's independence and professional standards give the result credibility. Examples: an ISO/IEC 27001 certification audit by an accredited certification body; a SOC 2 examination by an independent accountancy firm; an annual independent review required by a contract with a government department.\n\n| | Regulatory examination | Independent third-party audit |\n|---|---|---|\n| Who carries it out | A regulator or its appointed examiners | An independent audit or certification firm |\n| Basis | Legal or regulatory powers | Contract, certification scheme or voluntary choice |\n| Can the organisation decline? | Generally no | Yes, though it may lose certification or business |\n| Who chooses the examiner | The regulator | The organisation (within scheme rules) |\n| Possible consequences | Enforcement, fines, restrictions | Certification granted, suspended or withheld; customer decisions |\n\n> **Watch out:** A regulator is external and independent, but a regulatory examination is not an \"independent third-party audit\". The distinguishing clue is legal authority: the regulator supervises the organisation and acts under statutory powers.\n\n### Scenario\n\nA building society faces three reviews in one year. Its prudential regulator's supervisors examine its operational resilience arrangements (regulatory examination). An accredited certification body audits its ISMS for ISO/IEC 27001 recertification (independent third-party audit). A specialist firm assesses its cloud configuration against a benchmark and recommends 40 improvements (external assessment). Meanwhile, its internal audit team checks whether last year's findings were fixed and reports progress to the audit committee."
+    }
+  ],
+  "exam_relevance": "Expect short scenarios asking which type of audit or assessment is described, or who should receive or perform it. Clues:\n\n- Someone formally signs or certifies that a statement is true: **attestation** (SOC reports, AOCs, manager access-review sign-offs).\n- Staff checking their own policies or regulatory requirements: **internal compliance audit**.\n- Board-level committee of independent directors overseeing auditors: **audit committee**.\n- A team completing a questionnaire about its own controls: **self-assessment**.\n- A regulator or supervisor using legal powers: **regulatory examination**.\n- An accredited, independent firm auditing for certification or contract: **independent third-party audit**.\n- An evaluation producing recommendations rather than a pass or fail: **assessment**.",
+  "misconceptions": [
+    {
+      "misconception": "Attestation is the same as an audit.",
+      "correction": "An audit gathers and evaluates evidence; attestation is the formal statement that something is true, which may be the output of an audit or a management or user declaration."
+    },
+    {
+      "misconception": "Internal audit should report to the CIO because it audits IT.",
+      "correction": "Internal audit must be independent of what it audits, so it reports functionally to the board's audit committee."
+    },
+    {
+      "misconception": "A regulator's inspection is an independent third-party audit.",
+      "correction": "A regulatory examination is carried out under legal powers by the supervising authority; a third-party audit is commissioned from an independent firm, usually for certification or contractual reasons."
+    },
+    {
+      "misconception": "A self-assessment provides the same assurance as an external audit.",
+      "correction": "Self-assessments are useful and cheap but lack independence, so customers and regulators often require independent verification."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Audit",
+      "definition": "A formal, systematic, independent examination against defined criteria, producing findings and often an opinion."
+    },
+    {
+      "term": "Assessment",
+      "definition": "An evaluation of controls, risks or security posture to identify strengths, weaknesses and recommended improvements."
+    },
+    {
+      "term": "Attestation",
+      "definition": "A formal declaration by an accountable party that something is true, such as an auditor's report, a management assertion or a manager's access-review sign-off."
+    },
+    {
+      "term": "Compliance",
+      "definition": "Adherence to applicable laws, regulations, standards, contracts and internal policies; internal compliance audits check this."
+    },
+    {
+      "term": "Internal audit",
+      "definition": "An independent, objective assurance function within the organisation that evaluates whether controls are designed and operating effectively."
+    },
+    {
+      "term": "Audit committee",
+      "definition": "A board committee, usually of independent non-executive directors, that oversees financial reporting, internal controls, risk and the internal and external auditors."
+    },
+    {
+      "term": "Self-assessment",
+      "definition": "An evaluation by an organisation or business unit of its own controls, typically using a framework or questionnaire."
+    },
+    {
+      "term": "Regulatory examination",
+      "definition": "An audit or inspection carried out by a regulator under legal powers to check compliance with laws and regulations."
+    },
+    {
+      "term": "Independent third-party audit",
+      "definition": "An audit by an organisation independent of the audited party, such as an ISO/IEC 27001 certification audit."
+    },
+    {
+      "term": "SOC 2",
+      "definition": "An attestation report by independent accountants on a service organisation's controls relevant to security, availability, processing integrity, confidentiality or privacy."
+    },
+    {
+      "term": "AOC",
+      "definition": "Attestation of Compliance: a PCI DSS form in which an entity formally declares its compliance status."
+    },
+    {
+      "term": "QSA",
+      "definition": "Qualified Security Assessor: a person qualified by the PCI Security Standards Council to perform PCI DSS assessments."
+    },
+    {
+      "term": "ROC",
+      "definition": "Report on Compliance: the detailed PCI DSS assessment report produced by a QSA or qualified internal assessor."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Internal audit",
+        "Audit committee",
+        "Self-assessment"
+      ],
+      "distinction": "Internal audit provides independent assurance from inside the organisation; the audit committee oversees it at board level; a self-assessment is a unit evaluating its own controls.",
+      "tags": [
+        "audit-committee",
+        "self-assessment",
+        "internal-audit"
+      ]
+    },
+    {
+      "concepts": [
+        "Regulatory examination",
+        "Independent third-party audit"
+      ],
+      "distinction": "A regulatory examination is compelled by a regulator's legal powers; a third-party audit is commissioned from an independent firm for certification or contracts.",
+      "tags": [
+        "regulatory-examination",
+        "third-party-audit"
+      ]
+    },
+    {
+      "concepts": [
+        "Audit",
+        "Assessment"
+      ],
+      "distinction": "An audit tests compliance against fixed criteria and gives an opinion; an assessment evaluates posture and recommends improvements.",
+      "tags": [
+        "external-assessment"
+      ]
+    },
+    {
+      "concepts": [
+        "Attestation",
+        "Audit"
+      ],
+      "distinction": "An audit is the examination; attestation is the formal, accountable statement that something is true.",
+      "tags": [
+        "attestation"
+      ]
+    }
+  ],
+  "summary": "- Audits test compliance against fixed criteria and give findings or an opinion; assessments evaluate posture and recommend improvements.\n- Attestation is a formal, accountable declaration that something is true: auditor reports (SOC 2), management assertions, PCI DSS AOCs, managers' access-review sign-offs.\n- Internal compliance audits check adherence to policies, laws and standards.\n- Internal audit reports to the board's audit committee to stay independent of management.\n- Self-assessments are cheap and build ownership but lack independence.\n- Regulatory examinations are compelled by regulators' legal powers and can lead to enforcement.\n- Independent third-party audits (ISO/IEC 27001 certification, SOC 2) give customers and partners credible assurance.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain why internal audit reports to the audit committee rather than to the chief information officer.",
+      "model_answer": "Internal audit must be independent of the areas it audits. If it reported to the CIO, the CIO could suppress or soften findings about IT. Reporting to a board committee of independent directors lets auditors raise problems freely and ensures management is held to account for fixing them."
+    },
+    {
+      "prompt": "Describe the difference between a regulatory examination and an independent third-party audit, with one example of each.",
+      "model_answer": "A regulatory examination is carried out by a regulator under legal powers, for example a banking supervisor examining a bank's IT resilience, and the bank cannot decline. A third-party audit is commissioned by the organisation from an independent firm, for example an ISO/IEC 27001 certification audit, to give customers credible assurance."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        45
+      ],
+      "section": "5.4 Compliance (audits and assessments)",
+      "coverage": "partial",
+      "note": "Distinguishes internal and external audits and compliance reporting. Does not cover attestation in depth, audit committees, self-assessments or regulatory examinations."
+    },
+    {
+      "pages": [
+        45,
+        46
+      ],
+      "section": "5.5 Security Auditing and Testing",
+      "coverage": "partial",
+      "note": "Defines security audits alongside vulnerability assessments and penetration tests."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "PCI Security Standards Council: Document Library (PCI DSS, SAQs, AOCs)",
+      "url": "https://www.pcisecuritystandards.org/document_library/",
+      "used_for": "Attestation of Compliance, Self-Assessment Questionnaires and QSA assessments"
+    },
+    {
+      "title": "Information Commissioner's Office (UK data protection regulator)",
+      "url": "https://ico.org.uk/",
+      "used_for": "UK regulator data protection audits and assessment notices"
+    },
+    {
+      "title": "AICPA and CIMA (publisher of SOC reporting standards)",
+      "url": "https://www.aicpa-cima.com/",
+      "used_for": "Attestation reports on service organisation controls (SOC 1 and SOC 2)"
+    },
+    {
+      "title": "ISO/IEC 27001 Information security management systems",
+      "url": "https://www.iso.org/standard/27001",
+      "used_for": "Certification audits by independent bodies"
+    }
+  ]
+}

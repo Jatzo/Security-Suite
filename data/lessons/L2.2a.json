@@ -1,0 +1,291 @@
+{
+  "id": "L2.2a",
+  "objective_id": "2.2",
+  "title": "Threat vectors and attack surfaces: messages, files, devices, software, networks and suppliers",
+  "order": 1,
+  "estimated_minutes": 45,
+  "topics": [
+    "2.2.message-file-voice",
+    "2.2.removable",
+    "2.2.software",
+    "2.2.networks",
+    "2.2.ports-credentials",
+    "2.2.supply-chain"
+  ],
+  "learning_objectives": [
+    "Explain the difference between a threat vector and an attack surface, and why reducing the attack surface lowers risk.",
+    "Identify message-based (email, SMS, IM), image-based, file-based and voice call vectors from a scenario.",
+    "Explain the risks of removable devices, vulnerable software, unsupported systems and applications, and client-based versus agentless software.",
+    "Describe how wireless, wired and Bluetooth networks, open service ports and default credentials become entry points.",
+    "Distinguish supply chain vectors through managed service providers (MSPs), vendors and suppliers."
+  ],
+  "sections": [
+    {
+      "heading": "Vectors and attack surfaces",
+      "topics": [
+        "2.2.message-file-voice",
+        "2.2.removable",
+        "2.2.software",
+        "2.2.networks",
+        "2.2.ports-credentials",
+        "2.2.supply-chain"
+      ],
+      "body": "A **threat vector** (also called an attack vector) is the path or method an attacker uses to reach a target: an email, a USB stick, an exposed service, a supplier's remote connection. The **attack surface** is the sum of all the points where an attacker could try to get in or extract data: every listening port, every user who can receive email, every installed application, every wireless network, every third party with access. Vectors are the roads; the attack surface is the whole length of the border those roads can cross.\n\nThe practical lesson is that **every feature, service, device, account and supplier adds attack surface**. Security teams reduce it by removing what is not needed (closing ports, uninstalling software, retiring old systems, removing dormant accounts), and by hardening and monitoring what must stay.\n\n> **Analogy:** A house with ten doors, six windows and a cat flap has a larger attack surface than one with a single door. A burglar's chosen route through one of them is the vector.\n\nThe supplied study guide groups vectors as \"Messages, Files, Websites, Devices, Vendors, Networks\". That is a reasonable memory aid, but SY0-701 lists more: message-based, image-based, file-based, voice call, removable device, vulnerable software, unsupported systems and applications, unsecure networks, open service ports, default credentials, supply chain, and human vectors (social engineering, covered in lesson L2.2b). Learn the official list.\n\n> **Exam tip:** Questions often describe an incident and ask which vector was used. Find the *first* step the attacker took to reach the victim. A phishing email that delivers a malicious PDF involves both message-based and file-based vectors; the answer depends on which one the question focuses on, so read the stem carefully."
+    },
+    {
+      "heading": "Message-based, image-based, file-based and voice call vectors",
+      "topics": [
+        "2.2.message-file-voice"
+      ],
+      "body": "#### Message-based\n\nMessages are the most common way attackers reach people, because they cost almost nothing to send and land directly in front of a human.\n\n- **Email**: phishing links, malicious attachments, fake invoices and spoofed senders. Email has mature defences (spam filtering, attachment sandboxing, SPF, DKIM and DMARC for sender authentication), so attackers increasingly try other channels.\n- **Short Message Service (SMS)**: text messages carrying links to fake parcel-delivery, bank or tax sites (smishing). Mobile screens hide full URLs, and many organisations have no filtering on staff phones.\n- **Instant messaging (IM)**: workplace chat tools and consumer messaging apps. Messages can come from compromised colleague accounts or from external tenants, carry links and files, and often bypass the email security gateway entirely. Users also tend to trust chat more than email.\n\n#### Image-based\n\nImages seem harmless, which is exactly why they are used:\n\n- **QR codes** in emails, posters or parking meters send victims to malicious sites (sometimes called *quishing*). The URL is hidden inside the image, so email filters that inspect text links may miss it, and the victim usually scans it on a less protected personal phone.\n- **Text rendered as an image** lets a phishing message avoid keyword filters.\n- **Malformed image files** can exploit vulnerabilities in the code that parses them, and **SVG** images are XML documents that can contain scripts.\n- **Steganography** hides data or code inside an ordinary-looking image, either to smuggle a payload in or to exfiltrate data out.\n\n#### File-based\n\nFiles carry code or trigger code: Office documents with macros, PDFs with embedded scripts or links, compressed archives that hide executables, disk image files, shortcut (LNK) files, and executables disguised with double extensions such as `invoice.pdf.exe`. The file may arrive by email, download, file share, IM or removable media, so file-based and other vectors frequently overlap.\n\n#### Voice call\n\nPhone calls let an attacker use tone, urgency and conversation to manipulate someone in real time (vishing). Caller ID is easily spoofed, voice over IP makes calls cheap and anonymous, and synthetic (deepfake) voice can imitate a known executive. A common pattern is a call that follows up a phishing email to make it seem more credible.\n\n*Scenario:* A logistics firm's accounts team receives an email with a QR code claiming their mailbox password expires today. One clerk scans it with her personal phone and enters her credentials on a convincing login page. The email filter allowed the message because it contained no text links. The vector is **image-based** (the QR code), delivered by a message."
+    },
+    {
+      "heading": "Removable devices",
+      "topics": [
+        "2.2.removable"
+      ],
+      "body": "A **removable device** is anything that can be plugged in and carried away: USB flash drives, external hard drives, SD cards, phones connected by cable, and even USB cables and peripherals. Removable devices are a vector in both directions:\n\n- **Into the organisation.** Malware on a drive is opened by a curious user. *Baiting* is leaving infected drives where staff will find them, such as a car park or reception. Some devices are not storage at all: a malicious USB device can identify itself as a keyboard and type commands the moment it is connected (a human interface device, HID, attack). Modified charging cables can do the same.\n- **Out of the organisation.** Removable media are an easy way to exfiltrate data, and they bridge **air-gapped** networks that have no network connection to the outside world.\n\nModern versions of Windows no longer automatically run programs from USB flash drives, so attacks rely on the user opening a file or on devices that pretend to be keyboards.\n\n*Scenario:* A manufacturer runs its production line on an isolated network. An engineer copies a firmware update from a USB stick he received at a trade show. The stick carried malware that spread into the isolated network. The removable device was the vector that crossed the air gap.\n\nTypical controls include device control policies that block or allow only approved, encrypted USB devices, disabling unused ports, scanning media at a kiosk before use, and staff awareness that found devices must be handed to IT, not plugged in."
+    },
+    {
+      "heading": "Vulnerable software, unsupported systems, and client-based versus agentless",
+      "topics": [
+        "2.2.software"
+      ],
+      "body": "#### Vulnerable software\n\nEvery application contains flaws. When a flaw is discovered and published, attackers race to exploit it before organisations patch. **Vulnerable software** as a vector means any installed software with a known, exploitable weakness: an unpatched browser, an out-of-date VPN appliance, a web server running an old library. Patch management, vulnerability scanning and removing software you do not need are the main defences.\n\n#### Unsupported systems and applications\n\nAn **unsupported** system or application is one the vendor no longer maintains: no security updates, no fixes, often no compatible security tools. Every vulnerability found after support ends stays open permanently. Organisations keep such systems because a business process depends on them, the replacement is expensive, or certification (for example on medical or industrial equipment) makes upgrades difficult. If they cannot be retired, they need **compensating controls**: isolation on a separate network segment, strict firewall rules, removing internet access, application allow listing and extra monitoring.\n\n#### Client-based versus agentless\n\nSoftware that must be **installed on each endpoint** (client-based, or agent-based) and software that works **without an installed agent** (agentless) present different attack surfaces.\n\n| | Client-based (installed agent) | Agentless |\n|---|---|---|\n| What it means | A program or agent is installed and runs on every device, such as a desktop application, VPN client or endpoint security agent | No dedicated software on the endpoint; access through a browser, or management through existing remote protocols and credentials |\n| Where vulnerabilities live | On every endpoint that runs the client; agents often run with high privileges | Mainly on the central server or service, plus the remote management protocols and credentials it uses |\n| Patching | Every installed copy must be updated; missed devices stay vulnerable | Fixed centrally, once |\n| Typical risks | Vulnerable or outdated clients, malicious or hijacked updates, many copies to manage | Exposed management protocols, powerful centrally stored credentials, less visibility into the endpoint |\n\n*Scenario:* A university uses a desktop client to access its student records system. A flaw in the client lets a malicious server response run code on any machine running it, and 4,000 lab PCs need the update. Moving to a browser-based (agentless) front end means the next fix is applied once, on the server. In contrast, an agentless vulnerability scanner that logs into servers with a domain administrator account concentrates risk in that account: if it is stolen, the attacker can reach every server.\n\n> **Watch out:** Neither model is automatically safer. Client-based software spreads attack surface across many endpoints; agentless designs concentrate it in central servers, protocols and credentials. The exam may ask which design reduces the number of places that must be patched (agentless) or which gives deeper local visibility (client-based)."
+    },
+    {
+      "heading": "Unsecure networks: wireless, wired and Bluetooth",
+      "topics": [
+        "2.2.networks"
+      ],
+      "body": "An **unsecure network** is any network an attacker can join, observe or impersonate without strong authentication and encryption.\n\n**Wireless.** Radio signals pass through walls into car parks and neighbouring buildings. Risks include open networks with no encryption (anyone nearby can capture traffic), weak or outdated security such as WEP or WPA with TKIP, shared passphrases that leavers still know, **rogue access points** installed without permission on the corporate network, and **evil twins**, fake access points that copy a legitimate network name to lure users into connecting through the attacker. WPA3, and enterprise authentication with 802.1X, reduce these risks. (MAC address filtering, sometimes recommended in older material, is easily bypassed because MAC addresses can be spoofed.)\n\n**Wired.** Cables feel safe, but a live network socket in a reception area or meeting room lets anyone with a laptop join the internal network if switch ports do not authenticate devices. Attackers can also leave a small device plugged into a spare port to provide remote access, or tap cabling. Controls include **802.1X port-based network access control**, disabling unused switch ports, port security, and placing guest and IoT devices on separate segments.\n\n**Bluetooth.** Short-range wireless used by phones, headsets, keyboards and medical or industrial devices. Risks include devices left in **discoverable mode**, weak or no pairing authentication, and flaws in Bluetooth implementations. Classic attack names are **bluejacking** (sending unsolicited messages to a nearby device) and **bluesnarfing** (stealing data such as contacts or messages from a vulnerable device). Keep devices patched, turn off discoverability, and disable Bluetooth where it is not needed.\n\n| Network type | Typical weakness | Example scenario |\n|---|---|---|\n| Wireless | Open or weakly protected Wi-Fi, evil twin access points | A consultant joins \"Hotel_Guest_Free\" in a lobby; it is an attacker's laptop relaying traffic |\n| Wired | Unauthenticated, live switch ports | A visitor plugs into a meeting room socket and receives an internal IP address |\n| Bluetooth | Discoverable devices, weak pairing, unpatched stacks | A tablet left discoverable on a train is sent unsolicited files |\n\n> **Exam tip:** If the scenario is about *where the victim connected* (public Wi-Fi, a live socket, a discoverable Bluetooth device), the vector is an unsecure network. If it is about *a port left listening on a server*, it is an open service port."
+    },
+    {
+      "heading": "Open service ports and default credentials",
+      "topics": [
+        "2.2.ports-credentials"
+      ],
+      "body": "#### Open service ports\n\nA **port** identifies a network service on a host, for example TCP 22 for SSH, 23 for Telnet, 80 and 443 for HTTP and HTTPS, 445 for SMB and 3389 for Remote Desktop Protocol (RDP). An **open** port means a service is listening and will respond. Every open port is attack surface: the service behind it may be vulnerable, misconfigured or weakly authenticated. Attackers scan whole internet address ranges continuously looking for exposed RDP, SMB, databases and management interfaces.\n\n```\n$ nmap -sV 203.0.113.25\nPORT     STATE SERVICE       VERSION\n22/tcp   open  ssh           OpenSSH 8.9\n23/tcp   open  telnet        Linux telnetd\n443/tcp  open  https         nginx\n3389/tcp open  ms-wbt-server Microsoft Terminal Services\n```\n\nIn this example scan of an internet-facing server, Telnet (unencrypted remote login) and RDP (a frequent target for password guessing and exploits) are exposed. Unless there is a business need, they should be closed or reachable only through a VPN or management network.\n\nReduce this vector by disabling services that are not needed, filtering ports at host and network firewalls, exposing management interfaces only on internal management networks, and scanning your own address ranges regularly to find surprises.\n\n#### Default credentials\n\nMany devices and applications ship with a **default username and password** such as admin/admin, documented in publicly available manuals. Routers, printers, IP cameras, building management systems, databases and IoT devices are common culprits. If the defaults are never changed, an attacker simply looks them up. The Mirai botnet of 2016 spread across hundreds of thousands of IoT devices largely by trying lists of default credentials. In the UK, the Product Security and Telecommunications Infrastructure regime, in force since April 2024, bans universal default passwords on consumer connectable products, but business equipment and older devices remain a problem.\n\n*Scenario:* A retail chain installs IP cameras in 40 stores. The installer leaves the factory administrator password in place and the camera web interfaces are reachable from the internet. Within weeks the cameras are part of a botnet. Two vectors combined: open service ports (the exposed web interface) and default credentials.\n\n> **Exam tip:** \"Change default passwords\" and \"disable unnecessary services and ports\" are classic hardening answers. If a scenario says a device was compromised \"shortly after installation\" with no exploit described, suspect default credentials."
+    },
+    {
+      "heading": "Supply chain vectors: MSPs, vendors and suppliers",
+      "topics": [
+        "2.2.supply-chain"
+      ],
+      "body": "A **supply chain** vector is an attack that reaches the target through a trusted third party. It is attractive to attackers because one compromise can reach many victims, and because organisations tend to trust their partners' connections, software and hardware.\n\n- **Managed service providers (MSPs)** run IT or security services for many customers, typically with privileged remote access through remote monitoring and management (RMM) tools. Compromising one MSP can give an attacker administrator access to every customer at once.\n- **Vendors** sell you products and services (software, hardware, cloud and professional services) and may hold credentials or network connections for support. A vendor's compromised support account, or a malicious update pushed through a vendor's product, reaches you through a trusted channel.\n- **Suppliers** provide the components, materials and services further up the chain: chip makers, contract manufacturers, component distributors, outsourced developers. A supplier that ships counterfeit or tampered components introduces risk before the product reaches you.\n\nIn practice the words vendor and supplier overlap; the exam distinction is about *where* in the chain the compromise happens. MSP means outsourced management with privileged access; vendor means a company you buy from or that supports what you bought; supplier means a source of components or materials feeding into what you buy or build.\n\n| Vector | Example scenario | Key controls |\n|---|---|---|\n| MSP | Attackers breach an IT support company and use its RMM tool to deploy ransomware to all its clients | Least-privilege, monitored and MFA-protected MSP access; contract security requirements; logging of all provider actions |\n| Vendor | An HVAC maintenance company's remote access credentials are stolen and used to enter a retailer's network | Vendor risk assessment, segmented third-party access, just-in-time access, MFA |\n| Supplier | Network switches arrive with tampered firmware from a compromised component supplier | Trusted sourcing, verifying firmware integrity and signatures, inspection and inventory controls |\n\nSupply chain risk management (NIST SP 800-161) asks organisations to assess third parties before contracting, set security requirements in contracts, limit and monitor third-party access, and verify the integrity of software and hardware received. Objective 2.3 returns to supply chain from the vulnerability angle (service, hardware and software providers).\n\n> **Watch out:** A supply chain attack does not need a vulnerability in your systems at all. The attacker abuses *trust* in a partner's legitimate access or product."
+    }
+  ],
+  "exam_relevance": "Expect scenarios that ask which vector or attack surface was exploited, or which reduction of attack surface is most effective. Clues: QR codes or text in images (image-based); macro documents or disguised executables (file-based); texts and chat messages (message-based: SMS and IM); spoofed phone calls (voice call); found USB sticks or keyboard-emulating cables (removable device); software past end of support (unsupported systems); a live socket, open Wi-Fi or discoverable Bluetooth (unsecure networks); a port scan showing Telnet or RDP exposed (open service ports); a device compromised soon after installation (default credentials); and a breach that arrived through an IT provider, vendor or component maker (supply chain). Client-based versus agentless is tested as a trade-off between many endpoints to patch and a concentrated central attack surface.",
+  "misconceptions": [
+    {
+      "misconception": "Images are safe because they cannot contain code.",
+      "correction": "QR codes hide malicious URLs, image parsers can be exploited by malformed files, SVG files can contain script, and steganography can hide payloads."
+    },
+    {
+      "misconception": "Wired networks are inherently secure.",
+      "correction": "A live, unauthenticated switch port lets anyone with physical access join the network; 802.1X and disabling unused ports are needed."
+    },
+    {
+      "misconception": "Agentless software has no attack surface.",
+      "correction": "Agentless designs move the attack surface to central servers, remote management protocols and the privileged credentials they use."
+    },
+    {
+      "misconception": "An unsupported system is safe as long as it is working.",
+      "correction": "Unsupported systems never receive fixes, so every newly discovered vulnerability stays open; they need isolation and compensating controls or replacement."
+    },
+    {
+      "misconception": "Supply chain attacks only involve physical goods.",
+      "correction": "Supply chain vectors include MSPs with remote access, vendors' software updates and support accounts, as well as component suppliers."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Threat vector",
+      "definition": "The path or method an attacker uses to reach a target, such as email, a USB device or an exposed service."
+    },
+    {
+      "term": "Attack surface",
+      "definition": "All the points where an attacker could try to enter or extract data from a system or organisation."
+    },
+    {
+      "term": "Message-based vector",
+      "definition": "Delivery of an attack through email, Short Message Service (SMS) or instant messaging (IM)."
+    },
+    {
+      "term": "Image-based vector",
+      "definition": "Use of images to deliver attacks, such as malicious QR codes, text as images to evade filters, malformed image files or steganography."
+    },
+    {
+      "term": "File-based vector",
+      "definition": "Use of files such as macro documents, PDFs, archives or disguised executables to deliver malicious code."
+    },
+    {
+      "term": "Voice call",
+      "definition": "Use of phone or VoIP calls to manipulate victims, often with spoofed caller ID or synthetic voices."
+    },
+    {
+      "term": "Removable device",
+      "definition": "Portable hardware such as USB drives, external disks, SD cards or malicious USB peripherals that can introduce malware or remove data."
+    },
+    {
+      "term": "Vulnerable software",
+      "definition": "Installed software with a known exploitable weakness, usually because it is unpatched."
+    },
+    {
+      "term": "Unsupported systems and applications",
+      "definition": "Systems or software the vendor no longer maintains, so new vulnerabilities are never fixed."
+    },
+    {
+      "term": "Client-based vs. agentless",
+      "definition": "Whether software requires an installed program or agent on each endpoint (client-based) or works without one, through a browser or existing remote protocols (agentless)."
+    },
+    {
+      "term": "Unsecure networks",
+      "definition": "Wireless, wired or Bluetooth networks that an attacker can join, monitor or impersonate due to weak authentication or encryption."
+    },
+    {
+      "term": "Evil twin",
+      "definition": "A rogue wireless access point that imitates a legitimate network name to intercept users' traffic."
+    },
+    {
+      "term": "Bluejacking / bluesnarfing",
+      "definition": "Sending unsolicited messages to a Bluetooth device / stealing data from a vulnerable Bluetooth device."
+    },
+    {
+      "term": "Open service ports",
+      "definition": "Network ports on which a service is listening and reachable, each one adding attack surface."
+    },
+    {
+      "term": "Default credentials",
+      "definition": "Factory-set usernames and passwords that are publicly documented and must be changed before deployment."
+    },
+    {
+      "term": "Supply chain",
+      "definition": "The third parties (MSPs, vendors, suppliers) whose products, services or access an attacker can abuse to reach a target."
+    },
+    {
+      "term": "Managed service provider (MSP)",
+      "definition": "A company that remotely manages IT or security for customers, often with privileged access to many of them."
+    },
+    {
+      "term": "Vendors",
+      "definition": "Companies that sell or support the products and services an organisation uses, sometimes with support access."
+    },
+    {
+      "term": "Suppliers",
+      "definition": "Providers of components, materials or services further up the chain that feed into products an organisation buys or builds."
+    },
+    {
+      "term": "802.1X",
+      "definition": "IEEE standard for port-based network access control that authenticates devices before granting wired or wireless network access."
+    },
+    {
+      "term": "RMM",
+      "definition": "Remote monitoring and management: tools MSPs use to administer customer systems remotely."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Client-based",
+        "Agentless"
+      ],
+      "distinction": "Client-based software spreads attack surface and patching across every endpoint with the agent; agentless concentrates it in central servers, protocols and credentials.",
+      "tags": [
+        "client-based-software",
+        "agentless-software"
+      ]
+    },
+    {
+      "concepts": [
+        "Unsecure network",
+        "Open service port"
+      ],
+      "distinction": "An unsecure network is where the victim connects (Wi-Fi, socket, Bluetooth); an open service port is a listening service on a host that attackers can reach.",
+      "tags": [
+        "unsecure-network",
+        "open-service-ports"
+      ]
+    },
+    {
+      "concepts": [
+        "MSP",
+        "Vendor",
+        "Supplier"
+      ],
+      "distinction": "MSPs manage your IT with privileged access; vendors sell or support products you use; suppliers provide components further up the chain.",
+      "tags": [
+        "supply-chain-msp",
+        "supply-chain-vendor",
+        "supply-chain-supplier"
+      ]
+    },
+    {
+      "concepts": [
+        "Image-based",
+        "File-based"
+      ],
+      "distinction": "Image-based vectors hide the attack in a picture (QR code, steganography, malformed image); file-based vectors use documents, archives or executables that carry or trigger code.",
+      "tags": [
+        "image-based-vector",
+        "file-based-vector"
+      ]
+    }
+  ],
+  "summary": "- A threat vector is the route in; the attack surface is every possible route. Removing what you do not need shrinks it.\n- Message-based vectors: email, SMS and instant messaging; IM and SMS often bypass email defences.\n- Image-based vectors: QR codes, text as images, malformed images, SVG scripts and steganography.\n- File-based vectors: macro documents, PDFs, archives and disguised executables. Voice calls: vishing with spoofed caller ID or synthetic voices.\n- Removable devices carry malware in, data out, and can cross air gaps; malicious USB devices can pose as keyboards.\n- Vulnerable software needs patching; unsupported systems never get fixes and need isolation or replacement.\n- Client-based software spreads attack surface across endpoints; agentless concentrates it centrally.\n- Unsecure networks: open or weak Wi-Fi and evil twins, unauthenticated wired sockets, discoverable or unpatched Bluetooth.\n- Every open service port is attack surface; default credentials are public knowledge and must be changed.\n- Supply chain vectors abuse trust in MSPs, vendors and suppliers.",
+  "explain_prompts": [
+    {
+      "prompt": "Explain the difference between a threat vector and an attack surface using an office building as an example.",
+      "model_answer": "The attack surface is every possible way in: all the doors, windows, network sockets, Wi-Fi, staff who receive mail, and contractors with keys. A threat vector is the particular route an attacker uses, such as tailgating through the loading bay door or emailing a malicious file to reception."
+    },
+    {
+      "prompt": "Explain why a company might move from a client-based application to an agentless, browser-based one, and what new risk it must manage.",
+      "model_answer": "With a client installed on every PC, each copy can be vulnerable and must be patched; a browser-based front end means fixes are applied once on the server. The trade-off is that the central server and the credentials and protocols it relies on become a concentrated target that must be hardened and monitored."
+    },
+    {
+      "prompt": "Explain why an MSP compromise is especially dangerous compared with an attack on a single company.",
+      "model_answer": "An MSP usually holds privileged remote access to many customers through tools such as RMM, so one breach can let an attacker reach all of those customers at once through a trusted channel."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        14,
+        15
+      ],
+      "section": "2.2 Threat Vectors (Attack Paths)",
+      "coverage": "partial",
+      "note": "Covers message-based, file-based, removable media, supply chain and network vectors briefly. Missing: image-based vectors, open service ports, default credentials, client-based vs agentless, and Bluetooth, which this lesson adds."
+    },
+    {
+      "pages": [
+        16
+      ],
+      "section": "2.3 Vulnerabilities (hardware and configuration weaknesses)",
+      "coverage": "partial",
+      "note": "Mentions default passwords and open ports as weaknesses."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-161 Rev. 1, Cybersecurity Supply Chain Risk Management Practices",
+      "url": "https://csrc.nist.gov/pubs/sp/800/161/r1/final",
+      "used_for": "Supply chain risks from service providers, vendors and suppliers"
+    },
+    {
+      "title": "NIST SP 800-153, Guidelines for Securing Wireless Local Area Networks",
+      "url": "https://csrc.nist.gov/pubs/sp/800/153/final",
+      "used_for": "Wireless network risks and controls"
+    },
+    {
+      "title": "NIST SP 800-121 Rev. 2, Guide to Bluetooth Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/121/r2/upd1/final",
+      "used_for": "Bluetooth threats and recommendations"
+    },
+    {
+      "title": "CISA Secure by Design",
+      "url": "https://www.cisa.gov/securebydesign",
+      "used_for": "Eliminating default passwords and reducing attack surface in products"
+    }
+  ]
+}

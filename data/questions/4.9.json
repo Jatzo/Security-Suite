@@ -1,0 +1,791 @@
+{
+  "objective_id": "4.9",
+  "questions": [
+    {
+      "id": "4.9-001",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "firewall-log-analysis",
+      "stem": "An analyst at a logistics company reviews this extract from the perimeter firewall log:\n\n```\n03:00:02 ALLOW TCP 10.40.7.33:51220 -> 192.0.2.150:443 bytes=412\n03:05:02 ALLOW TCP 10.40.7.33:51288 -> 192.0.2.150:443 bytes=409\n03:10:01 ALLOW TCP 10.40.7.33:51342 -> 192.0.2.150:443 bytes=415\n03:15:02 ALLOW TCP 10.40.7.33:51401 -> 192.0.2.150:443 bytes=411\n03:20:02 ALLOW TCP 10.40.7.33:51460 -> 192.0.2.150:443 bytes=410\n```\n\nThe host is a warehouse PC and no one works overnight. Which conclusion is BEST supported?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An external attacker is port scanning the warehouse PC across many TCP ports",
+          "correct": false,
+          "rationale": "A scan shows one source probing many ports; here an internal host connects out to one port on one address.",
+          "misconception": "Misreads outbound connections as inbound probing.",
+          "concept": "port-scan"
+        },
+        {
+          "key": "B",
+          "text": "The PC may be compromised and beaconing to a command-and-control server",
+          "correct": true,
+          "rationale": "Small, regular outbound connections every five minutes to the same external address while the site is unattended are a classic beaconing pattern.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "C",
+          "text": "The PC is exfiltrating a large database",
+          "correct": false,
+          "rationale": "Each connection transfers only about 410 bytes; this is not a large transfer.",
+          "misconception": "Ignores the byte counts in the log.",
+          "concept": "exfiltration"
+        },
+        {
+          "key": "D",
+          "text": "The firewall is misconfigured because it allowed HTTPS",
+          "correct": false,
+          "rationale": "Outbound HTTPS is normally allowed; the concern is the pattern, not the rule.",
+          "misconception": "Treats any allowed traffic in an incident as a rule error.",
+          "concept": "rule-order-first-match"
+        }
+      ],
+      "explanation": "The log shows the same internal host connecting to the same external address and port at near-exact five-minute intervals, with small, consistent byte counts, during hours when no one is working. That regular rhythm is typical of malware beaconing to a command-and-control server for instructions. The next steps would be to check the destination's reputation, examine the host's endpoint logs for the responsible process, and contain it.",
+      "teaching_point": "Regular, small, repeated outbound connections to one external address are a beaconing indicator in firewall logs.",
+      "reinforcement_example": "A school's DNS logs show a staff laptop resolving the same random-looking domain every 60 seconds overnight, which leads to finding a remote access trojan.",
+      "refs": [
+        "official:4.9",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.9-002",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "auth-log-analysis",
+      "stem": "A university's SIEM shows these Windows Security events from a domain controller:\n\n```\n01:12:03  4625  Account: m.ahmed     Source IP: 203.0.113.41  Logon type: 3\n01:12:03  4625  Account: l.brown     Source IP: 203.0.113.41  Logon type: 3\n01:12:04  4625  Account: k.nowak     Source IP: 203.0.113.41  Logon type: 3\n01:12:04  4625  Account: j.evans     Source IP: 203.0.113.41  Logon type: 3\n01:12:05  4625  Account: h.taylor    Source IP: 203.0.113.41  Logon type: 3\n01:12:06  4624  Account: g.osei      Source IP: 203.0.113.41  Logon type: 3\n```\n\nWhich conclusion is BEST supported by the log?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A brute-force attack against m.ahmed's account caused a lockout",
+          "correct": false,
+          "rationale": "Each username fails only once and there is no lockout event (4740); the attacker is moving across accounts.",
+          "misconception": "Labels any burst of failures as brute force.",
+          "concept": "brute-force"
+        },
+        {
+          "key": "B",
+          "text": "g.osei signed in interactively at the console of the domain controller",
+          "correct": false,
+          "rationale": "Logon type 3 is a network logon, not interactive (type 2) or RDP (type 10).",
+          "misconception": "Misreads the logon type field.",
+          "concept": "logon-types"
+        },
+        {
+          "key": "C",
+          "text": "The domain controller's audit log was cleared to hide activity",
+          "correct": false,
+          "rationale": "Clearing the Security log produces event 1102, which does not appear.",
+          "misconception": "Assumes missing context means log tampering.",
+          "concept": "log-cleared"
+        },
+        {
+          "key": "D",
+          "text": "Password spraying succeeded against g.osei's account",
+          "correct": true,
+          "rationale": "One source tries many different accounts once each, then gets a successful 4624 for g.osei: a successful spraying attack.",
+          "concept": "auth-log-analysis"
+        }
+      ],
+      "explanation": "Event 4625 is a failed logon and 4624 a successful one. The same external source failing once against many different usernames in seconds is password spraying, which avoids per-account lockout. The final 4624 for g.osei from the same source means that account's password was guessed. The account should be disabled or reset, sessions revoked, and the source blocked, then other systems checked for that account's activity.",
+      "teaching_point": "Many usernames failing from one source followed by a success indicates successful password spraying; many failures on one username indicates brute force.",
+      "reinforcement_example": "A cloud sign-in log shows one IP address trying 'Spring2026!' against 300 staff accounts and succeeding for two; those two accounts are reset and placed under MFA enforcement.",
+      "refs": [
+        "official:4.9",
+        "guide:p34"
+      ]
+    },
+    {
+      "id": "4.9-003",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "application-logs",
+      "stem": "During an investigation into a suspected attack on an online shop, an analyst needs to see the exact URLs and query strings requested, the HTTP status codes returned and the user agent of the client. Which log source provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The web server's application (access) logs",
+          "correct": true,
+          "rationale": "Web server access logs record each request line, status code, response size and user agent.",
+          "concept": "application-logs"
+        },
+        {
+          "key": "B",
+          "text": "The perimeter firewall logs",
+          "correct": false,
+          "rationale": "Firewall logs record addresses, ports and allow or deny actions, not URLs or status codes.",
+          "misconception": "Expects network-layer logs to contain application details.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "C",
+          "text": "NetFlow records from the core router",
+          "correct": false,
+          "rationale": "Flow records summarise conversations without any application content.",
+          "misconception": "Thinks flow data includes request details.",
+          "concept": "pcap-vs-netflow"
+        },
+        {
+          "key": "D",
+          "text": "The Windows Security event log on the web server",
+          "correct": false,
+          "rationale": "The Security log records sign-ins and account changes, not HTTP requests.",
+          "misconception": "Assumes the OS log captures everything on the server.",
+          "concept": "os-security-logs"
+        }
+      ],
+      "explanation": "Application logs are written by the software that understands the transaction. A web server's access log records the client address, timestamp, request method and URL including the query string, status code, bytes returned and user agent, which is exactly what is needed to reconstruct an attack such as SQL injection.",
+      "teaching_point": "Application logs record application-level detail that network and OS logs cannot see.",
+      "reinforcement_example": "An ERP system's audit log shows which user changed a supplier's bank details and when, something no firewall or flow log could reveal.",
+      "refs": [
+        "official:4.9",
+        "guide:p34"
+      ]
+    },
+    {
+      "id": "4.9-004",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "endpoint-logs",
+      "stem": "A finance clerk at a manufacturer opened an invoice attachment, and shortly afterwards her laptop connected to an unknown external address. The investigator needs to know which process made the connection, what launched it and the full command line used. Which data source should be examined?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The perimeter firewall logs",
+          "correct": false,
+          "rationale": "Firewall logs show the connection but not which process on the laptop created it.",
+          "misconception": "Expects network logs to identify processes.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "B",
+          "text": "The email gateway's message trace",
+          "correct": false,
+          "rationale": "This shows delivery of the email, not what ran on the laptop.",
+          "misconception": "Looks at the delivery path instead of the host.",
+          "concept": "email-gateway"
+        },
+        {
+          "key": "C",
+          "text": "The EDR agent's endpoint logs",
+          "correct": true,
+          "rationale": "EDR telemetry records process creation, parent-child relationships, command lines and per-process network connections.",
+          "concept": "endpoint-logs"
+        },
+        {
+          "key": "D",
+          "text": "The vulnerability scan report for the laptop",
+          "correct": false,
+          "rationale": "Scans list known weaknesses, not runtime activity.",
+          "misconception": "Confuses exposure data with activity data.",
+          "concept": "vulnerability-scans"
+        }
+      ],
+      "explanation": "Endpoint logs from EDR and similar agents capture what happened on the host: which process started, which parent launched it, its full command line, files it wrote and connections it made. That ties the outbound connection to, for example, a document spawning an encoded PowerShell command. Firewall logs confirm the connection but cannot attribute it to a process.",
+      "teaching_point": "Endpoint logs attribute activity on a host to specific processes, parents and command lines.",
+      "reinforcement_example": "A school's EDR console shows that a USB stick's autorun executable started a scripting engine that copied files to a hidden folder, explaining an alert the network team could not trace.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-005",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "ids-log-analysis",
+      "stem": "A council's network sensor produced this entry:\n\n```\n2026-09-21T03:21:10Z sid=1000452 msg=\"SQL injection attempt in URI\"\n  priority=1 src=198.51.100.23 dst=10.50.1.20:443 action=alert\n```\n\nThe matching web server log shows a 200 response with an unusually large body. What does this evidence BEST indicate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The attack was blocked by the IPS, so no further action is needed",
+          "correct": false,
+          "rationale": "The action is 'alert', not 'drop' or 'block', so nothing was stopped.",
+          "misconception": "Assumes every IDS/IPS alert means the traffic was blocked.",
+          "concept": "ids-vs-ips"
+        },
+        {
+          "key": "B",
+          "text": "It was detected but not blocked and may have succeeded",
+          "correct": true,
+          "rationale": "An alert-only action plus a large successful response suggests the injection reached the application and may have succeeded.",
+          "concept": "ids-log-analysis"
+        },
+        {
+          "key": "C",
+          "text": "The alert is a false positive because the response code was 200",
+          "correct": false,
+          "rationale": "A 200 response means the request was processed; with a large body, that supports possible success, not a false positive.",
+          "misconception": "Treats a success code as evidence of harmless traffic.",
+          "concept": "ids-tuning"
+        },
+        {
+          "key": "D",
+          "text": "The firewall must have dropped the request before it reached the web server",
+          "correct": false,
+          "rationale": "The web server log records the request, so it reached the server.",
+          "misconception": "Ignores corroborating evidence from another log.",
+          "concept": "firewall-log-analysis"
+        }
+      ],
+      "explanation": "IDS/IPS logs record what matched and what action was taken. 'action=alert' means the sensor only detected the request. Correlating with the application log, which shows a successful response with a large body, raises the likelihood that data was returned. The investigation should continue with database and application logs and consider containment.",
+      "teaching_point": "Check the action field of an IDS/IPS log and corroborate with application logs to judge whether an attack succeeded.",
+      "reinforcement_example": "An IPS log shows action=drop for an exploit attempt against a VPN appliance, and the appliance's own log has no matching request, confirming the attack was stopped.",
+      "refs": [
+        "official:4.9",
+        "guide:p34"
+      ]
+    },
+    {
+      "id": "4.9-006",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "metadata",
+      "stem": "A confidential merger document from a law firm appeared on a public forum. The posted file is an exact copy of the original word-processing file. Which data source is MOST likely to help identify who last edited the file and when?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The document's metadata, such as author, last modified by and timestamps",
+          "correct": true,
+          "rationale": "Document properties record who created and last modified the file and when, which helps narrow the source.",
+          "concept": "metadata"
+        },
+        {
+          "key": "B",
+          "text": "The perimeter firewall logs for the last 24 hours",
+          "correct": false,
+          "rationale": "Firewall logs show connections, not who edited a document.",
+          "misconception": "Expects network logs to identify document editors.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "C",
+          "text": "The latest vulnerability scan of the file server",
+          "correct": false,
+          "rationale": "A vulnerability scan shows weaknesses, not who used a file.",
+          "misconception": "Confuses system exposure with user activity.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "D",
+          "text": "The SOC's real-time dashboard",
+          "correct": false,
+          "rationale": "Dashboards summarise alerts and trends; they do not hold per-document authorship.",
+          "misconception": "Treats a summary view as detailed evidence.",
+          "concept": "dashboards-vs-reports"
+        }
+      ],
+      "explanation": "Metadata is data about data. Office documents store properties such as author, last modified by, creation and modification times, revision count and sometimes the template or device used. Combined with file server access logs and DLP logs, this can identify who handled the copy that leaked. Metadata can be altered, so it should be corroborated.",
+      "teaching_point": "Metadata such as document properties, email headers and timestamps can reveal authorship, origin and timing.",
+      "reinforcement_example": "Investigators examine the EXIF data of a photo of a secure area posted online and find the device model and capture time, matching a contractor's phone and shift.",
+      "refs": [
+        "official:4.9",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.9-007",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data",
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "pcap-vs-netflow",
+      "stem": "A bank suspects that a compromised server has been sending data to an external host for the past six weeks. The investigator needs to know every external address the server communicated with in that period and how much data went to each. The network team keeps rolling packet captures for 72 hours. Which source BEST answers the question?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The rolling packet captures",
+          "correct": false,
+          "rationale": "They hold full detail but only cover the last 72 hours, not six weeks.",
+          "misconception": "Assumes the most detailed source is always the best.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "B",
+          "text": "The SOC dashboard showing the top talkers for the current week",
+          "correct": false,
+          "rationale": "A weekly summary does not cover six weeks per destination and is not detailed evidence.",
+          "misconception": "Treats a summary view as the investigation source.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "C",
+          "text": "The server's application logs",
+          "correct": false,
+          "rationale": "Application logs record application events, not every network conversation with byte counts.",
+          "misconception": "Expects application logs to record all network traffic.",
+          "concept": "application-logs"
+        },
+        {
+          "key": "D",
+          "text": "NetFlow or similar flow records retained for the period",
+          "correct": true,
+          "rationale": "Flow records list source, destination, time and byte counts for every conversation and are small enough to keep for months.",
+          "concept": "pcap-vs-netflow"
+        }
+      ],
+      "explanation": "Packet captures are the richest source but are huge, so they are usually kept for hours or days. Flow data (NetFlow, IPFIX) records who talked to whom, when, for how long and how much, without payload, and can be retained for months. For a six-week question about destinations and volumes, flow data is the right choice, supported by firewall logs.",
+      "teaching_point": "Use flow data for long-period questions about who communicated and how much; use packet captures for exact content within their short retention.",
+      "reinforcement_example": "A retailer uses three months of NetFlow to show that a point-of-sale server only ever contacted the payment processor, supporting its claim that card data was not exfiltrated elsewhere.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-008",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "packet-captures",
+      "stem": "A manufacturer's legacy machine controller is managed over Telnet. A sensor was capturing full packets on that segment when an unknown person connected. The investigator wants to see the exact commands typed during the session. Which data source should be used?",
+      "options": [
+        {
+          "key": "A",
+          "text": "NetFlow records for the segment",
+          "correct": false,
+          "rationale": "Flow records show that a connection happened and its size, but not its content.",
+          "misconception": "Thinks flow data includes payload.",
+          "concept": "pcap-vs-netflow"
+        },
+        {
+          "key": "B",
+          "text": "The SOC's automated weekly report",
+          "correct": false,
+          "rationale": "Reports summarise events and will not contain session keystrokes.",
+          "misconception": "Treats summaries as detailed evidence.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "C",
+          "text": "The packet capture from the sensor",
+          "correct": true,
+          "rationale": "Telnet is unencrypted, so a full packet capture contains the commands typed and the responses.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "D",
+          "text": "The controller's vulnerability scan results",
+          "correct": false,
+          "rationale": "A scan lists weaknesses; it does not record what someone typed.",
+          "misconception": "Confuses exposure data with activity data.",
+          "concept": "vulnerability-scans"
+        }
+      ],
+      "explanation": "Packet captures record entire packets, including payload. Because Telnet sends everything in cleartext, the session can be reconstructed from the capture (for example by following the TCP stream), showing every command. This also illustrates why Telnet should be replaced with SSH, which would make the payload unreadable in a capture.",
+      "teaching_point": "Packet captures are the source for exact content, provided the traffic is unencrypted and was captured at the time.",
+      "reinforcement_example": "Investigators reconstruct a file transferred over plain FTP from a packet capture, recovering the exact document an intruder uploaded.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-009",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "vulnerability-scans",
+      "stem": "A housing association's public web server was compromised through a known remote code execution flaw. The board asks whether the organisation knew about the weakness before the attack. Which data source BEST answers this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The web server's current packet captures",
+          "correct": false,
+          "rationale": "Captures show traffic now, not what was known about the server's weaknesses before the attack.",
+          "misconception": "Uses traffic data to answer a question about prior knowledge.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "B",
+          "text": "Historical vulnerability scan reports for the server",
+          "correct": true,
+          "rationale": "Previous scan reports show whether the flaw was detected, when, and whether remediation was tracked.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "C",
+          "text": "The firewall logs from the day of the attack",
+          "correct": false,
+          "rationale": "They show the attack traffic, not whether the vulnerability was previously known.",
+          "misconception": "Confuses evidence of the attack with evidence of prior exposure.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "D",
+          "text": "The endpoint logs from staff laptops",
+          "correct": false,
+          "rationale": "Staff laptops are unrelated to the web server's patch status.",
+          "misconception": "Looks at the wrong systems.",
+          "concept": "endpoint-logs"
+        }
+      ],
+      "explanation": "Vulnerability scans support investigations by showing what weaknesses existed before an incident and how long they were outstanding. If earlier reports flagged the flaw, that confirms the likely initial access route and reveals a remediation process failure. Scans after the incident can also find other servers with the same weakness.",
+      "teaching_point": "Historical vulnerability scan results show pre-existing exposure and whether known weaknesses were left unremediated.",
+      "reinforcement_example": "After ransomware enters through a VPN appliance, a manufacturer's scan history shows the appliance was flagged as unpatched for three months, leading to a new patch-tracking process.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-010",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 1,
+      "concept": "dashboards-vs-reports",
+      "stem": "A security manager at an insurer wants a single screen in the SOC that continuously shows current alert volumes by severity, the top source addresses and failed sign-in trends, so analysts can spot spikes at a glance. What is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A dashboard",
+          "correct": true,
+          "rationale": "A dashboard is a live visual summary used to spot spikes and trends quickly.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "B",
+          "text": "An automated report",
+          "correct": false,
+          "rationale": "Automated reports are generated on a schedule or trigger and delivered, rather than shown continuously.",
+          "misconception": "Mixes up scheduled reports with live views.",
+          "concept": "automated-reports"
+        },
+        {
+          "key": "C",
+          "text": "A packet capture",
+          "correct": false,
+          "rationale": "A capture records raw packets; it is not a summary display.",
+          "misconception": "Confuses raw data with visualisation.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "D",
+          "text": "A vulnerability scan",
+          "correct": false,
+          "rationale": "Scans assess weaknesses; they do not display live alert activity.",
+          "misconception": "Associates any security output with dashboards.",
+          "concept": "vulnerability-scans"
+        }
+      ],
+      "explanation": "Dashboards present live, at-a-glance summaries of security data: counts, top talkers, trends over time. They help analysts notice that something changed and decide where to look. Automated reports deliver similar summaries on a schedule, for example a weekly email to managers. Neither replaces the raw logs as evidence.",
+      "teaching_point": "Dashboards are live summaries; automated reports are scheduled summaries; both point analysts towards the raw evidence.",
+      "reinforcement_example": "A council's IT manager receives an automated report every Monday listing new administrator accounts created the previous week.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-011",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data",
+        "4.9.data-sources"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "select": 2,
+      "concept": "data-source-selection",
+      "stem": "An analyst at a SaaS start-up must confirm whether a suspected infected server (10.8.2.40) communicated with a known malicious IP address in the last 24 hours, and how much data was exchanged. Which TWO data sources are MOST useful? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Firewall logs showing connections from 10.8.2.40",
+          "correct": true,
+          "rationale": "Firewall logs record whether connections to the malicious address were allowed or blocked, with timestamps.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "B",
+          "text": "The latest vulnerability scan of 10.8.2.40",
+          "correct": false,
+          "rationale": "A scan shows weaknesses, not communications.",
+          "misconception": "Confuses exposure data with communication records.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "C",
+          "text": "Document metadata from the HR file share",
+          "correct": false,
+          "rationale": "HR document properties are unrelated to the server's network activity.",
+          "misconception": "Reaches for metadata without matching the question.",
+          "concept": "metadata"
+        },
+        {
+          "key": "D",
+          "text": "NetFlow records for 10.8.2.40",
+          "correct": true,
+          "rationale": "Flow records show each conversation's destination, duration and bytes transferred.",
+          "concept": "pcap-vs-netflow"
+        },
+        {
+          "key": "E",
+          "text": "The executive security dashboard",
+          "correct": false,
+          "rationale": "The dashboard summarises trends and will not give per-connection evidence.",
+          "misconception": "Treats a summary as evidence.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "F",
+          "text": "Application logs from the company's marketing website",
+          "correct": false,
+          "rationale": "A different system's application log will not show this server's connections.",
+          "misconception": "Picks a log from the wrong system.",
+          "concept": "application-logs"
+        }
+      ],
+      "explanation": "The question has two parts: did the server communicate with the address, and how much data moved. Firewall logs answer whether connections occurred and whether they were allowed; flow records add duration and byte counts for each conversation. Together they give a reliable picture over 24 hours without needing payload.",
+      "teaching_point": "Firewall logs and flow data together answer 'who talked to whom, when and how much'.",
+      "reinforcement_example": "A hospital uses firewall logs and NetFlow to show that an infected imaging workstation attempted connections to a botnet address but the firewall blocked them all and no data left.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-012",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources",
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "dashboards-vs-reports",
+      "stem": "A SOC dashboard at a regional NHS-style trust shows failed sign-ins to the remote access portal rising from about 50 an hour to 4,000 in the last hour. What should the analyst do FIRST to support the investigation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Write the incident report using the dashboard figures",
+          "correct": false,
+          "rationale": "The dashboard is a summary; the facts need confirming in the underlying data first.",
+          "misconception": "Treats a dashboard as final evidence.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "B",
+          "text": "Request a vulnerability scan of the remote access portal",
+          "correct": false,
+          "rationale": "A scan may be useful later, but it will not explain the failed sign-ins now.",
+          "misconception": "Jumps to an unrelated data source.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "C",
+          "text": "Drill down into the portal and OS security logs behind the spike",
+          "correct": true,
+          "rationale": "The raw authentication logs show who is attacking, which accounts are targeted and whether any sign-ins succeeded.",
+          "concept": "os-security-logs"
+        },
+        {
+          "key": "D",
+          "text": "Start a full packet capture on the internal network to record the attack traffic",
+          "correct": false,
+          "rationale": "Capturing internal traffic now will not reveal past sign-in attempts to the portal, which is encrypted anyway.",
+          "misconception": "Assumes the most detailed source is always the right first step.",
+          "concept": "packet-captures"
+        }
+      ],
+      "explanation": "Dashboards are for spotting the spike. The next step is to pivot to the detailed logs behind it: the portal's authentication logs and the relevant OS security events. These reveal source addresses, targeted accounts, the pattern (spraying or brute force) and, crucially, any successful sign-ins that need immediate containment.",
+      "teaching_point": "Use dashboards to detect a change, then drill down into the raw logs to investigate.",
+      "reinforcement_example": "A university dashboard shows a spike in DNS queries; the analyst drills into resolver logs and finds one lab PC generating thousands of long, random subdomain lookups consistent with DNS tunnelling.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-pbq01",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data",
+        "4.9.data-sources"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "data-source-selection",
+      "stem": "You are leading an investigation at a mid-sized retailer. For each investigation question, select the data source that BEST answers it.",
+      "categories": [
+        "Packet capture",
+        "NetFlow records",
+        "Firewall logs",
+        "Endpoint logs",
+        "OS-specific security logs",
+        "Application logs",
+        "IDS/IPS logs",
+        "Metadata",
+        "Vulnerability scan",
+        "Dashboard"
+      ],
+      "pairs": [
+        {
+          "item": "What exact commands did the intruder send over the unencrypted Telnet session captured by the sensor last night?",
+          "answer": "Packet capture",
+          "rationale": "Only full packets contain the cleartext session content."
+        },
+        {
+          "item": "Which internal hosts sent the most data to 192.0.2.200 over the last 30 days?",
+          "answer": "NetFlow records",
+          "rationale": "Flow data keeps conversation volumes for long periods."
+        },
+        {
+          "item": "Were inbound RDP attempts from the Internet blocked at the perimeter this morning?",
+          "answer": "Firewall logs",
+          "rationale": "The firewall records allow and deny decisions for each attempt."
+        },
+        {
+          "item": "Which process on the buyer's laptop launched the encoded PowerShell command?",
+          "answer": "Endpoint logs",
+          "rationale": "EDR telemetry records process trees and command lines."
+        },
+        {
+          "item": "Did the service account sign in interactively to the domain controller at 02:13?",
+          "answer": "OS-specific security logs",
+          "rationale": "Windows Security events such as 4624 record sign-ins and logon types."
+        },
+        {
+          "item": "Which product search requests to the online shop contained SQL syntax and what status codes were returned?",
+          "answer": "Application logs",
+          "rationale": "The web server access log records requests and status codes."
+        },
+        {
+          "item": "Did the sensor's signature for the VPN exploit fire, and was the traffic dropped?",
+          "answer": "IDS/IPS logs",
+          "rationale": "IDS/IPS logs record signature matches and the action taken."
+        },
+        {
+          "item": "Which mail servers relayed the fake supplier invoice, and did it pass SPF?",
+          "answer": "Metadata",
+          "rationale": "Email headers show the relay path and authentication results."
+        },
+        {
+          "item": "Was the compromised web server already known to be missing the exploited patch?",
+          "answer": "Vulnerability scan",
+          "rationale": "Historical scan results show pre-existing weaknesses."
+        }
+      ],
+      "explanation": "Match each question to the source that records that kind of fact: content (packet capture), long-term volumes (flow data), perimeter decisions (firewall), host processes (endpoint), sign-ins (OS security logs), requests (application logs), signature matches (IDS/IPS), message origin (metadata) and prior weaknesses (vulnerability scans). A dashboard summarises but does not answer any of these specific questions.",
+      "teaching_point": "Pick the data source that directly records the fact the investigation question asks about.",
+      "reinforcement_example": "When a council investigates a leaked spreadsheet, it uses DLP logs to see where the file went, file metadata to see who last edited it, and OS security logs to confirm who was signed in.",
+      "refs": [
+        "official:4.9",
+        "guide:p33",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.9-pbq02",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "log-source-identification",
+      "stem": "An analyst has collected the log lines below during an investigation at a law firm. Identify the type of source that produced each line.",
+      "categories": [
+        "Firewall log",
+        "IDS/IPS log",
+        "OS-specific security log",
+        "Application log",
+        "Endpoint log",
+        "Network flow log",
+        "Metadata"
+      ],
+      "pairs": [
+        {
+          "item": "`2026-09-14T02:13:44Z ACTION=DROP PROTO=TCP SRC=203.0.113.45 DST=198.51.100.10 SPT=51515 DPT=3389 RULE=99`",
+          "answer": "Firewall log",
+          "rationale": "An allow or drop decision with addresses, ports and the rule matched."
+        },
+        {
+          "item": "`[**] [1:9000123:2] Possible SQL injection in URI [**] [Classification: Web Application Attack] [Priority: 1]`",
+          "answer": "IDS/IPS log",
+          "rationale": "A signature ID, message, classification and priority are IDS/IPS alert fields."
+        },
+        {
+          "item": "`Event ID 4625: An account failed to log on. Account Name: svc_backup. Logon Type: 3. Source Network Address: 10.2.4.19`",
+          "answer": "OS-specific security log",
+          "rationale": "A Windows Security event describing a failed logon."
+        },
+        {
+          "item": "`sshd[2231]: Failed password for invalid user admin from 203.0.113.80 port 40122 ssh2`",
+          "answer": "OS-specific security log",
+          "rationale": "A Linux authentication entry from auth.log or secure."
+        },
+        {
+          "item": "`198.51.100.23 - - [14/Sep/2026:02:15:10 +0000] \"GET /search?q=%27%20OR%201%3D1 HTTP/1.1\" 500 1432 \"-\" \"sqlmap/1.8\"`",
+          "answer": "Application log",
+          "rationale": "A web server access log line with request, status code and user agent."
+        },
+        {
+          "item": "`event=process_create host=LAW-LT-031 parent=OUTLOOK.EXE child=wscript.exe cmdline=\"wscript.exe invoice.js\"`",
+          "answer": "Endpoint log",
+          "rationale": "Process creation with parent and command line comes from an endpoint agent."
+        },
+        {
+          "item": "`src=10.20.4.17 dst=192.0.2.200 proto=6 dport=443 packets=91234 bytes=812345678 duration=3540s`",
+          "answer": "Network flow log",
+          "rationale": "A conversation summary with packet and byte counts but no payload."
+        },
+        {
+          "item": "`Received: from mail.supplier-pay.example (203.0.113.99) ... Authentication-Results: spf=fail dmarc=fail`",
+          "answer": "Metadata",
+          "rationale": "Email header fields describe the message's path and authentication results."
+        }
+      ],
+      "explanation": "Each source has recognisable fields. Firewalls log actions and rules; IDS/IPS log signature IDs and classifications; OS security logs record authentication events (Windows event IDs, Linux sshd lines); application logs record requests and status codes; endpoint logs record processes and command lines; flow logs record byte and packet counts; email headers are metadata.",
+      "teaching_point": "Recognise a log's source from its characteristic fields, because that tells you what else it can and cannot show.",
+      "reinforcement_example": "A DHCP log line mapping a MAC address to an IP address at a given time is a network log, used to work out which device held an address during an incident.",
+      "refs": [
+        "official:4.9",
+        "guide:p33"
+      ]
+    }
+  ]
+}

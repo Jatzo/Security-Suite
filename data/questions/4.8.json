@@ -1,0 +1,842 @@
+{
+  "objective_id": "4.8",
+  "questions": [
+    {
+      "id": "4.8-pbq01",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "ir-process-order",
+      "stem": "A furniture manufacturer suffers a ransomware attack that encrypts its file servers. Put the following activities in the order they occur in the SY0-701 incident response process.",
+      "steps": [
+        {
+          "text": "Months earlier, the team wrote a ransomware playbook and tested restores from offline backups.",
+          "rationale": "Preparation happens before any incident and makes the rest of the response possible."
+        },
+        {
+          "text": "EDR raises alerts for mass file renames and a user reports a ransom note.",
+          "rationale": "Detection: the organisation recognises that a possible incident is happening."
+        },
+        {
+          "text": "The handler confirms active encryption, identifies the affected servers and compromised account, and rates the incident as critical.",
+          "rationale": "Analysis: deciding whether it is real and establishing scope and severity."
+        },
+        {
+          "text": "Affected servers are isolated from the network and the compromised service account is disabled.",
+          "rationale": "Containment: stop the spread before anything else."
+        },
+        {
+          "text": "Malware and persistence are removed, servers are rebuilt from known-good images and privileged passwords are reset.",
+          "rationale": "Eradication: remove the cause and the attacker's foothold."
+        },
+        {
+          "text": "Data is restored from backups taken before the infection date and services return in stages under close monitoring.",
+          "rationale": "Recovery: return to normal operation only once the cause has been removed."
+        },
+        {
+          "text": "A post-incident review updates the playbook and adds a detection rule for the loader that was missed.",
+          "rationale": "Lessons learned: improve the plan, which feeds back into preparation."
+        }
+      ],
+      "explanation": "SY0-701 lists seven steps: preparation, detection, analysis, containment, eradication, recovery and lessons learned. In a ransomware incident the order matters most in the middle. If data is restored before the ransomware is contained and removed, the restored files can be encrypted again, and if backups taken after the infection are used, the malware may come back with them. NIST SP 800-61 Rev. 2 groups detection with analysis and containment with eradication and recovery, but the sequence of activities is the same.",
+      "teaching_point": "Incident response runs preparation, detection, analysis, containment, eradication, recovery, lessons learned; restore only after the threat is contained and removed.",
+      "reinforcement_example": "A council's email account compromise follows the same order: MFA and logging set up beforehand, an impossible-travel alert, confirmation of mailbox rules created by the attacker, session revocation and account disable, deletion of malicious rules and password reset, restoring normal use with monitoring, then a review.",
+      "refs": [
+        "official:4.8",
+        "guide:p37"
+      ]
+    },
+    {
+      "id": "4.8-pbq02",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "order-of-volatility",
+      "stem": "A forensic examiner arrives at a running Linux server suspected of hosting an attacker's tools. Following RFC 3227, place the evidence sources in the order they should be collected, from FIRST to last.",
+      "steps": [
+        {
+          "text": "CPU registers and cache",
+          "rationale": "The most volatile data, changing in nanoseconds; listed first by RFC 3227."
+        },
+        {
+          "text": "Memory-resident data: RAM, process table, ARP cache, routing table and kernel statistics",
+          "rationale": "Lost when the system is shut down or rebooted, and changes constantly while it runs."
+        },
+        {
+          "text": "Temporary file systems such as /tmp",
+          "rationale": "Often cleared at reboot or by housekeeping jobs, so more volatile than the main disk."
+        },
+        {
+          "text": "The server's disk",
+          "rationale": "Persists after power-off, so it can be imaged after the volatile data is captured."
+        },
+        {
+          "text": "Remote logging and monitoring data relevant to the server",
+          "rationale": "Stored elsewhere and fairly durable, though subject to rotation and retention limits."
+        },
+        {
+          "text": "Physical configuration and network topology",
+          "rationale": "Changes rarely and can be documented after the volatile evidence is safe."
+        },
+        {
+          "text": "Archival media such as backup tapes",
+          "rationale": "The least volatile source, designed to be kept for long periods."
+        }
+      ],
+      "explanation": "The order of volatility means collecting the shortest-lived evidence first. RFC 3227 lists registers and cache; then routing table, ARP cache, process table, kernel statistics and memory; then temporary file systems; disk; remote logging and monitoring data; physical configuration and network topology; and finally archival media. Some study materials list RAM separately ahead of network state and running processes, but these all live in memory and are lost together at shutdown, so they form one tier here. In practice registers and cache are rarely captured directly, so a full memory capture with a trusted tool is the realistic first step.",
+      "teaching_point": "Collect evidence from most volatile to least volatile: registers and cache, memory-resident data, temporary files, disk, remote logs, physical configuration, archives.",
+      "reinforcement_example": "When a hospital trust's investigator finds a laptop still running and unlocked, they capture memory (including encryption keys and network connections) before shutting it down and imaging the disk, and request the firewall logs before they rotate.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.8-pbq03",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "forensic-concepts",
+      "stem": "A logistics company is investigating a former manager accused of taking customer pricing data to a competitor. Match each activity to the digital forensics concept it BEST represents.",
+      "categories": [
+        "Legal hold",
+        "Chain of custody",
+        "Acquisition",
+        "Preservation",
+        "Reporting",
+        "E-discovery"
+      ],
+      "pairs": [
+        {
+          "item": "Solicitors instruct IT to suspend automatic deletion of the manager's mailbox and file share because a claim is expected.",
+          "answer": "Legal hold",
+          "rationale": "Preserving potentially relevant data by overriding normal deletion when litigation is anticipated."
+        },
+        {
+          "item": "Each transfer of the seized laptop is signed and dated on a form, from the IT office to the courier to the forensic lab.",
+          "answer": "Chain of custody",
+          "rationale": "Documenting who handled the evidence, when and why."
+        },
+        {
+          "item": "The laptop drive is imaged through a write blocker and the source and image are hashed.",
+          "answer": "Acquisition",
+          "rationale": "Forensically sound collection of the evidence."
+        },
+        {
+          "item": "The original drive is sealed in a tamper-evident bag in a locked evidence safe, and analysts work only on a verified copy.",
+          "answer": "Preservation",
+          "rationale": "Keeping collected evidence unchanged and secure."
+        },
+        {
+          "item": "The examiner documents tools, versions, method, a timeline of USB activity and conclusions limited to what the evidence shows.",
+          "answer": "Reporting",
+          "rationale": "A factual, repeatable account of the investigation."
+        },
+        {
+          "item": "The legal team searches 400,000 emails by custodian, date and keyword, reviews the results and produces relevant messages to the other side.",
+          "answer": "E-discovery",
+          "rationale": "Identifying, reviewing and producing electronically stored information for proceedings."
+        }
+      ],
+      "explanation": "Each activity maps to one stage of a defensible investigation. The legal hold stops relevant data disappearing. The chain of custody proves continuity of handling. Acquisition collects the evidence soundly, using a write blocker and hashing. Preservation keeps it unchanged afterwards. Reporting records the method and findings so others can rely on and repeat them. E-discovery is the legal process of finding, reviewing and producing electronic documents. Legal hold is often described as the preservation stage of e-discovery, but in the exam keep the two terms separate: hold means do not delete, e-discovery means search, review and produce.",
+      "teaching_point": "Legal hold preserves, chain of custody documents handling, acquisition collects, preservation protects, reporting explains, and e-discovery produces evidence for proceedings.",
+      "reinforcement_example": "In a university research misconduct case, the registrar's office issues a hold on the researcher's files, IT images the lab PC with a write blocker, the image is logged and locked away, an examiner reports on file modification times, and lawyers later review and produce relevant emails.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.8-001",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process",
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "containment-first",
+      "stem": "At 23:15, the on-call incident handler at an online retailer confirms that ransomware is actively encrypting shares on a file server and attempting to spread to other hosts. The incident response plan authorises the handler to take containment actions without further approval, and forensic evidence may be needed for the insurer. What should the handler do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Power off the server immediately to stop the encryption",
+          "correct": false,
+          "rationale": "Powering off stops encryption on that host but destroys volatile evidence such as memory and network connections.",
+          "misconception": "Believes shutting down is the safest containment, ignoring the loss of volatile evidence.",
+          "concept": "order-of-volatility"
+        },
+        {
+          "key": "B",
+          "text": "Isolate the server from the network while leaving it powered on",
+          "correct": true,
+          "rationale": "Isolation stops the spread immediately and keeps memory contents available for forensic capture.",
+          "concept": "containment-first"
+        },
+        {
+          "key": "C",
+          "text": "Restore the affected shares from last night's backup",
+          "correct": false,
+          "rationale": "Restoring while the ransomware is still active means the restored files can be encrypted again.",
+          "misconception": "Jumps to recovery before containment and eradication.",
+          "concept": "recovery"
+        },
+        {
+          "key": "D",
+          "text": "Begin removing the ransomware binaries and scheduled tasks from the server",
+          "correct": false,
+          "rationale": "Eradication comes after containment; while the malware is spreading, other hosts are still at risk.",
+          "misconception": "Thinks removing the malware is the quickest way to stop the incident.",
+          "concept": "eradication"
+        }
+      ],
+      "explanation": "Containment comes first once an incident is confirmed: the priority is to stop it getting worse. Isolating the host, typically through the EDR agent or by disabling its switch port, cuts off the spread. Leaving it powered on preserves memory, which may hold the encryption process, keys, command-and-control connections and other evidence the insurer or investigators will want. Powering off is a form of containment but sacrifices that evidence. Restoration is recovery, and removing binaries is eradication, both of which come later.",
+      "teaching_point": "Once an incident is confirmed, contain it first, choosing methods such as network isolation that also preserve volatile evidence.",
+      "reinforcement_example": "When a hospital trust's EDR detects a worm on an imaging workstation, the analyst quarantines the workstation's network connection through the EDR console rather than unplugging its power, then captures memory.",
+      "refs": [
+        "official:4.8",
+        "guide:p37"
+      ]
+    },
+    {
+      "id": "4.8-002",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "detection-vs-analysis",
+      "stem": "A SIEM rule at a housing association raises an alert for 40 failed logins followed by a successful login on a finance user's account. An analyst reviews the source IP's reputation, checks with the user, correlates VPN and mailbox logs, and concludes the account was compromised, that two mailboxes were accessed and that the incident is high severity. Which incident response step is the analyst performing?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Detection",
+          "correct": false,
+          "rationale": "Detection was the SIEM alert itself; the analyst's work after it is analysis.",
+          "misconception": "Treats everything involving alerts and logs as detection.",
+          "concept": "detection-vs-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Containment",
+          "correct": false,
+          "rationale": "No action has yet been taken to limit the incident, such as disabling the account.",
+          "misconception": "Assumes investigation and containment are the same activity.",
+          "concept": "containment-first"
+        },
+        {
+          "key": "C",
+          "text": "Lessons learned",
+          "correct": false,
+          "rationale": "Lessons learned is a post-incident review; this incident is still in progress.",
+          "misconception": "Thinks any review of what happened is lessons learned.",
+          "concept": "lessons-learned"
+        },
+        {
+          "key": "D",
+          "text": "Analysis",
+          "correct": true,
+          "rationale": "Confirming the alert is real and establishing scope and severity is analysis.",
+          "concept": "detection-vs-analysis"
+        }
+      ],
+      "explanation": "SY0-701 separates detection from analysis. Detection is recognising that something may be wrong, here the SIEM alert. Analysis is deciding whether it is a true positive, what type of incident it is, what is affected and how severe it is. The analyst's reputation checks, user contact, log correlation and severity rating are all analysis. The next step would be containment, such as revoking sessions and disabling the account. NIST SP 800-61 Rev. 2 groups detection and analysis as one phase, but the exam lists them separately.",
+      "teaching_point": "Detection recognises a possible incident; analysis confirms it and determines its scope, impact and severity.",
+      "reinforcement_example": "A user at a law firm reports a pop-up demanding payment (detection). The service desk analyst checks EDR telemetry, finds it is adware rather than ransomware, confirms only one laptop is affected and rates it low severity (analysis).",
+      "refs": [
+        "official:4.8",
+        "guide:p37"
+      ]
+    },
+    {
+      "id": "4.8-003",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "eradication",
+      "stem": "A university's web team has isolated two compromised web servers and blocked the attacker's IP addresses. Analysis found a web shell, a scheduled task that re-downloads it, a new local administrator account and an unpatched plug-in that was the entry point. What should the team do NEXT?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Remove the web shell, scheduled task and rogue account, and patch the plug-in",
+          "correct": true,
+          "rationale": "This is eradication: removing the attacker's tools, persistence and entry point after containment.",
+          "concept": "eradication"
+        },
+        {
+          "key": "B",
+          "text": "Restore the servers to production and monitor them closely for reinfection",
+          "correct": false,
+          "rationale": "Returning to production before the cause is removed invites immediate reinfection.",
+          "misconception": "Skips eradication and moves straight to recovery.",
+          "concept": "recovery"
+        },
+        {
+          "key": "C",
+          "text": "Hold a lessons-learned meeting to update the incident response plan and playbooks",
+          "correct": false,
+          "rationale": "Lessons learned follows recovery; the attacker's foothold is still present.",
+          "misconception": "Thinks the review should happen as soon as the incident is under control.",
+          "concept": "lessons-learned"
+        },
+        {
+          "key": "D",
+          "text": "Unblock the attacker's IP addresses to gather more intelligence",
+          "correct": false,
+          "rationale": "Reversing containment while persistence remains increases risk and is not a standard next step.",
+          "misconception": "Confuses incident response with deliberate attacker observation.",
+          "concept": "containment-first"
+        }
+      ],
+      "explanation": "The incident has been contained (servers isolated, IPs blocked). The next step is eradication: removing everything the attacker left behind and closing the way they got in. That includes the web shell, the scheduled task (persistence), the rogue administrator account and the vulnerable plug-in. Only after eradication should the team move to recovery, returning the servers to production, ideally rebuilt from known-good images, with close monitoring. Lessons learned comes last.",
+      "teaching_point": "After containment comes eradication: remove malware, persistence, attacker accounts and the exploited weakness before recovery.",
+      "reinforcement_example": "After isolating a retailer's compromised point-of-sale controller, the team deletes the memory-scraping malware, removes the service it installed and rotates the vendor's remote access credentials before restoring the controller.",
+      "refs": [
+        "official:4.8",
+        "guide:p37"
+      ]
+    },
+    {
+      "id": "4.8-004",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.training-testing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "tabletop-exercise",
+      "stem": "A building society's CISO gathers the chief executive, finance director, head of communications and IT manager in a meeting room. A facilitator describes a fictional data breach and adds new developments every 20 minutes, and participants discuss what they would decide and who they would contact. No systems are touched. What type of exercise is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Simulation",
+          "correct": false,
+          "rationale": "A simulation is hands-on, with people performing response tasks on real or realistic systems.",
+          "misconception": "Thinks any realistic scenario is a simulation.",
+          "concept": "simulation-exercise"
+        },
+        {
+          "key": "B",
+          "text": "Penetration test",
+          "correct": false,
+          "rationale": "A penetration test actively attempts to exploit systems; this is a discussion.",
+          "misconception": "Associates any security exercise with penetration testing.",
+          "concept": "penetration-testing"
+        },
+        {
+          "key": "C",
+          "text": "Tabletop exercise",
+          "correct": true,
+          "rationale": "A facilitated discussion of a scenario with no systems involved is a tabletop exercise.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "D",
+          "text": "Threat hunt",
+          "correct": false,
+          "rationale": "Threat hunting searches real data for hidden threats; nothing is being searched.",
+          "misconception": "Confuses exercising the plan with searching for attackers.",
+          "concept": "threat-hunting"
+        }
+      ],
+      "explanation": "The clues are a meeting room, a facilitator, injects added over time, discussion of decisions and no systems touched. That is a tabletop exercise. Tabletops are well suited to senior leaders because they test roles, decision-making and communication cheaply and safely. A simulation would have people actually perform tasks with tools, such as a SOC responding to a red team in a test environment.",
+      "teaching_point": "A tabletop exercise is a discussion-based walk-through of a scenario that tests roles, decisions and communication without touching systems.",
+      "reinforcement_example": "A council's emergency planning team and IT department spend an afternoon discussing how they would keep council tax services running during a ransomware outbreak, using a printed scenario and timed injects.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-005",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.training-testing"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "simulation-exercise",
+      "stem": "A logistics firm has a new playbook that is supposed to isolate infected hosts automatically and alert the on-call analyst within five minutes. The security manager wants to measure whether the tools and staff actually achieve this under realistic conditions before the peak season. Which approach BEST meets this goal?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A tabletop exercise walking the SOC team through the new playbook step by step",
+          "correct": false,
+          "rationale": "A tabletop discusses the response but cannot show whether the tools isolate hosts within five minutes.",
+          "misconception": "Believes a discussion can validate technical behaviour and timings.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "A lessons-learned review of last year's incidents",
+          "correct": false,
+          "rationale": "A review looks back at past incidents; it does not test the new playbook.",
+          "misconception": "Treats historical review as testing.",
+          "concept": "lessons-learned"
+        },
+        {
+          "key": "C",
+          "text": "A hands-on simulation using realistic attack activity in a test environment",
+          "correct": true,
+          "rationale": "A hands-on simulation measures real tool behaviour and response times.",
+          "concept": "simulation-exercise"
+        },
+        {
+          "key": "D",
+          "text": "A root cause analysis of the playbook design",
+          "correct": false,
+          "rationale": "RCA investigates why an incident happened; there is no incident to analyse.",
+          "misconception": "Thinks any structured review is root cause analysis.",
+          "concept": "root-cause-analysis"
+        }
+      ],
+      "explanation": "The goal is to measure actual tool behaviour and timings under realistic conditions. Only a hands-on simulation does that: realistic attack activity is generated, the automation and analysts respond, and the manager measures whether isolation and alerting happen within five minutes. A tabletop is valuable for roles and decisions but is discussion only. Using a test environment, or tightly controlled rules of engagement in production, limits the operational risk of the simulation.",
+      "teaching_point": "Choose a simulation when you need to test technical capability and timings; choose a tabletop when you need to test decisions and communication.",
+      "reinforcement_example": "A water company runs a simulated phishing and credential-theft scenario against a replica of its operational network to check that its SOC detects lateral movement before the attacker reaches the control systems.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-006",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.training-testing"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 1,
+      "concept": "tabletop-vs-simulation",
+      "stem": "Which statement BEST describes the difference between a tabletop exercise and a simulation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A tabletop involves only technical staff; a simulation involves only executives",
+          "correct": false,
+          "rationale": "Tabletops often include executives, and simulations often focus on technical teams.",
+          "misconception": "Reverses the typical audiences of the two exercises.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "Tabletop is discussion-based; simulation is hands-on with real or realistic systems",
+          "correct": true,
+          "rationale": "This is the defining difference between the two exercise types.",
+          "concept": "tabletop-vs-simulation"
+        },
+        {
+          "key": "C",
+          "text": "A tabletop is carried out after an incident; a simulation is carried out before it",
+          "correct": false,
+          "rationale": "Both are preparation activities carried out before a real incident.",
+          "misconception": "Confuses exercises with post-incident reviews.",
+          "concept": "lessons-learned"
+        },
+        {
+          "key": "D",
+          "text": "A tabletop uses live production systems; a simulation uses printed scenarios and slides",
+          "correct": false,
+          "rationale": "This reverses the two: tabletops use printed or spoken scenarios.",
+          "misconception": "Swaps the defining features of the two exercises.",
+          "concept": "simulation-exercise"
+        }
+      ],
+      "explanation": "The distinction is about format. In a tabletop exercise people talk through what they would do in response to a scenario. In a simulation people actually perform their tasks, using real or replica systems and tools, so technical capability and timings can be measured. Both are part of preparation and both should feed improvements into the plan.",
+      "teaching_point": "Tabletop exercises discuss the response; simulations perform it hands-on.",
+      "reinforcement_example": "A bank's board discusses ransom payment decisions around a table (tabletop), while its SOC separately responds to emulated attacker activity in a cyber range (simulation).",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-007",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.rca-hunting"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "root-cause-analysis",
+      "stem": "Over six months, a regional hospital trust's service desk has re-imaged 23 workstations in the same outpatient clinic after infections by the same malware family. Each time, the infection is contained and the machine restored, but it returns weeks later. Which activity would BEST prevent further recurrences?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Root cause analysis of how the malware keeps entering the clinic",
+          "correct": true,
+          "rationale": "RCA identifies the underlying cause so it can be removed, stopping recurrence.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Faster containment by isolating infected workstations automatically",
+          "correct": false,
+          "rationale": "Faster containment reduces impact but does not stop infections recurring.",
+          "misconception": "Treats better symptom handling as prevention.",
+          "concept": "containment-first"
+        },
+        {
+          "key": "C",
+          "text": "A tabletop exercise on the malware playbook",
+          "correct": false,
+          "rationale": "A tabletop tests the response process; the response is already working.",
+          "misconception": "Thinks exercising the plan fixes the cause of incidents.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "D",
+          "text": "More frequent re-imaging of all clinic workstations",
+          "correct": false,
+          "rationale": "This treats the symptom and adds disruption without removing the cause.",
+          "misconception": "Confuses repeated cleanup with remediation.",
+          "concept": "recovery"
+        }
+      ],
+      "explanation": "The pattern of the same incident recurring despite successful cleanup is the classic sign that the root cause has not been found. Root cause analysis would trace the infection path (perhaps a shared USB drive used with a medical device, or a vulnerable kiosk application), ask why that path exists, and fix the underlying weakness. Faster containment and more re-imaging only handle the symptoms more efficiently.",
+      "teaching_point": "Root cause analysis finds the underlying reason an incident happened so it can be fixed and does not recur.",
+      "reinforcement_example": "A SaaS company's outages keep recurring after each restart; RCA reveals that a certificate rotation job runs without monitoring, so expired certificates break the service every 90 days.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-008",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.rca-hunting"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "threat-hunting",
+      "stem": "A threat intelligence report describes a group targeting UK law firms by abusing a legitimate remote monitoring tool. No alerts have been raised at a London law firm, but its security analysts form a hypothesis and spend two days searching EDR telemetry and DNS logs for that tool on hosts where IT did not install it. What activity are the analysts performing?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Incident response",
+          "correct": false,
+          "rationale": "No incident has been detected; IR begins when one is detected or reported.",
+          "misconception": "Thinks any investigation of logs is incident response.",
+          "concept": "detection-vs-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Root cause analysis",
+          "correct": false,
+          "rationale": "RCA investigates why a known incident happened; there is no incident yet.",
+          "misconception": "Confuses searching for unknown threats with explaining known ones.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Vulnerability scanning",
+          "correct": false,
+          "rationale": "Vulnerability scanning looks for weaknesses, not evidence of attacker activity.",
+          "misconception": "Equates searching for threats with searching for vulnerabilities.",
+          "concept": "vulnerability-scanning"
+        },
+        {
+          "key": "D",
+          "text": "Threat hunting",
+          "correct": true,
+          "rationale": "Proactively searching for hidden threats based on a hypothesis, without an alert, is threat hunting.",
+          "concept": "threat-hunting"
+        }
+      ],
+      "explanation": "The key clues are \"no alerts\", \"hypothesis\" and \"searching\". Threat hunting assumes an attacker may already be present without having triggered existing controls, and proactively looks for evidence, often guided by threat intelligence and frameworks such as MITRE ATT&CK. If the hunt finds the tool where it should not be, an incident is declared and incident response begins. Whether or not anything is found, the hunt should produce a detection rule so future use of the tool raises an alert.",
+      "teaching_point": "Threat hunting proactively searches for threats that have evaded detection, usually starting from a hypothesis; findings are handed to incident response.",
+      "reinforcement_example": "After reading about a new credential-dumping technique, a bank's SOC searches a month of endpoint logs for processes accessing LSASS memory, finds none, documents the hunt and adds a new detection rule.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-009",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.rca-hunting",
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "rca-vs-lessons-learned",
+      "stem": "After a data breach at an insurance broker, two meetings are held. Meeting 1 establishes that the breach happened because a cloud database was created outside the change process and so never received the standard firewall rules. Meeting 2 reviews how long it took to notify the ICO, whether the call tree worked and what the playbook should say next time. Which option BEST identifies the two meetings?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Meeting 1 is a lessons-learned review; Meeting 2 is root cause analysis",
+          "correct": false,
+          "rationale": "This reverses them: finding the cause of the breach is RCA, reviewing the response is lessons learned.",
+          "misconception": "Swaps the focus of the two activities.",
+          "concept": "rca-vs-lessons-learned"
+        },
+        {
+          "key": "B",
+          "text": "Both meetings are root cause analysis",
+          "correct": false,
+          "rationale": "Meeting 2 is about the response process, not the cause of the breach.",
+          "misconception": "Treats every post-incident discussion as RCA.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Meeting 1 is root cause analysis; Meeting 2 is a lessons-learned review",
+          "correct": true,
+          "rationale": "Meeting 1 finds why the breach occurred; Meeting 2 evaluates and improves the response.",
+          "concept": "rca-vs-lessons-learned"
+        },
+        {
+          "key": "D",
+          "text": "Meeting 1 is threat hunting; Meeting 2 is a tabletop exercise",
+          "correct": false,
+          "rationale": "Neither meeting searches for hidden threats, and Meeting 2 reviews a real incident rather than a fictional scenario.",
+          "misconception": "Confuses post-incident activities with proactive or preparatory ones.",
+          "concept": "threat-hunting"
+        }
+      ],
+      "explanation": "Root cause analysis asks why the incident happened and traces the chain back to a fixable cause: a database built outside change control that missed the standard rules. A lessons-learned review asks how well the response worked: notification timing, communications, the playbook. The two are closely linked, since RCA findings are usually an input to lessons learned, but they answer different questions.",
+      "teaching_point": "Root cause analysis explains why an incident happened; lessons learned evaluates and improves how the organisation responded.",
+      "reinforcement_example": "After a retailer's website outage, engineers trace it to an untested configuration change (RCA), and a separate review finds that customer service learned of the outage from social media and adds them to the incident call tree (lessons learned).",
+      "refs": [
+        "official:4.8",
+        "guide:p37"
+      ]
+    },
+    {
+      "id": "4.8-010",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "legal-hold",
+      "stem": "A recruitment agency receives a solicitor's letter saying a former client intends to sue over a failed placement. The agency's lawyer instructs IT to stop the automatic 12-month deletion of emails and files belonging to the four consultants involved, and tells those consultants in writing not to delete anything relevant. What is this called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Legal hold",
+          "correct": true,
+          "rationale": "Preserving potentially relevant data and suspending deletion when litigation is anticipated is a legal hold.",
+          "concept": "legal-hold"
+        },
+        {
+          "key": "B",
+          "text": "E-discovery",
+          "correct": false,
+          "rationale": "E-discovery is the wider process of searching, reviewing and producing data; here data is only being preserved.",
+          "misconception": "Treats preservation and production as the same activity.",
+          "concept": "e-discovery"
+        },
+        {
+          "key": "C",
+          "text": "Chain of custody",
+          "correct": false,
+          "rationale": "Chain of custody documents who handles specific items of evidence.",
+          "misconception": "Thinks any legal evidence requirement is chain of custody.",
+          "concept": "chain-of-custody"
+        },
+        {
+          "key": "D",
+          "text": "Acquisition",
+          "correct": false,
+          "rationale": "Acquisition is the forensic collection of evidence, such as imaging; nothing is being collected yet.",
+          "misconception": "Confuses preserving data in place with collecting it.",
+          "concept": "forensic-acquisition"
+        }
+      ],
+      "explanation": "The trigger (anticipated litigation), the action (suspending automatic deletion) and the written notice to custodians are the hallmarks of a legal hold. It must stay in place until the lawyer formally releases it. E-discovery will follow if the case proceeds, when the preserved data is searched, reviewed and produced.",
+      "teaching_point": "A legal hold preserves potentially relevant data, overriding normal retention and deletion, once litigation is reasonably anticipated.",
+      "reinforcement_example": "When a regulator opens an investigation into a bank's mis-sold loans, the bank's legal team suspends backup tape rotation and Teams chat deletion for the product team's accounts.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-011",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "chain-of-custody",
+      "stem": "In an employment tribunal, a former warehouse supervisor's representative argues that a USB drive presented as evidence could have been swapped, because nobody can say where it was for two days between collection and analysis. Which aspect of evidence handling was deficient?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Legal hold",
+          "correct": false,
+          "rationale": "A legal hold preserves data in place; the issue is tracking a specific seized item.",
+          "misconception": "Confuses preservation instructions with handling records.",
+          "concept": "legal-hold"
+        },
+        {
+          "key": "B",
+          "text": "Order of volatility",
+          "correct": false,
+          "rationale": "Volatility governs collection order, not the documentation of who held the item.",
+          "misconception": "Associates any evidence problem with collection order.",
+          "concept": "order-of-volatility"
+        },
+        {
+          "key": "C",
+          "text": "E-discovery",
+          "correct": false,
+          "rationale": "E-discovery concerns searching and producing documents, not tracking physical items.",
+          "misconception": "Thinks e-discovery covers all evidence handling.",
+          "concept": "e-discovery"
+        },
+        {
+          "key": "D",
+          "text": "Chain of custody",
+          "correct": true,
+          "rationale": "The documented record of who held the evidence, and when, has a gap.",
+          "concept": "chain-of-custody"
+        }
+      ],
+      "explanation": "Chain of custody is the chronological record of who collected, handled, transferred and stored each item of evidence. A two-day gap with no record means the organisation cannot prove the drive was not altered or substituted, which weakens or destroys its value. Signed custody forms, tamper-evident bags, hash values and a logged evidence store would have prevented this challenge.",
+      "teaching_point": "Chain of custody documents every person who handled an item of evidence and when, so its continuity cannot be challenged.",
+      "reinforcement_example": "A police digital forensics unit logs each mobile phone it receives with an exhibit number, seal number, time and officer signature, and logs it again every time it leaves the evidence store for examination.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.8-012",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "hashing-integrity",
+      "stem": "An examiner at a council's internal investigations team has imaged a suspect's laptop drive through a write blocker. Months later, at a hearing, she must demonstrate that the image she analysed is identical to the original drive and has not changed since collection. Which action, taken during and after acquisition, BEST supports this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Encrypting the image with AES-256 and storing the decryption key in a locked safe",
+          "correct": false,
+          "rationale": "Encryption protects confidentiality but does not prove the content is unchanged.",
+          "misconception": "Confuses confidentiality controls with integrity verification.",
+          "concept": "encryption"
+        },
+        {
+          "key": "B",
+          "text": "Hashing the drive and image at acquisition and re-verifying the hash later",
+          "correct": true,
+          "rationale": "Matching hashes prove the image is a bit-for-bit copy and has not changed.",
+          "concept": "hashing-integrity"
+        },
+        {
+          "key": "C",
+          "text": "Storing the image on an access-controlled server that only the examiner can use",
+          "correct": false,
+          "rationale": "Access control helps preservation but does not prove the image matches the original.",
+          "misconception": "Thinks restricting access proves integrity.",
+          "concept": "preservation"
+        },
+        {
+          "key": "D",
+          "text": "Taking a second image of the drive at the hearing and comparing the file names",
+          "correct": false,
+          "rationale": "Comparing file names would not detect altered contents, and repeated access to the original adds risk.",
+          "misconception": "Believes a superficial comparison demonstrates an exact copy.",
+          "concept": "forensic-acquisition"
+        }
+      ],
+      "explanation": "Hashing is how forensic examiners prove integrity. The hash of the original drive and the hash of the image are calculated at acquisition; if they match, the image is an exact copy. Re-hashing the image before analysis and before presenting evidence shows nothing has changed since. The values are recorded on the chain of custody documentation. Encryption and access control are good preservation practice, but neither proves that two sets of data are identical.",
+      "teaching_point": "Matching hash values recorded at acquisition and on later verification prove forensic evidence is unaltered.",
+      "reinforcement_example": "A bank exporting firewall logs for a regulator calculates a SHA-256 hash of the export and includes it in the covering letter, so the regulator can confirm the file received is exactly the one sent.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.8-013",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "forensic-acquisition",
+      "stem": "A forensic contractor is called to a shipping company where a still-running server is suspected of hosting an attacker's tools. Which TWO actions are appropriate parts of forensically sound acquisition? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Capture a memory image with a trusted tool run from external media before shutting the server down",
+          "correct": true,
+          "rationale": "Memory is volatile and must be captured first, using trusted tools rather than the suspect system's own binaries.",
+          "concept": "order-of-volatility"
+        },
+        {
+          "key": "B",
+          "text": "Run the server's own antivirus scan to remove any malware before imaging",
+          "correct": false,
+          "rationale": "Scanning and removal change the evidence and may destroy the attacker's tools.",
+          "misconception": "Thinks cleaning the system first makes evidence safer to collect.",
+          "concept": "eradication"
+        },
+        {
+          "key": "C",
+          "text": "Image the disk through a write blocker and record hash values of the source and image",
+          "correct": true,
+          "rationale": "A write blocker prevents changes to the original, and hashes prove the copy is exact.",
+          "concept": "hashing-integrity"
+        },
+        {
+          "key": "D",
+          "text": "Copy the suspicious files to a USB stick using the server's file explorer",
+          "correct": false,
+          "rationale": "A logical copy through the suspect operating system misses deleted data, alters timestamps and is not a forensic image.",
+          "misconception": "Treats copying files as equivalent to forensic imaging.",
+          "concept": "forensic-acquisition"
+        },
+        {
+          "key": "E",
+          "text": "Reboot the server into safe mode so the attacker's processes stop",
+          "correct": false,
+          "rationale": "Rebooting destroys volatile evidence in memory.",
+          "misconception": "Prioritises stopping processes over preserving volatile evidence.",
+          "concept": "order-of-volatility"
+        }
+      ],
+      "explanation": "Forensically sound acquisition follows the order of volatility and avoids changing the evidence. On a running system, memory is captured first using trusted tools from external media, because it is lost at shutdown. The disk is then imaged bit for bit through a write blocker, and hashes of the source and image are recorded to prove integrity. Running antivirus, copying files through the suspect operating system or rebooting would all change or destroy evidence.",
+      "teaching_point": "Acquire volatile data first with trusted tools, then image storage through a write blocker and hash both source and image.",
+      "reinforcement_example": "At a university, an investigator photographs an unlocked laptop's screen, captures RAM to an external drive, records the time offset from a trusted clock, then shuts down and images the SSD with a hardware write blocker.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    }
+  ]
+}

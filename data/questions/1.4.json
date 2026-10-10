@@ -1,0 +1,1438 @@
+{
+  "objective_id": "1.4",
+  "questions": [
+    {
+      "id": "1.4-001",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "full-disk-encryption",
+      "stem": "Several laptops used by a utility company's field engineers have been stolen from vehicles. The company wants to ensure that if a laptop is stolen while powered off, nothing on its drive, including operating system and temporary files, can be read. Which solution BEST meets this need?",
+      "options": [
+        {
+          "key": "A",
+          "text": "File-level encryption of the engineers' documents folder",
+          "correct": false,
+          "rationale": "Only selected files are protected; OS, temporary and cached files remain readable.",
+          "misconception": "Assumes protecting the obvious files protects all data on the device.",
+          "concept": "file-level-encryption"
+        },
+        {
+          "key": "B",
+          "text": "Full-disk encryption",
+          "correct": true,
+          "rationale": "FDE encrypts the entire drive, including the OS, swap and temporary files, protecting everything when the device is powered off.",
+          "concept": "full-disk-encryption"
+        },
+        {
+          "key": "C",
+          "text": "TLS for all connections to head office",
+          "correct": false,
+          "rationale": "TLS protects data in transit, not data stored on a stolen laptop.",
+          "misconception": "Confuses data in transit with data at rest.",
+          "concept": "transport-encryption"
+        },
+        {
+          "key": "D",
+          "text": "Transparent database encryption on the central server",
+          "correct": false,
+          "rationale": "That protects the central database files, not the laptops.",
+          "misconception": "Applies a control to the wrong location.",
+          "concept": "database-encryption"
+        }
+      ],
+      "explanation": "**Full-disk encryption** protects **everything** on the device while it is powered off, which is exactly the lost or stolen device scenario. File-level encryption leaves the operating system, page file and temporary copies unprotected. Remember that FDE does not protect a laptop that is stolen while unlocked and running.",
+      "teaching_point": "Full-disk encryption is the primary control for data on lost or stolen devices.",
+      "reinforcement_example": "A charity's caseworkers carry tablets containing client notes; enabling device encryption with a PIN means a tablet left on a bus reveals nothing.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-002",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "record-level-encryption",
+      "stem": "A payroll company's database already uses transparent data encryption (TDE). Auditors now require that database administrators can maintain the database but must NOT be able to read employees' bank account numbers. Which additional control BEST meets this requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Full-disk encryption on the database server",
+          "correct": false,
+          "rationale": "FDE protects the disk when powered off; on a running server DBAs still see plaintext.",
+          "misconception": "Assumes encryption at rest hides data from privileged users of a running system.",
+          "concept": "full-disk-encryption"
+        },
+        {
+          "key": "B",
+          "text": "Increasing the TDE key length to 256 bits",
+          "correct": false,
+          "rationale": "TDE decrypts data for anyone querying through the engine, whatever the key length.",
+          "misconception": "Believes a stronger key changes who can see decrypted data.",
+          "concept": "database-encryption"
+        },
+        {
+          "key": "C",
+          "text": "Enforcing TLS between the payroll application and the database",
+          "correct": false,
+          "rationale": "TLS protects data in transit, not data viewed by DBAs inside the database.",
+          "misconception": "Confuses transport encryption with access to stored values.",
+          "concept": "transport-encryption"
+        },
+        {
+          "key": "D",
+          "text": "Field-level encryption of the bank account column",
+          "correct": true,
+          "rationale": "Values are decrypted only by the application, so DBAs querying the table see ciphertext.",
+          "concept": "record-level-encryption"
+        }
+      ],
+      "explanation": "**TDE** encrypts database files, logs and backups at rest, but the engine decrypts data for any authorised query, including those run by DBAs. To hide specific values from privileged users, encrypt at the **record or field level** with keys available only to the application. This is the most granular level of encryption.",
+      "teaching_point": "Record or field-level encryption protects specific values even from privileged database users; TDE does not.",
+      "reinforcement_example": "A hospital encrypts the safeguarding notes field so that only the safeguarding team's application can decrypt it, even though the rest of the patient database is readable by clinical systems.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-003",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "symmetric-vs-asymmetric",
+      "stem": "A design agency with 50 employees wants every pair of employees to be able to exchange encrypted files privately. How many keys are needed in total if it uses symmetric encryption only, compared with asymmetric encryption only?",
+      "options": [
+        {
+          "key": "A",
+          "text": "1,225 symmetric keys; 100 asymmetric keys",
+          "correct": true,
+          "rationale": "Symmetric needs one shared key per pair: 50 x 49 / 2 = 1,225. Asymmetric needs one key pair per person: 2 x 50 = 100.",
+          "concept": "symmetric-vs-asymmetric"
+        },
+        {
+          "key": "B",
+          "text": "2,500 symmetric keys; 50 asymmetric keys",
+          "correct": false,
+          "rationale": "This counts every ordered pair including self-pairs, and only one asymmetric key per person.",
+          "misconception": "Squares the number of users and forgets that each person needs a key pair.",
+          "concept": "symmetric-encryption"
+        },
+        {
+          "key": "C",
+          "text": "50 symmetric keys; 100 asymmetric keys",
+          "correct": false,
+          "rationale": "One symmetric key per person would mean everyone shares keys with everyone else, so there would be no private pairs.",
+          "misconception": "Thinks symmetric keys belong to individuals rather than pairs.",
+          "concept": "symmetric-encryption"
+        },
+        {
+          "key": "D",
+          "text": "100 symmetric keys; 1,225 asymmetric keys",
+          "correct": false,
+          "rationale": "The formulas are reversed.",
+          "misconception": "Mixes up which model scales badly.",
+          "concept": "asymmetric-encryption"
+        }
+      ],
+      "explanation": "Symmetric encryption needs a separate shared secret for every pair: **n(n-1)/2**. For 50 people that is 1,225 keys, each of which must be distributed securely. Asymmetric encryption needs one key pair per person: **2n**, so 100 keys, and the public halves can be shared openly. This scaling and distribution problem is a key reason asymmetric cryptography is used for key exchange.",
+      "teaching_point": "Symmetric key counts grow as n(n-1)/2, while asymmetric needs only 2n keys.",
+      "reinforcement_example": "Ten partner banks exchanging messages pairwise with symmetric keys need 45 keys; with asymmetric cryptography they need 20 keys, 10 of which are public.",
+      "refs": [
+        "official:1.4",
+        "guide:p10"
+      ]
+    },
+    {
+      "id": "1.4-004",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "diffie-hellman",
+      "stem": "Two branch office routers of a logistics firm must establish a shared session key across the internet. The security policy states that the key must never be transmitted over the network in any form, not even encrypted. Which technique meets this requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Encrypting a random session key with the other router's RSA public key",
+          "correct": false,
+          "rationale": "This is key transport: the key is sent, albeit encrypted, which the policy forbids.",
+          "misconception": "Treats sending an encrypted key as not sending it.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "B",
+          "text": "Encrypting all traffic with AES-256",
+          "correct": false,
+          "rationale": "AES needs a shared key to already exist; it does not establish one.",
+          "misconception": "Confuses the bulk cipher with the key establishment method.",
+          "concept": "symmetric-encryption"
+        },
+        {
+          "key": "C",
+          "text": "Diffie-Hellman key agreement",
+          "correct": true,
+          "rationale": "Each router combines its private value with the other's public value to compute the same secret, which is never sent.",
+          "concept": "diffie-hellman"
+        },
+        {
+          "key": "D",
+          "text": "Exchanging SHA-256 hashes of a shared passphrase",
+          "correct": false,
+          "rationale": "Hashes do not create a shared key without first sharing the passphrase, and they can be attacked offline.",
+          "misconception": "Believes hashing can establish secrets.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "**Diffie-Hellman** (and its elliptic curve form, ECDH) is a key **agreement** protocol: both sides exchange public values and each independently calculates the same shared secret, which is never transmitted. RSA key transport is valid in general, but it sends the encrypted key, which this policy rules out. DH must be combined with authentication (for example certificates or signatures) to prevent man-in-the-middle attacks.",
+      "teaching_point": "Diffie-Hellman lets two parties derive a shared secret over an untrusted network without transmitting it.",
+      "reinforcement_example": "When a browser connects with TLS 1.3, it and the server use ephemeral ECDH to agree on session keys; the session keys themselves never cross the network.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-005",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "key-length",
+      "stem": "An IoT manufacturer needs an asymmetric algorithm and key size for battery-powered sensors. It must offer security strength roughly equivalent to AES-128 while keeping processing and storage to a minimum. Which choice is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "ECC with a 256-bit key",
+          "correct": true,
+          "rationale": "A 256-bit ECC key gives about 128-bit security with small keys and low processing cost.",
+          "concept": "key-length"
+        },
+        {
+          "key": "B",
+          "text": "RSA with a 2048-bit key",
+          "correct": false,
+          "rationale": "RSA 2048 gives only about 112-bit security and is far more expensive to process than ECC.",
+          "misconception": "Assumes a longer key number always means more security across algorithms.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "C",
+          "text": "RSA with a 1024-bit key",
+          "correct": false,
+          "rationale": "RSA 1024 is considered too weak for current use.",
+          "misconception": "Chooses a smaller key to save power without checking strength.",
+          "concept": "key-length"
+        },
+        {
+          "key": "D",
+          "text": "3DES with a 168-bit key",
+          "correct": false,
+          "rationale": "3DES is a deprecated symmetric cipher, not an asymmetric algorithm.",
+          "misconception": "Compares key lengths across unrelated algorithm types.",
+          "concept": "symmetric-encryption"
+        }
+      ],
+      "explanation": "Key lengths can only be compared within the same algorithm. NIST guidance treats **ECC 256-bit**, **RSA 3072-bit** and **AES-128** as roughly equivalent (128-bit security). ECC achieves this with much smaller keys and lighter computation, which suits constrained devices. RSA 2048 is weaker (about 112-bit) and heavier.",
+      "teaching_point": "Asymmetric algorithms need longer keys than symmetric ones for equal strength, and ECC achieves it with far shorter keys than RSA.",
+      "reinforcement_example": "A mobile payments app uses ECDSA P-256 signatures instead of RSA 3072 to keep signature sizes and battery use low while offering similar strength.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-006",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption",
+        "1.4.pki"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "asymmetric-encryption",
+      "stem": "Priya, a solicitor, needs to send a confidential witness statement to James at another firm so that only James can open it. Both have key pairs and certificates. Which key should be used to encrypt the file (or the symmetric key protecting it)?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Priya's private key",
+          "correct": false,
+          "rationale": "Anything encrypted with Priya's private key can be decrypted by anyone with her public key; this is signing, not confidentiality.",
+          "misconception": "Confuses signing with encrypting for confidentiality.",
+          "concept": "digital-signature"
+        },
+        {
+          "key": "B",
+          "text": "James's public key",
+          "correct": true,
+          "rationale": "Data encrypted with James's public key can only be decrypted with James's private key.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "C",
+          "text": "James's private key",
+          "correct": false,
+          "rationale": "Only James holds his private key, so Priya cannot and should not use it.",
+          "misconception": "Thinks the recipient's private key is shared for encryption.",
+          "concept": "private-key"
+        },
+        {
+          "key": "D",
+          "text": "Priya's public key",
+          "correct": false,
+          "rationale": "Only Priya could decrypt it with her private key, not James.",
+          "misconception": "Uses the sender's key instead of the recipient's.",
+          "concept": "public-key"
+        }
+      ],
+      "explanation": "For **confidentiality**, encrypt with the **recipient's public key**; only the recipient's **private key** can decrypt. In practice the file is encrypted with a random symmetric key, and that key is encrypted with James's public key (hybrid encryption). Signing uses the **sender's private key**, which is a different goal.",
+      "teaching_point": "Encrypt with the recipient's public key for confidentiality; sign with the sender's private key for authenticity.",
+      "reinforcement_example": "A university's research office sends encrypted grant documents to a funder by encrypting the session key with the funder's public key from its certificate.",
+      "refs": [
+        "official:1.4",
+        "guide:p10"
+      ]
+    },
+    {
+      "id": "1.4-007",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.pki"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "key-escrow",
+      "stem": "An engineering firm encrypts design files using keys tied to each engineer. A senior engineer leaves suddenly and the firm discovers it cannot decrypt three years of her project files. Which measure would have allowed the firm to recover the data?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Key stretching on the engineers' passwords",
+          "correct": false,
+          "rationale": "Key stretching slows password guessing; it does not provide a recovery copy of keys.",
+          "misconception": "Confuses strengthening keys with recovering them.",
+          "concept": "key-stretching"
+        },
+        {
+          "key": "B",
+          "text": "Publishing her certificate on a certificate revocation list",
+          "correct": false,
+          "rationale": "Revocation stops a certificate being trusted; it does not decrypt anything.",
+          "misconception": "Thinks revocation is part of data recovery.",
+          "concept": "crl"
+        },
+        {
+          "key": "C",
+          "text": "Key escrow held by a designated recovery agent",
+          "correct": true,
+          "rationale": "An escrowed copy of the key would let authorised staff recover the encrypted files.",
+          "concept": "key-escrow"
+        },
+        {
+          "key": "D",
+          "text": "Issuing the engineers self-signed certificates",
+          "correct": false,
+          "rationale": "Who signed the certificate is irrelevant to recovering the private key.",
+          "misconception": "Assumes certificate type affects key recovery.",
+          "concept": "self-signed-certificate"
+        }
+      ],
+      "explanation": "**Key escrow** keeps a protected copy of encryption keys with a trusted third party or internal escrow agent so data can be recovered when the key holder is unavailable, has left or has lost the key. Escrowed keys must be tightly protected (often in an HSM with dual control), and organisations escrow **encryption** keys, not signing keys.",
+      "teaching_point": "Key escrow lets an organisation recover encrypted data when the original key holder's key is unavailable.",
+      "reinforcement_example": "A company's laptops back up their BitLocker recovery keys to the corporate directory so the service desk can unlock a drive after a motherboard replacement.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-008",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.pki",
+        "1.4.certificates"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "certificate-revocation",
+      "stem": "A retailer discovers that the private key for its online shop's TLS certificate has been posted on a public code-sharing site. What should the security team do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ask the issuing CA to revoke the certificate",
+          "correct": true,
+          "rationale": "Revocation tells clients via CRL and OCSP that the certificate can no longer be trusted, limiting impersonation with the stolen key.",
+          "concept": "certificate-revocation"
+        },
+        {
+          "key": "B",
+          "text": "Renew the certificate using the existing key pair",
+          "correct": false,
+          "rationale": "Renewing with the same key leaves the compromised key in use.",
+          "misconception": "Thinks a new expiry date fixes a compromised key.",
+          "concept": "csr"
+        },
+        {
+          "key": "C",
+          "text": "Add the certificate's serial number to the web server's own CRL",
+          "correct": false,
+          "rationale": "CRLs are published by the CA, not by the web server, so clients would never see it.",
+          "misconception": "Misunderstands who publishes revocation information.",
+          "concept": "crl"
+        },
+        {
+          "key": "D",
+          "text": "Enable OCSP stapling on the web server",
+          "correct": false,
+          "rationale": "Stapling delivers status information but does not change the certificate's status.",
+          "misconception": "Confuses the delivery of revocation status with revocation itself.",
+          "concept": "ocsp-stapling"
+        }
+      ],
+      "explanation": "A compromised private key means anyone can impersonate the site, so the certificate must be **revoked** by the CA, which publishes the revocation through its **CRL** and **OCSP** responder. The team then generates a **new key pair**, creates a new CSR, obtains a new certificate and investigates how the key leaked. Reusing the old key, or relying on stapling, does nothing to stop the stolen key being trusted.",
+      "teaching_point": "When a private key is compromised, revoke the certificate and replace it with one using a new key pair.",
+      "reinforcement_example": "When a developer accidentally commits a code-signing key to a public repository, the software vendor immediately asks its CA to revoke the code-signing certificate before issuing a new one.",
+      "refs": [
+        "official:1.4",
+        "guide:p10"
+      ]
+    },
+    {
+      "id": "1.4-009",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "tpm",
+      "stem": "A local council wants each staff laptop's disk encryption key to be released automatically at start-up only if the firmware and boot loader have not been tampered with. Which component BEST provides this capability?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hardware security module (HSM)",
+          "correct": false,
+          "rationale": "An HSM is a dedicated appliance for high-volume key operations, not a component in each laptop's boot process.",
+          "misconception": "Treats any hardware key store as interchangeable.",
+          "concept": "hsm"
+        },
+        {
+          "key": "B",
+          "text": "Trusted Platform Module (TPM)",
+          "correct": true,
+          "rationale": "Measurements of the firmware and boot chain are recorded in the TPM's registers, and the TPM releases (unseals) the disk key only if they match the expected values.",
+          "concept": "tpm"
+        },
+        {
+          "key": "C",
+          "text": "Key management system",
+          "correct": false,
+          "rationale": "A KMS manages key lifecycles centrally but does not measure a laptop's boot components.",
+          "misconception": "Confuses central key administration with device-level boot integrity.",
+          "concept": "key-management-system"
+        },
+        {
+          "key": "D",
+          "text": "Data masking",
+          "correct": false,
+          "rationale": "Masking hides displayed data and has nothing to do with disk keys.",
+          "misconception": "Mixes up obfuscation with key protection.",
+          "concept": "data-masking"
+        }
+      ],
+      "explanation": "A **TPM** is built into each device. It records measurements of firmware and boot components in Platform Configuration Registers and can **seal** a key so that it is only released when those measurements match the expected state. BitLocker uses this to unlock the disk only if the boot chain is unchanged.",
+      "teaching_point": "A TPM provides device-bound key storage, measured boot and sealing of keys to a trusted boot state.",
+      "reinforcement_example": "A manufacturer's Windows workstations use TPM-based attestation so the network access system can confirm each device booted securely before it is allowed on the production network.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-010",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.tools"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "hsm",
+      "stem": "A bank operates its own certificate authority and a card payment platform. It needs tamper-resistant, FIPS 140-3 validated hardware that generates and stores master keys, performs thousands of signing operations per second for many applications, and never exposes keys in plaintext. Which solution BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trusted Platform Module in each server",
+          "correct": false,
+          "rationale": "A TPM protects one device and is not designed for high-throughput cryptographic service to many applications.",
+          "misconception": "Assumes a per-device chip can serve enterprise-scale workloads.",
+          "concept": "tpm"
+        },
+        {
+          "key": "B",
+          "text": "Secure enclave on administrators' workstations",
+          "correct": false,
+          "rationale": "Enclaves protect processes on one device; they do not provide a shared, validated key service for a CA.",
+          "misconception": "Confuses isolated processing on a device with a dedicated cryptographic appliance.",
+          "concept": "secure-enclave"
+        },
+        {
+          "key": "C",
+          "text": "Full-disk encryption on the CA server",
+          "correct": false,
+          "rationale": "FDE protects the disk when powered off; keys would be exposed in memory on the running server.",
+          "misconception": "Thinks encryption at rest protects keys in use.",
+          "concept": "full-disk-encryption"
+        },
+        {
+          "key": "D",
+          "text": "Hardware security module (HSM)",
+          "correct": true,
+          "rationale": "HSMs are dedicated, tamper-resistant devices designed for high-volume key generation, storage and use by many systems.",
+          "concept": "hsm"
+        }
+      ],
+      "explanation": "An **HSM** is purpose-built to generate, store and use keys inside tamper-resistant hardware, typically validated to FIPS 140-2 or 140-3, at high speed for many applications. Certificate authorities and payment systems are classic HSM use cases. A TPM serves only its own device.",
+      "teaching_point": "HSMs provide high-performance, tamper-resistant key protection for many systems, such as CAs and payment platforms.",
+      "reinforcement_example": "A software company stores its code-signing private key in a network HSM so build servers can request signatures without ever accessing the key itself.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-011",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.tools"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "secure-enclave",
+      "stem": "A mobile banking app must process a customer's fingerprint template and a device signing key so that they remain protected even if malware gains full control of the phone's operating system. The protection must apply while the data is being processed. Which technology BEST meets this requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trusted Platform Module",
+          "correct": false,
+          "rationale": "A TPM stores keys and measures boot integrity, but the requirement is isolated processing of biometric data on a phone even if the OS is compromised.",
+          "misconception": "Treats key storage and boot measurement as the same as isolated execution.",
+          "concept": "tpm"
+        },
+        {
+          "key": "B",
+          "text": "Hardware security module",
+          "correct": false,
+          "rationale": "An HSM is a separate appliance or service, not part of a customer's phone.",
+          "misconception": "Assumes server-side hardware can protect data on a customer's device.",
+          "concept": "hsm"
+        },
+        {
+          "key": "C",
+          "text": "Secure enclave",
+          "correct": true,
+          "rationale": "A secure enclave is an isolated, hardware-protected execution environment separate from the main OS, protecting data in use.",
+          "concept": "secure-enclave"
+        },
+        {
+          "key": "D",
+          "text": "Full-disk encryption",
+          "correct": false,
+          "rationale": "FDE protects data at rest, not while it is being processed in memory.",
+          "misconception": "Confuses data at rest with data in use.",
+          "concept": "full-disk-encryption"
+        }
+      ],
+      "explanation": "A **secure enclave** isolates sensitive code and data from the main operating system, so even a compromised kernel cannot read them. It protects **data in use**, which is exactly the requirement. Apple's Secure Enclave, for example, handles biometric matching and device keys. A TPM is close but is focused on key storage, measured boot and attestation rather than isolated processing on mobile devices.",
+      "teaching_point": "Secure enclaves protect code and data while in use, even from a compromised operating system.",
+      "reinforcement_example": "A cloud provider's confidential computing service runs a hospital's analytics in encrypted, isolated memory so the provider's own administrators cannot read patient data during processing.",
+      "refs": [
+        "official:1.4",
+        "guide:p26"
+      ]
+    },
+    {
+      "id": "1.4-012",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.obfuscation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "tokenisation",
+      "stem": "An online retailer wants its order, refund and analytics systems to stop storing real card numbers. The replacement values must keep the same format, have no mathematical relationship to the originals, and be convertible back only by the payment provider's secure vault. Which technique BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Data masking",
+          "correct": false,
+          "rationale": "Masking hides characters for display and cannot be reversed to process refunds.",
+          "misconception": "Confuses hiding displayed data with substituting stored data.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "B",
+          "text": "Tokenisation",
+          "correct": true,
+          "rationale": "Tokens are random, format-preserving substitutes mapped to the real numbers only in a secure vault.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "C",
+          "text": "AES encryption of the card number column",
+          "correct": false,
+          "rationale": "Encrypted values can be decrypted by anyone with the key, are mathematically related to the original, and keep systems in compliance scope.",
+          "misconception": "Believes encryption and tokenisation are the same.",
+          "concept": "symmetric-encryption"
+        },
+        {
+          "key": "D",
+          "text": "Hashing the card numbers with SHA-256",
+          "correct": false,
+          "rationale": "Hashes cannot be converted back by anyone, and card numbers are easy to brute force from unsalted hashes.",
+          "misconception": "Thinks hashes are reversible through a vault.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "**Tokenisation** replaces sensitive data with a token that has **no mathematical relationship** to the original; the mapping exists only in the **token vault**. Systems holding only tokens have nothing useful to steal, which can reduce PCI DSS scope. Encryption is reversible with the key, masking is for display, and hashing is one-way.",
+      "teaching_point": "Tokenisation swaps sensitive values for random tokens that can be mapped back only through a secure vault.",
+      "reinforcement_example": "A mobile wallet stores a device-specific token instead of the real card number, so a compromised phone does not reveal the card itself.",
+      "refs": [
+        "official:1.4",
+        "guide:p26"
+      ]
+    },
+    {
+      "id": "1.4-013",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.obfuscation"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "data-masking",
+      "stem": "Call-centre agents at an energy supplier need to confirm a customer's bank account by reading out the last four digits, but must not see the full number. The full number remains stored unchanged in the database. Which technique should be used on the agents' screens?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Steganography",
+          "correct": false,
+          "rationale": "Steganography hides data inside other files; it does not partially display values.",
+          "misconception": "Confuses hiding the existence of data with hiding part of a value.",
+          "concept": "steganography"
+        },
+        {
+          "key": "B",
+          "text": "Key stretching",
+          "correct": false,
+          "rationale": "Key stretching slows password hashing and is unrelated to display.",
+          "misconception": "Associates any 'hiding' technique with password protection.",
+          "concept": "key-stretching"
+        },
+        {
+          "key": "C",
+          "text": "Digital signatures",
+          "correct": false,
+          "rationale": "Signatures prove integrity and origin; they do not hide data.",
+          "misconception": "Thinks signing conceals data.",
+          "concept": "digital-signature"
+        },
+        {
+          "key": "D",
+          "text": "Data masking",
+          "correct": true,
+          "rationale": "Masking displays only part of the value (for example the last four digits) while the stored data stays unchanged.",
+          "concept": "data-masking"
+        }
+      ],
+      "explanation": "**Data masking** hides some or all characters of a value. **Dynamic masking**, as here, masks data at display time based on the user's role while the original stays intact in the database. Static masking permanently alters a copy, for example for test data.",
+      "teaching_point": "Data masking hides part of a value, such as all but the last four digits, from users who do not need the whole value.",
+      "reinforcement_example": "A university's student system shows administrative staff only the year of a student's date of birth, while the full date remains available to the registry.",
+      "refs": [
+        "official:1.4",
+        "guide:p26"
+      ]
+    },
+    {
+      "id": "1.4-014",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.obfuscation"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "steganography",
+      "stem": "A data loss prevention review at a law firm finds an employee repeatedly uploading holiday photographs to a personal cloud account. Forensic analysis shows client lists hidden within the images' pixel data, with no visible change to the pictures. Which technique was used?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tokenisation",
+          "correct": false,
+          "rationale": "Tokenisation replaces sensitive values with tokens; it does not hide them in images.",
+          "misconception": "Confuses substitution with concealment.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "B",
+          "text": "Data masking",
+          "correct": false,
+          "rationale": "Masking hides characters of displayed data; it does not embed data in files.",
+          "misconception": "Equates any concealment with masking.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "C",
+          "text": "Steganography",
+          "correct": true,
+          "rationale": "Hiding data inside another file so that its existence is concealed is steganography.",
+          "concept": "steganography"
+        },
+        {
+          "key": "D",
+          "text": "Full-disk encryption",
+          "correct": false,
+          "rationale": "FDE protects a whole drive at rest and would not explain data hidden inside photographs.",
+          "misconception": "Treats any hidden data as encrypted.",
+          "concept": "full-disk-encryption"
+        }
+      ],
+      "explanation": "**Steganography** hides data within other, innocent-looking data, such as the least significant bits of image pixels, so that observers do not realise a secret exists. It conceals **existence**, whereas encryption conceals **meaning**. Attackers and insiders use it to smuggle data past filters.",
+      "teaching_point": "Steganography conceals the existence of data by hiding it inside other files or media.",
+      "reinforcement_example": "Malware hides its command-and-control instructions in comments and whitespace of web pages it downloads, so network monitoring sees only normal pages.",
+      "refs": [
+        "official:1.4",
+        "guide:p26"
+      ]
+    },
+    {
+      "id": "1.4-015",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.hashing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "salting",
+      "stem": "After a breach of a fitness app's database, analysts notice that hundreds of accounts share identical SHA-256 password hashes, and attackers recovered many passwords within minutes using precomputed tables. Which change would MOST directly prevent both problems?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Adding a unique random salt to each password before hashing",
+          "correct": true,
+          "rationale": "Unique salts make identical passwords hash differently and render precomputed rainbow tables useless.",
+          "concept": "salting"
+        },
+        {
+          "key": "B",
+          "text": "Encrypting the password hashes with AES-256",
+          "correct": false,
+          "rationale": "The key would sit on the same server; it does not stop identical values matching once decrypted.",
+          "misconception": "Treats encryption as a fix for weak hashing.",
+          "concept": "symmetric-encryption"
+        },
+        {
+          "key": "C",
+          "text": "Replacing SHA-256 with MD5",
+          "correct": false,
+          "rationale": "MD5 is weaker and faster, which makes cracking easier.",
+          "misconception": "Assumes changing the algorithm alone solves the issue, and picks a broken one.",
+          "concept": "hashing"
+        },
+        {
+          "key": "D",
+          "text": "Storing passwords in plaintext in a separate restricted table",
+          "correct": false,
+          "rationale": "Plaintext storage is worse; any breach exposes every password directly.",
+          "misconception": "Thinks access control replaces password hashing.",
+          "concept": "cia-confidentiality"
+        }
+      ],
+      "explanation": "Unsalted hashes are deterministic, so identical passwords give identical hashes and **rainbow tables** (precomputed hash lookups) work instantly. A **unique random salt per password**, stored alongside the hash, makes every hash different and forces attackers to attack each one separately. Key stretching would add further protection by making each guess slow.",
+      "teaching_point": "Unique per-password salts defeat rainbow tables and stop identical passwords producing identical hashes.",
+      "reinforcement_example": "Two employees at a council both choose 'Autumn2025!'; with unique salts, their stored hashes are completely different, so a stolen hash list does not reveal that they match.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-016",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.hashing"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "key-stretching",
+      "stem": "A SaaS company stores passwords as salted SHA-256 hashes. A penetration test shows that, with a stolen database, GPUs can test billions of guesses per second and crack weak passwords quickly. Which change would BEST slow these attacks?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Increase the salt length from 16 to 64 bytes",
+          "correct": false,
+          "rationale": "Salts are already unique; a longer salt does not make each guess slower.",
+          "misconception": "Believes salts slow down guessing.",
+          "concept": "salting"
+        },
+        {
+          "key": "B",
+          "text": "Switch the hashing algorithm from SHA-256 to SHA-512",
+          "correct": false,
+          "rationale": "SHA-512 is also a fast general-purpose hash, so GPUs still test guesses rapidly.",
+          "misconception": "Thinks a longer hash output means slower cracking.",
+          "concept": "hashing"
+        },
+        {
+          "key": "C",
+          "text": "Store the salts in a separate database table",
+          "correct": false,
+          "rationale": "Salts are not secret; moving them adds little if both tables are stolen.",
+          "misconception": "Treats salts as secrets.",
+          "concept": "salting"
+        },
+        {
+          "key": "D",
+          "text": "Adopt Argon2id or bcrypt with a high work factor",
+          "correct": true,
+          "rationale": "Key stretching makes each hash computation deliberately slow, reducing guesses per second by orders of magnitude.",
+          "concept": "key-stretching"
+        }
+      ],
+      "explanation": "Salting stops precomputed attacks but does not slow guessing against one hash. General-purpose hashes such as SHA-256 and SHA-512 are designed to be **fast**, which helps attackers. **Key stretching** algorithms (PBKDF2, bcrypt, scrypt, Argon2) deliberately add computational and sometimes memory cost to each guess. A login takes a fraction of a second, while an attacker's billions of guesses become impractical.",
+      "teaching_point": "Key stretching makes every password guess expensive; salting alone does not.",
+      "reinforcement_example": "A password manager derives its vault key from the master password using hundreds of thousands of PBKDF2 iterations, so offline guessing of a stolen vault is very slow.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-017",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.hashing",
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "hashing",
+      "stem": "Which statement BEST describes the difference between hashing and encryption?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hashing provides confidentiality, while encryption provides integrity",
+          "correct": false,
+          "rationale": "The properties are reversed: hashing supports integrity and encryption supports confidentiality.",
+          "misconception": "Swaps the purposes of the two techniques.",
+          "concept": "cia-integrity"
+        },
+        {
+          "key": "B",
+          "text": "Hashing is one-way and keyless; encryption is reversible with a key",
+          "correct": true,
+          "rationale": "A hash cannot be turned back into the input; ciphertext can be decrypted with the key.",
+          "concept": "hashing"
+        },
+        {
+          "key": "C",
+          "text": "Hashing uses a public key, while encryption uses a private key",
+          "correct": false,
+          "rationale": "Hash functions use no keys; encryption can be symmetric or asymmetric.",
+          "misconception": "Mixes hashing up with asymmetric cryptography.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "D",
+          "text": "Hash output grows with input size, while ciphertext is fixed length",
+          "correct": false,
+          "rationale": "Hash output is fixed length; ciphertext is generally about the same size as the plaintext.",
+          "misconception": "Reverses the size characteristics.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "**Hashing** turns any input into a fixed-length digest and cannot be reversed; it has no key and is used for **integrity** and password storage. **Encryption** uses a key to make data unreadable and can be reversed with the right key, protecting **confidentiality**.",
+      "teaching_point": "Hashing is one-way and keyless for integrity; encryption is reversible with a key for confidentiality.",
+      "reinforcement_example": "An evidence technician records the SHA-256 hash of a seized disk image to prove later that it has not changed; the image itself is not encrypted by doing so.",
+      "refs": [
+        "official:1.4",
+        "guide:p11"
+      ]
+    },
+    {
+      "id": "1.4-018",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.signatures",
+        "1.4.pki"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "digital-signature",
+      "stem": "A county council receives a digitally signed tender document from a building contractor. Which key does the council use to verify the signature?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The contractor's private key",
+          "correct": false,
+          "rationale": "Only the contractor holds this; it is used to create the signature, not verify it.",
+          "misconception": "Thinks the same key signs and verifies.",
+          "concept": "private-key"
+        },
+        {
+          "key": "B",
+          "text": "The council's private key",
+          "correct": false,
+          "rationale": "The council's keys play no part in verifying the contractor's signature.",
+          "misconception": "Confuses decrypting a message sent to you with verifying a signature.",
+          "concept": "private-key"
+        },
+        {
+          "key": "C",
+          "text": "The contractor's public key",
+          "correct": true,
+          "rationale": "Signatures made with the contractor's private key are verified with the matching public key, usually taken from the contractor's certificate.",
+          "concept": "digital-signature"
+        },
+        {
+          "key": "D",
+          "text": "The council's public key",
+          "correct": false,
+          "rationale": "This would be used by others to encrypt data for the council, not to verify the contractor.",
+          "misconception": "Uses the recipient's key instead of the signer's.",
+          "concept": "public-key"
+        }
+      ],
+      "explanation": "The contractor hashed the document and signed the hash with **its private key**. The council hashes the received document and verifies the signature with the **contractor's public key**. If it validates (and the contractor's certificate chains to a trusted CA and is not revoked), the document is unaltered and came from the contractor.",
+      "teaching_point": "Signatures are created with the signer's private key and verified with the signer's public key.",
+      "reinforcement_example": "A Linux distribution signs its package lists; each computer verifies them with the distribution's public signing key before installing updates.",
+      "refs": [
+        "official:1.4",
+        "guide:p11"
+      ]
+    },
+    {
+      "id": "1.4-019",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.signatures"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "digital-signature",
+      "stem": "A law firm digitally signs every contract it sends to clients. Which of the following does the digital signature by itself NOT provide?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Confidentiality of the contract's contents",
+          "correct": true,
+          "rationale": "Signing does not encrypt the document; anyone who intercepts it can read it.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "B",
+          "text": "Integrity of the contract after it is signed",
+          "correct": false,
+          "rationale": "Any change to the contract would cause signature verification to fail, so integrity is provided.",
+          "misconception": "Underestimates what a signature proves.",
+          "concept": "cia-integrity"
+        },
+        {
+          "key": "C",
+          "text": "Non-repudiation by the firm",
+          "correct": false,
+          "rationale": "Only the firm's private key could have produced the signature, so the firm cannot credibly deny signing.",
+          "misconception": "Thinks non-repudiation needs a separate mechanism.",
+          "concept": "non-repudiation"
+        },
+        {
+          "key": "D",
+          "text": "Authentication of the firm as the sender",
+          "correct": false,
+          "rationale": "Verification with the firm's public key confirms the signature came from the firm's private key.",
+          "misconception": "Overlooks that signatures prove origin.",
+          "concept": "digital-signature"
+        }
+      ],
+      "explanation": "A digital signature provides **integrity**, **authentication of origin** and **non-repudiation**. It does **not** encrypt the content, so it provides no **confidentiality**. If the firm also needs secrecy, it must encrypt the contract, for example with a symmetric key wrapped with the client's public key.",
+      "teaching_point": "Digital signatures provide integrity, authentication and non-repudiation, but not confidentiality.",
+      "reinforcement_example": "A government agency signs public press releases so readers can verify them; the content is deliberately public, so no encryption is needed.",
+      "refs": [
+        "official:1.4",
+        "guide:p11"
+      ]
+    },
+    {
+      "id": "1.4-020",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.blockchain"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "blockchain",
+      "stem": "What is the main reason it is very difficult to alter a past record on a blockchain without detection?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Blocks are hash-linked and replicated across many participants",
+          "correct": true,
+          "rationale": "Changing a block changes its hash, breaking every later link, and other participants' copies reveal the discrepancy.",
+          "concept": "blockchain"
+        },
+        {
+          "key": "B",
+          "text": "Every block is encrypted with a single master key held by a central authority",
+          "correct": false,
+          "rationale": "Blockchains are typically decentralised; their integrity does not rely on a central key holder.",
+          "misconception": "Assumes blockchain security depends on encryption and central control.",
+          "concept": "symmetric-encryption"
+        },
+        {
+          "key": "C",
+          "text": "Blocks are stored on write-once optical media",
+          "correct": false,
+          "rationale": "Blockchain integrity is cryptographic and distributed, not based on storage media.",
+          "misconception": "Thinks immutability comes from the storage hardware.",
+          "concept": "blockchain"
+        },
+        {
+          "key": "D",
+          "text": "Each record is masked so that attackers cannot read it",
+          "correct": false,
+          "rationale": "Masking hides data; open ledgers are deliberately readable.",
+          "misconception": "Confuses obfuscation with tamper evidence.",
+          "concept": "data-masking"
+        }
+      ],
+      "explanation": "A **blockchain** links blocks with **hashes**: each block contains the previous block's hash. Altering an earlier block changes its hash and breaks the chain from that point on. Because the ledger is **replicated** across many nodes that use a consensus mechanism, an attacker would also need to convince most of the network to accept the altered history, which is designed to be infeasible.",
+      "teaching_point": "Hash chaining plus replication across many participants makes a blockchain tamper-evident.",
+      "reinforcement_example": "In a shipping consortium's blockchain, a port operator cannot quietly change an arrival time recorded last month, because every partner's copy would no longer match.",
+      "refs": [
+        "official:1.4",
+        "guide:p11"
+      ]
+    },
+    {
+      "id": "1.4-021",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.blockchain"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "open-public-ledger",
+      "stem": "A charity proposes recording every donation, including donors' full names and amounts, on an open public ledger so supporters can verify how funds are used. Which concern is MOST significant?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Any participant could easily alter past donation amounts",
+          "correct": false,
+          "rationale": "Hash chaining and replication make past records tamper-evident, so alteration is the opposite of the real concern.",
+          "misconception": "Underestimates blockchain integrity.",
+          "concept": "blockchain"
+        },
+        {
+          "key": "B",
+          "text": "Donor details become public and effectively permanent",
+          "correct": true,
+          "rationale": "An open public ledger is readable by everyone and is designed to be immutable, so personal data cannot be withdrawn.",
+          "concept": "open-public-ledger"
+        },
+        {
+          "key": "C",
+          "text": "The ledger requires a certificate authority to sign every entry",
+          "correct": false,
+          "rationale": "Public blockchains rely on consensus, not on a CA signing entries.",
+          "misconception": "Confuses blockchain with PKI.",
+          "concept": "certificate-authority"
+        },
+        {
+          "key": "D",
+          "text": "The ledger encrypts entries so supporters cannot verify them",
+          "correct": false,
+          "rationale": "Open public ledgers are readable by design; transparency is their purpose.",
+          "misconception": "Assumes blockchains provide confidentiality.",
+          "concept": "cia-confidentiality"
+        }
+      ],
+      "explanation": "An **open public ledger** provides **transparency and integrity**: anyone can read and verify it, and history is very hard to change. That is exactly why personal data should not be placed on it: it provides **no confidentiality**, and records cannot be deleted later. The charity could publish anonymised totals, or use a permissioned ledger with appropriate privacy controls.",
+      "teaching_point": "Open public ledgers are transparent and immutable, so they must not hold confidential or personal data.",
+      "reinforcement_example": "A supply chain consortium records only product batch identifiers and hashes of inspection certificates on a public ledger, keeping the certificates themselves in private storage.",
+      "refs": [
+        "official:1.4",
+        "guide:p11"
+      ]
+    },
+    {
+      "id": "1.4-022",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.certificates"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "wildcard-certificate",
+      "stem": "A retailer installs a certificate issued for *.example.co.uk on several web servers. Assuming no Subject Alternative Names are added, which hostname will cause a certificate name mismatch warning?",
+      "options": [
+        {
+          "key": "A",
+          "text": "www.example.co.uk",
+          "correct": false,
+          "rationale": "This is a single-level subdomain, which the wildcard covers.",
+          "misconception": "Thinks wildcards exclude common hostnames.",
+          "concept": "wildcard-certificate"
+        },
+        {
+          "key": "B",
+          "text": "mail.example.co.uk",
+          "correct": false,
+          "rationale": "This is a single-level subdomain, which the wildcard covers.",
+          "misconception": "Believes wildcards apply only to web hostnames.",
+          "concept": "wildcard-certificate"
+        },
+        {
+          "key": "C",
+          "text": "pay.eu.example.co.uk",
+          "correct": true,
+          "rationale": "A wildcard matches exactly one label; this name has two labels before the domain.",
+          "concept": "wildcard-certificate"
+        },
+        {
+          "key": "D",
+          "text": "shop.example.co.uk",
+          "correct": false,
+          "rationale": "This is a single-level subdomain, which the wildcard covers.",
+          "misconception": "Assumes each subdomain needs its own certificate.",
+          "concept": "san-certificate"
+        }
+      ],
+      "explanation": "A wildcard certificate's asterisk replaces **exactly one label** in the left-most position. `*.example.co.uk` covers `www`, `mail` and `shop.example.co.uk`, but not `pay.eu.example.co.uk` (two levels; it would need `*.eu.example.co.uk` or a SAN entry). It also does not cover the bare `example.co.uk` unless that is added as a SAN.",
+      "teaching_point": "A wildcard certificate covers only one subdomain level and not the bare domain.",
+      "reinforcement_example": "A university's *.uni.ac.uk certificate works for library.uni.ac.uk but not for staff.library.uni.ac.uk, which needs its own certificate or SAN entry.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-023",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.certificates"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "ocsp-stapling",
+      "stem": "An e-commerce company wants browsers to receive up-to-date revocation status for its TLS certificate without each customer's browser having to contact the certificate authority, improving page load time and customer privacy. Which approach BEST meets this goal?",
+      "options": [
+        {
+          "key": "A",
+          "text": "OCSP stapling",
+          "correct": true,
+          "rationale": "The web server fetches a signed, time-stamped OCSP response and includes it in the TLS handshake, so browsers do not contact the CA.",
+          "concept": "ocsp-stapling"
+        },
+        {
+          "key": "B",
+          "text": "Standard OCSP queries from each browser",
+          "correct": false,
+          "rationale": "Each browser would contact the CA's responder, which adds delay and reveals which sites customers visit.",
+          "misconception": "Overlooks the privacy and performance cost of client-side OCSP.",
+          "concept": "ocsp"
+        },
+        {
+          "key": "C",
+          "text": "Certificate revocation lists downloaded by browsers",
+          "correct": false,
+          "rationale": "Browsers must still contact the CA's distribution point and download lists that may be large and out of date.",
+          "misconception": "Assumes CRLs avoid contacting the CA.",
+          "concept": "crl"
+        },
+        {
+          "key": "D",
+          "text": "A wildcard certificate",
+          "correct": false,
+          "rationale": "Wildcards change which names are covered, not how revocation status is delivered.",
+          "misconception": "Confuses certificate scope with revocation checking.",
+          "concept": "wildcard-certificate"
+        }
+      ],
+      "explanation": "With **OCSP stapling**, the **server** periodically obtains a CA-signed OCSP response for its own certificate and **staples** it to the TLS handshake. Browsers verify the CA's signature on the response without contacting the CA, which is faster, protects customers' browsing privacy and reduces load on the responder. Standard OCSP and CRLs both require clients to contact the CA.",
+      "teaching_point": "OCSP stapling lets the server deliver a CA-signed revocation status in the handshake, improving speed and privacy.",
+      "reinforcement_example": "A news website with millions of daily visitors enables stapling so the CA's responder handles one request every few hours from the web server instead of millions from readers.",
+      "refs": [
+        "official:1.4",
+        "guide:p10"
+      ]
+    },
+    {
+      "id": "1.4-024",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.certificates",
+        "1.4.pki"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "csr",
+      "select": 2,
+      "stem": "A hospital's web administrator is generating a certificate signing request (CSR) for its patient portal. Which TWO items are included in the CSR? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "The portal server's public key",
+          "correct": true,
+          "rationale": "The CSR carries the public key that the CA will bind to the portal's identity.",
+          "concept": "public-key"
+        },
+        {
+          "key": "B",
+          "text": "The portal server's private key",
+          "correct": false,
+          "rationale": "The private key never leaves the server; it is only used to sign the CSR.",
+          "misconception": "Believes the CA needs the private key to issue a certificate.",
+          "concept": "private-key"
+        },
+        {
+          "key": "C",
+          "text": "The CA's digital signature",
+          "correct": false,
+          "rationale": "The CA signs the issued certificate, not the request.",
+          "misconception": "Confuses the request with the resulting certificate.",
+          "concept": "certificate-authority"
+        },
+        {
+          "key": "D",
+          "text": "The subject details, such as common name, organisation and requested SANs",
+          "correct": true,
+          "rationale": "The CA needs the identity details and names the certificate should cover.",
+          "concept": "csr"
+        },
+        {
+          "key": "E",
+          "text": "A copy of the root CA certificate",
+          "correct": false,
+          "rationale": "Root certificates are already in clients' trust stores and are not part of a CSR.",
+          "misconception": "Mixes up the chain of trust with the request.",
+          "concept": "root-of-trust"
+        }
+      ],
+      "explanation": "A **CSR** (PKCS #10) contains the **public key**, the **subject information** (common name, organisation, location, country) and requested extensions such as **SANs**, and it is signed with the matching **private key** to prove possession. The private key itself is never included. The CA validates the request and returns a certificate signed with **its** private key.",
+      "teaching_point": "A CSR contains the public key and subject details, signed with the private key, which is never sent to the CA.",
+      "reinforcement_example": "A logistics firm generates a key pair on its HSM for a new API gateway, exports only the CSR, and submits it to its public CA; the private key never leaves the HSM.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-025",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.certificates"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "third-party-certificate",
+      "stem": "A start-up's developers used a self-signed certificate while building its public online shop. Before launch, testers report that every browser displays a security warning. What is the BEST way to resolve this for customers?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ask customers to click through and accept the warning",
+          "correct": false,
+          "rationale": "This trains users to ignore real attacks and still leaves the site untrusted.",
+          "misconception": "Treats a trust failure as a usability issue.",
+          "concept": "self-signed-certificate"
+        },
+        {
+          "key": "B",
+          "text": "Use a certificate from a publicly trusted CA",
+          "correct": true,
+          "rationale": "Browsers already trust public CAs, so a third-party certificate validates without warnings.",
+          "concept": "third-party-certificate"
+        },
+        {
+          "key": "C",
+          "text": "Replace it with a self-signed wildcard certificate",
+          "correct": false,
+          "rationale": "A self-signed wildcard is still untrusted by browsers.",
+          "misconception": "Thinks certificate scope affects trust.",
+          "concept": "wildcard-certificate"
+        },
+        {
+          "key": "D",
+          "text": "Enable OCSP stapling with the self-signed certificate",
+          "correct": false,
+          "rationale": "There is no CA revocation service for a self-signed certificate, and stapling does not create trust.",
+          "misconception": "Confuses revocation checking with establishing trust.",
+          "concept": "ocsp-stapling"
+        }
+      ],
+      "explanation": "A **self-signed** certificate vouches for itself, so browsers have no trusted chain to validate it. For a **public** site, obtain a **third-party** certificate from a publicly trusted CA, whose root is already in browsers' trust stores (the **root of trust**). Self-signed certificates are fine for internal testing or lab systems where the certificate can be explicitly trusted.",
+      "teaching_point": "Public services need certificates from a publicly trusted CA; self-signed certificates suit only controlled internal use.",
+      "reinforcement_example": "A manufacturer's internal test lab uses self-signed certificates on prototype devices, while its customer portal uses a certificate from a public CA.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-pbq01",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption",
+        "1.4.hashing",
+        "1.4.signatures",
+        "1.4.obfuscation",
+        "1.4.tools",
+        "1.4.blockchain"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "crypto-mechanism-selection",
+      "stem": "A national logistics company has listed its data protection requirements. Select the cryptographic mechanism that BEST meets each requirement.",
+      "categories": [
+        "Full-disk encryption",
+        "Transport encryption (TLS)",
+        "Hashing",
+        "Salting and key stretching",
+        "Digital signature",
+        "Tokenization",
+        "Data masking",
+        "Key management system",
+        "Hardware security module",
+        "Key escrow",
+        "Blockchain"
+      ],
+      "pairs": [
+        {
+          "item": "Protect all data on drivers' tablets if one is lost while switched off",
+          "answer": "Full-disk encryption",
+          "rationale": "FDE protects everything on a powered-off, lost device."
+        },
+        {
+          "item": "Protect customers' login details as they travel from the browser to the tracking website",
+          "answer": "Transport encryption (TLS)",
+          "rationale": "TLS protects data in transit."
+        },
+        {
+          "item": "Confirm that a downloaded route-planning software image matches the vendor's published value",
+          "answer": "Hashing",
+          "rationale": "Comparing hashes verifies integrity."
+        },
+        {
+          "item": "Store staff portal passwords so that a stolen database resists rainbow tables and fast guessing",
+          "answer": "Salting and key stretching",
+          "rationale": "Unique salts defeat precomputed tables and stretching slows each guess."
+        },
+        {
+          "item": "Prove that a firmware update for handheld scanners came from the manufacturer and was not altered",
+          "answer": "Digital signature",
+          "rationale": "A signature proves origin and integrity."
+        },
+        {
+          "item": "Replace card numbers in the billing system with random substitutes that only the payment provider can map back",
+          "answer": "Tokenization",
+          "rationale": "Tokens map back only through the provider's vault."
+        },
+        {
+          "item": "Show customer service agents only the last four digits of a customer's card",
+          "answer": "Data masking",
+          "rationale": "Masking hides part of the displayed value."
+        },
+        {
+          "item": "Centrally rotate, control access to and audit the encryption keys used by dozens of cloud services",
+          "answer": "Key management system",
+          "rationale": "A KMS manages the key lifecycle, policy and auditing centrally."
+        },
+        {
+          "item": "Keep a shared, tamper-evident record of consignment handovers that every partner can verify",
+          "answer": "Blockchain",
+          "rationale": "A hash-linked, replicated ledger provides tamper evidence and shared verification."
+        }
+      ],
+      "explanation": "Match the **requirement's goal** to the mechanism. Confidentiality at rest: full-disk encryption. In transit: TLS. Integrity only: hashing. Password storage: salts plus key stretching. Integrity plus origin: digital signatures. Removing sensitive values from systems: tokenisation. Partial display: masking. Lifecycle management of many keys: a KMS. Shared tamper evidence: blockchain. The HSM and key escrow options are not the BEST fit for any listed requirement, although a KMS is often backed by an HSM.",
+      "teaching_point": "Choose a cryptographic mechanism by the property required: confidentiality, integrity, origin, obfuscation, key management or tamper evidence.",
+      "reinforcement_example": "A university applies the same reasoning: BitLocker on laptops, TLS on the VLE, signed software updates, Argon2id for student passwords, masked student IDs on public lists and a cloud KMS for its research data keys.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-pbq02",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.certificates",
+        "1.4.pki"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "certificate-issuance-process",
+      "stem": "A bank's web team needs a new TLS certificate from a public CA for its mortgage application portal. Place the steps in the correct order.",
+      "steps": [
+        {
+          "text": "Generate a new public and private key pair on the portal server or its HSM",
+          "rationale": "The key pair must exist before a request can be made, and the private key stays on the server."
+        },
+        {
+          "text": "Create a CSR containing the public key, subject details and SANs, signed with the private key",
+          "rationale": "The CSR packages the public key and identity details and proves possession of the private key."
+        },
+        {
+          "text": "Submit the CSR to the certificate authority",
+          "rationale": "The CA needs the request to begin validation."
+        },
+        {
+          "text": "The CA validates domain control and the bank's organisational identity",
+          "rationale": "The CA must verify the requester before vouching for it."
+        },
+        {
+          "text": "The CA issues the certificate, signed with the CA's private key",
+          "rationale": "Issuance binds the public key to the verified identity."
+        },
+        {
+          "text": "Install the certificate and the intermediate chain on the server alongside its private key",
+          "rationale": "Clients need the full chain to build trust back to the root."
+        },
+        {
+          "text": "Test that browsers validate the chain to a trusted root and receive revocation status",
+          "rationale": "Verification confirms the deployment works before the change is closed."
+        }
+      ],
+      "explanation": "Certificates start with a **key pair**; the **CSR** carries the public key and subject information and is signed with the private key; the **CA validates** and then **issues** a certificate signed with its own private key; the administrator **installs** it with the intermediate chain; and finally the deployment is **verified**. At no point does the private key leave the server.",
+      "teaching_point": "Certificate issuance flows from key generation to CSR, CA validation, issuance, installation and verification.",
+      "reinforcement_example": "An internal IT team requesting a certificate from the company's private CA follows the same order, except that the root of trust is the company's own root CA distributed to managed devices.",
+      "refs": [
+        "official:1.4"
+      ]
+    }
+  ]
+}

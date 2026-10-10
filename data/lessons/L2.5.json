@@ -1,0 +1,289 @@
+{
+  "id": "L2.5",
+  "objective_id": "2.5",
+  "title": "Mitigation techniques used to secure the enterprise",
+  "order": 1,
+  "estimated_minutes": 50,
+  "topics": [
+    "2.5.segmentation-isolation",
+    "2.5.access-control",
+    "2.5.patching-config",
+    "2.5.encryption-monitoring",
+    "2.5.hardening"
+  ],
+  "learning_objectives": [
+    "Explain the purpose of each mitigation technique and match it to the threats from objective 2.4 it addresses.",
+    "Distinguish segmentation from isolation, and an allow list from a block list.",
+    "Apply access control lists, permissions and least privilege to limit what a user or attacker can reach.",
+    "Describe how patching, configuration enforcement and decommissioning keep systems secure across their life.",
+    "Choose appropriate hardening techniques, including when to use a host-based firewall, HIPS or endpoint protection."
+  ],
+  "sections": [
+    {
+      "heading": "What mitigation techniques are for",
+      "topics": [
+        "2.5.segmentation-isolation",
+        "2.5.access-control",
+        "2.5.patching-config",
+        "2.5.encryption-monitoring",
+        "2.5.hardening"
+      ],
+      "body": "Objective 2.4 was about recognising attacks. Objective 2.5 is about the techniques an organisation uses to make those attacks less likely to succeed, or less damaging when they do. Every mitigation works in one or more of these ways:\n\n- **Reduce the attack surface**: fewer services, ports, programs and accounts for an attacker to target (hardening, decommissioning, removal of unnecessary software).\n- **Limit what a successful attacker can reach**: segmentation, isolation, access control and least privilege.\n- **Close known weaknesses**: patching and configuration enforcement.\n- **Protect the data itself**: encryption, so stolen or intercepted data is useless.\n- **See and respond quickly**: monitoring.\n\nNo single technique is enough. **Defence in depth** layers them so that when one fails, another still stands. Ransomware is a good example: patching stops the exploit it uses to get in, an application allow list stops its executable from running, least privilege limits what it can encrypt, segmentation stops it spreading, encryption of data at rest does not stop it but protects stolen copies from being read, and monitoring raises the alarm.\n\n> **Exam tip:** Questions in this objective usually describe a threat or weakness and ask which mitigation is BEST, or describe a control and ask what it achieves. Match the mitigation to the specific problem in the scenario, not to security in general."
+    },
+    {
+      "heading": "Segmentation and isolation",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "body": "### Segmentation\n\n**Segmentation** divides a network into smaller zones and controls the traffic allowed between them. Systems in one segment can still talk to others, but only through enforcement points (firewalls, router ACLs, security groups) that permit specific flows. The aim is to contain an attacker or a worm in one zone and to protect sensitive systems by putting extra checks in front of them.\n\nWays to segment:\n\n- **VLANs and subnets** separate groups of devices at layer 2 and layer 3, with a firewall or layer 3 switch filtering between them.\n- **Screened subnets** (often still called DMZs) hold Internet-facing servers between the Internet and the internal network.\n- **Microsegmentation** applies policy to individual workloads, typically in data centres and cloud environments, so even two servers on the same subnet must be explicitly allowed to talk.\n- **Cloud security groups and virtual networks** do the same for cloud resources.\n\nScenario: a hospital's MRI scanner runs an old embedded operating system that the manufacturer will not let the hospital patch. The network team moves it to its own VLAN and allows only DICOM traffic to the picture archiving server. The scanner still works; nothing else can reach it, and it can reach only the archive server. That is segmentation acting as a compensating control.\n\n### Isolation\n\n**Isolation** goes further: the system is cut off so that it cannot communicate with other systems at all, or only with a tightly controlled management channel.\n\n- **Quarantine of a compromised host**: EDR tools can isolate an infected laptop from the network with one click while still letting the security team investigate it remotely. This is usually the first containment step for malware.\n- **Air gap**: a network with no physical or wireless connection to other networks, used for some industrial control systems, classified networks and offline backup copies. Data must cross it by removable media, which itself must be controlled.\n- **Sandboxing**: running untrusted code, such as an email attachment, in an isolated environment to observe what it does.\n- **Isolated recovery environments**: backups stored where ransomware on the production network cannot reach them.\n\n| Feature | Segmentation | Isolation |\n|---|---|---|\n| Communication | Allowed, but filtered between zones | None, or only a tightly controlled management channel |\n| Typical use | Everyday network design; protecting sensitive or legacy systems | Containing an incident; very high-security systems; sandboxing |\n| Example | IoT cameras on their own VLAN, allowed to reach only the video recorder | An infected laptop quarantined by EDR; an air-gapped control network |\n\n> **Watch out:** If the scenario says the device still needs to talk to a specific system, the answer is segmentation. If it must not talk to anything, or is being contained during an incident, the answer is isolation."
+    },
+    {
+      "heading": "Access control, least privilege and application allow lists",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "body": "**Access control** decides who or what may use a resource and what they may do with it. Three official ideas sit under it.\n\n### Access control lists (ACLs) and permissions\n\nAn **access control list** is an ordered list of rules attached to a resource. There are two common kinds:\n\n- **Network ACLs** on routers, switches, firewalls and cloud subnets permit or deny traffic by source, destination, protocol and port. They are evaluated top to bottom, the first match wins, and most end with an implicit deny.\n- **File system and object ACLs** list which users and groups have which **permissions** on a file, folder, share or object, such as read, write, modify, execute or full control.\n\n```\n! Router ACL protecting the management interface of core switches\naccess-list 110 permit tcp 10.50.0.0 0.0.0.255 any eq 22\naccess-list 110 deny   tcp any any eq 22 log\naccess-list 110 deny   tcp any any eq 23 log\naccess-list 110 permit ip any any\n```\n\nOnly the IT management subnet (10.50.0.0/24) may use SSH; everyone else's SSH attempts are denied and logged, and Telnet is denied for everyone.\n\n**Permissions** should be granted to groups based on roles, not to individual users, and reviewed regularly. A common finding is a shared folder where the group *Everyone* has *Modify*: any user, and any ransomware running as any user, can change every file.\n\n### Least privilege\n\n**Least privilege** means giving each user, service and process only the access it needs to do its job, for only as long as it needs it. Practical measures:\n\n- Separate standard accounts for daily work from administrative accounts used only for administration.\n- Remove local administrator rights from ordinary users.\n- Run services under dedicated accounts with narrow rights, not as SYSTEM or root.\n- Use just-in-time elevation through privileged access management, so administrative rights expire automatically.\n- Review access when people change roles, so permissions do not accumulate (privilege creep).\n\nLeast privilege limits the damage of every attack in objective 2.4: malware runs with the victim's rights, a stolen account can reach only what it was given, and privilege escalation becomes necessary rather than free.\n\n### Application allow list\n\nAn **application allow list** permits only approved software to run; everything else is blocked by default. It is the opposite of a block list (deny list), which blocks known bad software and allows everything else. Allow lists can identify approved applications by:\n\n- **File hash**: exact, but must be updated with every new version.\n- **Publisher (code-signing certificate)**: allows anything signed by a trusted vendor, which survives updates.\n- **Path**: allows programs in protected folders such as Program Files, provided users cannot write there.\n\n| Approach | Default | Strength | Weakness |\n|---|---|---|---|\n| Allow list | Deny everything not listed | Stops unknown malware, including new variants | Administrative effort; can block legitimate new tools |\n| Block list | Allow everything not listed | Easy to run | Misses anything new or not yet known |\n\nAllow listing is especially effective on fixed-function systems: point-of-sale terminals, kiosks, industrial workstations and servers with a stable software set.\n\nScenario: a district council's public library kiosks should run only a browser and the printing client. After a member of the public ran a downloaded game that installed a keylogger, IT deploys an application allow list based on publisher certificates. Unknown executables now fail to run, whatever they are called."
+    },
+    {
+      "heading": "Patching, configuration enforcement and decommissioning",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "body": "### Patching\n\n**Patching** fixes known vulnerabilities in operating systems, applications and firmware. Most successful attacks still exploit known flaws for which a fix exists, so a disciplined patch process is one of the highest-value mitigations.\n\nA typical process:\n\n1. Maintain an accurate inventory, because you cannot patch what you do not know you have.\n2. Monitor vendor advisories and prioritise by severity and by evidence of active exploitation, for example whether the vulnerability is on CISA's Known Exploited Vulnerabilities catalogue, and by how exposed the system is.\n3. Test patches on representative systems, then deploy through change management.\n4. Verify with a vulnerability scan that the fix took effect.\n\nRemember firmware and network devices (VPN gateways, firewalls, printers, IoT), which are often forgotten. When a system cannot be patched (legacy, vendor-locked or end-of-life), use compensating controls such as segmentation, isolation and extra monitoring, and plan its replacement.\n\n### Configuration enforcement\n\nSecure configuration is defined in a **baseline**: a documented standard for how a type of system should be set up, often based on CIS Benchmarks or vendor guidance. **Configuration enforcement** keeps systems at that baseline and corrects drift automatically:\n\n- Group Policy or similar policy tools for Windows domains.\n- Mobile device management (MDM) and unified endpoint management for phones and laptops.\n- Configuration management and infrastructure-as-code tools that reapply the desired state on servers and cloud resources.\n- Network access control (NAC) posture checks that refuse network access to devices that are out of compliance, such as missing patches or a disabled firewall.\n\nScenario: at a logistics company, developers keep disabling the host firewall on their laptops to test applications. Each time, the endpoint management agent detects the drift, re-enables the firewall within 15 minutes and logs the event. The baseline is enforced, not just documented.\n\n### Decommissioning\n\n**Decommissioning** is the secure retirement of a system, application or service. Forgotten systems are dangerous: they stop being patched, still hold data, and may keep accounts, firewall rules or DNS records that attackers can use. A decommissioning checklist covers:\n\n- Migrating or archiving data according to the retention policy, then sanitising or destroying the storage media.\n- Disabling or deleting the service and its accounts, API keys and certificates.\n- Removing firewall rules, load balancer entries and DNS records that point to it.\n- Updating the asset inventory and configuration management database.\n\n> **Watch out:** A DNS record that still points to a cloud resource that has been deleted can let an attacker claim that resource and serve content from your domain (subdomain takeover). Removing DNS records is part of decommissioning."
+    },
+    {
+      "heading": "Encryption and monitoring",
+      "topics": [
+        "2.5.encryption-monitoring"
+      ],
+      "body": "### Encryption\n\n**Encryption** protects confidentiality, so that data is unreadable to anyone without the key.\n\n- **Data at rest**: full-disk encryption on laptops and phones, encrypted databases and storage volumes, encrypted backups. A stolen laptop with full-disk encryption is a lost device, not a data breach, provided the key is protected.\n- **Data in transit**: TLS for web and APIs, IPsec or other VPNs between sites, SSH for administration, SNMPv3 rather than SNMPv1 or v2c. This defeats eavesdropping and much of the value of an on-path position.\n\nKnow its limits. Encryption at rest does not protect data from malware or an attacker using a logged-in, unlocked session, because the operating system decrypts the data for whoever is using it. It does not stop ransomware from encrypting files a second time. It depends entirely on key management: a key stored next to the data protects nothing.\n\n### Monitoring\n\n**Monitoring** is the continuous collection and review of security-relevant events so that attacks are detected and responded to quickly. It does not prevent an attack by itself, but it shortens the time an attacker has, and it is the only way to know whether other mitigations are working.\n\n- **SIEM**: collects and correlates logs from many sources, raising alerts such as impossible travel or password spraying across accounts.\n- **IDS and IPS**: inspect network traffic for attack signatures and anomalies; an IPS can also block.\n- **EDR**: records endpoint process, file and network activity and can isolate a host.\n- **File integrity monitoring**: alerts when critical system files or configurations change.\n- **Log forwarding**: sends logs off the host as they are generated, so an attacker who clears local logs cannot erase the central copy.\n\nScenario: a law firm cannot patch a case management server until its vendor certifies a new version in three months. It already sits in its own segment. The firm adds file integrity monitoring, forwards all of the server's logs to the SIEM, and writes an alert for any new process running under the web service account. Monitoring will not stop an exploit, but it makes a successful one visible within minutes rather than months."
+    },
+    {
+      "heading": "Hardening techniques, and matching mitigations to threats",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "body": "**Hardening** reduces a system's attack surface and strengthens its default settings before it goes into service, then keeps it that way. The official hardening techniques are:\n\n- **Encryption**: enable full-disk encryption and encrypted protocols as part of the build.\n- **Installation of endpoint protection**: antivirus and anti-malware at minimum, increasingly EDR with behavioural detection and response.\n- **Host-based firewall**: a firewall on the device itself that controls inbound and outbound connections for that host, protecting it even on an untrusted network such as hotel Wi-Fi, or from other compromised hosts on the same segment.\n- **Host-based intrusion prevention system (HIPS)**: software on the host that monitors system behaviour (process activity, registry and file changes, memory access, network calls) and blocks actions that match attack patterns, such as a word processor spawning a command shell or a process reading credential memory.\n- **Disabling ports and protocols**: turn off services that are not needed and insecure protocols that have secure replacements, such as Telnet (TCP 23, replace with SSH), FTP (TCP 21, replace with SFTP or FTPS), SMBv1, SNMPv1 and v2c, and unencrypted HTTP management interfaces.\n- **Default password changes**: change every default credential before a device is connected. The Mirai botnet in 2016 recruited hundreds of thousands of cameras and routers by trying a short list of factory default usernames and passwords.\n- **Removal of unnecessary software**: uninstall bloatware, sample applications, unused roles and features, and old runtimes. Software that is not there cannot be exploited and does not need patching.\n\n| Control | Where it runs | What it decides on | Example |\n|---|---|---|---|\n| Network firewall | At a boundary between networks | Addresses, ports, protocols (and application data for next-generation firewalls) | Blocks inbound RDP from the Internet |\n| Host-based firewall | On the individual device | Connections to and from that host, often per application | Laptop refuses inbound SMB on public Wi-Fi |\n| HIPS | On the individual device | Behaviour of processes and changes to the system | Blocks an Office macro from launching PowerShell |\n| Endpoint protection (antivirus or EDR) | On the individual device | Known malicious files and suspicious behaviour, with investigation and response | Quarantines a ransomware executable and isolates the host |\n\n> **Exam tip:** Host-based firewall answers \"should this connection be allowed?\" HIPS answers \"should this program be allowed to do this?\" If the scenario is about a process behaving maliciously, choose HIPS or endpoint protection; if it is about ports and connections, choose a firewall.\n\n### Matching mitigations to threats\n\n| Threat (objective 2.4) | Mitigations that address it most directly |\n|---|---|\n| Worm spreading through a vulnerable service | Patching, disabling unneeded ports and protocols, segmentation |\n| Ransomware | Application allow list, least privilege, segmentation, endpoint protection, offline backups |\n| Trojan or other unapproved software | Application allow list, removal of admin rights, endpoint protection |\n| Infected host during an incident | Isolation (quarantine) |\n| Default credentials on IoT devices | Default password changes, segmentation |\n| Password spraying | MFA, monitoring for failures across many accounts |\n| Stolen laptop | Full-disk encryption |\n| Eavesdropping or on-path attack | Encryption in transit |\n| Legacy system that cannot be patched | Segmentation or isolation, monitoring, plan to decommission |\n| Forgotten server still on the network | Decommissioning, asset inventory |\n| Configuration drift | Configuration enforcement |\n\nScenario: a manufacturer is deploying 200 new IP cameras. A hardened deployment changes the default administrator password on each camera, disables Telnet and UPnP, updates the firmware, places the cameras on a VLAN that can reach only the video recorder, and forwards camera logs to the SIEM. Hardening, patching, segmentation and monitoring each cover a weakness the others do not."
+    }
+  ],
+  "exam_relevance": "This is an \"explain the purpose\" objective. Questions typically describe a threat, a weakness or a business constraint and ask which mitigation is BEST, or which technique a described control represents. Clues to look for:\n\n- **Must still communicate, but only with specific systems**: segmentation. **Must not communicate at all, or is being contained**: isolation.\n- **Only approved programs may run**: application allow list. **Users have more access than their job needs**: least privilege.\n- **Vendor has released a fix**: patching. **Settings keep drifting from the standard**: configuration enforcement. **Old system still running or still in DNS**: decommissioning.\n- **Device lost or stolen**: encryption at rest. **Traffic intercepted**: encryption in transit. **Cannot prevent, need to know quickly**: monitoring.\n- **Default credentials, open legacy ports, unneeded software**: the matching hardening technique.\n\nCommonly confused pairs: segmentation and isolation, allow list and block list, host-based firewall and HIPS, ACLs and permissions, patching and configuration enforcement.",
+  "misconceptions": [
+    {
+      "misconception": "Segmentation and isolation are the same thing.",
+      "correction": "Segmentation allows controlled communication between zones; isolation prevents communication, apart from at most a tightly controlled management channel."
+    },
+    {
+      "misconception": "Full-disk encryption protects data from malware on a running computer.",
+      "correction": "Once the user has logged in, the disk is decrypted for the operating system, so malware running as that user can read the files. FDE protects data when the device is off or locked and stolen."
+    },
+    {
+      "misconception": "A host-based firewall and a HIPS do the same job.",
+      "correction": "A host-based firewall filters network connections; a HIPS watches and blocks malicious behaviour by processes on the host, such as code injection or credential theft."
+    },
+    {
+      "misconception": "Monitoring is not a mitigation because it does not stop attacks.",
+      "correction": "Monitoring reduces impact by shortening the time to detect and respond, and it confirms whether preventive controls are working."
+    },
+    {
+      "misconception": "Turning a server off is enough to decommission it.",
+      "correction": "Decommissioning also covers sanitising data, removing accounts, credentials, firewall rules and DNS records, and updating the inventory."
+    }
+  ],
+  "key_terms": [
+    {
+      "term": "Segmentation",
+      "definition": "Dividing a network into zones with controlled, filtered communication between them to contain threats and protect sensitive systems."
+    },
+    {
+      "term": "Microsegmentation",
+      "definition": "Fine-grained segmentation that applies policy to individual workloads rather than whole subnets."
+    },
+    {
+      "term": "Isolation",
+      "definition": "Cutting a system off from other systems, for example quarantining an infected host, air-gapping a network or sandboxing untrusted code."
+    },
+    {
+      "term": "Access control",
+      "definition": "Mechanisms that decide which subjects may use which resources and what actions they may perform."
+    },
+    {
+      "term": "Access control list (ACL)",
+      "definition": "An ordered list of rules on a resource or network device that permits or denies access or traffic."
+    },
+    {
+      "term": "Permissions",
+      "definition": "The specific rights (such as read, write, modify, execute) granted to a user or group on a resource."
+    },
+    {
+      "term": "Application allow list",
+      "definition": "A control that permits only approved applications to run and blocks everything else by default."
+    },
+    {
+      "term": "Least privilege",
+      "definition": "Granting users, services and processes only the access they need, for only as long as they need it."
+    },
+    {
+      "term": "Patching",
+      "definition": "Applying vendor updates that fix vulnerabilities in operating systems, applications and firmware."
+    },
+    {
+      "term": "Configuration enforcement",
+      "definition": "Automatically applying and maintaining a secure baseline configuration and correcting drift."
+    },
+    {
+      "term": "Decommissioning",
+      "definition": "Securely retiring a system: removing data, accounts, credentials, network rules and records, and updating the inventory."
+    },
+    {
+      "term": "Encryption",
+      "definition": "Transforming data so that only holders of the key can read it; used for data at rest and in transit."
+    },
+    {
+      "term": "Monitoring",
+      "definition": "Continuous collection and analysis of security events to detect and respond to attacks."
+    },
+    {
+      "term": "Hardening techniques",
+      "definition": "Measures that reduce a system's attack surface and strengthen its configuration before and during service."
+    },
+    {
+      "term": "Installation of endpoint protection",
+      "definition": "Deploying anti-malware or EDR software on endpoints to detect, block and respond to malicious files and behaviour."
+    },
+    {
+      "term": "Host-based firewall",
+      "definition": "A firewall running on an individual device that controls network connections to and from that device."
+    },
+    {
+      "term": "Host-based intrusion prevention system (HIPS)",
+      "definition": "Software on a host that monitors system and process behaviour and blocks activity matching attack patterns."
+    },
+    {
+      "term": "Disabling ports/protocols",
+      "definition": "Turning off unneeded network services and insecure protocols to reduce attack surface."
+    },
+    {
+      "term": "Default password changes",
+      "definition": "Replacing vendor default credentials on every device and application before it is put into service."
+    },
+    {
+      "term": "Removal of unnecessary software",
+      "definition": "Uninstalling software, features and services that are not needed, including bloatware, to reduce attack surface."
+    }
+  ],
+  "key_distinctions": [
+    {
+      "concepts": [
+        "Segmentation",
+        "Isolation"
+      ],
+      "distinction": "Segmentation filters communication between zones; isolation stops communication entirely or nearly entirely.",
+      "tags": [
+        "segmentation",
+        "isolation"
+      ]
+    },
+    {
+      "concepts": [
+        "Application allow list",
+        "Block list"
+      ],
+      "distinction": "An allow list runs only approved software and denies everything else; a block list denies known bad software and allows everything else.",
+      "tags": [
+        "application-allow-list",
+        "block-list"
+      ]
+    },
+    {
+      "concepts": [
+        "Host-based firewall",
+        "HIPS",
+        "Endpoint protection"
+      ],
+      "distinction": "A host-based firewall filters connections; a HIPS blocks malicious behaviour by processes; endpoint protection detects and removes malicious files and, with EDR, supports investigation and response.",
+      "tags": [
+        "host-based-firewall",
+        "hips",
+        "endpoint-protection"
+      ]
+    },
+    {
+      "concepts": [
+        "Patching",
+        "Configuration enforcement"
+      ],
+      "distinction": "Patching fixes flaws in code by installing vendor updates; configuration enforcement keeps settings at a secure baseline.",
+      "tags": [
+        "patching",
+        "configuration-enforcement"
+      ]
+    }
+  ],
+  "summary": "- Mitigations reduce attack surface, limit reach, close weaknesses, protect data and speed up detection; layer them for defence in depth.\n- Segmentation filters traffic between zones; isolation cuts a system off, for example quarantining an infected host or air-gapping a network.\n- ACLs control traffic or object access; permissions define rights; least privilege grants only what is needed.\n- An application allow list runs only approved software and stops unknown malware.\n- Patch by inventory, risk-based prioritisation, testing, deployment and verification; use compensating controls when patching is impossible.\n- Configuration enforcement keeps systems at their baseline; decommissioning removes data, accounts, rules and DNS records.\n- Encryption protects data at rest and in transit but not from malware in a logged-in session; monitoring detects what prevention misses.\n- Hardening: encryption, endpoint protection, host-based firewall, HIPS, disabling ports and protocols, changing default passwords, removing unnecessary software.",
+  "explain_prompts": [
+    {
+      "prompt": "A hospital cannot patch a medical device. Explain which mitigation techniques you would use instead and why.",
+      "model_answer": "Segment the device onto its own network zone and allow only the traffic it needs, or isolate it if it needs no network access; monitor its traffic for anomalies; change default credentials and disable unneeded services; and plan to replace it. These compensate for the missing patch by limiting who can reach the vulnerability and by detecting exploitation."
+    },
+    {
+      "prompt": "Explain the difference between a host-based firewall and a HIPS using an example of each blocking something.",
+      "model_answer": "A host-based firewall decides whether a network connection is allowed, for example blocking inbound SMB on a laptop on public Wi-Fi. A HIPS decides whether a program's behaviour is allowed, for example blocking a spreadsheet macro from starting PowerShell or a process from reading credential memory."
+    },
+    {
+      "prompt": "Why is an application allow list more effective against new malware than a block list?",
+      "model_answer": "A block list can only stop software it already knows is bad, so new or modified malware runs. An allow list denies everything not approved, so new malware is blocked even though nobody has seen it before."
+    }
+  ],
+  "guide_refs": [
+    {
+      "pages": [
+        18,
+        19
+      ],
+      "section": "2.5 Mitigation Techniques",
+      "coverage": "partial",
+      "note": "Good overview of segmentation, ACLs, patching, allow listing, isolation and sandboxing, encryption, monitoring, least privilege and configuration management. Decommissioning is not covered there."
+    },
+    {
+      "pages": [
+        30,
+        31
+      ],
+      "section": "4.1 Security Administration on Computing Resources",
+      "coverage": "partial",
+      "note": "Covers the hardening list: disabling unnecessary services, host-based firewalls, antivirus, default password changes and firmware updates. HIPS and removal of unnecessary software are taught here from supplementary sources."
+    }
+  ],
+  "supplementary_sources": [
+    {
+      "title": "NIST SP 800-123, Guide to General Server Security",
+      "url": "https://csrc.nist.gov/pubs/sp/800/123/final",
+      "used_for": "Hardening, removing unnecessary services and least privilege"
+    },
+    {
+      "title": "NIST SP 800-40 Rev. 4, Guide to Enterprise Patch Management Planning",
+      "url": "https://csrc.nist.gov/pubs/sp/800/40/r4/final",
+      "used_for": "Patch management process"
+    },
+    {
+      "title": "NIST SP 800-167, Guide to Application Whitelisting",
+      "url": "https://csrc.nist.gov/pubs/sp/800/167/final",
+      "used_for": "Application allow list methods (hash, publisher, path)"
+    },
+    {
+      "title": "NIST SP 800-41 Rev. 1, Guidelines on Firewalls and Firewall Policy",
+      "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "used_for": "Network and host-based firewalls"
+    },
+    {
+      "title": "NIST SP 800-92, Guide to Computer Security Log Management",
+      "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+      "used_for": "Monitoring and central log collection"
+    },
+    {
+      "title": "CISA Known Exploited Vulnerabilities Catalog",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "used_for": "Prioritising patches by active exploitation"
+    }
+  ]
+}

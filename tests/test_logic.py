@@ -1,0 +1,256 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Additional terms apply under GPLv3 section 7: see NOTICE.md.
+"""Pure learning-logic tests: mastery, spaced repetition, planning, selection, rendering, validation."""
+from __future__ import annotations
+
+import random
+from datetime import date, timedelta
+
+from tutor import mastery as mm
+from tutor import planner, selector, srs
+from tutor.content import ValidationReport, topic_index, load_objectives, validate_question
+from tutor.markdown import render
+
+D0 = date(2026, 10, 9)
+
+
+def ev(day_offset: int, correct: bool, difficulty: int = 2, confidence: int | None = 3, timed: bool = False):
+    return mm.AttemptEvidence(D0 + timedelta(days=day_offset), 1.0 if correct else 0.0, correct, difficulty,
+                              confidence, timed)
+
+
+# ------------------------------------------------------------------ mastery
+def test_reading_a_lesson_only_introduces():
+    assert mm.compute_level([], lesson_seen=True, today=D0).level == mm.INTRODUCED
+    assert mm.compute_level([], lesson_seen=False, today=D0).level == mm.NOT_STARTED
+
+
+def test_one_correct_answer_is_not_mastery():
+    r = mm.compute_level([ev(0, True)], True, D0)
+    assert r.level == mm.INTRODUCED
+
+
+def test_progression_requires_spaced_evidence():
+    same_day = [ev(0, True, 2), ev(0, True, 3), ev(0, True, 2), ev(0, True, 3), ev(0, True, 3)]
+    assert mm.compute_level(same_day, True, D0).level == mm.PRACTISING  # no retention evidence yet
+    spaced = [ev(0, True, 2), ev(0, True, 2), ev(1, True, 2), ev(4, True, 3)]
+    assert mm.compute_level(spaced, True, D0 + timedelta(days=4)).level == mm.PROFICIENT
+    ready = spaced + [ev(9, True, 3, timed=True)]
+    assert mm.compute_level(ready, True, D0 + timedelta(days=9)).level == mm.EXAM_READY
+
+
+def test_guesses_count_less():
+    guessed = [ev(0, True, 2, confidence=1) for _ in range(4)]
+    assert mm.compute_level(guessed, True, D0).level <= mm.DEVELOPING
+
+
+def test_wrong_answer_lowers_previous_mastery():
+    assert mm.apply_lapse(new_level=mm.PROFICIENT, old_level=mm.EXAM_READY, last_correct=False) == mm.PROFICIENT
+    assert mm.apply_lapse(new_level=mm.EXAM_READY, old_level=mm.EXAM_READY, last_correct=False) == mm.PROFICIENT
+    assert mm.apply_lapse(new_level=mm.DEVELOPING, old_level=mm.DEVELOPING, last_correct=False) == mm.DEVELOPING
+
+
+def test_stale_topics_drop_back():
+    spaced = [ev(0, True, 2), ev(0, True, 2), ev(1, True, 2), ev(4, True, 3)]
+    r = mm.compute_level(spaced, True, D0 + timedelta(days=40))
+    assert r.level == mm.PRACTISING and r.evidence["stale"]
+
+
+def test_objective_level_needs_most_topics():
+    assert mm.objective_level([5, 5, 5, 0]) == mm.EXAM_READY
+    assert mm.objective_level([5, 5, 0, 0]) == mm.NOT_STARTED
+    assert mm.objective_level([3, 3, 3, 1]) == mm.PRACTISING
+
+
+# ------------------------------------------------------------------ spaced repetition
+def test_srs_ladder_and_reset():
+    s = srs.SrsState()
+    days = []
+    today = D0
+    for _ in range(4):
+        s = srs.update(s, 3, today)
+        days.append((s.due - today).days)
+        today = s.due
+    assert days[:3] == [1, 3, 7]
+    assert days[3] > 7
+    s2 = srs.update(s, 0, today)
+    assert (s2.due - today).days == 1 and s2.reps == 0 and s2.lapses == 1 and s2.ease < s.ease
+
+
+def test_srs_one_advance_per_day_but_wrong_always_resets():
+    s = srs.update(srs.SrsState(), 3, D0)
+    again = srs.update(s, 3, D0)
+    assert again == s
+    wrong = srs.update(s, 0, D0)
+    assert wrong.due == D0 + timedelta(days=1)
+
+
+def test_a_review_that_would_fall_after_the_cut_off_is_not_scheduled():
+    s = srs.SrsState(interval=30, reps=5, ease=2.5)
+    s = srs.update(s, 3, D0, exam_date=D0 + timedelta(days=10))
+    assert s.due is None
+
+
+def test_short_reviews_before_the_cut_off_are_unchanged():
+    s = srs.update(srs.SrsState(), 3, D0, exam_date=D0 + timedelta(days=10))
+    assert s.due == D0 + timedelta(days=1)
+    wrong = srs.update(s, 0, D0 + timedelta(days=1), exam_date=D0 + timedelta(days=10))
+    assert wrong.due == D0 + timedelta(days=2)
+
+
+def test_nothing_is_scheduled_in_the_last_two_days():
+    s = srs.update(srs.SrsState(), 0, D0 + timedelta(days=8), exam_date=D0 + timedelta(days=10))
+    assert s.due is None
+
+
+def test_quality_mapping():
+    assert srs.quality(False, 3) == 0
+    assert srs.quality(True, 1) == 1
+    assert srs.quality(True, None) == 2
+    assert srs.quality(True, 3) == 3
+    assert srs.quality(True, 3, score=0.5) == 1
+
+
+# ------------------------------------------------------------------ planner
+def _specs(n=40):
+    out = []
+    for i in range(n):
+        dom = str(1 + i * 5 // n)
+        out.append(planner.LessonSpec(f"L{dom}.{i}", f"Lesson {i}", f"{dom}.{i % 9 + 1}", dom, 40))
+    return out
+
+
+def test_plan_schedules_every_lesson_once_with_final_phase():
+    specs = _specs()
+    plan = planner.build_plan(specs, set(), D0, D0 + timedelta(days=30), 120, 6, D0)
+    scheduled = [l for d in plan["days"] for l in d["lessons"]]
+    assert sorted(scheduled) == sorted(s.id for s in specs)
+    assert len(plan["days"]) == 30
+    mocks = [a for d in plan["days"] for a in d["activities"] if a["kind"] == "mock"]
+    assert len(mocks) == 3
+    assert plan["days"][0]["activities"][0]["kind"] == "diagnostic"
+    final = [d for d in plan["days"] if d["type"] == "final"]
+    assert all(not d["lessons"] for d in final)
+    assert any(a["kind"] == "domain_quiz" for d in plan["days"] for a in d["activities"])
+
+
+def test_rest_day_has_no_new_lessons():
+    plan = planner.build_plan(_specs(), set(), D0, D0 + timedelta(days=30), 120, 6, D0)
+    for d in plan["days"]:
+        if d["type"] == "light":
+            assert not d["lessons"] and date.fromisoformat(d["date"]).weekday() == 6
+
+
+def test_rebalance_carries_unfinished_lessons_forward():
+    specs = _specs()
+    first = planner.build_plan(specs, set(), D0, D0 + timedelta(days=30), 120, 6, D0)
+    later = D0 + timedelta(days=5)
+    done = {lid for d in first["days"][:2] for lid in d["lessons"]}
+    second = planner.build_plan(specs, done, D0, D0 + timedelta(days=30), 120, 6, later, previous=first,
+                                diagnostic_done=True, reason="rebalanced")
+    future = {l for d in second["days"] if not d.get("past") for l in d["lessons"]}
+    assert future == {s.id for s in specs} - done
+    assert all(date.fromisoformat(d["date"]) >= later for d in second["days"] if not d.get("past"))
+    assert not any(a["kind"] == "diagnostic" for d in second["days"] if not d.get("past") for a in d["activities"])
+
+
+def test_overloaded_plan_warns_instead_of_dropping():
+    plan = planner.build_plan(_specs(80), set(), D0, D0 + timedelta(days=14), 30, None, D0)
+    assert plan["warnings"]
+    assert len({l for d in plan["days"] for l in d["lessons"]}) == 80
+
+
+def test_short_course_still_schedules_everything():
+    plan = planner.build_plan(_specs(10), set(), D0, D0 + timedelta(days=3), 120, None, D0)
+    assert len({l for d in plan["days"] for l in d["lessons"]}) == 10
+
+
+# ------------------------------------------------------------------ selector
+def _qs():
+    out = []
+    for i in range(30):
+        out.append({"id": f"1.1-{i:03d}", "objective_id": "1.1", "topics": ["1.1.types" if i % 2 else "1.1.categories"],
+                    "type": "single", "difficulty": 1 + i % 3, "concept": f"c{i % 5}"})
+    return out
+
+
+def test_selector_prefers_unseen_and_spreads_topics():
+    qs = _qs()
+    hist = {q["id"]: selector.QuestionHistory(1, D0, True) for q in qs[:20]}
+    picked = selector.choose(qs, hist, {}, D0, 6, random.Random(1))
+    assert len(picked) == 6
+    assert all(int(p[-3:]) >= 20 for p in picked)
+    by_topic = {next(q for q in qs if q["id"] == p)["topics"][0] for p in picked}
+    assert len(by_topic) == 2
+
+
+def test_follow_up_is_a_different_question_on_same_principle():
+    qs = _qs()
+    q = qs[0]
+    f = selector.follow_up(q, qs, {}, {q["id"]}, random.Random(2))
+    fq = next(x for x in qs if x["id"] == f)
+    assert f != q["id"] and fq["concept"] == q["concept"]
+
+
+# ------------------------------------------------------------------ markdown
+def test_markdown_escapes_html():
+    out = render('<script>alert(1)</script> **bold** `x<y`')
+    assert "<script>" not in out and "&lt;script&gt;" in out
+    assert "<strong>bold</strong>" in out and "<code>x&lt;y</code>" in out
+
+
+def test_markdown_tables_and_code():
+    out = render("| A | B |\n|---|---|\n| 1 | 2 |\n\n```\nallow tcp any any 22\n```\n\n> **Exam tip:** x")
+    assert "<table>" in out and "<td>1</td>" in out
+    assert "<pre><code>allow tcp any any 22</code></pre>" in out
+    assert "<blockquote>" in out
+
+
+# ------------------------------------------------------------------ validation rules
+def _valid_q():
+    return {
+        "id": "1.1-001", "objective_id": "1.1", "topics": ["1.1.types"], "type": "single", "style": "scenario",
+        "difficulty": 2, "concept": "compensating-control",
+        "stem": "A hospital cannot encrypt a legacy system and isolates it instead. Which control type is this?",
+        "options": [
+            {"key": "A", "text": "Corrective", "correct": False, "rationale": "r", "misconception": "m"},
+            {"key": "B", "text": "Compensating", "correct": True, "rationale": "r"},
+            {"key": "C", "text": "Directive", "correct": False, "rationale": "r", "misconception": "m"},
+            {"key": "D", "text": "Deterrent", "correct": False, "rationale": "r", "misconception": "m"},
+        ],
+        "explanation": "e", "teaching_point": "t", "reinforcement_example": "x",
+    }
+
+
+def _errors(q):
+    rep = ValidationReport()
+    validate_question(q, topic_index(load_objectives()), rep, "q")
+    return rep.errors
+
+
+def test_validator_accepts_good_question():
+    assert _errors(_valid_q()) == []
+
+
+def test_validator_rejects_em_dash_and_two_correct_answers():
+    q = _valid_q()
+    q["explanation"] = "This \u2014 that"
+    q["options"][0]["correct"] = True
+    errs = " ".join(_errors(q))
+    assert "em dash" in errs and "exactly one correct" in errs
+
+
+def test_validator_rejects_letter_references_and_all_of_the_above():
+    q = _valid_q()
+    q["options"][0]["text"] = "Both B and C"
+    q["options"][2]["text"] = "All of the above"
+    errs = " ".join(_errors(q))
+    assert "refers to another option" in errs and "all of the above" in errs
+
+
+def test_validator_rejects_official_claims_and_unknown_topics():
+    q = _valid_q()
+    q["stem"] = "This is a real exam question about controls and their types in practice."
+    q["topics"] = ["9.9.nope"]
+    errs = " ".join(_errors(q))
+    assert "official or real exam" in errs and "unknown topic" in errs
