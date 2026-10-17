@@ -277,6 +277,12 @@
           "rationale": "Unwanted preinstalled software that adds attack surface."
         }
       ],
+      "concepts": {
+        "Worm": "worm-self-propagation",
+        "Bloatware": "bloatware-attack-surface",
+        "Logic bomb": "logic-bomb-trigger",
+        "Rootkit": "rootkit-concealment"
+      },
       "explanation": "Classify each sample by the property the finding emphasises: how it spreads (virus, worm, trojan), how it hides (rootkit), what it does (ransomware, spyware, keylogger), when it acts (logic bomb), or whether it was simply preinstalled (bloatware). Spyware and keylogger are the closest pair: the keylogger finding is specifically about keystrokes via a hardware device, whereas the spyware finding is broad collection of personal data.",
       "teaching_point": "Identify malware by the single property a scenario emphasises: spread, concealment, payload, trigger or origin.",
       "reinforcement_example": "A school finds a browser extension that records every website pupils visit and sends the list to an advertising server: broad monitoring, so spyware rather than a keylogger.",
@@ -760,6 +766,12 @@
           "rationale": "A modest number of ordinary lookups for internal services is expected behaviour."
         }
       ],
+      "concepts": {
+        "DNS hijacking": "dns-hijacking",
+        "On-path (ARP poisoning)": "arp-poisoning-on-path",
+        "Evil twin with deauthentication": "evil-twin-deauthentication",
+        "Credential replay": "credential-replay"
+      },
       "explanation": "Each observation contains one decisive clue: unrequested large UDP responses (reflected amplification), random subdomains in TXT queries (tunnelling), forged gateway ARP replies (ARP poisoning), duplicate SSID with deauthentication frames (evil twin), a service account's captured credentials used from an unexpected host after credential dumping (credential replay), a script launching encoded PowerShell (malicious code), and changed NS records at the registrar (hijacking). Including normal activity tests whether you can tell ordinary DNS use from tunnelling: volume, randomness and record type are what differ.",
       "teaching_point": "Name a network attack from the single decisive clue in the evidence, and be ready to recognise normal traffic.",
       "reinforcement_example": "A school's DNS logs show one tablet sending thousands of queries with 50-character random labels to a single unfamiliar domain, while other tablets make a few dozen normal lookups: only the first is suspicious.",
@@ -1443,6 +1455,12 @@
           "rationale": "Guessing happened against stolen hashes away from the live service."
         }
       ],
+      "concepts": {
+        "Password spraying": "password-spraying",
+        "Offline password cracking": "offline-brute-force",
+        "Credential replay": "credential-replay",
+        "Impossible travel": "impossible-travel"
+      },
       "explanation": "Read each pattern by counting accounts, attempts, places and times. Many attempts on one account is brute force; one attempt on many accounts is spraying; correct passwords with no failures after a hash theft is offline cracking. Locations too far apart for the elapsed time is impossible travel; two simultaneous sessions is concurrent session usage; a token reused without sign-in is credential replay; locks the users did not cause is the account lockout indicator.",
       "teaching_point": "Authentication logs distinguish attacks by the shape of attempts across accounts, locations and time.",
       "reinforcement_example": "A retailer's customer login logs show 1,000 accounts each receiving one attempt with a different, real-looking password and a 3% success rate: one attempt per account, but with leaked pairs, which is credential stuffing rather than spraying.",
@@ -1690,6 +1708,12 @@
           "rationale": "A gap in normally continuous logging suggests tampering or anti-forensics."
         }
       ],
+      "concepts": {
+        "Blocked content": "blocked-content",
+        "Impossible travel": "impossible-travel",
+        "Resource consumption": "resource-consumption",
+        "Missing logs": "missing-logs"
+      },
       "explanation": "Each observation maps to one official indicator. The closest pairs are resource consumption (resources used up abnormally) versus resource inaccessibility (resources unavailable to users), and impossible travel (distance over time between sign-ins) versus concurrent session usage (two sessions at once). Out-of-cycle logging is about timing relative to normal schedules; missing logs is about absence of records.",
       "teaching_point": "Learn each official indicator by the observation it names and what that observation most often suggests.",
       "reinforcement_example": "A hospital's backup server suddenly runs out of disk space overnight (resource consumption) and, next morning, clinicians cannot open patient letters (resource inaccessibility): two different indicators from one ransomware incident.",

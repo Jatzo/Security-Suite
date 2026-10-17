@@ -92,3 +92,70 @@ def test_guide_section_topics_exist(real):
     for s in real.guide_sections["sections"]:
         for t in s["topics"]:
             assert t in real.topics_by_id
+
+
+@pytest.fixture(scope="module")
+def drill_tags(real):
+    import sqlite3
+
+    from tutor.engine import Tutor
+    return Tutor(sqlite3.connect(":memory:"), real).drill_tags  # __init__ only reads the bundle
+
+
+def _concept_maps(real):
+    """(question, allowed answers, concepts map) for every PBQ map in the bank."""
+    for q in real.questions:
+        if q["type"] == "pbq_match" and "concepts" in q:
+            yield q, q["categories"], q["concepts"]
+        if q["type"] == "pbq_log":
+            for f in q["fields"]:
+                if "concepts" in f:
+                    yield q, f["options"], f["concepts"]
+
+
+def test_pbq_concept_maps_point_at_drillable_tags_in_the_same_objective(real, drill_tags):
+    maps = list(_concept_maps(real))
+    assert len(maps) >= 40
+    tag_objectives: dict[str, set[str]] = {}
+    for q in real.questions:
+        if q["type"] in ("single", "multi"):
+            tags = {q["concept"]} | {o["concept"] for o in q["options"] if o["correct"] and o.get("concept")}
+            for t in tags:
+                tag_objectives.setdefault(t, set()).add(q["objective_id"])
+    for q, allowed, concepts in maps:
+        assert set(concepts) <= set(allowed), q["id"]
+        assert len(set(concepts.values())) == len(concepts), f"{q['id']} maps two answers to one tag"
+        for answer, tag in concepts.items():
+            assert tag in drill_tags, f"{q['id']}: {answer} -> {tag} has no questions a drill could use"
+            assert q["objective_id"] in tag_objectives[tag], f"{q['id']}: {tag} is not taught in this objective"
+
+
+def test_wrong_match_on_a_mapped_pbq_starts_a_two_sided_drill(real, tmp_path):
+    from tutor import db as dbm
+    from tutor.engine import Tutor
+
+    conn, _ = dbm.open_database(tmp_path / "progress.db")
+    tutor = Tutor(conn, real, seed=3)
+    q = real.questions_by_id["1.1-pbq01"]
+    first = q["pairs"][0]
+    wrong = next(c for c in q["concepts"] if c != first["answer"] and c not in first.get("accept", []))
+    for _ in range(2):
+        sid = tutor.create_session("pbq_practice", [q["id"]])
+        toks = json.loads(tutor._session(sid)["items_json"])[0]["pair_tokens"]
+        answers = {toks[i]: p["answer"] for i, p in enumerate(q["pairs"])}
+        answers[toks[0]] = wrong
+        tutor.submit_answer(sid, q["id"], {"answers": answers}, 2)
+        tutor.finish_session(sid)
+    pair = tutor.confusion_pairs()[0]
+    assert (pair["chosen"], pair["correct"]) == (q["concepts"][wrong], q["concepts"][first["answer"]])
+    cid = tutor.start_contrast()
+    drill = [real.questions_by_id[i["qid"]] for i in json.loads(tutor._session(cid)["items_json"])]
+    served = {d["concept"] for d in drill} | {o["concept"] for d in drill for o in d["options"] if o["correct"]}
+    assert {pair["chosen"], pair["correct"]} <= served, served
+    conn.close()
+
+
+def test_guide_section_topics_exist(real):
+    for s in real.guide_sections["sections"]:
+        for t in s["topics"]:
+            assert t in real.topics_by_id

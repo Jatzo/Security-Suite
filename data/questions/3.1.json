@@ -1119,6 +1119,13 @@
           "rationale": "A real-time OS guarantees deterministic response times, which security controls must respect."
         }
       ],
+      "concepts": {
+        "On-premises": "on-premises-control",
+        "Serverless": "serverless-responsibility",
+        "Air-gapped network": "air-gap-removable-media",
+        "SDN": "sdn-controller",
+        "ICS/SCADA": "ics-segmentation"
+      },
       "explanation": "Each architecture moves responsibility and attack surface in a characteristic way. On-premises keeps every layer in-house. IaaS gives the customer the guest OS upwards; SaaS leaves only data, identities and settings. Serverless turns triggers and function roles into the key attack surface. Containers share the host kernel. Air gaps are crossed on removable media. SDN concentrates control in the controller. ICS/SCADA combine safety priorities with legacy, unauthenticated protocols, and RTOS devices must keep deterministic timing.",
       "teaching_point": "Comparing architectures means identifying who controls each layer and where each model concentrates its attack surface.",
       "reinforcement_example": "A council comparing hosting options lists, for each model, which layer it must patch, what single component would be most damaging to lose, and how malware would most likely arrive.",
@@ -1197,6 +1204,11 @@
           "rationale": "Latency and speed of response is responsiveness."
         }
       ],
+      "concepts": {
+        "Availability": "availability-nines",
+        "Risk transference": "risk-transference",
+        "Inability to patch": "inability-to-patch-compensating"
+      },
       "explanation": "The official considerations are lenses for comparing architectures. Scalability is matching capacity to demand; availability is the uptime target; ease of recovery is how fast you restore; patch availability asks whether fixes exist, while inability to patch means they cannot be applied; power and compute are resource constraints (battery-powered devices are a power issue, devices too weak for heavy processing are a compute issue); risk transference shifts consequences to a third party without shifting accountability; responsiveness is latency and performance.",
       "teaching_point": "Match each design statement to the consideration it addresses by asking what is being measured or constrained.",
       "reinforcement_example": "A university choosing a new learning platform rates each option for scalability at exam time, ease of recovery after an outage, the vendor's patch record and the latency students experience.",

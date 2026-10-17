@@ -94,7 +94,7 @@ Common fields for every question:
 | `id` | `"<objective>-NNN"` such as `1.1-001`, or `"<objective>-pbqNN"` for PBQs |
 | `objective_id` | official objective id |
 | `topics` | one or more topic ids from that objective |
-| `type` | `single`, `multi`, `pbq_match`, `pbq_order` |
+| `type` | `single`, `multi`, `pbq_match` (optionally with a network `diagram`), `pbq_order`, `pbq_firewall`, `pbq_log` |
 | `style` | `recall`, `scenario`, `comparison`, `best`, `first`, `negative`, `pbq` |
 | `difficulty` | 1 (recognise), 2 (apply in a straightforward scenario), 3 (discriminate between close options in a realistic scenario) |
 | `concept` | kebab-case tag naming the principle tested; questions sharing a tag are variants of one another |
@@ -154,11 +154,105 @@ Same as single, plus `"select": 2`. The stem must say how many to choose, for ex
 }
 ```
 
-At least 4 pairs (6 to 8 is better). Categories may be reused or unused.
+At least 4 pairs (6 to 8 is better). Categories may be reused or unused. Item texts must be distinct.
+
+Optional fields on `pbq_match`:
+
+- `accept` on a pair: other categories that are also right for that item (for example an IDS sensor that could sit in two places). Use it rather than writing an item with one arguable answer.
+- `concepts`: `{"category text": "concept-tag"}`. When the learner picks the wrong category, the app records a confusion pair from these tags, which can later trigger a contrast drill. Without it the category text is turned into a tag, and the pair is only recorded if a single or multi question already uses that tag.
+
+#### Network diagram (drag and drop)
+
+Add a `diagram` to a `pbq_match` item and the controls are dragged onto a drawn network instead of chosen from a list (the list stays underneath for keyboard and screen-reader use, and both stay in step).
+
+```json
+"categories": ["Internet edge", "Screened subnet", "Internal LAN", "Not needed"],
+"diagram": {
+  "zones": [
+    {"name": "Internet", "row": 1, "col": 1, "drop": false},
+    {"name": "Internet edge", "row": 1, "col": 2},
+    {"name": "Screened subnet", "row": 1, "col": 3},
+    {"name": "Internal LAN", "row": 2, "col": 2}
+  ],
+  "links": [["Internet", "Internet edge"], ["Internet edge", "Screened subnet"], ["Internet edge", "Internal LAN"]]
+}
+```
+
+- Zones sit on a grid (`row` and `col` 1 to 6, one zone per cell). `"drop": false` marks scenery such as the Internet cloud.
+- Every drop zone must also be a category. A category that is not a zone (such as "Not needed") is shown as a bin below the diagram, for distractor controls.
+- `links` draws a line between two zones. Both zones must be in neighbouring cells (diagonals count). Lines run from centre to centre underneath the zones, so a line that skipped a cell could pass hidden under a third zone, and the validator rejects it. Lay the network out so that linked zones touch, as in the example: the edge firewall in the middle, the screened subnet to one side and the LAN below.
 
 ### pbq_order (put steps in order)
 
 `steps` lists the steps **in the correct order**; the app shuffles them. Each step has `text` and `rationale`. At least 4 steps.
+
+### pbq_firewall (write firewall rules)
+
+The learner fills in a rule table from dropdowns. The app tests the rules against traffic cases, first match wins, with an implicit deny after the last rule. Any ruleset that handles every case correctly is accepted, so there is no single exact answer.
+
+```json
+{
+  "type": "pbq_firewall",
+  "stem": "Customers must reach the shop over HTTPS. Only the admin workstation may manage the web server over SSH. Write the rules.",
+  "networks": [
+    {"name": "Web server", "cidr": "172.16.10.10/32"},
+    {"name": "Internal LAN", "cidr": "10.0.0.0/16"},
+    {"name": "Admin workstation", "cidr": "10.0.5.20/32"}
+  ],
+  "protocols": ["TCP", "UDP", "ICMP"],
+  "ports": ["22", "443", "3389"],
+  "rule_count": 3,
+  "tests": [
+    {"description": "A customer opens the shop", "source": "203.0.113.7", "destination": "172.16.10.10",
+     "protocol": "TCP", "port": 443, "expect": "Allow", "rationale": "Public HTTPS is the shop's purpose."},
+    {"description": "A customer pings the web server", "source": "203.0.113.7", "destination": "172.16.10.10",
+     "protocol": "ICMP", "port": null, "expect": "Deny", "rationale": "Nothing in the requirements needs ICMP."}
+  ],
+  "model_rules": [
+    {"source": "Any", "destination": "Web server", "protocol": "TCP", "port": "443", "action": "Allow"},
+    {"source": "Admin workstation", "destination": "Web server", "protocol": "TCP", "port": "22", "action": "Allow"}
+  ]
+}
+```
+
+- Dropdown values: network names plus `Any` for source and destination; `protocols` plus `Any` (from TCP, UDP, ICMP, ESP); `ports` plus `Any`; action `Allow` or `Deny`. The app sorts every list, so authored order gives nothing away.
+- Tests are new connections; return traffic is assumed to be handled statefully. ICMP and ESP tests have `"port": null`, and only a rule with port `Any` matches them.
+- Use documentation and private ranges only: RFC 1918 (10/8, 172.16/12, 192.168/16) and RFC 5737 (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24).
+- At least 4 tests, with at least one Allow and one Deny. `rule_count` is 2 to 8 and at least the number of `model_rules`.
+- Scoring is the mean of the pass rate on Allow tests and the pass rate on Deny tests, so an empty ruleset or one allow-everything rule scores 50%. Fully correct only if every test passes.
+- The validator runs `model_rules` against every test, and checks least privilege: widening any specific cell of an Allow rule to `Any` must make at least one test fail. If it does not, add a Deny test that needs that restriction (for example the same port from a different source).
+
+### pbq_log (read a log, identify the attack)
+
+The learner clicks the lines that show the attack and answers one to four dropdown questions about it.
+
+```json
+{
+  "type": "pbq_log",
+  "stem": "The VPN gateway raised an alert overnight. Review the log extract.",
+  "log_source": "VPN gateway authentication log",
+  "log": ["02:14:01 auth fail user=a.khan src=198.51.100.23", "..."],
+  "flag_lines": [0, 1, 2],
+  "optional_lines": [3],
+  "fields": [
+    {"prompt": "Which attack is shown?",
+     "options": ["Password spraying", "Brute force", "Credential replay", "Account lockout"],
+     "answer": "Password spraying",
+     "rationale": "One password is tried once against many accounts from one source.",
+     "misconceptions": {"Brute force": "Brute force tries many passwords against one account.", "...": "..."},
+     "concepts": {"Password spraying": "password-spraying", "Brute force": "brute-force"}}
+  ]
+}
+```
+
+- `log`: 4 to 40 lines, shown numbered and exactly as written (never rendered as Markdown). Make lines realistic for the stated source.
+- `flag_lines`: 0-based indices of the lines that show the attack. `optional_lines`: arguable lines that are not scored either way. Some lines must be benign.
+- `fields`: 3 to 6 options each, one `answer`, a `rationale`, and a `misconceptions` entry for every wrong option. The no-"all/none of the above" and no-letter-reference rules apply. `concepts` is optional and works as in `pbq_match`.
+- Scoring: line overlap (lines both expected and flagged, divided by lines either expected or flagged) counts as one part, and each field counts as one part. Fully correct only if the flagged lines match exactly and every field is right.
+
+### Exhibits
+
+Any PBQ may carry an `exhibit` (Markdown, such as a short network description or policy extract) shown above the task.
 
 ## 5. Question quality rules
 

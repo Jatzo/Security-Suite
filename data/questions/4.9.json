@@ -708,6 +708,16 @@
           "rationale": "Historical scan results show pre-existing weaknesses."
         }
       ],
+      "concepts": {
+        "Packet capture": "packet-captures",
+        "Firewall logs": "firewall-log-analysis",
+        "Endpoint logs": "endpoint-logs",
+        "OS-specific security logs": "os-security-logs",
+        "Application logs": "application-logs",
+        "IDS/IPS logs": "ids-log-analysis",
+        "Metadata": "metadata",
+        "Vulnerability scan": "vulnerability-scans"
+      },
       "explanation": "Match each question to the source that records that kind of fact: content (packet capture), long-term volumes (flow data), perimeter decisions (firewall), host processes (endpoint), sign-ins (OS security logs), requests (application logs), signature matches (IDS/IPS), message origin (metadata) and prior weaknesses (vulnerability scans). A dashboard summarises but does not answer any of these specific questions.",
       "teaching_point": "Pick the data source that directly records the fact the investigation question asks about.",
       "reinforcement_example": "When a council investigates a leaked spreadsheet, it uses DLP logs to see where the file went, file metadata to see who last edited it, and OS security logs to confirm who was signed in.",
@@ -779,6 +789,14 @@
           "rationale": "Email header fields describe the message's path and authentication results."
         }
       ],
+      "concepts": {
+        "Firewall log": "firewall-log-analysis",
+        "IDS/IPS log": "ids-log-analysis",
+        "OS-specific security log": "os-security-logs",
+        "Application log": "application-logs",
+        "Endpoint log": "endpoint-logs",
+        "Metadata": "metadata"
+      },
       "explanation": "Each source has recognisable fields. Firewalls log actions and rules; IDS/IPS log signature IDs and classifications; OS security logs record authentication events (Windows event IDs, Linux sshd lines); application logs record requests and status codes; endpoint logs record processes and command lines; flow logs record byte and packet counts; email headers are metadata.",
       "teaching_point": "Recognise a log's source from its characteristic fields, because that tells you what else it can and cannot show.",
       "reinforcement_example": "A DHCP log line mapping a MAC address to an IP address at a given time is a network log, used to work out which device held an address during an incident.",

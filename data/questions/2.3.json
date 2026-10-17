@@ -900,6 +900,17 @@
           "rationale": "An exploited flaw with no available patch is a zero-day."
         }
       ],
+      "concepts": {
+        "Buffer overflow": "buffer-overflow",
+        "Memory injection": "memory-injection",
+        "Race condition": "race-condition",
+        "SQL injection": "sql-injection",
+        "Cross-site scripting": "cross-site-scripting",
+        "Cryptographic": "cryptographic-vulnerability",
+        "Misconfiguration": "misconfiguration",
+        "Side loading": "side-loading",
+        "Zero-day": "zero-day"
+      },
       "explanation": "Read each exhibit for its tell-tale sign. Unbounded input into a fixed buffer is a buffer overflow. `UNION SELECT` in a parameter is SQL injection. Script in stored content shown to others is XSS. Unsalted MD5 is a cryptographic weakness. A rule open to 0.0.0.0/0 is a misconfiguration. A check followed later by use of the same file is a TOC/TOU race condition. An APK from a third-party site is side loading. An exploited flaw with no patch is a zero-day. Memory injection is not shown in any exhibit.",
       "teaching_point": "Identify a vulnerability from its signature in code, logs or configuration: what the input does, where it runs, and what setting or algorithm is weak.",
       "reinforcement_example": "A firewall export showing 'permit ip any any' on an internet-facing interface is misconfiguration, while a VPN offering only SSL 3.0 is a cryptographic vulnerability.",
@@ -987,6 +998,14 @@
           "rationale": "Unknown to the vendor and unpatched."
         }
       ],
+      "concepts": {
+        "VM escape": "vm-escape",
+        "Resource reuse": "resource-reuse",
+        "Firmware": "firmware-vulnerability",
+        "End-of-life": "end-of-life",
+        "Service provider": "supply-chain-service-provider",
+        "Zero-day": "zero-day"
+      },
       "explanation": "The close pairs are deliberate. VM escape breaks out to the host; resource reuse leaks leftover data. End-of-life means no more vendor updates; legacy means old but relied upon, and the mainframe is still supported, so it is legacy. Supply chain items are classified by what the provider supplies: a service (managed backup), hardware (network cards) or software (an embedded library). A kernel privilege escalation is OS-based, and an unknown, unpatched browser flaw is a zero-day.",
       "teaching_point": "Classify vulnerabilities by where the weakness lies: virtual isolation, reallocated resources, firmware, lifecycle status, provider type, the OS, or the absence of any patch.",
       "reinforcement_example": "A hospital finds that its outsourced cloud email provider suffered a breach (service provider), while its own unsupported imaging workstation (end-of-life) sits on an isolated VLAN.",

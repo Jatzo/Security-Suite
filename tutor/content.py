@@ -7,13 +7,14 @@ caught by `python scripts/validate_content.py` and the test-suite rather than at
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import official
+from . import official, pbq
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -21,7 +22,7 @@ EM_DASH = "\u2014"
 SPACED_EN_DASH = re.compile(r"\s\u2013\s")
 BANNED_OPTION_TEXT = re.compile(r"\b(all|none) of the above\b", re.IGNORECASE)
 LETTER_REFERENCE = re.compile(r"\b(?:[Bb]oth|[Oo]ptions?|[Aa]nswers?)\s+[A-F]\b|\b[A-F] (?:and|or) [A-F]\b")
-QUESTION_TYPES = {"single", "multi", "pbq_match", "pbq_order"}
+QUESTION_TYPES = {"single", "multi", "pbq_match", "pbq_order", "pbq_firewall", "pbq_log"}
 QUESTION_STYLES = {"recall", "scenario", "comparison", "best", "first", "negative", "pbq"}
 LESSON_ID = re.compile(r"^L\d\.\d[a-z]?$")
 QUESTION_ID = re.compile(r"^\d\.\d-(\d{3}|pbq\d{2})$")
@@ -313,6 +314,14 @@ def validate_question(q: dict, topics: dict[str, dict], report: ValidationReport
         for i, p in enumerate(pairs):
             if not p.get("item") or p.get("answer") not in cats or not p.get("rationale"):
                 report.error(where, f"pair {i} needs item, an answer from categories, and rationale")
+            accept = p.get("accept", [])
+            if not isinstance(accept, list) or any(a not in cats or a == p.get("answer") for a in accept):
+                report.error(where, f"pair {i} 'accept' must list other categories that are also right")
+        if len({str(p.get("item", "")).strip().lower() for p in pairs}) != len(pairs):
+            report.error(where, "duplicate item text; give each control a distinct label")
+        _check_concept_map(q.get("concepts"), cats, report, where)
+        if "diagram" in q:
+            _validate_diagram(q["diagram"], cats, report, where)
     elif qtype == "pbq_order":
         steps = q.get("steps")
         if not isinstance(steps, list) or len(steps) < 4:
@@ -323,8 +332,159 @@ def validate_question(q: dict, topics: dict[str, dict], report: ValidationReport
                 report.error(where, f"step {i} needs text and rationale")
         if len({s.get("text") for s in steps}) != len(steps):
             report.error(where, "duplicate step text")
+    elif qtype == "pbq_firewall":
+        _validate_firewall(q, report, where)
+    elif qtype == "pbq_log":
+        _validate_log(q, report, where)
     for path, text in _walk_strings(q, where):
         check_text(path, text, report)
+
+
+def _check_concept_map(concepts: Any, allowed: list, report: ValidationReport, where: str) -> None:
+    """Optional {answer text: concept tag} map that lets a PBQ mistake feed confusion tracking."""
+    if concepts is None:
+        return
+    if not isinstance(concepts, dict) or any(k not in allowed or not CONCEPT_TAG.match(str(v))
+                                             for k, v in concepts.items()):
+        report.error(where, "'concepts' must map listed answers to kebab-case concept tags")
+
+
+def _validate_diagram(diagram: Any, cats: list, report: ValidationReport, where: str) -> None:
+    zones = diagram.get("zones") if isinstance(diagram, dict) else None
+    if not isinstance(zones, list) or len(zones) < 2:
+        report.error(where, "diagram needs at least 2 zones")
+        return
+    names = [z.get("name") for z in zones]
+    if len(set(names)) != len(names):
+        report.error(where, "diagram zone names must be unique")
+    for z in zones:
+        if not z.get("name") or not isinstance(z.get("row"), int) or not isinstance(z.get("col"), int) \
+                or not 1 <= z["row"] <= 6 or not 1 <= z["col"] <= 6:
+            report.error(where, "each diagram zone needs a name, and row and col from 1 to 6")
+        if z.get("drop", True) and z.get("name") not in cats:
+            report.error(where, f"drop zone {z.get('name')!r} must also be a category")
+    if not any(z.get("drop", True) for z in zones):
+        report.error(where, "diagram needs at least one drop zone")
+    if len({(z.get("row"), z.get("col")) for z in zones}) != len(zones):
+        report.error(where, "diagram zones must not share a grid cell")
+    cells = {z["name"]: (z["row"], z["col"]) for z in zones
+             if isinstance(z.get("row"), int) and isinstance(z.get("col"), int)}
+    for link in diagram.get("links", []):
+        if not (isinstance(link, list) and len(link) == 2 and all(n in names for n in link)):
+            report.error(where, "each diagram link must name two zones")
+            continue
+        # Links are drawn centre to centre underneath the zones, so a line that skips a cell can run hidden
+        # under a third zone. Neighbouring cells (diagonals included) leave nothing in between.
+        if all(n in cells for n in link):
+            (r1, c1), (r2, c2) = cells[link[0]], cells[link[1]]
+            if max(abs(r1 - r2), abs(c1 - c2)) != 1:
+                report.error(where, f"link {link[0]!r} to {link[1]!r} must join neighbouring cells, "
+                                    "or its line can be hidden under another zone")
+
+
+def _validate_firewall(q: dict, report: ValidationReport, where: str) -> None:
+    nets, protos, ports, tests = q.get("networks"), q.get("protocols"), q.get("ports"), q.get("tests")
+    if not isinstance(nets, list) or len(nets) < 2:
+        report.error(where, "pbq_firewall needs at least 2 networks")
+        return
+    for n in nets:
+        try:
+            ipaddress.ip_network(str(n.get("cidr")), strict=True)
+        except ValueError:
+            report.error(where, f"network {n.get('name')!r} needs a valid cidr")
+            return
+        if not n.get("name") or n["name"] == pbq.ANY:
+            report.error(where, "each network needs a name other than 'Any'")
+            return
+    if len({n["name"] for n in nets}) != len(nets):
+        report.error(where, "network names must be unique")
+    if not isinstance(protos, list) or not protos or any(p not in pbq.PROTOCOLS for p in protos):
+        report.error(where, f"protocols must come from {list(pbq.PROTOCOLS)}")
+        return
+    if not isinstance(ports, list) or not ports or any(not str(p).isdigit() for p in ports):
+        report.error(where, "ports must be a list of port numbers as strings")
+        return
+    rc = q.get("rule_count")
+    if not isinstance(rc, int) or not 2 <= rc <= 8:
+        report.error(where, "rule_count must be 2 to 8")
+        return
+    if not isinstance(tests, list) or len(tests) < 4:
+        report.error(where, "pbq_firewall needs at least 4 traffic tests")
+        return
+    for i, t in enumerate(tests):
+        try:
+            ipaddress.ip_address(str(t.get("source")))
+            ipaddress.ip_address(str(t.get("destination")))
+        except ValueError:
+            report.error(where, f"test {i} needs source and destination IP addresses")
+            return
+        portless = t.get("protocol") in pbq.PORTLESS
+        if t.get("protocol") not in protos or (t.get("port") is None) != portless \
+                or (not portless and str(t.get("port")) not in ports):
+            report.error(where, f"test {i} needs a listed protocol and a listed port (none for ICMP or ESP)")
+            return
+        if t.get("expect") not in pbq.ACTIONS or not t.get("description") or not t.get("rationale"):
+            report.error(where, f"test {i} needs description, expect (Allow or Deny) and rationale")
+            return
+    if {t["expect"] for t in tests} != set(pbq.ACTIONS):
+        report.error(where, "tests must include traffic to allow and traffic to deny")
+    model_rules = q.get("model_rules")
+    if not isinstance(model_rules, list) or not model_rules or len(model_rules) > rc:
+        report.error(where, "model_rules must list 1 to rule_count rules")
+        return
+    model = pbq.normalise_rules(q, model_rules + [{}] * (rc - len(model_rules)))
+    if model is None or len(model) != len(model_rules):
+        report.error(where, "model_rules must be complete rules using the listed values")
+        return
+    failed = [r["index"] for r in pbq.firewall_results(q, model) if not r["ok"]]
+    if failed:
+        report.error(where, f"model_rules fail tests {failed}")
+        return
+    # Least privilege: widening any specific cell of an Allow rule must break at least one test.
+    for n, rule in enumerate(model):
+        if rule["action"] != "Allow":
+            continue
+        for f in ("source", "destination", "protocol", "port"):
+            if rule[f] == pbq.ANY:
+                continue
+            wider = [dict(r) for r in model]
+            wider[n][f] = pbq.ANY
+            if pbq.firewall_score(q, wider) == 1.0:
+                report.error(where, f"model rule {n + 1} {f} could be 'Any' and still pass; add a test that needs it")
+
+
+def _validate_log(q: dict, report: ValidationReport, where: str) -> None:
+    lines, flag, optional, fields = q.get("log"), q.get("flag_lines"), q.get("optional_lines", []), q.get("fields")
+    if not isinstance(lines, list) or not 4 <= len(lines) <= 40 or not all(isinstance(x, str) and x for x in lines):
+        report.error(where, "pbq_log needs 4 to 40 non-empty log lines")
+        return
+    idx = range(len(lines))
+    if not isinstance(flag, list) or not flag or any(i not in idx for i in flag) or len(set(flag)) != len(flag):
+        report.error(where, "flag_lines must list one or more distinct line indices (0-based)")
+        return
+    if not isinstance(optional, list) or any(i not in idx for i in optional) or set(optional) & set(flag):
+        report.error(where, "optional_lines must be line indices not in flag_lines")
+        return
+    if len(set(flag) | set(optional)) == len(lines):
+        report.error(where, "some log lines must be benign")
+    if not isinstance(fields, list) or not 1 <= len(fields) <= 4:
+        report.error(where, "pbq_log needs 1 to 4 fields")
+        return
+    for i, f in enumerate(fields):
+        opts = f.get("options")
+        if not f.get("prompt") or not isinstance(opts, list) or not 3 <= len(opts) <= 6 \
+                or f.get("answer") not in opts or not f.get("rationale"):
+            report.error(where, f"field {i} needs prompt, 3 to 6 options, an answer from them, and rationale")
+            continue
+        if len({str(o).strip().lower() for o in opts}) != len(opts):
+            report.error(where, f"field {i} has duplicate options")
+        mis = f.get("misconceptions")
+        if not isinstance(mis, dict) or any(not mis.get(o) for o in opts if o != f["answer"]):
+            report.error(where, f"field {i} needs a misconception for every wrong option")
+        for o in opts:
+            if BANNED_OPTION_TEXT.search(str(o)) or LETTER_REFERENCE.search(str(o)):
+                report.error(where, f"field {i} option {o!r} uses all/none of the above or a letter reference")
+        _check_concept_map(f.get("concepts"), opts, report, where)
 
 
 # --------------------------------------------------------------------------- loading

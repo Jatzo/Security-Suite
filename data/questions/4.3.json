@@ -788,6 +788,10 @@
           "rationale": "No patch exists; a documented exception with isolation and monitoring covers the period until replacement."
         }
       ],
+      "concepts": {
+        "Confirm: likely false positive": "false-positive",
+        "Formal exception with compensating controls": "exception"
+      },
       "explanation": "Good triage combines CVSS with context. First confirm findings that look doubtful (banner-based results, services that are not running). Then prioritise real findings by exposure, data sensitivity, active exploitation and business impact. Where no patch can be applied, record a formal exception with compensating controls rather than ignoring the finding.",
       "teaching_point": "Scan report triage means confirming findings, prioritising by real risk in context, and formally managing what cannot be patched.",
       "reinforcement_example": "A council's weekly triage meeting moves an exploited flaw in its public website to an emergency change, schedules routine internal patches, rescans two doubtful findings with credentials, and approves one exception for a legacy planning system.",
@@ -862,6 +866,10 @@
           "rationale": "Freely available public sources are OSINT."
         }
       ],
+      "concepts": {
+        "Penetration test": "penetration-test",
+        "Package monitoring": "package-monitoring"
+      },
       "explanation": "Each identification method sees a different part of the picture: scanners for known technical weaknesses, static and dynamic analysis for application flaws, package monitoring for dependencies, threat feeds for what attackers are doing, penetration tests for real impact, bug bounties for outside expertise, and audits for process failures. A paid vendor feed (proprietary) is unused here.",
       "teaching_point": "Match the identification method to what needs to be found: code, running app, dependencies, infrastructure, process, or external intelligence.",
       "reinforcement_example": "A hospital trust combines monthly credentialed scans, an annual penetration test, ISAC membership and quarterly access-review audits, because no single method finds every type of weakness.",

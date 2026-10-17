@@ -47,6 +47,74 @@ def _question(qid: str, oid: str, topic: str, n: int, difficulty: int) -> dict:
     }
 
 
+def _common(qid: str, oid: str, topic: str, qtype: str) -> dict:
+    return {"id": qid, "objective_id": oid, "topics": [topic], "type": qtype, "style": "pbq", "difficulty": 2,
+            "concept": f"concept-{topic.replace('.', '-')}", "explanation": "E.", "teaching_point": "T.",
+            "reinforcement_example": "R."}
+
+
+def firewall_item(qid: str, oid: str, topic: str) -> dict:
+    web, admin, lan_host, outside = "172.16.10.10", "10.0.5.20", "10.0.1.9", "203.0.113.7"
+
+    def test(desc, src, dst, proto, port, expect):
+        return {"description": desc, "source": src, "destination": dst, "protocol": proto, "port": port,
+                "expect": expect, "rationale": f"Rationale: {desc}."}
+    return {**_common(qid, oid, topic, "pbq_firewall"),
+            "stem": "Write rules so that the public can reach the shop and only the admin can manage it.",
+            "networks": [{"name": "Web server", "cidr": f"{web}/32"}, {"name": "Internal LAN", "cidr": "10.0.0.0/16"},
+                         {"name": "Admin workstation", "cidr": f"{admin}/32"}],
+            "protocols": ["TCP", "UDP", "ICMP"], "ports": ["443", "22", "3389"], "rule_count": 3,
+            "tests": [test("Customer HTTPS", outside, web, "TCP", 443, "Allow"),
+                      test("Admin SSH", admin, web, "TCP", 22, "Allow"),
+                      test("Other LAN host SSH", lan_host, web, "TCP", 22, "Deny"),
+                      test("Ping from outside", outside, web, "ICMP", None, "Deny"),
+                      test("HTTPS to a LAN host", outside, lan_host, "TCP", 443, "Deny"),
+                      test("SSH from outside", outside, web, "TCP", 22, "Deny"),
+                      test("QUIC to the web server", outside, web, "UDP", 443, "Deny"),
+                      test("Admin SSH to a LAN host", admin, lan_host, "TCP", 22, "Deny"),
+                      test("Admin SSH over UDP", admin, web, "UDP", 22, "Deny"),
+                      test("Admin RDP", admin, web, "TCP", 3389, "Deny")],
+            "model_rules": [{"source": "Any", "destination": "Web server", "protocol": "TCP", "port": "443", "action": "Allow"},
+                            {"source": "Admin workstation", "destination": "Web server", "protocol": "TCP", "port": "22",
+                             "action": "Allow"}]}
+
+
+def log_item(qid: str, oid: str, topic: str, tags: list[str]) -> dict:
+    return {**_common(qid, oid, topic, "pbq_log"),
+            "stem": "Review the authentication log and identify the attack.", "log_source": "VPN gateway log",
+            "log": ["09:00 login ok user=amy src=10.0.0.4", "09:01 login ok user=raj src=10.0.0.9",
+                    "09:02 login fail user=amy src=198.51.100.3", "09:02 login fail user=raj src=198.51.100.3",
+                    "09:02 login fail user=lee src=198.51.100.3", "09:03 login fail user=amy src=10.0.0.4",
+                    "09:04 logout user=raj src=10.0.0.9"],
+            "flag_lines": [2, 3, 4], "optional_lines": [5],
+            "fields": [{"prompt": "Which attack is shown?", "options": ["Password spraying", "Brute force", "Replay"],
+                        "answer": "Password spraying", "rationale": "One password tried across many accounts.",
+                        "misconceptions": {"Brute force": "Brute force targets one account.",
+                                           "Replay": "Replay reuses captured traffic."},
+                        "concepts": {"Password spraying": tags[0], "Brute force": tags[1]}},
+                       {"prompt": "Which address should be blocked?", "options": ["10.0.0.4", "198.51.100.3", "10.0.0.9"],
+                        "answer": "198.51.100.3", "rationale": "Every failure came from it.",
+                        "misconceptions": {"10.0.0.4": "A single typo is not an attack.",
+                                           "10.0.0.9": "That user logged in normally."}}]}
+
+
+def diagram_item(qid: str, oid: str, topic: str) -> dict:
+    return {**_common(qid, oid, topic, "pbq_match"),
+            "stem": "Place each control where it belongs on the network diagram.",
+            "categories": ["Internet edge", "Screened subnet", "Internal LAN", "Not needed"],
+            "pairs": [{"item": "Next-generation firewall", "answer": "Internet edge", "rationale": "Filters at the boundary."},
+                      {"item": "Reverse proxy", "answer": "Screened subnet", "rationale": "Faces the public."},
+                      {"item": "Jump server", "answer": "Screened subnet", "accept": ["Internal LAN"],
+                       "rationale": "Either works when access to it is controlled."},
+                      {"item": "Floppy disk", "answer": "Not needed", "rationale": "Irrelevant."}],
+            "diagram": {"zones": [{"name": "Internet", "row": 1, "col": 1, "drop": False},
+                                  {"name": "Internet edge", "row": 1, "col": 2},
+                                  {"name": "Screened subnet", "row": 1, "col": 3},
+                                  {"name": "Internal LAN", "row": 2, "col": 2}],
+                        "links": [["Internet", "Internet edge"], ["Internet edge", "Screened subnet"],
+                                  ["Internet edge", "Internal LAN"]]}}
+
+
 def build_content(dest: Path) -> None:
     (dest / "lessons").mkdir(parents=True)
     (dest / "questions").mkdir()
@@ -94,6 +162,10 @@ def build_content(dest: Path) -> None:
                 "steps": [{"text": f"Step {i}", "rationale": "Order."} for i in range(4)],
                 "explanation": "E.", "teaching_point": "T.", "reinforcement_example": "R.",
             })
+            if oid == "4.5":
+                tags = [f"concept-{topics[0].replace('.', '-')}", f"concept-{topics[1].replace('.', '-')}"]
+                qs += [firewall_item("4.5-pbq03", oid, topics[0]), log_item("4.5-pbq04", oid, topics[0], tags),
+                       diagram_item("4.5-pbq05", oid, topics[0])]
             (dest / "questions" / f"{oid}.json").write_text(json.dumps({"objective_id": oid, "questions": qs}),
                                                            encoding="utf-8")
 
@@ -170,7 +242,17 @@ def response_for(t: Tutor, sid: int, q: dict, right: bool) -> dict:
     if q["type"] == "pbq_match":
         cats = q["categories"]
         toks = item["pair_tokens"]
-        return {"answers": {toks[i]: (p["answer"] if right else next(c for c in cats if c != p["answer"]))
+        return {"answers": {toks[i]: (p["answer"] if right else next(c for c in cats if c != p["answer"]
+                                                                     and c not in p.get("accept", [])))
                             for i, p in enumerate(q["pairs"])}}
+    if q["type"] == "pbq_firewall":
+        rules = q["model_rules"] if right else [
+            {"source": "Any", "destination": "Any", "protocol": "Any", "port": "Any", "action": "Allow"}]
+        return {"rules": rules + [{}] * (q["rule_count"] - len(rules))}
+    if q["type"] == "pbq_log":
+        toks = item["field_tokens"]
+        return {"lines": q["flag_lines"] if right else [],
+                "fields": {toks[i]: (f["answer"] if right else next(o for o in f["options"] if o != f["answer"]))
+                           for i, f in enumerate(q["fields"])}}
     toks = item["step_tokens"]
     return {"order": toks if right else list(reversed(toks))}

@@ -18,8 +18,8 @@ from typing import Any, Callable
 
 from . import db as dbm
 from . import mastery as mm
-from . import planner, readiness, selector, srs
-from .content import ContentBundle
+from . import pbq, planner, readiness, selector, srs
+from .content import QUESTION_TYPES, ContentBundle
 from .markdown import render
 
 IMMEDIATE_KINDS = {"knowledge_check", "lesson_test", "practice", "review", "domain_quiz", "cumulative_quiz",
@@ -46,6 +46,7 @@ MAX_REVIEW_QUESTIONS = 30
 # How many of the 10 end-of-day quiz questions go to topics that are due for review.
 DAILY_QUIZ_REVIEW_QUESTIONS = 5
 MANUAL_ACTIVITIES = {"recall", "exam_technique", "mock_review"}
+PBQ_TYPES = {t for t in QUESTION_TYPES if t.startswith("pbq")}
 
 
 class TutorError(Exception):
@@ -60,6 +61,10 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def _match_ok(pair: dict, given: str | None) -> bool:
+    return given == pair["answer"] or given in pair.get("accept", [])
+
+
 class Tutor:
     def __init__(self, conn: sqlite3.Connection, bundle: ContentBundle,
                  clock: Callable[[], date] = date.today, seed: int | None = None):
@@ -70,6 +75,11 @@ class Tutor:
         self.domain_weights = {d["id"]: d["weight"] for d in bundle.objectives["domains"]}
         self.objective_ids = [o for o in bundle.objectives_by_id]
         self.topic_domain = {t: v["domain_id"] for t, v in bundle.topics_by_id.items()}
+        # Concept tags a contrast drill can find questions for (see start_contrast). A PBQ mistake only
+        # records a confusion pair when one of its tags is in here, so a recommended drill can always start.
+        self.drill_tags = {q["concept"] for q in bundle.questions if q["type"] in ("single", "multi")} | {
+            o["concept"] for q in bundle.questions if q["type"] in ("single", "multi")
+            for o in q["options"] if o["correct"] and o.get("concept")}
 
     # ------------------------------------------------------------------ helpers
     def today(self) -> date:
@@ -420,6 +430,14 @@ class Tutor:
             cats = list(q["categories"])
             rng.shuffle(cats)
             item["category_order"] = cats
+        elif q["type"] == "pbq_log":
+            item["field_tokens"] = [secrets.token_hex(4) for _ in q["fields"]]
+            orders = []
+            for f in q["fields"]:
+                opts = list(f["options"])
+                rng.shuffle(opts)
+                orders.append(opts)
+            item["field_option_order"] = orders
         return item
 
     def create_session(self, kind: str, qids: list[str], title: str | None = None, lesson_id: str | None = None,
@@ -487,11 +505,29 @@ class Tutor:
                             for i in item["pair_order"]]
             if q.get("exhibit"):
                 out["exhibit_html"] = render(q["exhibit"])
+            if q.get("diagram"):
+                d = q["diagram"]
+                out["diagram"] = {"zones": [{"name": z["name"], "row": z["row"], "col": z["col"],
+                                             "drop": z.get("drop", True)} for z in d["zones"]],
+                                  "links": d.get("links", [])}
         elif q["type"] == "pbq_order":
             out["steps"] = [{"token": item["step_tokens"][i], "html": render(q["steps"][i]["text"])}
                             for i in item["step_order"]]
             if q.get("exhibit"):
                 out["exhibit_html"] = render(q["exhibit"])
+        elif q["type"] == "pbq_firewall":
+            out["networks"] = sorted(({"name": n["name"], "cidr": n["cidr"]} for n in q["networks"]),
+                                     key=lambda n: n["name"])
+            out["choices"] = pbq.firewall_choices(q)
+            out["rule_count"] = q["rule_count"]
+        elif q["type"] == "pbq_log":
+            # Log lines are sent as plain text; the client escapes them and never renders them as markup.
+            out["log_source"] = q.get("log_source", "")
+            out["log_lines"] = list(q["log"])
+            out["fields"] = [{"token": item["field_tokens"][i], "prompt": f["prompt"],
+                              "options": item["field_option_order"][i]} for i, f in enumerate(q["fields"])]
+        if q.get("exhibit") and q["type"] not in ("pbq_match", "pbq_order"):
+            out["exhibit_html"] = render(q["exhibit"])
         return out
 
     def session_state(self, sid: int) -> dict:
@@ -571,7 +607,7 @@ class Tutor:
                 given = answers.get(tokens[i])
                 if not isinstance(given, str) or given not in q["categories"]:
                     raise TutorError("Match every item to a category before submitting.")
-                per.append({"index": i, "given": given, "answer": p["answer"], "ok": given == p["answer"]})
+                per.append({"index": i, "given": given, "answer": p["answer"], "ok": _match_ok(p, given)})
             score = sum(1 for p in per if p["ok"]) / len(per)
             return score == 1.0, score, {"pairs": per}
         if t == "pbq_order":
@@ -584,6 +620,36 @@ class Tutor:
             ok_pos = sum(1 for i, p in enumerate(positions) if p == i)
             score = ok_pos / len(positions)
             return positions == sorted(positions), score, {"given_order": positions}
+        if t == "pbq_firewall":
+            rules = pbq.normalise_rules(q, response.get("rules"))
+            if rules is None:
+                raise TutorError("Complete each rule row you use (every column) and leave unused rows blank.")
+            if not rules:
+                # Every item needs at least one Allow, so no rules can never be right; refuse it rather than
+                # give the deny-everything default half marks for an untouched table.
+                raise TutorError("Enter at least one rule.")
+            results = pbq.firewall_results(q, rules)
+            score = pbq.firewall_score(q, rules)
+            return all(r["ok"] for r in results), score, {"rules": rules, "tests": results}
+        if t == "pbq_log":
+            lines, answers = response.get("lines"), response.get("fields")
+            n = len(q["log"])
+            if (not isinstance(lines, list) or not all(isinstance(x, int) and not isinstance(x, bool) for x in lines)
+                    or any(not 0 <= x < n for x in lines) or len(set(lines)) != len(lines)):
+                raise TutorError("Flag the log lines by clicking them.")
+            if not isinstance(answers, dict):
+                raise TutorError("Answer every question below the log.")
+            per = []
+            for i, f in enumerate(q["fields"]):
+                given = answers.get(item["field_tokens"][i])
+                if not isinstance(given, str) or given not in f["options"]:
+                    raise TutorError("Answer every question below the log before submitting.")
+                per.append({"index": i, "given": given, "answer": f["answer"], "ok": given == f["answer"]})
+            flag, optional = set(q["flag_lines"]), set(q.get("optional_lines", []))
+            line_score = pbq.log_line_score(flag, optional, set(lines))
+            score = (line_score + sum(1 for p in per if p["ok"])) / (1 + len(per))
+            ok = set(lines) - optional == flag and all(p["ok"] for p in per)
+            return ok, score, {"lines": sorted(lines), "line_score": round(line_score, 3), "fields": per}
         raise TutorError("Unsupported question type.")
 
     def submit_answer(self, sid: int, qid: str, response: dict | None, confidence: int | None = None,
@@ -691,8 +757,21 @@ class Tutor:
         elif q["type"] == "pbq_match" and not dont_know:
             bad = [p for p in detail.get("pairs", []) if not p["ok"]]
             if bad:
-                chosen_concept, correct_concept = _slug(bad[0]["given"]), _slug(bad[0]["answer"])
+                tags = q.get("concepts", {})
+                chosen_concept = tags.get(bad[0]["given"], _slug(bad[0]["given"]))
+                correct_concept = tags.get(bad[0]["answer"], _slug(bad[0]["answer"]))
                 misconception = f"Matched an item to '{bad[0]['given']}' instead of '{bad[0]['answer']}'."
+        elif q["type"] == "pbq_log" and not dont_know:
+            bad = [p for p in detail.get("fields", []) if not p["ok"]]
+            if bad:
+                f = q["fields"][bad[0]["index"]]
+                tags = f.get("concepts", {})
+                chosen_concept = tags.get(bad[0]["given"], _slug(bad[0]["given"]))
+                correct_concept = tags.get(bad[0]["answer"], _slug(bad[0]["answer"]))
+                misconception = f["misconceptions"].get(bad[0]["given"])
+        if not {chosen_concept, correct_concept} & self.drill_tags:
+            # A pair no contrast drill could serve questions for would be recommended but never start.
+            chosen_concept = correct_concept = None
         cur = self.conn.execute(
             "INSERT INTO attempts(session_id, session_kind, question_id, objective_id, topics_json, answered_at, "
             "answered_on, response_json, correct, score, confidence, time_taken_sec, difficulty, qtype, style, timed, "
@@ -741,13 +820,35 @@ class Tutor:
         elif q["type"] == "pbq_match":
             given = {p["index"]: p["given"] for p in detail.get("pairs", [])}
             fb["pairs"] = [{"html": render(q["pairs"][i]["item"]), "answer": q["pairs"][i]["answer"],
-                            "given": given.get(i), "ok": given.get(i) == q["pairs"][i]["answer"],
+                            "also_accepted": q["pairs"][i].get("accept", []),
+                            "given": given.get(i), "ok": _match_ok(q["pairs"][i], given.get(i)),
                             "rationale_html": render(q["pairs"][i]["rationale"])} for i in item["pair_order"]]
         elif q["type"] == "pbq_order":
             given = detail.get("given_order", [])
             fb["steps"] = [{"position": i + 1, "html": render(st["text"]), "rationale_html": render(st["rationale"]),
                             "you_placed": (given.index(i) + 1) if i in given else None}
                            for i, st in enumerate(q["steps"])]
+        elif q["type"] == "pbq_firewall":
+            got = {r["index"]: r for r in detail.get("tests", [])}
+            fb["tests"] = [{"description": t["description"], "source": t["source"], "destination": t["destination"],
+                            "protocol": t["protocol"], "port": t.get("port"), "expect": t["expect"],
+                            "got": got[i]["got"] if i in got else None, "rule": got[i]["rule"] if i in got else None,
+                            "ok": got[i]["ok"] if i in got else False, "rationale_html": render(t["rationale"])}
+                           for i, t in enumerate(q["tests"])]
+            fb["model_rules"] = q["model_rules"]
+            fb["your_rules"] = detail.get("rules")
+        elif q["type"] == "pbq_log":
+            chosen = set(detail.get("lines", []))
+            flag, optional = set(q["flag_lines"]), set(q.get("optional_lines", []))
+            fb["log_lines"] = [{"text": line, "attack": i in flag, "optional": i in optional, "flagged": i in chosen}
+                               for i, line in enumerate(q["log"])]
+            given = {p["index"]: p["given"] for p in detail.get("fields", [])}
+            fb["fields"] = [{"prompt": f["prompt"], "answer": f["answer"], "given": given.get(i),
+                             "ok": given.get(i) == f["answer"], "rationale_html": render(f["rationale"]),
+                             "misconception": f["misconceptions"].get(given.get(i)) if given.get(i) != f["answer"]
+                             else None} for i, f in enumerate(q["fields"])]
+            wrong = [f for f in fb["fields"] if f["misconception"]]
+            fb["misconception"] = wrong[0]["misconception"] if wrong else None
         return fb
 
     def reveal(self, sid: int, qid: str) -> dict:
@@ -1017,7 +1118,7 @@ class Tutor:
         return self.create_session("remediation", qids, "Weak-area remediation", config={"topics": top})
 
     def start_pbq_practice(self, n: int = 4) -> int:
-        qids = self._pick(n, types={"pbq_match", "pbq_order"})
+        qids = self._pick(n, types=PBQ_TYPES)
         return self.create_session("pbq_practice", qids, "Performance-based practice")
 
     def start_lesson_session(self, lesson_id: str, kind: str) -> int:

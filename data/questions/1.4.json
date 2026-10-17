@@ -1378,6 +1378,16 @@
           "rationale": "A hash-linked, replicated ledger provides tamper evidence and shared verification."
         }
       ],
+      "concepts": {
+        "Full-disk encryption": "full-disk-encryption",
+        "Hashing": "hashing",
+        "Digital signature": "digital-signature",
+        "Tokenization": "tokenisation",
+        "Data masking": "data-masking",
+        "Hardware security module": "hsm",
+        "Key escrow": "key-escrow",
+        "Blockchain": "blockchain"
+      },
       "explanation": "Match the **requirement's goal** to the mechanism. Confidentiality at rest: full-disk encryption. In transit: TLS. Integrity only: hashing. Password storage: salts plus key stretching. Integrity plus origin: digital signatures. Removing sensitive values from systems: tokenisation. Partial display: masking. Lifecycle management of many keys: a KMS. Shared tamper evidence: blockchain. The HSM and key escrow options are not the BEST fit for any listed requirement, although a KMS is often backed by an HSM.",
       "teaching_point": "Choose a cryptographic mechanism by the property required: confidentiality, integrity, origin, obfuscation, key management or tamper evidence.",
       "reinforcement_example": "A university applies the same reasoning: BitLocker on laptops, TLS on the VLE, signed software updates, Argon2id for student passwords, masked student IDs on public lists and a cloud KMS for its research data keys.",

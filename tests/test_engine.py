@@ -106,21 +106,20 @@ def test_malformed_answers_rejected(tutor):
 
 
 def test_pbq_partial_credit(tutor):
-    sid = tutor.start_pbq_practice(n=8)
-    cur = tutor.session_state(sid)["current"]["question"]
-    q = tutor.b.questions_by_id[cur["id"]]
-    if q["type"] == "pbq_match":
-        toks = json.loads(tutor._session(sid)["items_json"])[0]["pair_tokens"]
-        answers = {toks[i]: p["answer"] for i, p in enumerate(q["pairs"])}
-        answers[toks[0]] = next(c for c in q["categories"] if c != q["pairs"][0]["answer"])
-        r = tutor.submit_answer(sid, q["id"], {"answers": answers}, 2)
-        assert not r["correct"] and r["score"] == pytest.approx(0.75)
-    else:
-        items = json.loads(tutor._session(sid)["items_json"])
-        toks = items[0]["step_tokens"]
-        swapped = [toks[1], toks[0]] + toks[2:]
-        r = tutor.submit_answer(sid, q["id"], {"order": swapped}, 2)
-        assert not r["correct"] and r["score"] == pytest.approx(0.5)
+    q = tutor.b.questions_by_id["1.1-pbq01"]
+    sid = tutor.create_session("pbq_practice", [q["id"]])
+    toks = json.loads(tutor._session(sid)["items_json"])[0]["pair_tokens"]
+    answers = {toks[i]: p["answer"] for i, p in enumerate(q["pairs"])}
+    answers[toks[0]] = next(c for c in q["categories"] if c != q["pairs"][0]["answer"])
+    r = tutor.submit_answer(sid, q["id"], {"answers": answers}, 2)
+    assert not r["correct"] and r["score"] == pytest.approx(0.75)
+
+    q = tutor.b.questions_by_id["1.1-pbq02"]
+    sid = tutor.create_session("pbq_practice", [q["id"]])
+    toks = json.loads(tutor._session(sid)["items_json"])[0]["step_tokens"]
+    swapped = [toks[1], toks[0]] + toks[2:]
+    r = tutor.submit_answer(sid, q["id"], {"order": swapped}, 2)
+    assert not r["correct"] and r["score"] == pytest.approx(0.5)
 
 
 def test_reveal_counts_as_not_known(tutor):

@@ -2,8 +2,12 @@
 const view = document.getElementById("view");
 const LEVELS = ["Not started", "Introduced", "Developing", "Practising", "Proficient", "Exam ready"];
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const TYPE_LABELS = { single: "Single answer", multi: "Multiple answer", pbq_match: "Performance-based: matching", pbq_order: "Performance-based: ordering" };
+const TYPE_LABELS = { single: "Single answer", multi: "Multiple answer", pbq_match: "Performance-based: matching", pbq_order: "Performance-based: ordering",
+  pbq_firewall: "Performance-based: firewall rules", pbq_log: "Performance-based: log analysis" };
+const FW_COLUMNS = [["source", "Source"], ["destination", "Destination"], ["protocol", "Protocol"], ["port", "Port"], ["action", "Action"]];
 let timerHandle = null;
+let diagramObserver = null;
+let activeState = null;
 
 function esc(v) {
   return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -344,13 +348,18 @@ async function viewSession(id) {
 function renderQuestion(S) {
   const cur = S.current, q = cur.question;
   const deferred = S.feedback === "deferred";
-  const state = { choice: null, choices: new Set(), confidence: null, match: {}, order: q.steps ? q.steps.map((s) => s.token) : [], start: Date.now() };
+  const state = { choice: null, choices: new Set(), confidence: null, match: {}, order: q.steps ? q.steps.map((s) => s.token) : [], start: Date.now(),
+    rules: Array.from({ length: q.rule_count || 0 }, () => ({})), lines: new Set(), fields: {}, picked: null, locked: false, redraw: null };
+  activeState = state;
   const saved = cur.saved_response && cur.saved_response.value;
   if (saved) {
     if (saved.choice) state.choice = saved.choice;
     if (saved.choices) state.choices = new Set(saved.choices);
     if (saved.answers) state.match = { ...saved.answers };
     if (saved.order) state.order = saved.order.slice();
+    if (saved.rules) state.rules = saved.rules.map((r) => ({ ...r }));
+    if (saved.lines) state.lines = new Set(saved.lines);
+    if (saved.fields) state.fields = { ...saved.fields };
     state.confidence = cur.saved_response.confidence ?? null;
   }
   const letters = "ABCDEF";
@@ -361,10 +370,14 @@ function renderQuestion(S) {
       <li><label class="option" data-key="${esc(o.key)}"><input type="${multi ? "checkbox" : "radio"}" name="opt" value="${esc(o.key)}">
       <span class="letter">${letters[i]}.</span><span class="text">${o.html}</span></label></li>`).join("")}</ul>`;
   } else if (q.type === "pbq_match") {
-    answerHtml = `${q.exhibit_html ? `<div>${q.exhibit_html}</div>` : ""}<div>${q.pairs.map((p) => `<div class="match-row"><div>${p.html}</div>
+    answerHtml = `${q.exhibit_html ? `<div>${q.exhibit_html}</div>` : ""}${q.diagram ? diagramHtml(q) : ""}<div>${q.diagram ? `<h4>Placement list</h4>` : ""}${q.pairs.map((p) => `<div class="match-row"><div>${p.html}</div>
       <select data-pair="${esc(p.token)}" aria-label="Category"><option value="">Choose...</option>${q.categories.map((c) => `<option>${esc(c)}</option>`).join("")}</select></div>`).join("")}</div>`;
   } else if (q.type === "pbq_order") {
     answerHtml = `${q.exhibit_html ? `<div>${q.exhibit_html}</div>` : ""}<p class="small muted">Use the arrows to put the steps in order, first at the top.</p><ol class="order-list" id="order"></ol>`;
+  } else if (q.type === "pbq_firewall") {
+    answerHtml = `${q.exhibit_html ? `<div>${q.exhibit_html}</div>` : ""}${firewallHtml(q)}`;
+  } else if (q.type === "pbq_log") {
+    answerHtml = `${q.exhibit_html ? `<div>${q.exhibit_html}</div>` : ""}${logHtml(q)}`;
   }
   const timer = S.deadline_at ? `<span class="timer" id="timer" aria-live="off"></span>` : "";
   view.innerHTML = `
@@ -374,7 +387,7 @@ function renderQuestion(S) {
     ${deferred ? `<div class="navigator" aria-label="Question navigator">${S.navigator.map((n) => `<button data-goto="${n.index}" class="${n.index === cur.index ? "current" : ""} ${n.answered ? "answered" : ""} ${n.flagged ? "flagged" : ""}" aria-label="Question ${n.index + 1}${n.answered ? ", answered" : ""}${n.flagged ? ", flagged" : ""}">${n.index + 1}</button>`).join("")}</div>` : ""}
     ${S.contrast ? `<div class="card" style="margin-bottom:14px"><h2>Contrast drill: ${S.contrast.concepts.map(esc).join(" vs ")}</h2><p class="small muted">You have mixed these up before. Look for the clue in each scenario that separates them.</p>${S.contrast.distinctions.map((d) => `<div><strong>${d.concepts.map(esc).join(" vs ")}</strong><div class="prose">${d.html}</div></div>`).join("")}</div>` : ""}
     <div class="card question">
-      <div class="meta">${esc(TYPE_LABELS[q.type])} &middot; Objective ${esc(q.objective_id)} &middot; ${q.topic_names.map(esc).join("; ")} &middot; difficulty ${q.difficulty}/3${cur.is_follow_up ? ` &middot; <span class="chip info">Follow-up: same principle, new context</span>` : ""}</div>
+      <div class="meta">${esc(typeLabel(q))} &middot; Objective ${esc(q.objective_id)} &middot; ${q.topic_names.map(esc).join("; ")} &middot; difficulty ${q.difficulty}/3${cur.is_follow_up ? ` &middot; <span class="chip info">Follow-up: same principle, new context</span>` : ""}</div>
       <div class="prose">${q.stem_html}</div>
       ${answerHtml}
       <div class="confidence" role="group" aria-label="Confidence"><span class="small muted">How sure are you?</span>
@@ -397,7 +410,26 @@ function renderQuestion(S) {
   });
   view.querySelectorAll("[data-pair]").forEach((sel) => {
     if (state.match[sel.dataset.pair]) sel.value = state.match[sel.dataset.pair];
-    sel.addEventListener("change", () => { state.match[sel.dataset.pair] = sel.value; });
+    sel.addEventListener("change", () => { state.match[sel.dataset.pair] = sel.value; if (state.redraw) state.redraw(); });
+  });
+  if (q.diagram) wireDiagram(q, state);
+  view.querySelectorAll("[data-rule]").forEach((sel) => {
+    const row = state.rules[Number(sel.dataset.rule)];
+    if (row && row[sel.dataset.field]) sel.value = row[sel.dataset.field];
+    sel.addEventListener("change", () => { state.rules[Number(sel.dataset.rule)][sel.dataset.field] = sel.value; });
+  });
+  view.querySelectorAll("[data-line]").forEach((b) => {
+    const i = Number(b.dataset.line);
+    b.setAttribute("aria-pressed", String(state.lines.has(i)));
+    b.addEventListener("click", () => {
+      if (state.locked) return;
+      state.lines.has(i) ? state.lines.delete(i) : state.lines.add(i);
+      b.setAttribute("aria-pressed", String(state.lines.has(i)));
+    });
+  });
+  view.querySelectorAll("[data-field-tok]").forEach((sel) => {
+    if (state.fields[sel.dataset.fieldTok]) sel.value = state.fields[sel.dataset.fieldTok];
+    sel.addEventListener("change", () => { state.fields[sel.dataset.fieldTok] = sel.value; });
   });
   if (q.type === "pbq_order") {
     const byTok = Object.fromEntries(q.steps.map((s) => [s.token, s.html]));
@@ -419,11 +451,13 @@ function renderQuestion(S) {
     if (q.type === "multi") return state.choices.size ? { choices: [...state.choices] } : null;
     if (q.type === "pbq_match") return Object.keys(state.match).length === q.pairs.length && Object.values(state.match).every(Boolean) ? { answers: state.match } : null;
     if (q.type === "pbq_order") return { order: state.order };
+    if (q.type === "pbq_firewall") return state.rules.some((r) => Object.values(r).some(Boolean)) ? { rules: state.rules.map((r) => Object.fromEntries(FW_COLUMNS.map(([f]) => [f, r[f] || ""]))) } : null;
+    if (q.type === "pbq_log") return q.fields.every((f) => state.fields[f.token]) ? { lines: [...state.lines].sort((a, b) => a - b), fields: state.fields } : null;
     return null;
   };
   const submit = async (dontKnow = false) => {
     const resp = dontKnow ? null : response();
-    if (!dontKnow && !resp) return toast(q.type === "pbq_match" ? "Match every item first." : "Choose an answer first.");
+    if (!dontKnow && !resp) return toast(q.type === "pbq_match" ? "Match every item first." : q.type === "pbq_log" ? "Answer every question below the log first." : q.type === "pbq_firewall" ? "Enter at least one rule first." : "Choose an answer first.");
     if (q.type === "multi" && !dontKnow && resp.choices.length !== q.select) return toast(`Select exactly ${q.select}.`);
     try {
       const r = await post(`/api/sessions/${S.id}/answer`, { question_id: q.id, response: resp, confidence: state.confidence, time_taken_sec: Math.round((Date.now() - state.start) / 1000), dont_know: dontKnow });
@@ -463,6 +497,88 @@ function renderQuestion(S) {
   if (S.deadline_at) startTimer(S);
   if (cur.answered && cur.feedback) showFeedback(S, q, cur.feedback);
 }
+function typeLabel(q) { return q.diagram ? "Performance-based: network diagram" : TYPE_LABELS[q.type] || q.type; }
+function diagramHtml(q) {
+  const zones = q.diagram.zones;
+  const cols = Math.max(...zones.map((z) => z.col));
+  const names = new Set(zones.map((z) => z.name));
+  const bins = q.categories.filter((c) => !names.has(c));
+  const box = (name, drop, style = "") => drop
+    ? `<div class="zone drop" data-zone="${esc(name)}" data-node="${esc(name)}" role="button" tabindex="0" aria-label="${esc(name)}: place the selected control here" style="${style}"><div class="zone-name">${esc(name)}</div><div class="placed"></div></div>`
+    : `<div class="zone fixed" data-node="${esc(name)}" style="${style}"><div class="zone-name">${esc(name)}</div></div>`;
+  return `<p class="small muted">Drag each control onto the diagram, or select a control and then select where it goes. The placement list below the diagram does the same job.</p>
+    <div class="palette" aria-label="Controls not yet placed"></div>
+    <div class="diagram-wrap"><div class="diagram" style="grid-template-columns:repeat(${cols},minmax(0,1fr))"><svg class="links" aria-hidden="true"></svg>
+      ${zones.map((z) => box(z.name, z.drop, `grid-row:${z.row};grid-column:${z.col}`)).join("")}</div></div>
+    ${bins.length ? `<div class="bins">${bins.map((b) => box(b, true)).join("")}</div>` : ""}
+    <p class="sr-only" aria-live="polite" id="placed-msg"></p>`;
+}
+function wireDiagram(q, state) {
+  const byTok = Object.fromEntries(q.pairs.map((p) => [p.token, p.html]));
+  const chip = (tok) => `<button type="button" class="chip-ctl${state.picked === tok ? " picked" : ""}" draggable="true" data-ctl="${esc(tok)}" aria-pressed="${state.picked === tok}" ${state.locked ? "disabled" : ""}>${byTok[tok]}</button>`;
+  const place = (tok, zone) => {
+    if (state.locked) return;
+    state.match[tok] = zone;
+    state.picked = null;
+    view.querySelectorAll("[data-pair]").forEach((sel) => { if (sel.dataset.pair === tok) sel.value = zone; });
+    document.getElementById("placed-msg").textContent = `Placed in ${zone}.`;
+    draw();
+  };
+  const draw = () => {
+    view.querySelector(".palette").innerHTML = q.pairs.filter((p) => !state.match[p.token]).map((p) => chip(p.token)).join("") || `<span class="small muted">Every control is placed.</span>`;
+    view.querySelectorAll(".zone.drop").forEach((z) => {
+      z.querySelector(".placed").innerHTML = q.pairs.filter((p) => state.match[p.token] === z.dataset.zone).map((p) => chip(p.token)).join("");
+    });
+    view.querySelectorAll("[data-ctl]").forEach((b) => {
+      b.addEventListener("click", (e) => { e.stopPropagation(); if (state.locked) return; state.picked = state.picked === b.dataset.ctl ? null : b.dataset.ctl; draw(); });
+      b.addEventListener("dragstart", (e) => { if (state.locked) return e.preventDefault(); e.dataTransfer.setData("text/plain", b.dataset.ctl); });
+      b.addEventListener("dragend", () => view.querySelectorAll(".zone.over").forEach((z) => z.classList.remove("over")));
+    });
+  };
+  view.querySelectorAll(".zone.drop").forEach((z) => {
+    z.addEventListener("click", () => { if (state.picked) place(state.picked, z.dataset.zone); });
+    z.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === z && state.picked) { e.preventDefault(); place(state.picked, z.dataset.zone); } });
+    z.addEventListener("dragover", (e) => { if (!state.locked) { e.preventDefault(); z.classList.add("over"); } });
+    z.addEventListener("dragleave", () => z.classList.remove("over"));
+    z.addEventListener("drop", (e) => { e.preventDefault(); z.classList.remove("over"); const tok = e.dataTransfer.getData("text/plain"); if (byTok[tok]) place(tok, z.dataset.zone); });
+  });
+  state.redraw = draw;
+  draw();
+  drawLinks(q);
+}
+function drawLinks(q) {
+  if (diagramObserver) diagramObserver.disconnect();
+  const box = view.querySelector(".diagram");
+  if (!box || !q.diagram.links.length) return;
+  const svg = box.querySelector("svg.links");
+  const node = (name) => [...box.querySelectorAll("[data-node]")].find((el) => el.dataset.node === name);
+  const paint = () => {
+    const b = box.getBoundingClientRect();
+    const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left - b.left + r.width / 2, r.top - b.top + r.height / 2]; };
+    svg.setAttribute("viewBox", `0 0 ${b.width} ${b.height}`);
+    svg.innerHTML = q.diagram.links.map(([a, c]) => {
+      const [x1, y1] = mid(node(a)), [x2, y2] = mid(node(c));
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"></line>`;
+    }).join("");
+  };
+  diagramObserver = new ResizeObserver(paint);
+  diagramObserver.observe(box);
+}
+function firewallHtml(q) {
+  return `<div class="table-wrap"><table><thead><tr><th>Network or host</th><th>Address</th></tr></thead><tbody>${q.networks.map((n) => `<tr><td>${esc(n.name)}</td><td><code>${esc(n.cidr)}</code></td></tr>`).join("")}</tbody></table></div>
+    <p class="small muted">Rules are checked from the top and the first match decides. Traffic that matches no rule is denied. Leave unused rows blank. ICMP and ESP have no port, so a rule for them needs Any in the port column.</p>
+    <div class="table-wrap"><table class="fw"><thead><tr><th>#</th>${FW_COLUMNS.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>
+    ${Array.from({ length: q.rule_count }, (_, i) => `<tr><td>${i + 1}</td>${FW_COLUMNS.map(([f, l]) => `<td><select data-rule="${i}" data-field="${f}" aria-label="Rule ${i + 1} ${l}"><option value=""></option>${q.choices[f].map((v) => `<option>${esc(v)}</option>`).join("")}</select></td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>`;
+}
+function rulesTable(rules) {
+  return `<div class="table-wrap"><table><thead><tr><th>#</th>${FW_COLUMNS.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${rules.map((r, i) => `<tr><td>${i + 1}</td>${FW_COLUMNS.map(([f]) => `<td>${esc(r[f])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function logHtml(q) {
+  return `${q.log_source ? `<p class="small"><strong>${esc(q.log_source)}</strong></p>` : ""}<p class="small muted">Select every line that shows the attack. Select a line again to clear it.</p>
+    <ol class="log">${q.log_lines.map((l, i) => `<li><button type="button" class="logline" data-line="${i}" aria-pressed="false"><span class="ln">${i + 1}</span><code>${esc(l)}</code></button></li>`).join("")}</ol>
+    ${q.fields.map((f) => `<div class="match-row"><div>${esc(f.prompt)}</div><select data-field-tok="${esc(f.token)}" aria-label="${esc(f.prompt)}"><option value="">Choose...</option>${f.options.map((o) => `<option>${esc(o)}</option>`).join("")}</select></div>`).join("")}`;
+}
 function startTimer(S) {
   stopTimer();
   const skew = Date.parse(S.server_now) - Date.now();
@@ -490,9 +606,19 @@ function feedbackHtml(q, r) {
       <div class="small">${o.correct ? "<strong>Correct.</strong> " : o.chosen ? "<strong>Your choice.</strong> " : ""}${o.rationale_html}</div>
       ${!o.correct && o.misconception ? `<div class="small muted">Misconception behind this option: ${esc(o.misconception)}</div>` : ""}</span></div></li>`).join("")}</ul>`;
   } else if (r.pairs) {
-    detail = `<table><thead><tr><th>Item</th><th>Your answer</th><th>Correct</th></tr></thead><tbody>${r.pairs.map((p) => `<tr><td>${p.html}<div class="small muted">${p.rationale_html}</div></td><td>${p.ok ? "&#10003; " : "&#10007; "}${esc(p.given ?? "-")}</td><td>${esc(p.answer)}</td></tr>`).join("")}</tbody></table>`;
+    detail = `<table><thead><tr><th>Item</th><th>Your answer</th><th>Correct</th></tr></thead><tbody>${r.pairs.map((p) => `<tr><td>${p.html}<div class="small muted">${p.rationale_html}</div></td><td>${p.ok ? "&#10003; " : "&#10007; "}${esc(p.given ?? "-")}</td><td>${esc(p.answer)}${p.also_accepted && p.also_accepted.length ? `<div class="small muted">Also accepted: ${p.also_accepted.map(esc).join(", ")}</div>` : ""}</td></tr>`).join("")}</tbody></table>`;
   } else if (r.steps) {
     detail = `<table><thead><tr><th>Correct position</th><th>Step</th><th>You placed it</th></tr></thead><tbody>${r.steps.map((s) => `<tr><td>${s.position}</td><td>${s.html}<div class="small muted">${s.rationale_html}</div></td><td>${s.you_placed ?? "-"}${s.you_placed === s.position ? " &#10003;" : ""}</td></tr>`).join("")}</tbody></table>`;
+  } else if (r.tests) {
+    detail = `<div class="table-wrap"><table><thead><tr><th>Traffic</th><th>Should be</th><th>Your rules</th></tr></thead><tbody>${r.tests.map((t) => `<tr><td>${esc(t.description)}
+      <div class="small muted"><code>${esc(t.source)}</code> to <code>${esc(t.destination)}</code>, ${esc(t.protocol)}${t.port != null ? ` port ${esc(t.port)}` : ""}</div><div class="small muted">${t.rationale_html}</div></td>
+      <td>${esc(t.expect)}</td><td>${t.ok ? "&#10003; " : "&#10007; "}${t.got ? `${esc(t.got)} (${t.rule ? `rule ${t.rule}` : "no rule matched, implicit deny"})` : "-"}</td></tr>`).join("")}</tbody></table></div>
+      <h4>One ruleset that passes every test</h4>${rulesTable(r.model_rules)}${r.your_rules ? `<h4>Your rules</h4>${r.your_rules.length ? rulesTable(r.your_rules) : `<p class="muted">No rules entered.</p>`}` : ""}`;
+  } else if (r.log_lines) {
+    const note = (l) => l.attack ? (l.flagged ? "&#10003; shows the attack, you flagged it" : "&#10007; shows the attack, not flagged")
+      : l.optional ? `arguable, not scored${l.flagged ? ", you flagged it" : ""}` : l.flagged ? "&#10007; benign, you flagged it" : "";
+    detail = `<ol class="log">${r.log_lines.map((l, i) => `<li class="${l.attack ? "attack" : l.optional ? "optional" : ""}"><span class="ln">${i + 1}</span><code>${esc(l.text)}</code>${note(l) ? `<span class="small">${note(l)}</span>` : ""}</li>`).join("")}</ol>
+      <table><thead><tr><th>Question</th><th>Your answer</th><th>Correct</th></tr></thead><tbody>${r.fields.map((f) => `<tr><td>${esc(f.prompt)}<div class="small muted">${f.rationale_html}</div>${f.misconception ? `<div class="small muted">Misconception behind your answer: ${esc(f.misconception)}</div>` : ""}</td><td>${f.ok ? "&#10003; " : "&#10007; "}${esc(f.given ?? "-")}</td><td>${esc(f.answer)}</td></tr>`).join("")}</tbody></table>`;
   }
   const verdict = r.unanswered ? "Not answered" : r.dont_know ? "Answer shown" : r.correct ? "Correct" : (r.score > 0 ? `Partly correct (${Math.round(r.score * 100)}%)` : "Not quite");
   return `<div class="verdict ${r.correct ? "good" : "bad"}">${verdict}</div>
@@ -503,7 +629,9 @@ function feedbackHtml(q, r) {
     ${!r.correct ? `<h4>Another example</h4><div class="prose">${r.reinforcement_html}</div>` : ""}`;
 }
 function showFeedback(S, q, r) {
-  view.querySelectorAll(".option input, [data-pair], [data-up], [data-down], [data-conf]").forEach((el) => (el.disabled = true));
+  if (activeState) activeState.locked = true;
+  view.querySelectorAll(".option input, [data-pair], [data-up], [data-down], [data-conf], [data-rule], [data-line], [data-field-tok], [data-ctl]").forEach((el) => (el.disabled = true));
+  view.querySelectorAll(".zone.drop").forEach((z) => z.removeAttribute("tabindex"));
   ["submit", "reveal", "dontknow"].forEach((id) => { const el = document.getElementById(id); if (el) el.remove(); });
   const mastery = (r.mastery || []).map((m) => `<li>${esc(m.topic_name)}: ${chip(m.old_level)} &#8594; ${chip(m.new_level)}${m.next_review ? ` <span class="muted">next review ${esc(fmtDate(m.next_review))}</span>` : ""}</li>`).join("");
   document.getElementById("fb").innerHTML = `<div class="feedback">${feedbackHtml(q, r)}
