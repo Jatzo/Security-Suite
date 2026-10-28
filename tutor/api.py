@@ -262,6 +262,11 @@ def create_app(tutor: Tutor, notices: list[str] | None = None, testing: bool = F
     def reveal(sid: int):
         return jsonify(tutor.reveal(sid, str(body().get("question_id", ""))))
 
+    @route("/api/sessions/<int:sid>/challenge", ["POST"])
+    def challenge(sid: int):
+        d = body()
+        return jsonify(tutor.challenge_answer(sid, str(d.get("question_id", "")), str(d.get("reason", ""))))
+
     @route("/api/sessions/<int:sid>/next", ["POST"])
     def next_q(sid: int):
         return jsonify(tutor.advance(sid))
@@ -298,7 +303,9 @@ def create_app(tutor: Tutor, notices: list[str] | None = None, testing: bool = F
             "SELECT id, kind, status, title, created_at, completed_at, result_json FROM sessions "
             "WHERE (? IS NULL OR kind = ?) ORDER BY id DESC LIMIT 100", (kind, kind)).fetchall()
         return jsonify([{**{k: r[k] for k in ("id", "kind", "status", "title", "created_at", "completed_at")},
-                         "result": json.loads(r["result_json"]) if r["result_json"] else None} for r in rows])
+                         "result": json.loads(r["result_json"]) if r["result_json"] else None,
+                         "first_seen": tutor.first_seen_score(r["id"]) if r["status"] == "completed" else None}
+                        for r in rows])
 
     # ------------------------------------------------------------- revision, analytics, search
     @route("/api/review/status")
@@ -343,6 +350,7 @@ def create_app(tutor: Tutor, notices: list[str] | None = None, testing: bool = F
             "official_ready": bool(tutor.b.acronyms),
             "supplementary": sorted(supp.values(), key=lambda x: x["title"]),
             "question_bank": {"total": len(tutor.b.questions),
+                              "mock_only": sum(1 for q in tutor.b.questions if q.get("mock_only")),
                               "origin": "Original practice questions written for this course from the public "
                                         "objectives. They are not official CompTIA questions."},
             "validation": {"errors": rep.errors[:100], "warnings": rep.warnings[:200]},

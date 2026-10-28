@@ -10,8 +10,9 @@ short diagnostic to see where you are starting from, and then tells you what to 
 open it: a review that is due, today's lesson, a quiz, or a mock exam.
 
 - **49 lessons**, about 115,000 words, covering all 28 official objectives and 134 sub-objectives.
-- **505 practice questions**, written for this app. Most are scenarios, and 58 are performance-based
-  matching and ordering tasks.
+- **1,031 questions**, written for this app: 655 for practice and 376 kept back for mock exams, so every
+  mock has questions you have not seen. Most are scenarios, and 75 are performance-based tasks
+  (matching, ordering, firewall rules and log analysis).
 - **Every answer is explained**, including why each wrong option is wrong and the misunderstanding
   behind it.
 - **Spaced review**, so topics come back the next day, after 3 days, after a week and later, until

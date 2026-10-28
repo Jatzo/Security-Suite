@@ -713,6 +713,588 @@
       "teaching_point": "Choose monitoring tools by the question they answer: correlation, compliance, device events, traffic, data leakage, malware or vulnerabilities.",
       "reinforcement_example": "A university uses its SIEM to correlate eduroam RADIUS logs with NetFlow showing large transfers, DLP alerts on research data uploads, and SNMP traps from building switches, each tool feeding the same investigation.",
       "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-014",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "agent-based",
+      "stem": "Which monitoring tool is installed on endpoints to detect and remove known malware using signatures and behaviour analysis?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Data loss prevention",
+          "correct": false,
+          "rationale": "DLP detects and blocks sensitive data leaving the organisation; it is not a malware scanner.",
+          "misconception": "Confuses protecting data from leaving with detecting malicious code.",
+          "concept": "dlp"
+        },
+        {
+          "key": "B",
+          "text": "NetFlow",
+          "correct": false,
+          "rationale": "NetFlow exports metadata about network conversations and does not inspect files on endpoints.",
+          "misconception": "Assumes network metadata can identify malware on a host.",
+          "concept": "netflow"
+        },
+        {
+          "key": "C",
+          "text": "Antivirus",
+          "correct": true,
+          "rationale": "Antivirus software scans files and processes on the endpoint, using signatures and behavioural checks to detect and remove malware.",
+          "concept": "antivirus"
+        },
+        {
+          "key": "D",
+          "text": "SNMP traps",
+          "correct": false,
+          "rationale": "SNMP traps notify a manager of device events and status; they do not scan for malware.",
+          "misconception": "Treats device event notifications as malware detection.",
+          "concept": "snmp-traps"
+        }
+      ],
+      "explanation": "Antivirus is an agent-based endpoint tool that checks files and behaviour against known malware indicators. DLP, NetFlow and SNMP traps monitor data movement, network conversations and device events.",
+      "teaching_point": "Antivirus detects and removes known malware on endpoints using signatures and behaviour checks.",
+      "reinforcement_example": "A charity runs antivirus on every volunteer laptop, which reports detections to a central console.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-015",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "monitoring-infrastructure",
+      "stem": "A SOC analyst at a council suspects SQL injection against the customer portal after a spike in database errors following requests to the product search page. Which log source is MOST likely to show the malicious request strings?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Web server access log",
+          "correct": true,
+          "rationale": "The web tier logs each request, including the URL and query string, so injected strings sent in GET requests appear there.",
+          "concept": "application-monitoring"
+        },
+        {
+          "key": "B",
+          "text": "Switch SNMP trap log",
+          "correct": false,
+          "rationale": "Traps report device status such as link changes, not web requests.",
+          "misconception": "Assumes any network device records application requests.",
+          "concept": "snmp-traps"
+        },
+        {
+          "key": "C",
+          "text": "DHCP lease log",
+          "correct": false,
+          "rationale": "DHCP logs record address assignments and show nothing about request content.",
+          "misconception": "Treats address records as evidence of application activity."
+        },
+        {
+          "key": "D",
+          "text": "Endpoint antivirus log",
+          "correct": false,
+          "rationale": "Antivirus logs record malware detections on a host, not injected web requests.",
+          "misconception": "Expects malware tools to log application-layer attack strings.",
+          "concept": "antivirus"
+        }
+      ],
+      "explanation": "Monitoring applications means collecting logs from the application layer. Web server and application logs show requested URLs and parameters, which is where injection strings appear. Network device and address logs do not hold request content.",
+      "teaching_point": "Application attacks show up in web server and application logs, not in network device or address logs.",
+      "reinforcement_example": "An online retailer searches its web server logs for encoded quote characters and UNION keywords after a spike in error responses.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-016",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "log-aggregation",
+      "stem": "A SIEM orders events by the timestamp recorded at each source. An analyst at a law firm sees this sequence for an RDP session and cannot explain why the server logon appears to happen before the firewall rule that allowed the connection.\n\n```\n09:07:41 SRV-RDP-02  Logon success type=10 user=j.patel src=203.0.113.50\n09:14:02 FW-01       ALLOW tcp 203.0.113.50 -> 10.1.1.20:3389\n```\n\nWhat is the MOST likely cause?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The SIEM agent buffered the server log",
+          "correct": false,
+          "rationale": "Buffering delays arrival at the SIEM, but ordering uses the timestamp recorded at the source, which is not changed by delay.",
+          "misconception": "Blames ingestion delay although events are ordered by source time.",
+          "concept": "log-aggregation"
+        },
+        {
+          "key": "B",
+          "text": "An attacker deleted earlier firewall entries",
+          "correct": false,
+          "rationale": "Deleted entries would leave gaps, not shift the time on the entry that remains.",
+          "misconception": "Assumes log tampering explains every inconsistency.",
+          "concept": "log-tampering"
+        },
+        {
+          "key": "C",
+          "text": "Log aggregation duplicated the firewall event",
+          "correct": false,
+          "rationale": "A duplicate would add a repeated line and would not change a timestamp.",
+          "misconception": "Assumes duplication alters event times."
+        },
+        {
+          "key": "D",
+          "text": "The two sources' clocks are not synchronised",
+          "correct": true,
+          "rationale": "Each source stamped its own time, so a server clock that runs behind the firewall's (or vice versa) reverses the apparent order of events.",
+          "concept": "time-synchronisation"
+        }
+      ],
+      "explanation": "Correlation across sources depends on consistent time. When devices use different clocks, events can appear in the wrong order and mislead an investigation. Organisations synchronise all sources to a common time source such as NTP.",
+      "teaching_point": "Accurate correlation needs every log source synchronised to a common time source.",
+      "reinforcement_example": "A council's SIEM shows a user logging in before the VPN accepted the connection, until the team finds one gateway clock running nine minutes slow.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-017",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "quarantine",
+      "stem": "An analyst resolves a beaconing alert from a finance workstation by removing a malicious scheduled task and restarting the machine. The ticket is ready to close. What should the analyst do before closing the alert?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Raise the beaconing rule's threshold to reduce noise",
+          "correct": false,
+          "rationale": "Tuning the rule changes future alerts and does not show that this incident is resolved.",
+          "misconception": "Treats tuning as validation of a fix.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "B",
+          "text": "Confirm in monitoring data that the beaconing has stopped",
+          "correct": true,
+          "rationale": "Validation shows the remediation worked, for example no further connections to the command-and-control address.",
+          "concept": "alert-validation"
+        },
+        {
+          "key": "C",
+          "text": "Archive the logs and close the ticket",
+          "correct": false,
+          "rationale": "Archiving preserves evidence but is not proof that the cause has been removed.",
+          "misconception": "Assumes a removed artefact means the problem is resolved.",
+          "concept": "archiving"
+        },
+        {
+          "key": "D",
+          "text": "Quarantine every other finance workstation",
+          "correct": false,
+          "rationale": "Isolating further hosts has no basis without evidence of spread and disrupts the department.",
+          "misconception": "Over-contains without evidence.",
+          "concept": "quarantine"
+        }
+      ],
+      "explanation": "The response cycle includes validation: after remediation, the analyst confirms with data that the malicious activity has actually stopped, and may rescan the host. Tuning and archiving are separate activities.",
+      "teaching_point": "Validate a remediation with monitoring data before closing an alert.",
+      "reinforcement_example": "A hospital isolates and cleans an infected nurse's workstation, then watches its network flows for a day before returning it to service.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-018",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "netflow",
+      "stem": "A manufacturer's NetFlow collector shows these records for one hour on a finance VLAN. Which conclusion do the records support?\n\n```\nStart  Src IP:Port       Dst IP:Port        Proto  Bytes\n09:01  10.2.4.31:50412   203.0.113.80:443   TCP    2.8 GB\n09:02  10.2.4.55:49822   10.2.1.10:445      TCP    14 MB\n09:02  10.2.4.60:51200   10.2.1.5:53        UDP    3 KB\n09:03  10.2.4.31:50977   203.0.113.80:443   TCP    1.9 GB\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "10.2.4.31 sent unusually large volumes to an external host",
+          "correct": true,
+          "rationale": "The records show two flows totalling about 4.7 GB from 10.2.4.31 to one external address, which justifies investigation as possible exfiltration.",
+          "concept": "netflow"
+        },
+        {
+          "key": "B",
+          "text": "The data sent was the customer database",
+          "correct": false,
+          "rationale": "NetFlow records metadata only, such as addresses, ports and byte counts, not the content transferred.",
+          "misconception": "Believes flow records reveal what was inside the traffic.",
+          "concept": "packet-capture"
+        },
+        {
+          "key": "C",
+          "text": "10.2.4.55 is compromised because it used port 445",
+          "correct": false,
+          "rationale": "SMB to an internal server is common; the 14 MB flow does not show compromise.",
+          "misconception": "Reads a port number as evidence of an attack."
+        },
+        {
+          "key": "D",
+          "text": "The traffic to 203.0.113.80 was unencrypted",
+          "correct": false,
+          "rationale": "Port 443 suggests HTTPS, and flow records cannot show whether the payload was encrypted.",
+          "misconception": "Assumes flow data can show payload encryption."
+        }
+      ],
+      "explanation": "NetFlow summarises conversations (who talked to whom, on which ports, how much), so it is well suited to spotting unusual volumes but cannot show content. The large outbound transfers from one host are the finding that deserves follow-up.",
+      "teaching_point": "NetFlow reveals who communicated, when and how much, but not what was said.",
+      "reinforcement_example": "A retailer notices through NetFlow that a till server sends gigabytes to an unfamiliar overseas address overnight, then examines the host.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-019",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "siem",
+      "stem": "A SIEM raises a single alert when one user's account logs in from London and, ten minutes later, from another country, using events from the VPN gateway and the identity provider. Which SIEM capability produces this alert?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Aggregation",
+          "correct": false,
+          "rationale": "Aggregation collects logs in one place; it does not itself link events into a pattern.",
+          "misconception": "Treats collecting logs as the same as analysing them.",
+          "concept": "log-aggregation"
+        },
+        {
+          "key": "B",
+          "text": "Normalisation",
+          "correct": false,
+          "rationale": "Normalisation converts log formats into a common structure so they can be compared.",
+          "misconception": "Confuses preparing data with detecting patterns in it.",
+          "concept": "log-normalisation"
+        },
+        {
+          "key": "C",
+          "text": "Archiving",
+          "correct": false,
+          "rationale": "Archiving moves older logs to long-term storage for retention.",
+          "misconception": "Mistakes long-term storage for detection.",
+          "concept": "archiving"
+        },
+        {
+          "key": "D",
+          "text": "Correlation",
+          "correct": true,
+          "rationale": "Correlation links events from different sources or times into a pattern that no single log shows.",
+          "concept": "siem-correlation"
+        }
+      ],
+      "explanation": "A SIEM aggregates logs, normalises them and then correlates events to detect patterns such as impossible travel. Correlation is the step that turns separate records into one meaningful alert.",
+      "teaching_point": "SIEM correlation links events from multiple sources into patterns that indicate an attack.",
+      "reinforcement_example": "A bank's SIEM alerts when an account fails five VPN logins and then succeeds from a new country within an hour.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-020",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "agent-based",
+      "stem": "Which is the MAIN advantage of agent-based monitoring over agentless monitoring?",
+      "options": [
+        {
+          "key": "A",
+          "text": "No software to install on devices",
+          "correct": false,
+          "rationale": "That is an advantage of agentless monitoring.",
+          "misconception": "Mixes up which approach avoids installation.",
+          "concept": "agentless"
+        },
+        {
+          "key": "B",
+          "text": "Detailed host data from devices off the network",
+          "correct": true,
+          "rationale": "A local agent can collect rich host data and keep reporting when the device is away from the corporate network.",
+          "concept": "agent-based"
+        },
+        {
+          "key": "C",
+          "text": "Suits appliances that cannot host software",
+          "correct": false,
+          "rationale": "Appliances and IoT devices that cannot run software are usually monitored agentlessly.",
+          "misconception": "Assumes agents can be put on any device.",
+          "concept": "agentless"
+        },
+        {
+          "key": "D",
+          "text": "Nothing to maintain on endpoints",
+          "correct": false,
+          "rationale": "Agents must be deployed, updated and kept running on every endpoint.",
+          "misconception": "Overlooks the maintenance cost of agents.",
+          "concept": "agent-based"
+        }
+      ],
+      "explanation": "Agents give deep, continuous visibility, including from devices away from the corporate network, at the cost of deploying and maintaining software on each device. Agentless monitoring avoids that cost but gives less depth.",
+      "teaching_point": "Agents give richer data and work off-network but must be deployed and maintained.",
+      "reinforcement_example": "A utility's field laptops use an agent that reports to the SIEM over any internet connection, unlike its agentless-polled switches.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-021",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "dlp",
+      "stem": "A law firm wants to stop staff uploading client documents to personal webmail sites in a browser, including on laptops used at clients' premises or at home. Which deployment is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Network-based DLP at the mail gateway",
+          "correct": false,
+          "rationale": "A mail gateway never sees browser uploads to webmail, on or off the office network, so it cannot meet the requirement.",
+          "misconception": "Assumes perimeter DLP covers devices away from the network.",
+          "concept": "dlp"
+        },
+        {
+          "key": "B",
+          "text": "SIEM correlation of mail server logs",
+          "correct": false,
+          "rationale": "Correlating logs can detect events after the fact but does not block the transfer, and webmail does not pass through the firm's mail server.",
+          "misconception": "Treats detection in logs as prevention.",
+          "concept": "siem"
+        },
+        {
+          "key": "C",
+          "text": "Endpoint-based DLP",
+          "correct": true,
+          "rationale": "An agent on the laptop inspects and blocks the transfer wherever the device is, including off the office network.",
+          "concept": "dlp"
+        },
+        {
+          "key": "D",
+          "text": "NetFlow analysis of the perimeter",
+          "correct": false,
+          "rationale": "NetFlow shows traffic volumes and destinations, not document content, and only for traffic crossing the perimeter.",
+          "misconception": "Believes flow metadata can identify sensitive documents.",
+          "concept": "netflow"
+        }
+      ],
+      "explanation": "DLP can run at the network edge or on endpoints. When users work away from the office, only an endpoint agent travels with the device. Gateway DLP, SIEM correlation and NetFlow all depend on traffic passing through the organisation's infrastructure.",
+      "teaching_point": "Endpoint DLP protects data wherever the device is; network DLP only sees traffic passing through it.",
+      "reinforcement_example": "A council deploys endpoint DLP on its social workers' laptops to block uploads of case files to personal cloud storage when they work from home.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-022",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "quarantine",
+      "stem": "An antivirus agent flags a signed finance application as malicious. The vendor needs two days to confirm whether this is a false positive, and the file must remain recoverable. What is the BEST action?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Quarantine the file",
+          "correct": true,
+          "rationale": "Quarantine isolates the file so it cannot run while keeping it intact and restorable if the detection proves wrong.",
+          "concept": "quarantine"
+        },
+        {
+          "key": "B",
+          "text": "Delete the file permanently",
+          "correct": false,
+          "rationale": "Permanent deletion is not recoverable, which breaks the stated requirement.",
+          "misconception": "Chooses removal without considering a possible false positive.",
+          "concept": "malware-removal"
+        },
+        {
+          "key": "C",
+          "text": "Exclude the folder from scanning",
+          "correct": false,
+          "rationale": "An exclusion would stop detection for everything in that folder and leaves the file free to run if it is malicious.",
+          "misconception": "Uses tuning where containment is needed.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "D",
+          "text": "Disable real-time scanning on the host",
+          "correct": false,
+          "rationale": "Disabling protection removes defences from the whole host to solve one detection.",
+          "misconception": "Weakens all protection to handle one alert."
+        }
+      ],
+      "explanation": "Quarantine is the containment step for a suspicious item: it is neutralised and preserved. If the detection proves to be a false positive, the file can be restored and the rule tuned. Deleting the file or disabling protection either loses the evidence or widens the risk.",
+      "teaching_point": "Quarantine contains a suspicious file while keeping it available for review or restoration.",
+      "reinforcement_example": "A bank's endpoint tool quarantines an unknown installer found in a user's downloads folder while the security team analyses it.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-023",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "alert-tuning",
+      "stem": "A SOC manager wants one monthly metric that shows executives that alert tuning has improved the quality of alerts. Which metric is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Total alerts raised per week",
+          "correct": false,
+          "rationale": "The total can fall because rules were disabled or log sources lost, so it does not measure the quality of alerts.",
+          "misconception": "Equates fewer alerts with better detection.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "B",
+          "text": "Number of log sources connected",
+          "correct": false,
+          "rationale": "More sources increase coverage but say nothing about how accurate the alerts are.",
+          "misconception": "Confuses visibility with alert quality.",
+          "concept": "log-aggregation"
+        },
+        {
+          "key": "C",
+          "text": "Gigabytes of logs archived",
+          "correct": false,
+          "rationale": "Archive volume reflects retention and activity, not whether alerts are accurate.",
+          "misconception": "Treats storage volume as a quality measure.",
+          "concept": "archiving"
+        },
+        {
+          "key": "D",
+          "text": "Share of alerts confirmed as true positives",
+          "correct": true,
+          "rationale": "A rising share of true positives shows alerts are more accurate; none of the other options measures alert quality.",
+          "concept": "alert-tuning"
+        }
+      ],
+      "explanation": "Alert tuning aims to cut noise without missing real incidents. The true positive share of alerts measures alert quality and should be read alongside the number of sources monitored, because a falling total alert count can hide lost coverage.",
+      "teaching_point": "Measure tuning by the proportion of alerts that are real, not by how few alerts there are.",
+      "reinforcement_example": "A university SOC reports that the proportion of confirmed incidents among its alerts rose from 3% to 18% after tuning, with no drop in monitored systems.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-024",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "log-aggregation",
+      "select": 2,
+      "stem": "Which TWO are benefits of forwarding server activity records to a central platform? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Logs survive if an attacker wipes the host's local copy",
+          "correct": true,
+          "rationale": "A copy held centrally is out of the attacker's reach on the compromised host.",
+          "concept": "log-aggregation"
+        },
+        {
+          "key": "B",
+          "text": "Events from different systems can be analysed together",
+          "correct": true,
+          "rationale": "A single store allows searching and correlating events from many systems.",
+          "concept": "siem"
+        },
+        {
+          "key": "C",
+          "text": "It removes the need to synchronise clocks",
+          "correct": false,
+          "rationale": "Accurate correlation still depends on consistent timestamps.",
+          "misconception": "Believes central collection fixes timing differences.",
+          "concept": "time-synchronisation"
+        },
+        {
+          "key": "D",
+          "text": "It blocks attacks before they reach the systems",
+          "correct": false,
+          "rationale": "Aggregation is a detective capability and does not prevent attacks.",
+          "misconception": "Treats a monitoring tool as preventive."
+        },
+        {
+          "key": "E",
+          "text": "It reduces the need to tune detection rules",
+          "correct": false,
+          "rationale": "Detection rules still need tuning to cut false positives.",
+          "misconception": "Assumes central logging improves the accuracy of alerts by itself.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "F",
+          "text": "It replaces long-term archiving",
+          "correct": false,
+          "rationale": "Long-term retention still needs archiving to protected storage.",
+          "misconception": "Confuses current centralised logs with long-term retention.",
+          "concept": "archiving"
+        }
+      ],
+      "explanation": "Central collection protects evidence from tampering on the source host and lets analysts correlate events across systems. It does not fix clock differences, prevent attacks, remove false positives or replace archiving.",
+      "teaching_point": "Central log aggregation preserves evidence off the source system and enables cross-system analysis.",
+      "reinforcement_example": "A retailer ships till server logs to a central platform, so an intruder wiping a till's local logs cannot erase the record.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
     }
   ]
 }

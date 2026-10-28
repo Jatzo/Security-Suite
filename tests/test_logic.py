@@ -184,6 +184,47 @@ def test_selector_prefers_unseen_and_spreads_topics():
     assert len(by_topic) == 2
 
 
+def test_selector_never_repeats_a_concept_while_others_remain():
+    qs = _qs()
+    picked = selector.choose(qs, {}, {}, D0, 5, random.Random(3))
+    concepts = [next(q for q in qs if q["id"] == p)["concept"] for p in picked]
+    assert len(set(concepts)) == 5
+
+
+def test_selector_repeats_a_concept_only_when_the_pool_runs_short():
+    qs = _qs()
+    picked = selector.choose(qs, {}, {}, D0, 8, random.Random(3))
+    assert len(picked) == 8
+
+
+def test_selector_prefers_concepts_the_learner_has_not_met():
+    qs = _qs()
+    met = {"c0": 6, "c1": 6, "c2": 6, "c3": 6}
+    picked = selector.choose(qs, {}, {}, D0, 1, random.Random(4), concept_history=met)
+    assert next(q for q in qs if q["id"] == picked[0])["concept"] == "c4"
+
+
+def _mock_pool():
+    return [{"id": f"{d}.1-{i:03d}", "objective_id": f"{d}.1", "topics": [f"{d}.1.t"], "type": "single",
+             "difficulty": 2, "concept": f"{d}c{i % 4}"} for d in "12345" for i in range(8)]
+
+
+def test_mock_set_spreads_concepts_within_one_mock():
+    qs = _mock_pool()
+    picked = selector.mock_set(qs, {}, D0, random.Random(5), total=10, pbq_count=0)
+    by_id = {q["id"]: q for q in qs}
+    concepts = [by_id[p]["concept"] for p in picked]
+    assert len(picked) == 10 and len(set(concepts)) == 10
+
+
+def test_mock_set_prefers_concepts_not_yet_answered():
+    qs = _mock_pool()
+    met = {"4c0": 6, "4c1": 6, "4c2": 6}
+    picked = selector.mock_set(qs, {}, D0, random.Random(6), total=10, pbq_count=0, concept_history=met)
+    by_id = {q["id"]: q for q in qs}
+    assert "4c3" in {by_id[p]["concept"] for p in picked}
+
+
 def test_follow_up_is_a_different_question_on_same_principle():
     qs = _qs()
     q = qs[0]
@@ -254,3 +295,29 @@ def test_validator_rejects_official_claims_and_unknown_topics():
     q["topics"] = ["9.9.nope"]
     errs = " ".join(_errors(q))
     assert "official or real exam" in errs and "unknown topic" in errs
+
+
+# ------------------------------------------------------------------ realism checks
+def _mcq(stem: str, right: str, wrong: list[str]) -> dict:
+    opts = [{"key": "ABCD"[i], "text": t, "correct": i == 0} for i, t in enumerate([right] + wrong)]
+    return {"type": "single", "stem": stem, "options": opts}
+
+
+def test_clue_echo_flags_a_stem_word_found_only_in_the_correct_option():
+    from tutor import realism
+    q = _mcq("An attacker reused a stolen NTLM hash to log in to three servers. Which attack is this?",
+             "Pass-the-hash", ["Password spraying", "Golden ticket", "Kerberoasting"])
+    assert realism.clue_echo(q) == {"hash"}
+
+
+def test_clue_echo_ignores_words_shared_by_several_options_and_common_subject_words():
+    from tutor import realism
+    q = _mcq("Which encryption control BEST protects data on a stolen laptop?",
+             "Full-disk encryption", ["File-level encryption", "Data masking", "Network access control"])
+    assert realism.clue_echo(q) == set()
+
+
+def test_validator_rejects_malformed_pool_flags():
+    assert _errors({**_valid_q(), "mock_only": True}) == []
+    assert any("'retired' must be true or false" in e for e in _errors({**_valid_q(), "retired": "yes"}))
+    assert any("cannot also be mock_only" in e for e in _errors({**_valid_q(), "retired": True, "mock_only": True}))

@@ -1276,6 +1276,1520 @@
         "official:3.2",
         "guide:p25"
       ]
+    },
+    {
+      "id": "3.2-022",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.placement-zones"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "screened-subnet",
+      "stem": "A university runs its public admissions web server in a screened subnet. The application stores applicant records in a database. Where should the database be placed to limit what an attacker could reach if the web server were compromised?",
+      "options": [
+        {
+          "key": "A",
+          "text": "On the internal network behind a firewall",
+          "correct": true,
+          "rationale": "Applicant records belong in a protected internal zone, with the firewall allowing only the web server to reach the database port.",
+          "concept": "screened-subnet"
+        },
+        {
+          "key": "B",
+          "text": "In the screened subnet beside the web server",
+          "correct": false,
+          "rationale": "The screened subnet is exposed to the internet. A compromised web server would sit next to the database with little between them.",
+          "misconception": "Believes every part of an application belongs in the same zone as the web server.",
+          "concept": "screened-subnet"
+        },
+        {
+          "key": "C",
+          "text": "On the web server itself",
+          "correct": false,
+          "rationale": "Co-locating the database means one compromise of the internet-facing server exposes the records as well.",
+          "misconception": "Treats a single host as simpler and therefore safer."
+        },
+        {
+          "key": "D",
+          "text": "In the management VLAN beside the jump server",
+          "correct": false,
+          "rationale": "The management zone holds administration tools. Placing application data there widens who and what can reach it.",
+          "misconception": "Mixes up the management zone with a protected data zone.",
+          "concept": "management-zone"
+        }
+      ],
+      "explanation": "A screened subnet exists to hold systems that internet users must reach, on the understanding that one of them may be compromised. Data stores sit further in, behind another firewall that allows only the application server to connect on the database port. Putting the database in the screened subnet or on the web server itself removes that barrier.",
+      "teaching_point": "Place internet-facing servers in the screened subnet and keep the data they depend on in a protected internal zone.",
+      "reinforcement_example": "A council runs its online payments page in a screened subnet and keeps the payments database on the internal network, reachable only by that page's server.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-023",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.placement-zones"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "attack-surface-reduction",
+      "stem": "The scan results below are from a parish council's public website server. The site uses HTTPS only, with port 80 redirecting to it, and its back-end data store is on the same server. Administrators manage the server over SSH from the council's office. Which TWO open services are not needed and should be closed? (Select TWO.)\n\n```\nStarting scan of 203.0.113.25\nPORT      STATE  SERVICE\n22/tcp    open   ssh\n80/tcp    open   http\n443/tcp   open   https\n3306/tcp  open   mysql\n5900/tcp  open   vnc\n```",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Screen-sharing service",
+          "correct": true,
+          "rationale": "VNC on TCP 5900 gives remote control of the desktop. Nothing in the requirements needs it from the internet, and it is a frequent target.",
+          "concept": "attack-surface-reduction"
+        },
+        {
+          "key": "B",
+          "text": "Secure shell service",
+          "correct": false,
+          "rationale": "Administrators need SSH on TCP 22. It should be restricted to their addresses, but it is a needed service, not one to close.",
+          "misconception": "Assumes any management service must be closed rather than restricted."
+        },
+        {
+          "key": "C",
+          "text": "Database service",
+          "correct": true,
+          "rationale": "MySQL on TCP 3306 serves a data store that is on the same server as the website, so internet users never need to reach it directly.",
+          "concept": "attack-surface-reduction"
+        },
+        {
+          "key": "D",
+          "text": "Plain web service",
+          "correct": false,
+          "rationale": "Port 80 redirects visitors to HTTPS. Closing it would break links and bookmarks that start with http.",
+          "misconception": "Treats unencrypted HTTP as unnecessary even when it only serves the redirect."
+        },
+        {
+          "key": "E",
+          "text": "Encrypted web service",
+          "correct": false,
+          "rationale": "HTTPS on TCP 443 is the purpose of the server.",
+          "misconception": "Closes the service the server exists to provide."
+        }
+      ],
+      "explanation": "Every open port is attack surface. HTTPS is the service, port 80 only redirects, and SSH is needed for administration (ideally restricted to known source addresses). The data store is local to the website, so MySQL on port 3306 does not need to be reachable from the internet, and nothing mentions a need for VNC on port 5900. Closing those two removes exposure without affecting any stated requirement.",
+      "teaching_point": "Close or restrict every service that no stated requirement needs, starting with remote control and database ports.",
+      "reinforcement_example": "A library's booking server shows FTP and RDP open to the internet in a scan. Neither is needed, so the IT team closes both and restricts SSH to its support firm's address.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-024",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.placement-zones",
+        "3.2.appliances"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "connectivity-paths",
+      "stem": "A packaging-line vendor needs occasional remote access to maintain one controller at a food manufacturer. The vendor proposes leaving a permanent cellular router attached to the controller. The security manager requires access that is limited to that controller, approved for each visit and recorded. Which approach BEST meets this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A jump server with MFA and session logging",
+          "correct": true,
+          "rationale": "A jump server gives one controlled, auditable path. With accounts enabled only for each approved visit, access can be limited to the controller and logged.",
+          "concept": "jump-server"
+        },
+        {
+          "key": "B",
+          "text": "A permanent site-to-site VPN to the vendor's network",
+          "correct": false,
+          "rationale": "A site-to-site VPN encrypts the link but gives always-on, network-level access with no per-visit approval or recording.",
+          "misconception": "Assumes an encrypted tunnel provides access control and auditing.",
+          "concept": "site-to-site-vpn"
+        },
+        {
+          "key": "C",
+          "text": "A cellular router with MAC filtering",
+          "correct": false,
+          "rationale": "The router bypasses the manufacturer's controls and MAC filtering is easily spoofed. It gives no approval step or recording.",
+          "misconception": "Believes filtering on hardware addresses is adequate access control.",
+          "concept": "mac-filtering"
+        },
+        {
+          "key": "D",
+          "text": "An IDS sensor on the controller's switch port",
+          "correct": false,
+          "rationale": "An IDS watches and alerts but does not control who connects, so it cannot limit or approve access.",
+          "misconception": "Treats monitoring as if it were access control.",
+          "concept": "ids"
+        }
+      ],
+      "explanation": "The three requirements are limited scope, approval for each visit and a record of what was done. A hardened jump server in a management zone provides a single chokepoint where accounts can be enabled only for approved visits, MFA is enforced and sessions are logged. A site-to-site VPN is the runner-up: it would suit a permanent trusted partner, but it provides broad, always-on access and no per-visit control.",
+      "teaching_point": "Third-party maintenance access should pass through a controlled, logged chokepoint, such as a jump server, rather than a permanent direct connection.",
+      "reinforcement_example": "A lift maintenance contractor connects to a hospital's building controllers only through a jump server, with an account that the facilities team enables for each call-out.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-025",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.failure-modes-attributes",
+        "3.2.appliances"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "passive-monitoring",
+      "stem": "A retailer's new IPS raised alerts about a worm, yet the worm kept spreading between servers. The IPS console extract is below. What is the MOST likely reason?\n\n```\n14:02:11 ALERT worm signature 10.10.4.31 -> 10.10.4.52 tcp/445 action=alert\n14:02:19 ALERT worm signature 10.10.4.31 -> 10.10.4.60 tcp/445 action=alert\n14:02:44 ALERT worm signature 10.10.4.31 -> 10.10.4.77 tcp/445 action=alert\nInterface: port24 (mirror of core switch uplink)   Mode: monitor\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "It had no signature for the worm",
+          "correct": false,
+          "rationale": "The console shows repeated alerts matching a worm signature, so the IPS did recognise it.",
+          "misconception": "Ignores the alerts shown and blames detection rather than placement."
+        },
+        {
+          "key": "B",
+          "text": "It only sees a copy of the traffic",
+          "correct": true,
+          "rationale": "A device on a mirror (SPAN) port receives copies outside the traffic path, so it can alert but cannot reliably stop the original packets.",
+          "concept": "passive-monitoring"
+        },
+        {
+          "key": "C",
+          "text": "It was configured to fail-closed",
+          "correct": false,
+          "rationale": "Fail-closed blocks traffic when a device fails. It would cause an outage, not allow a worm to spread, and the IPS was working.",
+          "misconception": "Mixes up what fail-closed does with an IPS that cannot block.",
+          "concept": "fail-closed"
+        },
+        {
+          "key": "D",
+          "text": "It was configured to fail-open",
+          "correct": false,
+          "rationale": "Fail-open applies when the device fails. The IPS was working well enough to raise alerts.",
+          "misconception": "Assumes any traffic that gets through must be due to a failure mode.",
+          "concept": "fail-open"
+        }
+      ],
+      "explanation": "An IPS can reliably block only when it is inline. On a mirror port it works as a passive sensor on a copy of the traffic: it can alert, but the original packets have already been delivered. The alerts show it detected the worm, which rules out a missing signature. Failure modes describe what happens when the device fails, and this one did not.",
+      "teaching_point": "A device fed by a SPAN port or tap is passive, so it can detect and alert but cannot reliably stop traffic.",
+      "reinforcement_example": "A school's new IPS sits on a mirror port. It reports attempted exploits daily, but the attacks still reach the servers until the IPS is moved inline.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-026",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.failure-modes-attributes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "fail-open-vs-fail-closed",
+      "stem": "A hospital's patient-monitoring network passes through a single inline firewall. Clinical engineers have confirmed that, if the firewall fails, patient safety requires the monitors to keep communicating with the nurses' station. How should the firewall be configured?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Fail-closed",
+          "correct": false,
+          "rationale": "On failure the device blocks all traffic, which would cut the monitors off, exactly what safety forbids.",
+          "misconception": "Assumes the most restrictive mode is always the right choice.",
+          "concept": "fail-closed"
+        },
+        {
+          "key": "B",
+          "text": "Failover to a standby unit",
+          "correct": false,
+          "rationale": "Failover needs a second device, and the hospital has a single firewall. It also describes redundancy, not what the device does when it fails.",
+          "misconception": "Confuses redundancy with a failure mode."
+        },
+        {
+          "key": "C",
+          "text": "Fail-open",
+          "correct": true,
+          "rationale": "On failure the device passes traffic, which preserves availability. Here patient safety outweighs the temporary loss of filtering.",
+          "concept": "fail-open"
+        },
+        {
+          "key": "D",
+          "text": "Passive tap mode",
+          "correct": false,
+          "rationale": "Tap mode changes the device into a monitor, so it would no longer enforce filtering at all. It is not a failure setting.",
+          "misconception": "Confuses a device attribute with a failure mode.",
+          "concept": "inline-vs-tap"
+        }
+      ],
+      "explanation": "The failure mode decides what happens to traffic when a device fails. When availability or safety matters most, fail-open keeps traffic flowing, accepting a short period without filtering. Fail-closed suits systems where an unprotected path is worse than an outage, such as a payment network.",
+      "teaching_point": "Choose fail-open when continued availability or safety outweighs the temporary loss of filtering, and fail-closed when an unprotected path is worse than an outage.",
+      "reinforcement_example": "A warehouse's emergency exit doors unlock when the access system loses power, because people leaving safely matters more than keeping the doors secure during the fault.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-027",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.appliances"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "device-placement",
+      "stem": "An online bank wants customer requests spread across four identical web servers, with a failed server removed from rotation automatically. Which device provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jump server",
+          "correct": false,
+          "rationale": "A jump server is a hardened host for administrator access, not a way to distribute customer traffic.",
+          "misconception": "Confuses administrator access with customer traffic handling.",
+          "concept": "jump-server"
+        },
+        {
+          "key": "B",
+          "text": "Forward proxy",
+          "correct": false,
+          "rationale": "A forward proxy handles outbound requests from internal users, not inbound requests to web servers.",
+          "misconception": "Mixes up the direction a proxy serves.",
+          "concept": "forward-proxy"
+        },
+        {
+          "key": "C",
+          "text": "Network TAP",
+          "correct": false,
+          "rationale": "A TAP passively copies traffic for monitoring and does not direct it anywhere.",
+          "misconception": "Thinks a monitoring device can steer traffic.",
+          "concept": "span-vs-tap"
+        },
+        {
+          "key": "D",
+          "text": "Load balancer",
+          "correct": true,
+          "rationale": "A load balancer distributes requests across servers and uses health checks to stop sending traffic to a failed server.",
+          "concept": "load-balancer"
+        }
+      ],
+      "explanation": "A load balancer sits in front of a pool of servers, shares requests between them and removes failed members using health checks. That improves availability and scale. A jump server, forward proxy and TAP each serve a different purpose.",
+      "teaching_point": "A load balancer spreads requests across a server pool and removes failed servers from rotation.",
+      "reinforcement_example": "A ticketing website places a load balancer in front of its web servers so that a crashed server is dropped during a sale without customers noticing.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-028",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.appliances",
+        "3.2.placement-zones"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "sensor-placement",
+      "stem": "A SOC wants an IDS sensor that alerts only on attacks which get past the perimeter firewall, so analysts can focus on traffic actually reaching the organisation's systems. Where is the BEST place for the sensor?",
+      "options": [
+        {
+          "key": "A",
+          "text": "In front of the firewall, facing the internet",
+          "correct": false,
+          "rationale": "This position sees every probe and blocked attempt. It suits threat intelligence work but produces far more alerts than the SOC wants.",
+          "misconception": "Assumes the most visibility is always the best placement.",
+          "concept": "sensor-placement"
+        },
+        {
+          "key": "B",
+          "text": "Behind the firewall, on the internal side",
+          "correct": true,
+          "rationale": "A sensor behind the firewall sees only what the firewall allowed through, which is the traffic the SOC wants to examine.",
+          "concept": "sensor-placement"
+        },
+        {
+          "key": "C",
+          "text": "On the guest Wi-Fi segment",
+          "correct": false,
+          "rationale": "Guest traffic is a separate path. It tells the SOC nothing about what passed the perimeter firewall.",
+          "misconception": "Chooses a segment with untrusted users instead of the perimeter path.",
+          "concept": "guest-network"
+        },
+        {
+          "key": "D",
+          "text": "On the backup network",
+          "correct": false,
+          "rationale": "Backup traffic is internal and predictable. A sensor there would miss the internet traffic that the firewall allowed in.",
+          "misconception": "Picks a sensitive segment without checking it carries the traffic of interest."
+        }
+      ],
+      "explanation": "Sensor placement follows the question being asked. A sensor outside the firewall records all attack attempts, including those the firewall blocks. A sensor just inside records only what survived the firewall, which is what the SOC asked for. The outside position is the runner-up and would be correct if the goal were to measure the volume of attacks against the organisation.",
+      "teaching_point": "Place a sensor where it sees the traffic you want to analyse: outside the firewall for all attempts, inside for what got through.",
+      "reinforcement_example": "A bank puts one sensor outside its firewall to track scanning trends and a second inside it to alert on anything that reaches the data centre.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-029",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.port-security"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "eap-tls",
+      "stem": "A school trust is deploying 802.1X on its staff Wi-Fi. Staff will sign in with domain usernames and passwords inside a TLS tunnel built from the RADIUS server's certificate. The trust will not issue client certificates. Which approach BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "EAP-TLS",
+          "correct": false,
+          "rationale": "EAP-TLS needs a certificate on every client as well as the server. It would be the strongest choice if the trust ran a PKI and issued client certificates, but it will not.",
+          "misconception": "Assumes the strongest method is the best fit whatever the constraints.",
+          "concept": "eap-tls"
+        },
+        {
+          "key": "B",
+          "text": "EAP-FAST",
+          "correct": false,
+          "rationale": "EAP-FAST normally builds its tunnel from a provisioned protected access credential (PAC), which is not the server-certificate tunnel described.",
+          "misconception": "Treats all tunnelled EAP methods as interchangeable."
+        },
+        {
+          "key": "C",
+          "text": "PEAP",
+          "correct": true,
+          "rationale": "PEAP builds a TLS tunnel using the server's certificate and then authenticates the user inside it, usually with a password.",
+          "concept": "peap"
+        },
+        {
+          "key": "D",
+          "text": "WPA2 pre-shared key",
+          "correct": false,
+          "rationale": "A shared passphrase gives no individual identity and no use of domain credentials or a RADIUS server.",
+          "misconception": "Thinks any Wi-Fi password scheme is equivalent to 802.1X."
+        }
+      ],
+      "explanation": "The stem fixes three facts: domain usernames and passwords, a tunnel from the server certificate, and no client certificates. That is PEAP. EAP-TLS is the runner-up and would be correct if client certificates were available. EAP-FAST uses a different tunnel mechanism, and a pre-shared key does not use 802.1X at all.",
+      "teaching_point": "PEAP protects password authentication inside a tunnel using only a server certificate, while EAP-TLS needs client certificates too.",
+      "reinforcement_example": "A college without a PKI sets up PEAP so that students sign in to Wi-Fi with their directory credentials, and tells laptops to validate the RADIUS server's certificate.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-030",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.firewalls"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "layer4-vs-layer7",
+      "stem": "A bank needs firewall rules based on the application in use and the user's directory group, regardless of port. Which type fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Stateless packet filter",
+          "correct": false,
+          "rationale": "A packet filter judges each packet on addresses and ports only, with no knowledge of applications or users.",
+          "misconception": "Believes basic filtering can recognise applications."
+        },
+        {
+          "key": "B",
+          "text": "Web application firewall",
+          "correct": false,
+          "rationale": "A WAF protects a specific web application from attacks such as injection. It does not control which applications users run.",
+          "misconception": "Mixes up protecting a web application with controlling application use.",
+          "concept": "waf-sqli"
+        },
+        {
+          "key": "C",
+          "text": "Layer 4 stateful firewall",
+          "correct": false,
+          "rationale": "A stateful firewall tracks connections but still decides on addresses, ports and protocol, so it cannot see the application.",
+          "misconception": "Assumes tracking connection state is the same as inspecting application content.",
+          "concept": "stateful-firewall"
+        },
+        {
+          "key": "D",
+          "text": "Next-generation firewall",
+          "correct": true,
+          "rationale": "An NGFW identifies applications at Layer 7 and can tie rules to users and groups, whatever port the traffic uses.",
+          "concept": "layer4-vs-layer7"
+        }
+      ],
+      "explanation": "Rules that depend on the application and the user, regardless of port, need Layer 7 inspection and identity awareness, which defines a next-generation firewall. A Layer 4 firewall, even a stateful one, cannot see beyond addresses, ports and protocol.",
+      "teaching_point": "Next-generation firewalls identify applications and users at Layer 7, so rules do not depend on port numbers.",
+      "reinforcement_example": "A law firm uses application-aware rules to allow its case-management tool and block a personal file-sharing service, although both use TCP 443.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-031",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.firewalls"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "layer4-vs-layer7",
+      "stem": "Which set of information can a Layer 4 firewall use to make rule decisions?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Addresses, ports and protocol",
+          "correct": true,
+          "rationale": "Layer 4 filtering works with source and destination addresses, TCP or UDP ports and the protocol.",
+          "concept": "layer4-vs-layer7"
+        },
+        {
+          "key": "B",
+          "text": "URL path and HTTP method",
+          "correct": false,
+          "rationale": "URL paths and HTTP methods are application-layer details seen by a Layer 7 device such as a WAF.",
+          "misconception": "Assumes a Layer 4 device can read web request content.",
+          "concept": "waf-sqli"
+        },
+        {
+          "key": "C",
+          "text": "User name and application name",
+          "correct": false,
+          "rationale": "Identifying users and applications is a next-generation firewall feature at Layer 7.",
+          "misconception": "Credits a basic firewall with identity and application awareness."
+        },
+        {
+          "key": "D",
+          "text": "File hash and sandbox verdict",
+          "correct": false,
+          "rationale": "File inspection and sandboxing are features of advanced or UTM appliances, not Layer 4 filtering.",
+          "misconception": "Confuses malware inspection with traffic filtering.",
+          "concept": "utm-small-business"
+        }
+      ],
+      "explanation": "A Layer 4 firewall decides using transport-layer details: the addresses, the port and the protocol, plus connection state if it is stateful. Content such as URLs, users, applications and file hashes needs inspection at higher layers.",
+      "teaching_point": "Layer 4 firewalls decide on addresses, ports and protocol, while Layer 7 devices read application content.",
+      "reinforcement_example": "A small charity's router blocks inbound TCP 23 and allows TCP 443 to its web server. That is Layer 4 filtering because it looks only at ports and protocol.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-032",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.secure-communication"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "ipsec-ah-vs-esp",
+      "stem": "In an IPSec VPN, which protocol negotiates the security associations and exchanges keys?",
+      "options": [
+        {
+          "key": "A",
+          "text": "ESP",
+          "correct": false,
+          "rationale": "ESP encrypts and authenticates the data once keys exist. It does not negotiate them.",
+          "misconception": "Thinks the data-protection protocol also sets up its own keys.",
+          "concept": "ipsec-ah-vs-esp"
+        },
+        {
+          "key": "B",
+          "text": "AH",
+          "correct": false,
+          "rationale": "AH provides integrity and authentication of packets but no encryption, and it relies on keys that IKE provides.",
+          "misconception": "Mixes up packet protection with key management.",
+          "concept": "ipsec-ah-vs-esp"
+        },
+        {
+          "key": "C",
+          "text": "IKE",
+          "correct": true,
+          "rationale": "Internet Key Exchange authenticates the peers and sets up the security associations and keys used by ESP or AH.",
+          "concept": "ike"
+        },
+        {
+          "key": "D",
+          "text": "GRE",
+          "correct": false,
+          "rationale": "GRE encapsulates packets in a tunnel but provides no key exchange or encryption of its own.",
+          "misconception": "Treats any tunnelling protocol as part of IPSec.",
+          "concept": "gre"
+        }
+      ],
+      "explanation": "IPSec has two jobs. IKE negotiates the security associations and exchanges keys, and then ESP or AH protects the traffic. GRE is a separate tunnelling protocol that is sometimes combined with IPSec.",
+      "teaching_point": "IKE sets up the keys and security associations for IPSec, and ESP or AH then protects the data.",
+      "reinforcement_example": "When two offices bring up a site-to-site VPN, the gateways first run IKE to agree algorithms and keys, then start sending ESP packets.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-033",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.secure-communication"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "ipsec-tunnel-mode",
+      "stem": "Two database servers in a bank's data centre must encrypt replication traffic between themselves. The firewalls between them must still inspect the original IP headers, and there is no need to hide internal addresses. Which configuration BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "IPSec ESP in tunnel mode",
+          "correct": false,
+          "rationale": "Tunnel mode wraps the whole original packet in a new header, hiding the internal addresses. That would suit two sites linked by gateways, but here the original headers must stay visible.",
+          "misconception": "Assumes tunnel mode is always the stronger choice.",
+          "concept": "ipsec-tunnel-mode"
+        },
+        {
+          "key": "B",
+          "text": "IPSec ESP in transport mode",
+          "correct": true,
+          "rationale": "ESP encrypts the payload, and transport mode leaves the original IP headers in place, which the firewalls can still read.",
+          "concept": "ipsec-tunnel-mode"
+        },
+        {
+          "key": "C",
+          "text": "IPSec AH in transport mode",
+          "correct": false,
+          "rationale": "AH keeps headers readable but provides no encryption, and the replication traffic must be encrypted.",
+          "misconception": "Confuses integrity protection with encryption.",
+          "concept": "ipsec-ah-vs-esp"
+        },
+        {
+          "key": "D",
+          "text": "A clientless TLS VPN portal",
+          "correct": false,
+          "rationale": "A TLS VPN portal is for users reaching web-based resources, not for host-to-host replication between servers.",
+          "misconception": "Applies a remote-access method to a server-to-server need.",
+          "concept": "tls-vpn"
+        }
+      ],
+      "explanation": "Transport mode protects the payload between two hosts and leaves the original IP header, so intermediate devices can still route and inspect. Tunnel mode encapsulates the whole packet and is used between gateways or when internal addresses must be hidden. AH would meet the visibility need but not the encryption requirement.",
+      "teaching_point": "Use IPSec transport mode for end-to-end protection between two hosts, and tunnel mode when whole packets must be encapsulated between gateways.",
+      "reinforcement_example": "An NHS-style trust encrypts traffic between a records server and a reporting server with ESP in transport mode, so its internal firewall can still apply rules by address.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-034",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.secure-communication"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "tls-vpn",
+      "stem": "A charity lets volunteers use their own laptops to open one internal case-management web application. IT cannot install software on those laptops and does not want to give network-level access to other systems. Which remote access method BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "IPSec VPN with a client agent",
+          "correct": false,
+          "rationale": "An IPSec client VPN needs software installed and normally gives network-level access. It would be appropriate for managed staff laptops but not here.",
+          "misconception": "Assumes the usual staff VPN suits unmanaged devices.",
+          "concept": "vpn"
+        },
+        {
+          "key": "B",
+          "text": "Site-to-site VPN",
+          "correct": false,
+          "rationale": "A site-to-site VPN joins two networks through gateways. It is not designed for individual users on their own devices.",
+          "misconception": "Confuses a gateway-to-gateway link with user remote access.",
+          "concept": "site-to-site-vpn"
+        },
+        {
+          "key": "C",
+          "text": "Remote Desktop exposed to the internet",
+          "correct": false,
+          "rationale": "Exposing remote desktop directly to the internet greatly increases the attack surface and gives access to a whole machine, not one application.",
+          "misconception": "Treats direct exposure of a management protocol as an access solution.",
+          "concept": "remote-access-exposure"
+        },
+        {
+          "key": "D",
+          "text": "Clientless TLS VPN",
+          "correct": true,
+          "rationale": "A clientless TLS VPN publishes selected web applications through a browser, needs no installed software and limits access to those applications.",
+          "concept": "tls-vpn"
+        }
+      ],
+      "explanation": "The constraints are unmanaged devices, no installable software and access to one web application only. A clientless TLS VPN, which uses a browser, meets all three. An IPSec client VPN is the runner-up for managed laptops. Site-to-site VPNs and exposed remote desktop do not fit the use case.",
+      "teaching_point": "Clientless TLS VPNs give browser-based access to specific web applications without installing software or opening the whole network.",
+      "reinforcement_example": "A university gives external examiners browser access to a marking portal through a clientless TLS VPN, without installing anything on their personal devices.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-035",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.appliances"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "forward-proxy",
+      "stem": "A secondary school wants to filter, log and cache pupils' outbound web requests at one point. Which device does this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Reverse proxy",
+          "correct": false,
+          "rationale": "A reverse proxy sits in front of servers and handles inbound requests from outside, not pupils' outbound browsing.",
+          "misconception": "Mixes up which side of the connection a proxy serves.",
+          "concept": "reverse-proxy"
+        },
+        {
+          "key": "B",
+          "text": "Jump server",
+          "correct": false,
+          "rationale": "A jump server controls administrator access to servers and does not filter general web browsing.",
+          "misconception": "Thinks any intermediary host can filter web traffic.",
+          "concept": "jump-server"
+        },
+        {
+          "key": "C",
+          "text": "Forward proxy",
+          "correct": true,
+          "rationale": "A forward proxy acts for internal clients, so it can apply web filtering, record requests and cache responses.",
+          "concept": "forward-proxy"
+        },
+        {
+          "key": "D",
+          "text": "Load balancer",
+          "correct": false,
+          "rationale": "A load balancer distributes requests among servers. It does not filter or cache users' outbound requests.",
+          "misconception": "Confuses sharing load with controlling user traffic.",
+          "concept": "load-balancer"
+        }
+      ],
+      "explanation": "A forward proxy represents internal users to the internet, which makes it the natural place to filter content, log browsing and cache pages. A reverse proxy does the equivalent job for inbound requests to servers.",
+      "teaching_point": "A forward proxy handles outbound requests on behalf of internal users, while a reverse proxy handles inbound requests on behalf of servers.",
+      "reinforcement_example": "A council routes all staff web traffic through a forward proxy that blocks known malicious categories and keeps a record of requests for investigations.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-036",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.control-selection",
+        "3.2.port-security",
+        "3.2.secure-communication"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "control-selection",
+      "stem": "A housing association is opening a branch office with a wired staff network and a visitors' wireless network. Its head office hosts the main case-management systems. The requirements are listed below. Which THREE controls BEST meet them? (Select THREE.)\n\n```\nR1  Unknown devices plugged into wired sockets must be refused\nR2  Branch traffic to head office must be protected while crossing the internet\nR3  Visitors must reach the internet but no staff system\n```",
+      "select": 3,
+      "options": [
+        {
+          "key": "A",
+          "text": "802.1X port-based authentication",
+          "correct": true,
+          "rationale": "802.1X keeps each wired port unauthorised until the device authenticates, meeting R1.",
+          "concept": "8021x-vs-mac-filtering"
+        },
+        {
+          "key": "B",
+          "text": "MAC filtering on every switch port",
+          "correct": false,
+          "rationale": "MAC addresses are easily copied, so this does not reliably limit ports to authenticated devices.",
+          "misconception": "Believes a list of hardware addresses is equivalent to authentication.",
+          "concept": "mac-filtering"
+        },
+        {
+          "key": "C",
+          "text": "A site-to-site IPSec VPN",
+          "correct": true,
+          "rationale": "An IPSec tunnel between the branch and head office gateways protects traffic crossing the internet, meeting R2.",
+          "concept": "site-to-site-vpn"
+        },
+        {
+          "key": "D",
+          "text": "A network TAP on the internet link",
+          "correct": false,
+          "rationale": "A TAP copies traffic for monitoring. It does not authenticate, protect or separate anything.",
+          "misconception": "Treats monitoring as a way of meeting access and protection requirements.",
+          "concept": "span-vs-tap"
+        },
+        {
+          "key": "E",
+          "text": "Separate VLAN for guest Wi-Fi, firewalled from staff systems",
+          "correct": true,
+          "rationale": "A separate VLAN with firewall rules that block staff systems keeps visitors away from them while still giving internet access, meeting R3.",
+          "concept": "guest-network"
+        },
+        {
+          "key": "F",
+          "text": "A reverse proxy at the branch",
+          "correct": false,
+          "rationale": "A reverse proxy fronts servers that publish services. The branch has no such requirement.",
+          "misconception": "Applies a server-publishing control to a branch connectivity need.",
+          "concept": "reverse-proxy"
+        }
+      ],
+      "explanation": "Match each requirement to the control that addresses it. R1 needs port-based authentication, so 802.1X. R2 needs protection of branch-to-head-office traffic, so a site-to-site IPSec VPN. R3 needs visitors separated from staff systems, so a guest network on its own VLAN. MAC filtering, a TAP and a reverse proxy are real controls but none meets one of these requirements.",
+      "teaching_point": "Select controls by checking each one against a stated requirement, not by how familiar or strong it sounds.",
+      "reinforcement_example": "A charity opening a shop selects 802.1X for its back-office ports, a VPN to head office for its tills and a separate guest network for customers.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-037",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.secure-communication"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "sd-wan-vs-sase",
+      "stem": "A retailer wants to replace its MPLS branch circuits with ordinary broadband and 4G links, keeping central policy control and automatic failover between links. Which technology BEST supports this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SASE",
+          "correct": false,
+          "rationale": "SASE converges SD-WAN with cloud-delivered security such as secure web gateways and CASB. The scenario mentions no security services, only link management.",
+          "misconception": "Assumes the broader security framework is needed for every WAN design.",
+          "concept": "sd-wan-vs-sase"
+        },
+        {
+          "key": "B",
+          "text": "SD-WAN",
+          "correct": true,
+          "rationale": "SD-WAN manages several underlying links from a central controller, applies policy and fails over between connections automatically.",
+          "concept": "sd-wan-vs-sase"
+        },
+        {
+          "key": "C",
+          "text": "GRE tunnelling",
+          "correct": false,
+          "rationale": "GRE creates tunnels but has no policy engine or automatic selection between links.",
+          "misconception": "Treats a basic tunnel as a managed WAN.",
+          "concept": "gre"
+        },
+        {
+          "key": "D",
+          "text": "Site-to-site IPSec VPN",
+          "correct": false,
+          "rationale": "A site-to-site VPN secures one path between locations but does not manage multiple links centrally or fail over between them.",
+          "misconception": "Treats encryption of a link as the same as managing the WAN.",
+          "concept": "site-to-site-vpn"
+        }
+      ],
+      "explanation": "SD-WAN lets an organisation use inexpensive links such as broadband and 4G, steering traffic and failing over according to central policy. SASE builds on SD-WAN by adding security services delivered from the cloud, but nothing in the scenario asks for that.",
+      "teaching_point": "SD-WAN centrally manages and steers traffic over several links, and SASE adds cloud-delivered security on top.",
+      "reinforcement_example": "A restaurant chain moves from leased lines to broadband with a 4G backup at each site, managed by a single SD-WAN console.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-pbq04",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.placement-zones",
+        "3.2.appliances",
+        "3.2.firewalls"
+      ],
+      "type": "pbq_firewall",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "device-placement",
+      "stem": "A council hosts its planning portal on a web server in a screened subnet. The portal uses a database server on the internal network. Write rules that meet every requirement and nothing more.\n\n- Anyone on the internet may use the portal over HTTPS on TCP.\n- Only the web server may reach the database, on TCP 5432.\n- Administrators work from the admin workstation subnet and may open SSH to the jump host only.\n- The jump host may open SSH to the web server and to the database server, and to nothing else.\n- Everything else stays blocked.",
+      "networks": [
+        {
+          "name": "Web server",
+          "cidr": "172.16.10.20/32"
+        },
+        {
+          "name": "Database server",
+          "cidr": "10.10.20.5/32"
+        },
+        {
+          "name": "Jump host",
+          "cidr": "10.10.5.10/32"
+        },
+        {
+          "name": "Admin workstations",
+          "cidr": "10.10.7.0/24"
+        }
+      ],
+      "protocols": [
+        "TCP",
+        "UDP",
+        "ICMP"
+      ],
+      "ports": [
+        "22",
+        "80",
+        "443",
+        "3306",
+        "3389",
+        "5432"
+      ],
+      "rule_count": 6,
+      "tests": [
+        {
+          "description": "A customer opens the planning portal",
+          "source": "203.0.113.7",
+          "destination": "172.16.10.20",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Allow",
+          "rationale": "Public HTTPS is the purpose of the web server."
+        },
+        {
+          "description": "The web server queries the database",
+          "source": "172.16.10.20",
+          "destination": "10.10.20.5",
+          "protocol": "TCP",
+          "port": 5432,
+          "expect": "Allow",
+          "rationale": "The application needs its database."
+        },
+        {
+          "description": "An administrator opens SSH to the jump host",
+          "source": "10.10.7.15",
+          "destination": "10.10.5.10",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Allow",
+          "rationale": "The jump host is the administrators' single entry point."
+        },
+        {
+          "description": "The jump host opens SSH to the web server",
+          "source": "10.10.5.10",
+          "destination": "172.16.10.20",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Allow",
+          "rationale": "Administration of the web server goes through the jump host."
+        },
+        {
+          "description": "The jump host opens SSH to the database server",
+          "source": "10.10.5.10",
+          "destination": "10.10.20.5",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Allow",
+          "rationale": "Administration of the database server goes through the jump host."
+        },
+        {
+          "description": "A customer tries SSH to the web server",
+          "source": "203.0.113.7",
+          "destination": "172.16.10.20",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "SSH must never be open to the internet."
+        },
+        {
+          "description": "A customer tries UDP on port 443 to the web server",
+          "source": "203.0.113.7",
+          "destination": "172.16.10.20",
+          "protocol": "UDP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "The requirement is HTTPS over TCP only."
+        },
+        {
+          "description": "A customer pings the web server",
+          "source": "203.0.113.7",
+          "destination": "172.16.10.20",
+          "protocol": "ICMP",
+          "port": null,
+          "expect": "Deny",
+          "rationale": "Nothing in the requirements needs ICMP from the internet."
+        },
+        {
+          "description": "A customer tries HTTPS to the database server",
+          "source": "203.0.113.7",
+          "destination": "10.10.20.5",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "Public HTTPS is for the web server only."
+        },
+        {
+          "description": "A customer tries the database port directly",
+          "source": "203.0.113.7",
+          "destination": "10.10.20.5",
+          "protocol": "TCP",
+          "port": 5432,
+          "expect": "Deny",
+          "rationale": "The database must not be reachable from the internet."
+        },
+        {
+          "description": "The jump host tries the database port",
+          "source": "10.10.5.10",
+          "destination": "10.10.20.5",
+          "protocol": "TCP",
+          "port": 5432,
+          "expect": "Deny",
+          "rationale": "Only the web server may use the database port; administrators use SSH."
+        },
+        {
+          "description": "The web server sends UDP on the database port",
+          "source": "172.16.10.20",
+          "destination": "10.10.20.5",
+          "protocol": "UDP",
+          "port": 5432,
+          "expect": "Deny",
+          "rationale": "The database service uses TCP here."
+        },
+        {
+          "description": "The web server tries SSH to the database server",
+          "source": "172.16.10.20",
+          "destination": "10.10.20.5",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "The web server needs the database port only."
+        },
+        {
+          "description": "A compromised web server tries the database port on an office laptop",
+          "source": "172.16.10.20",
+          "destination": "10.10.9.14",
+          "protocol": "TCP",
+          "port": 5432,
+          "expect": "Deny",
+          "rationale": "The database rule covers the database server only."
+        },
+        {
+          "description": "An office laptop tries SSH to the jump host",
+          "source": "10.10.9.14",
+          "destination": "10.10.5.10",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Only the admin workstations may use the jump host."
+        },
+        {
+          "description": "An administrator tries Remote Desktop to the jump host",
+          "source": "10.10.7.15",
+          "destination": "10.10.5.10",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "The jump host accepts SSH only."
+        },
+        {
+          "description": "An administrator sends UDP on port 22 to the jump host",
+          "source": "10.10.7.15",
+          "destination": "10.10.5.10",
+          "protocol": "UDP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "SSH uses TCP, and nothing needs UDP on that port."
+        },
+        {
+          "description": "An administrator tries SSH straight to the web server",
+          "source": "10.10.7.15",
+          "destination": "172.16.10.20",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Administrators must go through the jump host, not around it."
+        },
+        {
+          "description": "An administrator tries SSH straight to the database server",
+          "source": "10.10.7.15",
+          "destination": "10.10.20.5",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Administrators must go through the jump host, not around it."
+        },
+        {
+          "description": "The jump host tries Remote Desktop to the web server",
+          "source": "10.10.5.10",
+          "destination": "172.16.10.20",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "The jump host needs SSH only."
+        },
+        {
+          "description": "The jump host sends UDP on port 22 to the web server",
+          "source": "10.10.5.10",
+          "destination": "172.16.10.20",
+          "protocol": "UDP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "SSH uses TCP, and nothing needs UDP on that port."
+        },
+        {
+          "description": "The jump host tries Remote Desktop to the database server",
+          "source": "10.10.5.10",
+          "destination": "10.10.20.5",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "The jump host needs SSH only."
+        },
+        {
+          "description": "The jump host sends UDP on port 22 to the database server",
+          "source": "10.10.5.10",
+          "destination": "10.10.20.5",
+          "protocol": "UDP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "SSH uses TCP, and nothing needs UDP on that port."
+        },
+        {
+          "description": "The jump host tries SSH to an office laptop",
+          "source": "10.10.5.10",
+          "destination": "10.10.9.14",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "The jump host reaches the two servers only."
+        }
+      ],
+      "model_rules": [
+        {
+          "source": "Any",
+          "destination": "Web server",
+          "protocol": "TCP",
+          "port": "443",
+          "action": "Allow"
+        },
+        {
+          "source": "Web server",
+          "destination": "Database server",
+          "protocol": "TCP",
+          "port": "5432",
+          "action": "Allow"
+        },
+        {
+          "source": "Admin workstations",
+          "destination": "Jump host",
+          "protocol": "TCP",
+          "port": "22",
+          "action": "Allow"
+        },
+        {
+          "source": "Jump host",
+          "destination": "Web server",
+          "protocol": "TCP",
+          "port": "22",
+          "action": "Allow"
+        },
+        {
+          "source": "Jump host",
+          "destination": "Database server",
+          "protocol": "TCP",
+          "port": "22",
+          "action": "Allow"
+        }
+      ],
+      "explanation": "The requirements describe a screened subnet design with a jump host as the only management path. Customers get HTTPS to the web server from anywhere. The database port is open to the web server only, so neither the internet, an office laptop nor the jump host can use it. Administrators reach the jump host over SSH, and only the jump host reaches the two servers over SSH, so no one can go around it. Each rule names its source, destination, protocol and port exactly, and the implicit deny at the end closes everything else.",
+      "teaching_point": "Enforce least privilege by naming the exact source, destination, protocol and port each requirement needs, and route administration through one controlled jump host.",
+      "reinforcement_example": "A housing association allows its repairs portal to be reached over HTTPS from anywhere, lets the portal talk to its case database on one port, and allows two support engineers to administer both servers only through a jump host.",
+      "refs": [
+        "official:3.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.2-038",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.firewalls"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "layer4-vs-layer7",
+      "stem": "A small hospital wants its firewall to allow replies to connections that staff start, while dropping unsolicited inbound packets, without inspecting application data. Which firewall type BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Stateless packet filter",
+          "correct": false,
+          "rationale": "A stateless filter judges each packet alone and cannot tell a reply from an unsolicited packet.",
+          "misconception": "Thinks all packet filters track connections.",
+          "concept": "layer4-vs-layer7"
+        },
+        {
+          "key": "B",
+          "text": "Web application firewall",
+          "correct": false,
+          "rationale": "A WAF inspects HTTP traffic at the application layer, which is more than required.",
+          "misconception": "Picks the most specialised firewall type.",
+          "concept": "waf-sqli"
+        },
+        {
+          "key": "C",
+          "text": "Stateful firewall",
+          "correct": true,
+          "rationale": "A stateful firewall tracks connection state at layers 3 and 4, so it passes replies to outbound sessions and drops unsolicited inbound packets.",
+          "concept": "layer4-vs-layer7"
+        },
+        {
+          "key": "D",
+          "text": "Next-generation firewall",
+          "correct": false,
+          "rationale": "An NGFW adds application inspection and user awareness, which the scenario says is not needed.",
+          "misconception": "Assumes the newest firewall type is always the right choice.",
+          "concept": "utm-small-business"
+        }
+      ],
+      "explanation": "A stateful firewall remembers each connection in a state table, so return traffic is allowed automatically. A stateless filter cannot do that. A next-generation firewall also keeps state, but it adds deep application inspection, which the hospital does not want.",
+      "teaching_point": "A stateful firewall tracks connection state; it does not need to inspect application content.",
+      "reinforcement_example": "A school's border firewall lets pupils browse out and permits only the replies back in, dropping anything that was not asked for.",
+      "refs": [
+        "official:3.2"
+      ]
+    },
+    {
+      "id": "3.2-039",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.port-security"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "8021x-process",
+      "stem": "A university finds that anyone can plug a laptop into a seminar room wall socket and receive an IP address. Which control keeps each switch port blocked until the connecting device or user has authenticated?",
+      "options": [
+        {
+          "key": "A",
+          "text": "IEEE 802.1X",
+          "correct": true,
+          "rationale": "802.1X is port-based network access control: the switch port passes only authentication traffic until the supplicant is authenticated, usually via RADIUS.",
+          "concept": "8021x-process"
+        },
+        {
+          "key": "B",
+          "text": "BPDU guard",
+          "correct": false,
+          "rationale": "BPDU guard protects spanning tree from rogue switches; it does not authenticate hosts.",
+          "misconception": "Thinks any switch port protection stops unauthorised hosts.",
+          "concept": "port-security"
+        },
+        {
+          "key": "C",
+          "text": "Port mirroring",
+          "correct": false,
+          "rationale": "Port mirroring copies traffic to a monitoring port and does not control access.",
+          "misconception": "Confuses monitoring with access control.",
+          "concept": "span-vs-tap"
+        },
+        {
+          "key": "D",
+          "text": "DHCP snooping",
+          "correct": false,
+          "rationale": "DHCP snooping blocks rogue DHCP servers but still lets an unknown host connect.",
+          "misconception": "Thinks controlling DHCP controls who may connect.",
+          "concept": "port-security"
+        }
+      ],
+      "explanation": "Port-based network access control means a switch port stays closed until the device authenticates. 802.1X does this using EAP between supplicant, authenticator and authentication server. The other options are real switch features but protect different things.",
+      "teaching_point": "802.1X blocks a switch port until the connecting device or user authenticates.",
+      "reinforcement_example": "A council's wired network puts unauthenticated visitors into a guest VLAN, while 802.1X lets managed laptops onto the staff VLAN.",
+      "refs": [
+        "official:3.2"
+      ]
+    },
+    {
+      "id": "3.2-040",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.appliances"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "reverse-proxy",
+      "stem": "A SaaS company wants one device to accept all inbound internet requests on behalf of three back-end application servers, hiding their addresses and terminating TLS. Which device is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Forward proxy",
+          "correct": false,
+          "rationale": "A forward proxy acts for internal clients going out to the internet, not for servers receiving requests.",
+          "misconception": "Reverses the direction of traffic.",
+          "concept": "forward-proxy"
+        },
+        {
+          "key": "B",
+          "text": "Jump server",
+          "correct": false,
+          "rationale": "A jump server is an administrative access point, not a front for public requests.",
+          "misconception": "Confuses admin access with public access.",
+          "concept": "jump-server"
+        },
+        {
+          "key": "C",
+          "text": "Reverse proxy",
+          "correct": true,
+          "rationale": "A reverse proxy fronts servers, hides them from clients and can terminate TLS.",
+          "concept": "reverse-proxy"
+        },
+        {
+          "key": "D",
+          "text": "Network tap",
+          "correct": false,
+          "rationale": "A tap copies traffic for monitoring and cannot terminate TLS or hide servers.",
+          "misconception": "Mixes monitoring with proxying.",
+          "concept": "span-vs-tap"
+        }
+      ],
+      "explanation": "A proxy server sits between two parties. A forward proxy represents clients; a reverse proxy represents servers.",
+      "teaching_point": "A reverse proxy acts on behalf of servers; a forward proxy acts on behalf of clients.",
+      "reinforcement_example": "A bank puts a reverse proxy in front of its online banking servers to hide them and share the TLS workload.",
+      "refs": [
+        "official:3.2"
+      ]
+    },
+    {
+      "id": "3.2-041",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.secure-communication"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "ipsec-tunnel-mode",
+      "stem": "In VPN terms, what does tunnelling do to the original traffic?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Copies it to a sensor",
+          "correct": false,
+          "rationale": "Copying traffic to a sensor is port mirroring, used for monitoring.",
+          "misconception": "Mixes up tunnelling with traffic mirroring.",
+          "concept": "span-vs-tap"
+        },
+        {
+          "key": "B",
+          "text": "Wraps it inside outer packets",
+          "correct": true,
+          "rationale": "Encapsulation places the original packet inside another packet for transport.",
+          "concept": "tunnelling"
+        },
+        {
+          "key": "C",
+          "text": "Spreads it across servers",
+          "correct": false,
+          "rationale": "Spreading requests is load balancing.",
+          "misconception": "Confuses encapsulation with distribution.",
+          "concept": "load-balancing"
+        },
+        {
+          "key": "D",
+          "text": "Filters it by content type",
+          "correct": false,
+          "rationale": "Filtering by content is a proxy or web filter function.",
+          "misconception": "Mixes tunnelling with filtering.",
+          "concept": "content-filter"
+        }
+      ],
+      "explanation": "A tunnel encapsulates one packet inside another, so the inner packet crosses an untrusted network protected and hidden from it. IPSec tunnel mode and TLS VPNs both rely on this.",
+      "teaching_point": "Tunnelling encapsulates original traffic inside outer packets.",
+      "reinforcement_example": "A branch office router wraps its internal traffic in IPSec packets to reach head office across the internet.",
+      "refs": [
+        "official:3.2"
+      ]
+    },
+    {
+      "id": "3.2-042",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.failure-modes-attributes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "passive-monitoring",
+      "stem": "A bank's IDS sensor only alerts the SOC when it sees a suspicious pattern and cannot block traffic. Its IPS can drop packets. Which pair of labels is correct?",
+      "options": [
+        {
+          "key": "A",
+          "text": "IDS active, IPS passive",
+          "correct": false,
+          "rationale": "This reverses the roles of the two devices.",
+          "misconception": "Associates alerting with action.",
+          "concept": "active-device"
+        },
+        {
+          "key": "B",
+          "text": "Both passive",
+          "correct": false,
+          "rationale": "The IPS drops packets, which is an active response.",
+          "misconception": "Assumes all detection systems only observe.",
+          "concept": "passive-monitoring"
+        },
+        {
+          "key": "C",
+          "text": "Both active",
+          "correct": false,
+          "rationale": "The IDS only alerts, which is passive behaviour.",
+          "misconception": "Assumes any detection system can act.",
+          "concept": "active-device"
+        },
+        {
+          "key": "D",
+          "text": "IDS passive, IPS active",
+          "correct": true,
+          "rationale": "The IDS observes and reports; the IPS takes action on traffic.",
+          "concept": "passive-monitoring"
+        }
+      ],
+      "explanation": "A passive device observes and reports, while an active device can change or block traffic. Active devices are normally inline.",
+      "teaching_point": "IDS is passive; IPS is active.",
+      "reinforcement_example": "A hospital runs an IDS on a monitoring port and an IPS inline at its internet edge.",
+      "refs": [
+        "official:3.2"
+      ]
+    },
+    {
+      "id": "3.2-043",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.failure-modes-attributes"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "span-vs-tap",
+      "stem": "A hospital must inspect traffic to a patient database and alert on malware, but a failure of the inspection device must never interrupt access to patient records. Which connection BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Passive tap with a sensor",
+          "correct": true,
+          "rationale": "A tap feeds a copy to the sensor; if the sensor fails, the live path carries on.",
+          "concept": "span-vs-tap"
+        },
+        {
+          "key": "B",
+          "text": "Inline IPS set to fail-closed",
+          "correct": false,
+          "rationale": "Failing closed would stop patient access if the device failed.",
+          "misconception": "Prefers blocking over the availability requirement.",
+          "concept": "fail-closed"
+        },
+        {
+          "key": "C",
+          "text": "Inline firewall in a pair",
+          "correct": false,
+          "rationale": "Still sits in the path, so a misconfiguration or fault can disrupt traffic.",
+          "misconception": "Assumes redundancy removes inline risk.",
+          "concept": "inline-device"
+        },
+        {
+          "key": "D",
+          "text": "Reverse proxy in front",
+          "correct": false,
+          "rationale": "A proxy sits in the path and would also interrupt access if it failed.",
+          "misconception": "Treats a proxy as passive.",
+          "concept": "reverse-proxy"
+        }
+      ],
+      "explanation": "Passive monitoring through a tap or SPAN port keeps the sensor out of the traffic path. It cannot block anything, but it cannot cause an outage either.",
+      "teaching_point": "A tap or SPAN port gives visibility without placing a device in the traffic path.",
+      "reinforcement_example": "A power company watches its control network with a passive tap so monitoring cannot affect operations.",
+      "refs": [
+        "official:3.2"
+      ]
+    },
+    {
+      "id": "3.2-044",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.placement-zones"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 2,
+      "concept": "device-placement",
+      "stem": "Which of the following is LEAST appropriate to place in a screened subnet?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Public web server",
+          "correct": false,
+          "rationale": "Servers reachable from the internet are the typical occupants of a screened subnet.",
+          "misconception": "Believes public servers belong inside the LAN.",
+          "concept": "screened-subnet"
+        },
+        {
+          "key": "B",
+          "text": "Mail relay",
+          "correct": false,
+          "rationale": "A mail relay must accept messages from the internet, so a screened subnet suits it.",
+          "misconception": "Treats all servers as internal.",
+          "concept": "screened-subnet"
+        },
+        {
+          "key": "C",
+          "text": "Domain controller",
+          "correct": true,
+          "rationale": "A domain controller holds the whole directory and belongs in the internal network, not in an exposed zone.",
+          "concept": "domain-controller"
+        },
+        {
+          "key": "D",
+          "text": "Reverse proxy",
+          "correct": false,
+          "rationale": "A reverse proxy fronts public applications and is normally placed in the screened subnet.",
+          "misconception": "Thinks proxies only belong behind the firewall.",
+          "concept": "reverse-proxy"
+        }
+      ],
+      "explanation": "The screened subnet holds systems that must accept connections from the internet. If one is compromised, the internal firewall still stands between it and sensitive systems such as directory services.",
+      "teaching_point": "Put internet-facing services in the screened subnet and keep sensitive internal systems out of it.",
+      "reinforcement_example": "A retailer keeps its web storefront in the screened subnet but its customer database behind the inner firewall.",
+      "refs": [
+        "official:3.2"
+      ]
     }
   ]
 }

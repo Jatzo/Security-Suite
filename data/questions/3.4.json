@@ -922,6 +922,1041 @@
       "explanation": "Each technique removes a different single point of failure. Load balancing and clustering handle server failure in different ways: distribution of independent requests versus coordinated failover of a shared service. Platform diversity handles shared technology flaws, multi-cloud handles provider failure and geographic dispersion handles regional disasters. A UPS covers short power gaps instantly and a generator covers long outages.",
       "teaching_point": "Identify which single point of failure a requirement addresses, then choose the resilience technique designed for it.",
       "reinforcement_example": "A bank load-balances its web tier, clusters its core database, uses two firewall vendors, places its recovery site in another region and backs its UPS with generators."
+    },
+    {
+      "id": "3.4-016",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.high-availability"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "load-balancing",
+      "stem": "A council's parking-permit service runs on four identical, stateless web servers. Demand peaks on the first working day of each month, and the council wants to add capacity as well as survive a server failure. Which approach BEST meets both aims?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An active/passive cluster of two servers",
+          "correct": false,
+          "rationale": "Only one node serves at a time, so a passive node adds resilience but no extra capacity.",
+          "misconception": "Treats a failover cluster as a way to scale out.",
+          "concept": "clustering"
+        },
+        {
+          "key": "B",
+          "text": "A warm site in another town",
+          "correct": false,
+          "rationale": "A warm site protects against losing the whole site; it does not spread daily demand or handle one server failing.",
+          "misconception": "Applies a site-level measure to a server-level need.",
+          "concept": "warm-site"
+        },
+        {
+          "key": "C",
+          "text": "A load balancer with health checks",
+          "correct": true,
+          "rationale": "Requests are spread across all the servers, more can be added to raise capacity, and a failed server is removed from the pool automatically.",
+          "concept": "load-balancing"
+        },
+        {
+          "key": "D",
+          "text": "Nightly snapshots of each server",
+          "correct": false,
+          "rationale": "Snapshots help recover a server's state; they do not add capacity or keep the service available during a failure.",
+          "misconception": "Confuses recovery points with availability.",
+          "concept": "snapshot"
+        }
+      ],
+      "explanation": "The web tier is stateless and made of identical servers, which is the classic case for load balancing. It spreads requests, supports scaling by adding servers and removes any failed server via health checks. An active/passive cluster is the runner-up for availability, but it keeps one node idle and gives no extra capacity.",
+      "teaching_point": "Load balancing gives scalability and availability for stateless front ends; clustering suits stateful services where nodes must share data.",
+      "reinforcement_example": "A ticketing firm puts eight identical API servers behind a load balancer so a flash sale can be absorbed and a crashed server drops out of rotation.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-017",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.high-availability"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "load-balancing",
+      "stem": "A retailer's checkout application keeps each customer's basket in the memory of the web server that handled the first request. Since a load balancer using round robin was added, customers report baskets emptying part-way through checkout. Which change BEST resolves this while keeping every server in service?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enable session persistence on the load balancer",
+          "correct": true,
+          "rationale": "Persistence keeps a customer's requests going to the same server, where the basket is held, while all servers stay active.",
+          "concept": "load-balancing"
+        },
+        {
+          "key": "B",
+          "text": "Replace the web tier with an active/passive cluster",
+          "correct": false,
+          "rationale": "A cluster would keep the basket on one serving node, but it leaves the other server idle, which breaks the requirement.",
+          "misconception": "Reaches for clustering because the application is stateful.",
+          "concept": "clustering"
+        },
+        {
+          "key": "C",
+          "text": "Add a second load balancer for redundancy",
+          "correct": false,
+          "rationale": "A second balancer removes a single point of failure but still sends requests to different servers.",
+          "misconception": "Mixes up balancer availability with how requests are routed.",
+          "concept": "load-balancing"
+        },
+        {
+          "key": "D",
+          "text": "Increase the health check frequency",
+          "correct": false,
+          "rationale": "Health checks detect failed servers; they do not decide which healthy server handles a returning customer.",
+          "misconception": "Assumes more monitoring fixes a routing problem."
+        }
+      ],
+      "explanation": "Round robin sends each request to the next server, so a basket held in one server's memory is not found on the next. Session persistence, also called sticky sessions, fixes this without taking any server out of service. Clustering is the runner-up for stateful applications, but the requirement to keep every server in service rules it out.",
+      "teaching_point": "Session persistence on a load balancer keeps a user on one server when state is held in that server's memory.",
+      "reinforcement_example": "A university's timetabling site uses sticky sessions so students stay on the same server for the whole of a booking.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-018",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.sites"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "continuity-of-operations",
+      "stem": "A distributor can tolerate two days of disruption and can lose one day of orders, but cannot afford a second live data centre, though it can pay for hardware to be installed and connected in advance. Which alternate site BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hot site",
+          "correct": false,
+          "rationale": "A hot site runs live systems with current data, which the budget excludes and the tolerance does not require.",
+          "misconception": "Chooses the fastest option regardless of cost."
+        },
+        {
+          "key": "B",
+          "text": "Warm site",
+          "correct": true,
+          "rationale": "Equipment and connectivity are ready, and systems can be configured and restored from backups within the two-day tolerance."
+        },
+        {
+          "key": "C",
+          "text": "Cold site",
+          "correct": false,
+          "rationale": "A cold site may take days or weeks to equip, which can exceed the two-day tolerance.",
+          "misconception": "Chooses the cheapest option without checking the recovery time.",
+          "concept": "cold-site"
+        },
+        {
+          "key": "D",
+          "text": "Active/active data centres",
+          "correct": false,
+          "rationale": "Two live data centres are exactly what the budget rules out.",
+          "misconception": "Treats high availability design as an alternate site option within budget."
+        }
+      ],
+      "explanation": "The two-day tolerance is the recovery time objective and the loss of one day's orders is the recovery point objective. A warm site fits both: it can be brought into service within about two days using the previous night's backups, at moderate cost. A cold site is the runner-up on price, but its activation time can run past two days.",
+      "teaching_point": "Match the site type to the recovery time and recovery point objectives and the budget: hot for minutes, warm for hours to days, cold for days to weeks.",
+      "reinforcement_example": "A charity with a one-week recovery tolerance contracts for empty office space with power and network, a cold site, rather than paying for standby servers.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-019",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.sites"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "continuity-of-operations",
+      "stem": "A housing association's business impact analysis and the quotes it has received are summarised below.\n\n```\nService:                Rent collection portal\nRTO:                    8 hours\nRPO:                    24 hours\nAlternate site budget:  GBP 60,000 a year\n\nQuote  Provision                                       Cost a year   Typical activation\n1      Racked, running systems with live replication   GBP 150,000   Minutes\n2      Powered space with network and hardware fitted  GBP 45,000    4 to 6 hours\n3      Empty room with power and cooling               GBP 9,000     2 to 3 days\n```\n\nWhich type of alternate site meets the requirements?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cold site",
+          "correct": false,
+          "rationale": "It is the cheapest, but a two to three day activation is far outside the 8 hour RTO.",
+          "misconception": "Picks the lowest cost without checking the recovery time.",
+          "concept": "cold-site"
+        },
+        {
+          "key": "B",
+          "text": "Hot site",
+          "correct": false,
+          "rationale": "It meets the RTO and RPO easily, but at GBP 150,000 it exceeds the budget.",
+          "misconception": "Picks the fastest recovery without checking the budget."
+        },
+        {
+          "key": "C",
+          "text": "Active/active cluster in the existing data centre",
+          "correct": false,
+          "rationale": "A cluster in the same data centre does not give an alternate site, so losing the building would still stop the service.",
+          "misconception": "Treats local high availability as a replacement for an alternate site.",
+          "concept": "clustering"
+        },
+        {
+          "key": "D",
+          "text": "Warm site",
+          "correct": true,
+          "rationale": "At GBP 45,000 it is within budget, and a 4 to 6 hour activation meets the 8 hour RTO, with backups meeting the 24 hour RPO."
+        }
+      ],
+      "explanation": "Each quote fails or passes against a different constraint. The cold site is cheap but too slow for the 8 hour RTO. The hot site is fast enough but costs more than the budget. A cluster in the existing data centre does not provide an alternate site at all. The warm site meets the RTO, the RPO and the budget.",
+      "teaching_point": "Test each site type against the RTO, the RPO and the budget in turn; the correct choice is the only one that passes all three.",
+      "reinforcement_example": "A district council with a 48 hour RTO and a small budget rejects a hot site on cost and a cold site on activation time, and chooses a warm site.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-020",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.sites"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "geographic-dispersion",
+      "stem": "A reinsurer wants to ensure that a single earthquake or regional flood cannot disable both its primary and secondary data centres. Which design consideration addresses this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Geographic dispersion",
+          "correct": true,
+          "rationale": "Placing the sites far enough apart means one regional event is unlikely to affect both.",
+          "concept": "geographic-dispersion"
+        },
+        {
+          "key": "B",
+          "text": "Continuity of operations",
+          "correct": false,
+          "rationale": "Continuity planning keeps essential functions running through a disruption, but it does not itself decide how far apart the sites are.",
+          "misconception": "Assumes having a plan for disruption also separates the sites.",
+          "concept": "continuity-of-operations"
+        },
+        {
+          "key": "C",
+          "text": "Platform diversity",
+          "correct": false,
+          "rationale": "Diversity of vendors and systems protects against common faults in technology, not against a shared physical hazard.",
+          "misconception": "Confuses technology diversity with physical separation.",
+          "concept": "platform-diversity"
+        },
+        {
+          "key": "D",
+          "text": "Capacity planning",
+          "correct": false,
+          "rationale": "Capacity planning makes sure resources are sufficient; it does not decide where the sites are.",
+          "misconception": "Treats having enough resources as the same as being separated from hazards.",
+          "concept": "capacity-planning"
+        }
+      ],
+      "explanation": "A secondary site only helps if the event that disables the first site is unlikely to disable it too. Geographic dispersion means placing sites or cloud regions far enough apart to avoid shared regional hazards, power grids and telecoms routes.",
+      "teaching_point": "Geographic dispersion keeps the primary and secondary sites out of reach of the same regional event.",
+      "reinforcement_example": "A bank hosts its recovery site on a different grid and river catchment from its head office data centre.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-021",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.diversity"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "platform-diversity",
+      "stem": "Both of a university's internet connections come from the same provider and enter the building through the same duct. A contractor cuts the duct and the whole campus loses connectivity. Which change BEST removes this single point of failure?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A third link from the same provider",
+          "correct": false,
+          "rationale": "Another link from the same provider risks the same duct and the same provider-wide fault.",
+          "misconception": "Assumes more links always mean more resilience."
+        },
+        {
+          "key": "B",
+          "text": "Load balancing across the two existing links",
+          "correct": false,
+          "rationale": "Load balancing spreads traffic over links, but both links still fail together when the duct is cut.",
+          "misconception": "Confuses spreading traffic with removing a shared dependency.",
+          "concept": "load-balancing"
+        },
+        {
+          "key": "C",
+          "text": "A UPS for the border router",
+          "correct": false,
+          "rationale": "A UPS covers power interruptions, which is not what failed here.",
+          "misconception": "Picks a power control for a cabling failure.",
+          "concept": "ups"
+        },
+        {
+          "key": "D",
+          "text": "A second provider on a separate route",
+          "correct": true,
+          "rationale": "A second carrier and a separate route remove the shared dependency that failed.",
+          "concept": "platform-diversity"
+        }
+      ],
+      "explanation": "The problem is a shared dependency: one provider and one duct. Diversity removes it: a second carrier is vendor diversity and a separate route is path diversity, the same principle as platform diversity. Load balancing across the existing links is the runner-up, but it assumes the links fail independently, which the stem shows they do not.",
+      "teaching_point": "Redundant parts that share a provider or route can fail together; a second carrier is vendor diversity and a separate route is path diversity, the same principle as platform diversity.",
+      "reinforcement_example": "A hospital takes its second WAN connection from a different carrier through a different street, so a roadworks accident cannot cut both.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-022",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.continuity-capacity"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "capacity-planning",
+      "select": 2,
+      "stem": "During a failover test, a retailer's recovery site could not carry the production load. Which TWO findings are capacity planning concerns for technology or infrastructure? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "The standby application licences cover 50 concurrent users, against 400 in production",
+          "correct": true,
+          "rationale": "Licences and application resources are technology capacity, and this limit stops the site carrying the load.",
+          "concept": "capacity-planning"
+        },
+        {
+          "key": "B",
+          "text": "The recovery site has two trained staff on call, against twelve in production",
+          "correct": false,
+          "rationale": "This is a people finding; it is a capacity planning concern, but the stem asks about technology or infrastructure.",
+          "misconception": "Overlooks that the stem narrows the question to technology or infrastructure.",
+          "concept": "capacity-planning-people"
+        },
+        {
+          "key": "C",
+          "text": "The recovery site's internet link is 100 Mbps, against 1 Gbps in production",
+          "correct": true,
+          "rationale": "Bandwidth is infrastructure capacity, and a tenth of the production link cannot carry the load.",
+          "concept": "capacity-planning"
+        },
+        {
+          "key": "D",
+          "text": "The recovery site's backups are unencrypted, unlike production",
+          "correct": false,
+          "rationale": "Unencrypted backups are a confidentiality weakness, not a shortfall in capacity.",
+          "misconception": "Mixes a data protection gap with a capacity gap.",
+          "concept": "backup-encryption"
+        },
+        {
+          "key": "E",
+          "text": "The recovery site is in the same flood plain as the primary site",
+          "correct": false,
+          "rationale": "Shared hazards are a geographic dispersion problem, not a capacity one.",
+          "misconception": "Confuses site separation with having enough resources.",
+          "concept": "geographic-dispersion"
+        }
+      ],
+      "explanation": "Capacity planning covers people, technology and infrastructure. The licence limit is a technology shortfall and the narrow internet link is an infrastructure shortfall, and both directly stop the recovery site carrying production load. The thin on-call staffing is a people shortfall, which the stem excludes, and the unencrypted backups and shared flood plain are different problems.",
+      "teaching_point": "Capacity planning asks whether people, technology and infrastructure can carry the load during a failure, not only in normal operation.",
+      "reinforcement_example": "A solicitors' firm finds that its recovery site has storage for only half its case files, a technology shortfall, and only one power circuit, an infrastructure shortfall.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-023",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.continuity-capacity"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "continuity-of-operations",
+      "stem": "A charity's chief executive and finance director are the only people authorised to approve emergency payments to refuges. A prolonged storm could leave both unreachable. Which addition to the continuity of operations plan BEST ensures payments can still be approved?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Quarterly tabletop exercises with senior staff",
+          "correct": false,
+          "rationale": "Exercises would reveal the gap, but they do not give anyone else the authority to approve payments.",
+          "misconception": "Assumes testing a plan creates the missing arrangement.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "A documented order of succession",
+          "correct": true,
+          "rationale": "Naming deputies who may act with delegated authority keeps decisions possible when leaders are unavailable.",
+          "concept": "continuity-of-operations"
+        },
+        {
+          "key": "C",
+          "text": "A warm site for the finance system",
+          "correct": false,
+          "rationale": "A warm site restores systems, but the problem is that nobody is authorised to approve the payments.",
+          "misconception": "Treats a decision-making gap as a technology gap.",
+          "concept": "warm-site"
+        },
+        {
+          "key": "D",
+          "text": "Offsite storage of vital records",
+          "correct": false,
+          "rationale": "Records would be available, but still nobody could authorise the payments.",
+          "misconception": "Confuses having the documents with having the authority."
+        }
+      ],
+      "explanation": "Continuity of operations planning keeps essential functions running when normal arrangements fail. The failure here is of people and authority, so the fix is an order of succession with delegated authority. Vital records are a real element of the plan, and would be the answer if the charity could not find its documents rather than its decision makers.",
+      "teaching_point": "A continuity of operations plan must name who can act when senior people are unavailable, through succession and delegated authority.",
+      "reinforcement_example": "A housing association's plan names two deputies who may approve urgent repairs if the director of operations cannot be reached.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-024",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.testing"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "parallel-processing",
+      "stem": "A retailer must prove that its secondary data centre can really run the web shop, including DNS changes, database replication and licensing. The board accepts a planned two-hour outage on a Sunday night. Which test BEST meets this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tabletop exercise",
+          "correct": false,
+          "rationale": "A discussion exercise touches no systems, so it cannot prove DNS, replication or licensing work.",
+          "misconception": "Assumes talking through a plan proves the technology.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "Parallel processing",
+          "correct": false,
+          "rationale": "It would avoid an outage, but the live service would stay on the primary, so the move to the secondary would not be proved.",
+          "misconception": "Picks the lowest-risk test even though the board accepts an outage.",
+          "concept": "parallel-processing"
+        },
+        {
+          "key": "C",
+          "text": "Fail over",
+          "correct": true,
+          "rationale": "Switching live service to the secondary site proves the whole chain works under real conditions, and the board accepts the outage."
+        },
+        {
+          "key": "D",
+          "text": "Simulation",
+          "correct": false,
+          "rationale": "A simulation uses a staged scenario and does not move the live service, so it cannot prove the real switchover.",
+          "misconception": "Treats a realistic rehearsal as proof of the actual switchover.",
+          "concept": "simulation-exercise"
+        }
+      ],
+      "explanation": "A fail over test deliberately moves live service to the secondary site, which is the only way to prove DNS changes, replication and licensing work for real. It carries the highest risk of disruption, which is why the board's acceptance of a planned outage matters. Parallel processing is the runner-up and would be right if no outage were acceptable.",
+      "teaching_point": "A fail over test proves the switchover for real but disrupts the live service; parallel processing proves capability without interrupting it.",
+      "reinforcement_example": "A bank with no tolerance for outage runs its recovery site in parallel with live transactions, while a school with weekends free simply fails over.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-025",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.power"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "ups",
+      "stem": "A broadcaster's playout equipment needs no transfer time and clean power even when mains voltage sags and spikes. Which power protection BEST meets this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Online double-conversion UPS",
+          "correct": true,
+          "rationale": "It powers the load from its inverter at all times, so there is no transfer time and the output is conditioned.",
+          "concept": "ups"
+        },
+        {
+          "key": "B",
+          "text": "Line-interactive UPS",
+          "correct": false,
+          "rationale": "It corrects some sags and surges, but it still has a brief transfer to battery on an outage.",
+          "misconception": "Assumes any UPS has zero transfer time.",
+          "concept": "ups"
+        },
+        {
+          "key": "C",
+          "text": "Offline standby UPS",
+          "correct": false,
+          "rationale": "It passes mains straight through and switches to battery only when power fails, with a brief transfer and little conditioning.",
+          "misconception": "Assumes any UPS conditions power continuously.",
+          "concept": "ups"
+        },
+        {
+          "key": "D",
+          "text": "Generator with transfer switch",
+          "correct": false,
+          "rationale": "A generator takes seconds to start and relies on a UPS to bridge the gap, so it cannot give zero transfer time.",
+          "misconception": "Treats a generator as instant backup.",
+          "concept": "generator"
+        }
+      ],
+      "explanation": "The requirements are no transfer time and continuously clean power. An online double-conversion UPS feeds the load from its inverter all the time, so a mains failure makes no difference to the output. Line-interactive units are the runner-up, but they have a short transfer time and so would suit a slightly less demanding load.",
+      "teaching_point": "An online double-conversion UPS gives clean power with zero transfer time; offline and line-interactive designs have a brief switch to battery.",
+      "reinforcement_example": "A hospital imaging suite uses an online UPS, with a generator behind it for outages longer than the batteries can cover.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-026",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.testing"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "parallel-processing",
+      "select": 2,
+      "stem": "A bank is planning resilience tests for its recovery environment. Which TWO test types process real production workload on that environment? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tabletop exercise",
+          "correct": false,
+          "rationale": "A tabletop is a discussion and touches no systems.",
+          "misconception": "Believes a walk-through exercises the technology.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "Fail over",
+          "correct": true,
+          "rationale": "Live service is moved to the recovery environment, so it handles real production workload."
+        },
+        {
+          "key": "C",
+          "text": "Penetration test",
+          "correct": false,
+          "rationale": "A penetration test probes security weaknesses; it is not a resilience test of recovery capacity.",
+          "misconception": "Confuses security testing with recovery testing."
+        },
+        {
+          "key": "D",
+          "text": "Parallel processing",
+          "correct": true,
+          "rationale": "The recovery environment processes the same real transactions as production at the same time, and the results are compared.",
+          "concept": "parallel-processing"
+        },
+        {
+          "key": "E",
+          "text": "Simulation",
+          "correct": false,
+          "rationale": "A simulation uses a staged scenario, such as rebuilding systems from backups, and not live production workload.",
+          "misconception": "Assumes a realistic rehearsal uses real traffic.",
+          "concept": "simulation-exercise"
+        }
+      ],
+      "explanation": "Fail over and parallel processing both put real production workload onto the recovery environment: fail over by moving the live service, and parallel processing by running the same transactions alongside production. A tabletop touches no systems, and a simulation uses a staged scenario. A penetration test is a security test rather than a resilience test.",
+      "teaching_point": "Only fail over and parallel processing use real production workload on the recovery environment; tabletops and simulations do not.",
+      "reinforcement_example": "A utility proves its standby control centre by running a week of live meter readings through it in parallel before it fails over for real.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-027",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.backups"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "backup-frequency",
+      "stem": "At 14:12 a faulty script corrupted a solicitors' case-management database. A full backup ran at 02:00, virtual machine snapshots are taken at 06:00 and 12:00, and the database is replicated asynchronously to a second site. The database keeps a transaction log. The firm needs the data restored to 14:11. Which approach BEST meets this requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Fail over to the asynchronous replica at the second site",
+          "correct": false,
+          "rationale": "The replica copies changes, including the corruption, so it would not hold the 14:11 state.",
+          "misconception": "Assumes replication protects against logical corruption.",
+          "concept": "replication"
+        },
+        {
+          "key": "B",
+          "text": "Roll the virtual machine back to its 12:00 snapshot and ask staff to redo later work",
+          "correct": false,
+          "rationale": "This restores to 12:00 and relies on staff redoing more than two hours of legitimate changes, which is not the precise 14:11 state.",
+          "misconception": "Treats the most recent snapshot as precise enough.",
+          "concept": "snapshot"
+        },
+        {
+          "key": "C",
+          "text": "Restore the full backup taken at 02:00 and ask staff to redo the day's work",
+          "correct": false,
+          "rationale": "This relies on staff redoing twelve hours of changes, far beyond the one-minute target.",
+          "misconception": "Ignores the need for point-in-time recovery.",
+          "concept": "full-backup"
+        },
+        {
+          "key": "D",
+          "text": "Restore the backup, then replay the journal to 14:11",
+          "correct": true,
+          "rationale": "Replaying recorded changes on top of the backup lets the database be recovered to a precise moment before the corruption."
+        }
+      ],
+      "explanation": "The firm needs a recovery point of one minute before the corruption. Journaling, or transaction logging, records each change so that it can be replayed after restoring a full backup, up to any chosen time. Replication is the strongest distractor: it gives a very low recovery point in other scenarios, but here it would have copied the corruption.",
+      "teaching_point": "Journaling lets a database be restored from a backup and rolled forward to an exact point in time.",
+      "reinforcement_example": "A retailer restores last night's order database backup and replays logged transactions to one minute before an erroneous bulk price change.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-028",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.backups"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "backup-protection",
+      "stem": "A hospital keeps hourly snapshots of its virtual machines on the same array as the machines. The array fails and everything is lost together. Which change BEST closes this gap?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Take snapshots every ten minutes",
+          "correct": false,
+          "rationale": "More frequent snapshots on the same array would be lost in the same way.",
+          "misconception": "Treats frequency as the fix for a location problem.",
+          "concept": "backup-frequency"
+        },
+        {
+          "key": "B",
+          "text": "Encrypt the snapshots with a stronger key",
+          "correct": false,
+          "rationale": "Encryption protects confidentiality and does nothing for availability after hardware failure.",
+          "misconception": "Mixes up confidentiality controls with recoverability.",
+          "concept": "backup-encryption"
+        },
+        {
+          "key": "C",
+          "text": "Copy the backups to separate storage offsite",
+          "correct": true,
+          "rationale": "A copy that does not depend on the failed array survives the failure.",
+          "concept": "offsite-backup"
+        },
+        {
+          "key": "D",
+          "text": "Place a load balancer in front of the machines",
+          "correct": false,
+          "rationale": "A load balancer distributes requests across running machines; it cannot recover data from failed storage.",
+          "misconception": "Treats traffic distribution as data protection.",
+          "concept": "load-balancing"
+        }
+      ],
+      "explanation": "Snapshots usually depend on the storage that holds the original data, so they cannot protect against failure of that storage. A separate backup copy held on independent storage, ideally at another location, removes the dependency. Taking snapshots more often is the runner-up for a different problem, a tighter recovery point, but it leaves the shared dependency in place.",
+      "teaching_point": "Snapshots are not a full backup because they normally depend on the original storage.",
+      "reinforcement_example": "A manufacturer copies its nightly VM backups to cloud object storage so that a failed SAN cannot take the backups with it.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-029",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.backups"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "incremental-backup",
+      "stem": "A university takes a weekly full backup. Nightly fulls are too large for the window, but any restore must need no more than two backup sets. Which nightly type BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Incremental",
+          "correct": false,
+          "rationale": "Incrementals are the smallest, but a restore needs the full backup plus every incremental since, which can exceed two sets.",
+          "misconception": "Picks the smallest backups without checking the restore requirement.",
+          "concept": "incremental-backup"
+        },
+        {
+          "key": "B",
+          "text": "Differential",
+          "correct": true,
+          "rationale": "Each differential holds all changes since the last full, so a restore needs only the full backup and the latest differential."
+        },
+        {
+          "key": "C",
+          "text": "Full",
+          "correct": false,
+          "rationale": "Nightly full backups need only one set to restore, but the stem says they are too large for the window.",
+          "misconception": "Ignores the backup window constraint.",
+          "concept": "full-backup"
+        },
+        {
+          "key": "D",
+          "text": "Copy-on-write snapshot",
+          "correct": false,
+          "rationale": "Snapshots capture a point in time on the same storage; they are not a backup type that reduces the number of sets.",
+          "misconception": "Treats snapshots as a type of nightly backup copy.",
+          "concept": "snapshot"
+        }
+      ],
+      "explanation": "Two constraints decide this: nightly backups must be smaller than a full backup, and a restore must need at most two sets. A differential holds everything changed since the last full backup, so a restore takes the weekly full plus the latest differential. Incremental is the runner-up and would be right if the restore constraint were absent.",
+      "teaching_point": "Differential backups need only the last full plus the latest differential to restore; incrementals need every set since the full.",
+      "reinforcement_example": "A law firm takes a Friday full backup and nightly differentials, so a Wednesday failure needs only Friday's full and Tuesday's differential.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-030",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.backups"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "backup-protection",
+      "stem": "A charity sends encrypted backup tapes to a vaulting company each week. Where should the decryption keys be stored?",
+      "options": [
+        {
+          "key": "A",
+          "text": "In a key management system held apart from the tapes",
+          "correct": true,
+          "rationale": "Keeping keys apart means a lost or stolen tape stays unreadable, and the keys remain available for recovery.",
+          "concept": "backup-protection"
+        },
+        {
+          "key": "B",
+          "text": "In the backup catalogue shipped with each tape set",
+          "correct": false,
+          "rationale": "A key stored with the media gives anyone who gets the tapes the means to read them.",
+          "misconception": "Keeps the key with the data for convenience.",
+          "concept": "backup-encryption"
+        },
+        {
+          "key": "C",
+          "text": "With the vaulting company, in the same locker as the tapes",
+          "correct": false,
+          "rationale": "A single compromise of the locker would expose both the tapes and the keys.",
+          "misconception": "Assumes a secure location makes separation unnecessary."
+        },
+        {
+          "key": "D",
+          "text": "In the memory of the lead administrator",
+          "correct": false,
+          "rationale": "Keys held by one person risk becoming unavailable, which would make every backup unreadable.",
+          "misconception": "Overlooks that lost keys make backups useless."
+        }
+      ],
+      "explanation": "Backup encryption only works if the keys are protected separately from the backups and are still available at recovery time. A key management system provides both. Keeping keys with the tapes removes the protection, and keeping them only in one person's head risks losing every backup.",
+      "teaching_point": "Store backup encryption keys separately from the backups, and make sure they are available for recovery.",
+      "reinforcement_example": "A council keeps its cloud backup keys in a hardware security module in a different building from the backup storage.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-031",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.backups"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "offsite-backup",
+      "stem": "What is the key advantage of storing backups offsite as well as onsite?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Restores complete faster",
+          "correct": false,
+          "rationale": "Onsite copies usually restore faster, since they avoid transferring data over a wide-area link.",
+          "misconception": "Reverses the trade-off between onsite and offsite copies."
+        },
+        {
+          "key": "B",
+          "text": "Backup jobs finish sooner",
+          "correct": false,
+          "rationale": "Writing an additional copy to another location adds work and does not shorten backup jobs.",
+          "misconception": "Assumes more copies speed up the backup process."
+        },
+        {
+          "key": "C",
+          "text": "A copy survives a site-wide disaster",
+          "correct": true,
+          "rationale": "A copy held elsewhere is not lost to a fire, flood or theft at the original site, and an offline or immutable copy can also survive ransomware.",
+          "concept": "offsite-backup"
+        },
+        {
+          "key": "D",
+          "text": "The recovery point objective becomes shorter",
+          "correct": false,
+          "rationale": "The RPO depends on how often changes are captured, not on where the copy is kept.",
+          "misconception": "Mixes up where a backup is kept with how often it is taken.",
+          "concept": "backup-frequency"
+        }
+      ],
+      "explanation": "An offsite copy does not share the fate of the main site, so it survives fire, flood or theft and, if it is offline or immutable, ransomware that reaches local backups. The trade-off is that it may be slower to restore. Frequency, not location, determines the recovery point objective.",
+      "teaching_point": "Offsite backups protect against site-wide loss; onsite backups restore faster.",
+      "reinforcement_example": "A dental practice keeps nightly backups on a local appliance and sends a weekly copy to a cloud provider in case the premises are lost.",
+      "refs": [
+        "official:3.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.4-032",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.backups"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "backup-frequency",
+      "stem": "A charity takes one backup each day at 02:00. A disk fails at 15:00, and the latest backup is restored. How much of that day's data is lost?",
+      "options": [
+        {
+          "key": "A",
+          "text": "About 24 hours",
+          "correct": false,
+          "rationale": "The backup interval is 24 hours, but data is lost only back to the last backup, not for a whole day.",
+          "misconception": "Treats the interval as the amount lost every time.",
+          "concept": "backup-frequency"
+        },
+        {
+          "key": "B",
+          "text": "About 1 hour",
+          "correct": false,
+          "rationale": "This counts only time since 14:00 and ignores the earlier work.",
+          "misconception": "Counts only part of the day.",
+          "concept": "backup-frequency"
+        },
+        {
+          "key": "C",
+          "text": "None at all",
+          "correct": false,
+          "rationale": "The backup holds data only up to 02:00, so later changes are not in it.",
+          "misconception": "Believes a restore returns the system to the moment of failure.",
+          "concept": "rpo"
+        },
+        {
+          "key": "D",
+          "text": "About 13 hours",
+          "correct": true,
+          "rationale": "Everything created since the 02:00 backup is gone, which is 13 hours.",
+          "concept": "backup-frequency"
+        }
+      ],
+      "explanation": "A restore returns data to the time of the last good backup. Everything changed from 02:00 to 15:00 is lost, which is 13 hours. In the worst case, a failure just before the next backup loses nearly 24 hours. To reduce possible loss, increase backup frequency or add replication.",
+      "teaching_point": "Data loss after a failure equals the time since the last backup, so more frequent backups reduce loss.",
+      "reinforcement_example": "A shop that backs up its till database hourly can lose at most about an hour of sales after a failure.",
+      "refs": [
+        "official:3.4"
+      ]
+    },
+    {
+      "id": "3.4-033",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.high-availability"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "clustering",
+      "stem": "Two database servers share a storage array. One serves all requests while the other waits and takes over automatically if the first fails. Which technique is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Load balancing",
+          "correct": false,
+          "rationale": "A load balancer spreads requests across active servers; here the second server stays idle.",
+          "misconception": "Assumes any pair of servers means balancing.",
+          "concept": "load-balancing"
+        },
+        {
+          "key": "B",
+          "text": "Geographic dispersion",
+          "correct": false,
+          "rationale": "Dispersion places resources at distant sites; these servers share one array.",
+          "misconception": "Confuses failover with distance.",
+          "concept": "geographic-dispersion"
+        },
+        {
+          "key": "C",
+          "text": "Clustering",
+          "correct": true,
+          "rationale": "Cluster nodes work as one system and fail over to a standby node.",
+          "concept": "clustering"
+        },
+        {
+          "key": "D",
+          "text": "Platform diversity",
+          "correct": false,
+          "rationale": "Diversity uses different platforms to avoid a common flaw; these are presumably identical.",
+          "misconception": "Mixes redundancy with diversity.",
+          "concept": "platform-diversity"
+        }
+      ],
+      "explanation": "A cluster presents several nodes as one service and can fail over automatically. Load balancing distributes requests across servers that are all in service.",
+      "teaching_point": "Clustering provides failover between nodes; load balancing distributes work.",
+      "reinforcement_example": "A warehouse management database runs on two clustered nodes so a hardware fault does not stop the night shift.",
+      "refs": [
+        "official:3.4"
+      ]
+    },
+    {
+      "id": "3.4-034",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.high-availability"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "load-balancing",
+      "stem": "A web shop's traffic triples before Christmas. It wants to spread requests across ten identical stateless servers and automatically stop sending requests to any server that fails a health check. Which technique is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Clustering",
+          "correct": false,
+          "rationale": "Clustering joins nodes that share state and fail over together; these servers are independent.",
+          "misconception": "Assumes shared state is needed for redundancy.",
+          "concept": "clustering"
+        },
+        {
+          "key": "B",
+          "text": "Load balancing",
+          "correct": true,
+          "rationale": "A load balancer distributes requests and drops unhealthy servers from the pool.",
+          "concept": "load-balancing"
+        },
+        {
+          "key": "C",
+          "text": "Geographic dispersion",
+          "correct": false,
+          "rationale": "Dispersion is about distance between sites, not distributing requests.",
+          "misconception": "Confuses capacity with location.",
+          "concept": "geographic-dispersion"
+        },
+        {
+          "key": "D",
+          "text": "Multi-cloud",
+          "correct": false,
+          "rationale": "Multi-cloud uses several providers; the stem has one pool of servers.",
+          "misconception": "Mixes provider diversity with traffic distribution.",
+          "concept": "multi-cloud"
+        }
+      ],
+      "explanation": "Stateless servers behind a load balancer need no shared state, so any server can take any request. Health checks remove failed servers automatically.",
+      "teaching_point": "Load balancing spreads requests across servers and removes unhealthy ones.",
+      "reinforcement_example": "A ticketing site adds more web servers behind its balancer when an on-sale begins.",
+      "refs": [
+        "official:3.4"
+      ]
+    },
+    {
+      "id": "3.4-035",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.backups"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "backup-technique-selection",
+      "stem": "A court-records system must be able to recover to any moment, not just to the last backup. It logs every change to the database in sequence as it happens, so the changes can be replayed. Which technique is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Snapshot",
+          "correct": false,
+          "rationale": "A snapshot captures one point in time and cannot restore to arbitrary moments.",
+          "misconception": "Believes a snapshot gives continuous recovery.",
+          "concept": "snapshot"
+        },
+        {
+          "key": "B",
+          "text": "Incremental backup",
+          "correct": false,
+          "rationale": "An incremental backup copies changes since the last backup, so recovery is only to backup times.",
+          "misconception": "Confuses periodic copies with continuous logging.",
+          "concept": "incremental-backup"
+        },
+        {
+          "key": "C",
+          "text": "Replication",
+          "correct": false,
+          "rationale": "Replication copies data to another system; it does not itself provide replay to a moment.",
+          "misconception": "Treats copying as an ordered change log.",
+          "concept": "replication"
+        },
+        {
+          "key": "D",
+          "text": "Journaling",
+          "correct": true,
+          "rationale": "A journal records each change in order, allowing replay to a chosen point.",
+          "concept": "journaling"
+        }
+      ],
+      "explanation": "Journaling writes each change to a log before or as it is applied. Replaying the log to a chosen point gives recovery between backups.",
+      "teaching_point": "Journaling logs changes in order so data can be recovered to a chosen moment.",
+      "reinforcement_example": "A bank's core system replays its transaction journal after a failure to reach the last committed payment.",
+      "refs": [
+        "official:3.4"
+      ]
     }
   ]
 }

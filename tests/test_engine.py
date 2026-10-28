@@ -84,7 +84,8 @@ def test_wrong_answer_adds_follow_up_on_same_principle(tutor):
     assert nxt["current"]["is_follow_up"]
     fq = nxt["current"]["question"]
     assert fq["id"] != first_q["id"]
-    assert set(fq["topics"]) & set(first_q["topics"])
+    bank = tutor.b.questions_by_id
+    assert set(bank[fq["id"]]["topics"]) & set(bank[first_q["id"]]["topics"])
 
 
 def test_double_submission_and_wrong_question_rejected(tutor):
@@ -158,7 +159,7 @@ def test_review_session_targets_due_topics(tutor, clock):
     assert [d["topic_id"] for d in tutor.due_topics()] == ["4.6.mfa"]
     rid = tutor.start_review()
     q = tutor.session_state(rid)["current"]["question"]
-    assert "4.6.mfa" in q["topics"]
+    assert "4.6.mfa" in tutor.b.questions_by_id[q["id"]]["topics"]
 
 
 def test_confusions_recorded_and_contrast_drill(tutor):
@@ -506,6 +507,75 @@ def test_backups_pruned_per_label(tutor, db_file):
     names = [b.name for b in dbm.list_backups(db_file)]
     assert manual.name in names
     assert sum(1 for n in names if n.endswith("-startup.db")) <= dbm.BACKUP_KEEP
+
+
+# ------------------------------------------------------------------ no hints, and first-seen scores
+HINT_KEYS = {"topics", "topic_names", "difficulty", "objective_id", "objective_title"}
+
+
+def _singles(tutor, objective: str, n: int) -> list[str]:
+    return [q["id"] for q in tutor.b.questions if q["objective_id"] == objective and q["type"] == "single"][:n]
+
+
+def test_a_question_shows_no_topic_objective_or_difficulty_before_it_is_answered(tutor):
+    mid = tutor.start_mock("half")
+    for i in range(5):
+        assert not HINT_KEYS & set(tutor.goto(mid, i)["current"]["question"])
+    tutor.abandon(mid)
+    sid = tutor.start_practice(objectives=["2.1"], n=3)
+    assert not HINT_KEYS & set(tutor.session_state(sid)["current"]["question"])
+    fb = answer_current(tutor, sid, False)
+    assert fb["topic_names"] and fb["difficulty"] in (1, 2, 3) and fb["objective_id"] == "2.1"
+
+
+def test_first_seen_score_counts_only_questions_never_answered_before(tutor):
+    seen, new = _singles(tutor, "2.1", 2)
+    first = tutor.create_session("practice", [seen])
+    answer_current(tutor, first, True)
+    tutor.finish_session(first)
+    second = tutor.create_session("practice", [seen, new])
+    answer_current(tutor, second, True)
+    tutor.advance(second)
+    answer_current(tutor, second, False)
+    tutor.finish_session(second)
+    assert tutor.first_seen_score(second) == {"n": 1, "correct": 0, "percent": 0.0}
+    assert tutor.first_seen_score(first)["n"] == 1
+    review = tutor.session_review(second)
+    assert review["first_seen"]["n"] == 1
+    assert {it["question"]["id"]: it["first_seen"] for it in review["items"]} == {seen: False, new: True}
+
+
+def test_readiness_names_measures_that_rest_on_repeated_questions(tutor):
+    qid = _singles(tutor, "1.1", 1)[0]
+    for _ in range(6):
+        sid = tutor.create_session("practice", [qid])
+        answer_current(tutor, sid, True)
+        tutor.finish_session(sid)
+    r = tutor.readiness()
+    assert "Domain 1 accuracy" in r["repeat_heavy"]
+    assert any("Mostly repeated questions" in reason for reason in r["reasons"])
+
+
+def test_an_answer_can_be_challenged_only_after_its_feedback_is_shown(tutor):
+    sid = tutor.start_practice(objectives=["3.1"], n=3)
+    qid = tutor.session_state(sid)["current"]["question"]["id"]
+    with pytest.raises(TutorError):
+        tutor.challenge_answer(sid, qid, "Option B is also right per NIST SP 800-53.")
+    answer_current(tutor, sid, False)
+    with pytest.raises(TutorError):
+        tutor.challenge_answer(sid, qid, "no")
+    assert tutor.challenge_answer(sid, qid, "Option B is also right per NIST SP 800-53.") == {"ok": True}
+    row = tutor.conn.execute("SELECT detail_json FROM events WHERE kind='answer_challenge'").fetchone()
+    assert json.loads(row["detail_json"])["question_id"] == qid
+
+
+def test_a_running_mock_cannot_be_challenged(client, tutor):
+    sid = tutor.start_mock("half")
+    qid = tutor.session_state(sid)["current"]["question"]["id"]
+    r = client.post(f"/api/sessions/{sid}/challenge", json={"question_id": qid, "reason": "Looks wrong to me."},
+                    headers=HDR)
+    assert r.status_code == 409
+    tutor.abandon(sid)
 
 
 def test_the_page_keeps_the_built_by_jatzo_credit_and_licence_notice(client):

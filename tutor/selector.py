@@ -10,6 +10,8 @@ from datetime import date
 from .mastery import DEVELOPING, EXAM_READY, INTRODUCED, PRACTISING, PROFICIENT
 
 DOMAIN_MOCK_COUNTS = {"1": 11, "2": 20, "3": 16, "4": 25, "5": 18}  # 90 questions by official weighting
+UNSEEN_BONUS = 4.0
+CONCEPT_UNSEEN_BONUS = 2.0
 
 
 @dataclass(frozen=True)
@@ -28,13 +30,16 @@ def target_difficulty(level: int) -> int:
 
 
 def score_question(q: dict, hist: QuestionHistory | None, topic_levels: dict[str, int], today: date,
-                   rng: random.Random, desired_difficulty: int | None = None) -> float:
+                   rng: random.Random, desired_difficulty: int | None = None,
+                   concept_times: int | None = None) -> float:
     levels = [topic_levels.get(t, 0) for t in q["topics"]]
     lvl = min(levels) if levels else 0
     want = desired_difficulty or target_difficulty(lvl)
     s = 0.0
+    if concept_times is not None:
+        s += CONCEPT_UNSEEN_BONUS if concept_times == 0 else -0.25 * min(concept_times, 4)
     if hist is None:
-        s += 3.0
+        s += UNSEEN_BONUS
     else:
         age = (today - hist.last_day).days
         if age < 2:
@@ -53,8 +58,13 @@ def score_question(q: dict, hist: QuestionHistory | None, topic_levels: dict[str
 def choose(questions: list[dict], history: dict[str, QuestionHistory], topic_levels: dict[str, int], today: date,
            n: int, rng: random.Random, topics: set[str] | None = None, objectives: set[str] | None = None,
            domains: set[str] | None = None, exclude: set[str] | None = None, types: set[str] | None = None,
-           desired_difficulty: int | None = None, topic_weights: dict[str, float] | None = None) -> list[str]:
-    """Pick up to n question ids, spread across the matching topics, avoiding consecutive concepts."""
+           desired_difficulty: int | None = None, topic_weights: dict[str, float] | None = None,
+           concept_history: dict[str, int] | None = None) -> list[str]:
+    """Pick up to n question ids, spread across the matching topics.
+
+    A concept appears at most once in a set unless the pool is too small to fill it, and concepts the
+    learner has never answered score higher (concept_history maps concept to times answered).
+    """
     exclude = exclude or set()
     pool = []
     for q in questions:
@@ -73,7 +83,8 @@ def choose(questions: list[dict], history: dict[str, QuestionHistory], topic_lev
         return []
     scored = []
     for q in pool:
-        s = score_question(q, history.get(q["id"]), topic_levels, today, rng, desired_difficulty)
+        ct = None if concept_history is None else concept_history.get(q["concept"], 0)
+        s = score_question(q, history.get(q["id"]), topic_levels, today, rng, desired_difficulty, ct)
         if topic_weights:
             s += max(topic_weights.get(t, 0.0) for t in q["topics"])
         scored.append((s, q))
@@ -89,10 +100,23 @@ def choose(questions: list[dict], history: dict[str, QuestionHistory], topic_lev
             order.append(key)
         buckets[key].append(q)
     picked: list[dict] = []
-    while len(picked) < n and any(buckets.values()):
+    concepts: set[str] = set()
+    progress = True
+    while len(picked) < n and progress:
+        progress = False
         for key in order:
-            if buckets[key] and len(picked) < n:
-                picked.append(buckets[key].pop(0))
+            if len(picked) >= n:
+                break
+            for i, q in enumerate(buckets[key]):
+                if q["concept"] not in concepts:
+                    picked.append(buckets[key].pop(i))
+                    concepts.add(q["concept"])
+                    progress = True
+                    break
+    # Pool ran short of distinct concepts: top up with repeats, best score first.
+    for key in order:
+        while buckets[key] and len(picked) < n:
+            picked.append(buckets[key].pop(0))
     return [q["id"] for q in _spread_concepts(picked)]
 
 
@@ -134,8 +158,14 @@ def diagnostic_set(questions: list[dict], objectives: list[str], rng: random.Ran
 
 
 def mock_set(questions: list[dict], history: dict[str, QuestionHistory], today: date, rng: random.Random,
-             total: int = 90, pbq_count: int = 4) -> list[str]:
-    """Domain-weighted mock exam. Prefers questions not yet seen, mixes difficulty, PBQs first."""
+             total: int = 90, pbq_count: int = 4, concept_history: dict[str, int] | None = None) -> list[str]:
+    """Domain-weighted mock exam, PBQs first.
+
+    Order of preference: unseen mock-only questions, then other unseen questions, then the least
+    recently seen. Mock-only questions never appear in practice, so they are the honest test.
+    Concepts the learner has not answered rank ahead of familiar ones, and a concept is not repeated
+    within one mock unless a domain's pool is too small to fill its share.
+    """
     scale = total / 90
     counts = {d: max(1, round(c * scale)) for d, c in DOMAIN_MOCK_COUNTS.items()}
     diff = total - sum(counts.values())
@@ -143,7 +173,13 @@ def mock_set(questions: list[dict], history: dict[str, QuestionHistory], today: 
 
     def freshness(q: dict) -> float:
         h = history.get(q["id"])
-        base = 0.0 if h is None else (1.0 + min(h.times, 5) - min((today - h.last_day).days, 30) / 30)
+        if h is None:
+            base = -1.0 if q.get("mock_only") else 0.0
+        else:
+            base = 1.0 + min(h.times, 5) - min((today - h.last_day).days, 30) / 30
+        if concept_history is not None:
+            ct = concept_history.get(q.get("concept"), 0)
+            base += -0.6 if ct == 0 else 0.1 * min(ct, 5)
         return base + rng.random() * 0.5
 
     pbqs = [q for q in questions if q["type"].startswith("pbq")]
@@ -159,6 +195,7 @@ def mock_set(questions: list[dict], history: dict[str, QuestionHistory], today: 
         chosen_pbq.append(q)
         used_domains.add(dom)
     picked = [q["id"] for q in chosen_pbq]
+    used: set[str] = {q["concept"] for q in chosen_pbq if q.get("concept")}
     for q in chosen_pbq:
         counts[q["objective_id"][0]] -= 1
     for dom, k in counts.items():
@@ -169,6 +206,19 @@ def mock_set(questions: list[dict], history: dict[str, QuestionHistory], today: 
         for q in cands:
             by_obj.setdefault(q["objective_id"], []).append(q)
         sel: list[dict] = []
+        progress = True
+        while len(sel) < k and progress:
+            progress = False
+            for oid in sorted(by_obj):
+                if len(sel) >= k:
+                    break
+                for i, q in enumerate(by_obj[oid]):
+                    if q["concept"] not in used:
+                        sel.append(by_obj[oid].pop(i))
+                        used.add(q["concept"])
+                        progress = True
+                        break
+        # Pool ran short of distinct concepts: top up with repeats, freshest first.
         while len(sel) < k and any(by_obj.values()):
             for oid in sorted(by_obj):
                 if by_obj[oid] and len(sel) < k:

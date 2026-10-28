@@ -901,6 +901,970 @@
       "teaching_point": "BYOD is employee-owned; CYOD is organisation-owned and chosen from an approved list; COPE is organisation-owned, issued and personally enabled.",
       "reinforcement_example": "A hospital trust that issues identical managed phones to ward staff, allowing personal messaging apps in a separate profile, runs a COPE model.",
       "objective_id": "4.1"
+    },
+    {
+      "id": "4.1-017",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.baselines"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "baseline-maintain",
+      "stem": "A council's tool shows 14% of its Windows servers no longer match the approved build, because administrators changed settings and never reversed them. Which action BEST addresses this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Update the approved build to match the running servers",
+          "correct": false,
+          "rationale": "This turns accidental drift into the new standard and removes the secure reference point.",
+          "misconception": "Treats the current state as the baseline instead of correcting deviations.",
+          "concept": "secure-baseline"
+        },
+        {
+          "key": "B",
+          "text": "Scan for drift and remediate or document each deviation",
+          "correct": true,
+          "rationale": "Maintaining a baseline means regularly comparing running systems with the approved settings and either correcting the drift or recording an approved deviation.",
+          "concept": "baseline-maintain"
+        },
+        {
+          "key": "C",
+          "text": "Run a vulnerability scan against every server weekly",
+          "correct": false,
+          "rationale": "A vulnerability scan looks for missing patches and known flaws; it does not compare settings with an approved build.",
+          "misconception": "Confuses vulnerability scanning with configuration compliance checking.",
+          "concept": "vulnerability-scan"
+        },
+        {
+          "key": "D",
+          "text": "Rebuild every server from the original image yearly",
+          "correct": false,
+          "rationale": "Rebuilding yearly leaves drift in place for months and reverts to an image that may itself be out of date.",
+          "misconception": "Assumes periodic rebuilds replace continuous monitoring of deviations.",
+          "concept": "baseline-deploy"
+        }
+      ],
+      "explanation": "Drift is the gap between the approved baseline and the real state of a system. The maintain step of a baseline lifecycle detects drift on a schedule, then either restores the approved setting or formally documents an exception. Rewriting the baseline to fit the servers removes the control, and a vulnerability scan answers a different question.",
+      "teaching_point": "Maintaining a secure baseline means detecting and correcting configuration drift, not adopting it.",
+      "reinforcement_example": "A bank's Linux estate is checked nightly against its approved profile, and any server that has drifted is flagged for correction or a documented exception.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-018",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "code-signing",
+      "stem": "Customers installed a tampered copy of a vendor's utility from an unofficial mirror. Which technique lets endpoints detect that it is not the genuine release?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sandboxing",
+          "correct": false,
+          "rationale": "A sandbox contains code while it runs; it does not show who published it or whether it was altered.",
+          "misconception": "Treats containment as proof of authenticity.",
+          "concept": "sandboxing"
+        },
+        {
+          "key": "B",
+          "text": "Input validation",
+          "correct": false,
+          "rationale": "Input validation checks data entering an application, not the integrity of an installer.",
+          "misconception": "Applies a runtime data control to a distribution problem.",
+          "concept": "input-validation"
+        },
+        {
+          "key": "C",
+          "text": "Code signing",
+          "correct": true,
+          "rationale": "A digital signature on the installer is checked against the publisher's certificate, so a modified or unsigned copy fails verification.",
+          "concept": "code-signing"
+        },
+        {
+          "key": "D",
+          "text": "Static code analysis",
+          "correct": false,
+          "rationale": "Static analysis reviews source code for flaws before release; it does not authenticate a downloaded binary.",
+          "misconception": "Believes reviewing code during development proves the delivered file is genuine.",
+          "concept": "static-analysis"
+        }
+      ],
+      "explanation": "Code signing binds a publisher's identity to the code with a digital signature. If the file is changed after signing, or was never signed by the vendor, verification fails. The other techniques do not prove origin or integrity of a delivered file.",
+      "teaching_point": "Code signing verifies who published code and that it has not changed since signing.",
+      "reinforcement_example": "A game studio signs its patches so that players' launchers refuse any patch that has been altered on a file-sharing site.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-019",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "cookie-httponly",
+      "stem": "A penetration tester captures this response from a council's parking permit portal. Users on public Wi-Fi report that following old http:// bookmarks causes their session cookie to be sent in clear text, even though the rest of the site uses HTTPS.\n\n```\nHTTP/1.1 200 OK\nSet-Cookie: SESSIONID=7c2e91f4a0; Path=/; HttpOnly; SameSite=Lax\nContent-Type: text/html; charset=utf-8\n```\n\nWhich cookie attribute is MISSING and would stop this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Secure",
+          "correct": true,
+          "rationale": "The Secure attribute tells the browser to send the cookie only over HTTPS, so it is not sent when a user follows an http:// link.",
+          "concept": "cookie-secure"
+        },
+        {
+          "key": "B",
+          "text": "Max-Age=900",
+          "correct": false,
+          "rationale": "A short lifetime limits how long the cookie is valid but does not stop it being sent in clear text while it is valid.",
+          "misconception": "Believes shortening the lifetime prevents interception."
+        },
+        {
+          "key": "C",
+          "text": "SameSite=Strict",
+          "correct": false,
+          "rationale": "SameSite controls whether the cookie is sent on cross-site requests, which is a CSRF control; an http:// link to the same site is not cross-site.",
+          "misconception": "Confuses cross-site request control with transport protection.",
+          "concept": "cookie-samesite"
+        },
+        {
+          "key": "D",
+          "text": "Path=/permits",
+          "correct": false,
+          "rationale": "Path limits which URL paths receive the cookie but does not require an encrypted connection.",
+          "misconception": "Thinks restricting the URL path restricts the protocol."
+        }
+      ],
+      "explanation": "HttpOnly and SameSite are already present, so the gap is transport: without Secure, the browser will send the cookie over an unencrypted request. Secure does not encrypt the cookie; it only prevents it being sent over HTTP.",
+      "teaching_point": "The Secure attribute stops a cookie being sent over unencrypted HTTP.",
+      "reinforcement_example": "A bank adds Secure to its session cookie after a tester shows it leaking when a customer typed the site address without https:// on hotel Wi-Fi.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-020",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "network-device-hardening",
+      "select": 2,
+      "stem": "A branch router at a housing association has the configuration extract below, taken during a pre-audit review. Which TWO findings BEST show that the device has not been hardened to the company baseline? (Select TWO.)\n\n```\nhostname BR-RTR-07\nip http server\nip ssh version 2\nline vty 0 4\n transport input ssh telnet\nlogging host 10.20.0.9\nntp server 10.20.0.2\nbanner login ^Authorised users only^\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "An unencrypted web management service is enabled",
+          "correct": true,
+          "rationale": "This enables an unencrypted web management interface that a hardened router should not run.",
+          "concept": "network-device-hardening"
+        },
+        {
+          "key": "B",
+          "text": "Remote access uses SSH version 2",
+          "correct": false,
+          "rationale": "SSH version 2 is the secure remote management protocol version and is what a baseline expects.",
+          "misconception": "Reads any ssh line as a risk.",
+          "concept": "ssh"
+        },
+        {
+          "key": "C",
+          "text": "Clear-text remote login is permitted",
+          "correct": true,
+          "rationale": "Allowing Telnet on the virtual terminal lines exposes credentials in clear text; only SSH should be permitted.",
+          "concept": "network-device-hardening"
+        },
+        {
+          "key": "D",
+          "text": "Logs are forwarded to a central collector",
+          "correct": false,
+          "rationale": "Sending logs to a central collector supports monitoring and is part of a baseline.",
+          "misconception": "Assumes remote logging adds exposure.",
+          "concept": "log-aggregation"
+        },
+        {
+          "key": "E",
+          "text": "Clocks follow an internal time source",
+          "correct": false,
+          "rationale": "Time synchronisation keeps log timestamps consistent for investigations.",
+          "misconception": "Treats a time source as an attack surface."
+        },
+        {
+          "key": "F",
+          "text": "A warning banner is shown at login",
+          "correct": false,
+          "rationale": "A legal warning banner is a recommended baseline setting, not a weakness.",
+          "misconception": "Believes a banner reveals useful information to attackers."
+        }
+      ],
+      "explanation": "A hardened router offers only encrypted management and runs only the services it needs. The HTTP server and the Telnet transport both expose management in clear text. SSH version 2, central logging, time synchronisation and a login banner are all baseline settings.",
+      "teaching_point": "Hardening network devices means removing unneeded services and allowing only encrypted management protocols.",
+      "reinforcement_example": "A hospital's audit of its switches finds Telnet still enabled on two closets; the fix is to permit SSH only and disable the HTTP management service.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-021",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "ics-scada-hardening",
+      "stem": "A water company wants to find weaknesses in its SCADA network. An earlier active scan caused a PLC to restart, and operations will not accept any further risk of an outage. Which method is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A credentialed scan using the least intrusive profile",
+          "correct": false,
+          "rationale": "Even a gentle profile still probes the PLCs actively, and controllers usually have no accounts a scanner can use; the stated no-outage constraint rules it out.",
+          "misconception": "Believes a milder scan profile removes the risk to fragile controllers.",
+          "concept": "credentialed-scan"
+        },
+        {
+          "key": "B",
+          "text": "An authenticated penetration test of the live PLCs",
+          "correct": false,
+          "rationale": "Exploitation attempts against production controllers carry the highest outage risk.",
+          "misconception": "Assumes testing live controllers is acceptable if authorised.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "C",
+          "text": "An agent installed on each PLC",
+          "correct": false,
+          "rationale": "PLCs run vendor firmware and cannot host third-party agents.",
+          "misconception": "Applies endpoint monitoring to a device that cannot run software.",
+          "concept": "agent-based"
+        },
+        {
+          "key": "D",
+          "text": "Passive monitoring of mirrored network traffic",
+          "correct": true,
+          "rationale": "Listening to a copy of the traffic identifies devices, protocols and risky behaviour without sending packets to fragile controllers.",
+          "concept": "ics-scada-hardening"
+        }
+      ],
+      "explanation": "ICS and SCADA hardening puts safety and availability first. Controllers are fragile and vendor-controlled, so security teams segment them and use passive network monitoring rather than active scanning. A gentler scan is still an active scan, which the constraint rules out.",
+      "teaching_point": "Monitor ICS and SCADA networks passively, because active scans can disrupt fragile controllers.",
+      "reinforcement_example": "An electricity distributor places a network tap in front of its substation controllers and analyses the copied traffic, instead of scanning the controllers themselves.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-022",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "iot-hardening",
+      "stem": "Which hardening target typically runs firmware on an RTOS, has limited processing power and is updated only by its manufacturer?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Embedded systems",
+          "correct": true,
+          "rationale": "Fixed-function devices with manufacturer-controlled firmware, often on an RTOS, are embedded systems.",
+          "concept": "iot-hardening"
+        },
+        {
+          "key": "B",
+          "text": "Workstations",
+          "correct": false,
+          "rationale": "Workstations run general-purpose operating systems that administrators patch and manage routinely.",
+          "misconception": "Assumes every endpoint is a general-purpose computer.",
+          "concept": "endpoint-hardening"
+        },
+        {
+          "key": "C",
+          "text": "Cloud infrastructure",
+          "correct": false,
+          "rationale": "Cloud infrastructure is configured by the customer through provider tools and is not defined by RTOS firmware.",
+          "misconception": "Mixes up provider-hosted resources with device firmware.",
+          "concept": "cloud-hardening"
+        },
+        {
+          "key": "D",
+          "text": "Mobile devices",
+          "correct": false,
+          "rationale": "Mobile devices run full operating systems managed through MDM and updated by the platform vendor.",
+          "misconception": "Treats a phone's operating system as an RTOS.",
+          "concept": "mobile-hardening"
+        }
+      ],
+      "explanation": "Embedded systems are purpose-built devices such as infusion pumps and smart meters. They have limited resources and firmware that only the manufacturer can update, so hardening depends on buying signed firmware, disabling debug interfaces and isolating them.",
+      "teaching_point": "Embedded systems run manufacturer-controlled firmware, so hardening relies on segmentation and vendor update support.",
+      "reinforcement_example": "A manufacturer's smart meters run an RTOS and cannot host a security agent, so the supplier signs each firmware release and the meters sit on an isolated network.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-023",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.hardening-targets"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "cloud-hardening",
+      "stem": "A SaaS start-up's build pipeline uploads artefacts to cloud storage using an administrator's long-lived access key held in the code repository. Which change BEST hardens this arrangement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rotate the administrator key every 90 days",
+          "correct": false,
+          "rationale": "Rotation shortens exposure but the pipeline still holds a powerful, long-lived key.",
+          "misconception": "Believes rotation alone fixes excessive privilege.",
+          "concept": "key-rotation"
+        },
+        {
+          "key": "B",
+          "text": "Move the administrator key into a secrets manager",
+          "correct": false,
+          "rationale": "Better storage protects the key, but it still grants full administrator rights and is long-lived; the least-privilege problem remains.",
+          "misconception": "Treats secure storage as a substitute for least privilege.",
+          "concept": "secrets-management"
+        },
+        {
+          "key": "C",
+          "text": "Require MFA on the administrator's console sign-in",
+          "correct": false,
+          "rationale": "MFA protects interactive console sign-ins; an access key used by a pipeline bypasses it.",
+          "misconception": "Assumes MFA on the account also protects programmatic keys.",
+          "concept": "mfa"
+        },
+        {
+          "key": "D",
+          "text": "Assign a narrowly scoped role with temporary credentials",
+          "correct": true,
+          "rationale": "A role limited to the one task, issued short-lived credentials, applies least privilege and removes the long-lived administrator key.",
+          "concept": "cloud-iam"
+        }
+      ],
+      "explanation": "The weakness is excess privilege combined with a long-lived credential. A narrowly scoped role with temporary credentials fixes both. Rotation and a secrets manager reduce exposure of the key but leave administrator rights in a pipeline that needs write access to one place.",
+      "teaching_point": "Cloud workloads should use least-privilege roles with temporary credentials rather than long-lived administrator keys.",
+      "reinforcement_example": "A retailer's reporting job reads one database through a role that expires after an hour, instead of using a developer's personal access key.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-024",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "static-analysis",
+      "stem": "A bank's developers want to find hard-coded credentials and injection flaws in every pull request. The application needs a licensed mainframe emulator that cannot run inside the CI pipeline. Which technique is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dynamic analysis",
+          "correct": false,
+          "rationale": "Dynamic analysis needs the running application, which the pipeline cannot start; it is ruled out by the stated constraint.",
+          "misconception": "Chooses runtime testing when the application cannot be executed.",
+          "concept": "dynamic-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Static code analysis",
+          "correct": true,
+          "rationale": "Static analysis reads the source without running it, so it can run on every pull request even when the application cannot be executed in the pipeline.",
+          "concept": "static-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Package monitoring",
+          "correct": false,
+          "rationale": "Package monitoring tracks known vulnerabilities in third-party libraries, not flaws in the bank's own code.",
+          "misconception": "Applies a dependency control to first-party code.",
+          "concept": "package-monitoring"
+        },
+        {
+          "key": "D",
+          "text": "Penetration testing",
+          "correct": false,
+          "rationale": "A penetration test is a periodic manual exercise against a running system, not a per-commit check.",
+          "misconception": "Uses a point-in-time activity as a continuous control.",
+          "concept": "penetration-test"
+        }
+      ],
+      "explanation": "Static analysis inspects source or compiled code without executing it, which suits early, automated checks such as hard-coded secrets and injection patterns. Dynamic analysis finds runtime issues but needs a running application.",
+      "teaching_point": "Static code analysis finds flaws without running the application, so it fits early pipeline checks.",
+      "reinforcement_example": "A software house scans each commit for embedded API keys, and runs dynamic tests only on the nightly build deployed to a test server.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-025",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "eap-tls",
+      "stem": "A university wants students to join Wi-Fi from personal devices using their directory username and password. Client certificates cannot be issued to 20,000 devices, but clients must still check the network with a server certificate. Which option is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "EAP-TLS",
+          "correct": false,
+          "rationale": "EAP-TLS needs a certificate on every client, which the scenario rules out.",
+          "misconception": "Picks the strongest method without checking the certificate constraint.",
+          "concept": "eap-tls"
+        },
+        {
+          "key": "B",
+          "text": "PEAP",
+          "correct": true,
+          "rationale": "PEAP builds a TLS tunnel with a server certificate and authenticates the user inside it with a password, so no client certificates are needed.",
+          "concept": "peap"
+        },
+        {
+          "key": "C",
+          "text": "SAE",
+          "correct": false,
+          "rationale": "SAE is the WPA3-Personal key exchange for a shared password; it does not use directory credentials or RADIUS.",
+          "misconception": "Confuses WPA3-Personal with enterprise authentication.",
+          "concept": "wpa3-sae"
+        },
+        {
+          "key": "D",
+          "text": "PAP",
+          "correct": false,
+          "rationale": "PAP is a basic username and password protocol that sends the password in clear text; it is not an EAP method and gives no server certificate check.",
+          "misconception": "Treats a basic password protocol as an 802.1X method.",
+          "concept": "pap"
+        }
+      ],
+      "explanation": "With 802.1X, the EAP method decides what credentials are needed. PEAP uses only a server certificate and a password inside the tunnel, which fits personal devices. EAP-TLS is stronger but requires certificates on both sides.",
+      "teaching_point": "PEAP needs only a server certificate and uses a password; EAP-TLS needs certificates on both server and clients.",
+      "reinforcement_example": "A college with 5,000 student laptops uses PEAP with its directory, while its managed staff laptops receive device certificates and use EAP-TLS.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-026",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "wireless-enterprise-radius",
+      "stem": "A solicitors' firm must record when each user joined its Wi-Fi, for how long and through which access point. Which RADIUS function provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Authentication",
+          "correct": false,
+          "rationale": "Authentication verifies who the user is; it does not by itself keep a usage record.",
+          "misconception": "Confuses proving identity with recording activity.",
+          "concept": "authentication"
+        },
+        {
+          "key": "B",
+          "text": "Authorisation",
+          "correct": false,
+          "rationale": "Authorisation decides what the user may access, such as which VLAN, rather than logging sessions.",
+          "misconception": "Confuses access decisions with usage records.",
+          "concept": "authorisation"
+        },
+        {
+          "key": "C",
+          "text": "Accounting",
+          "correct": true,
+          "rationale": "Accounting records session details such as start and stop times and the access point used.",
+          "concept": "accounting"
+        },
+        {
+          "key": "D",
+          "text": "Single sign-on",
+          "correct": false,
+          "rationale": "Single sign-on lets one login serve several applications and is not a RADIUS record-keeping function.",
+          "misconception": "Treats a convenience feature as an audit function.",
+          "concept": "single-sign-on"
+        }
+      ],
+      "explanation": "AAA separates three questions: who are you, what may you do, and what did you do. Session start and stop records, durations and access point details answer the third, which is accounting.",
+      "teaching_point": "In AAA, accounting records what a user did and when.",
+      "reinforcement_example": "A university uses RADIUS accounting logs to show which building and access point a student used when an abuse report arrived.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-027",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.mobile"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "byod",
+      "stem": "A charity buys one handset model for all its outreach workers, who may also use it privately. Which deployment model is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "COPE",
+          "correct": true,
+          "rationale": "The charity owns and issues the device, and personal use is permitted within policy, which is corporate-owned, personally enabled.",
+          "concept": "cope"
+        },
+        {
+          "key": "B",
+          "text": "COBO",
+          "correct": false,
+          "rationale": "Corporate-owned, business only forbids personal use, which the scenario allows.",
+          "misconception": "Overlooks that personal use is allowed.",
+          "concept": "cobo"
+        },
+        {
+          "key": "C",
+          "text": "CYOD",
+          "correct": false,
+          "rationale": "In CYOD the employee chooses from an approved list; here the charity picks the model.",
+          "misconception": "Assumes any organisation-owned device with an approved model is CYOD.",
+          "concept": "cyod"
+        },
+        {
+          "key": "D",
+          "text": "BYOD",
+          "correct": false,
+          "rationale": "In BYOD the employee owns the device; here the charity buys it.",
+          "misconception": "Assumes personal use implies personal ownership.",
+          "concept": "byod"
+        }
+      ],
+      "explanation": "Two questions settle the model: who owns the device, and who chooses it. The organisation owns it, so BYOD is out. The organisation chooses the model and permits personal use, so it is COPE rather than CYOD or COBO.",
+      "teaching_point": "COPE devices are organisation-owned and issued, with personal use allowed within policy.",
+      "reinforcement_example": "A housing association gives every caretaker the same phone, owned and managed by the association, with permission to use it for personal calls.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-028",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.mobile"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "mobile-cellular",
+      "stem": "An auditor finds that a retailer's company phones can be found by any nearby device and accept connection requests without confirmation. Staff must still be able to use approved Bluetooth headsets. Which MDM setting is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Disable the Bluetooth radio on every phone",
+          "correct": false,
+          "rationale": "This would stop the attack but also break headset use, which the scenario says must continue.",
+          "misconception": "Chooses the most restrictive setting without regard to the stated requirement.",
+          "concept": "bluetooth-hardening"
+        },
+        {
+          "key": "B",
+          "text": "Enforce an always-on VPN for all traffic",
+          "correct": false,
+          "rationale": "A VPN protects data over cellular or Wi-Fi; it does not control Bluetooth pairing.",
+          "misconception": "Applies a network-path control to a short-range wireless exposure.",
+          "concept": "mobile-cellular"
+        },
+        {
+          "key": "C",
+          "text": "Disable discovery and require approval",
+          "correct": true,
+          "rationale": "This removes casual discovery and silent pairing while still allowing approved headsets to be paired deliberately.",
+          "concept": "bluetooth-hardening"
+        },
+        {
+          "key": "D",
+          "text": "Require a passcode of at least 12 characters",
+          "correct": false,
+          "rationale": "A passcode protects a locked phone but does not stop nearby devices from pairing.",
+          "misconception": "Assumes screen-lock strength governs radio connections.",
+          "concept": "mobile-passcode"
+        }
+      ],
+      "explanation": "Bluetooth risk comes from discoverable devices that accept pairings without the user's consent. On supported platforms, MDM can force non-discoverable mode and require approval for pairing. Disabling Bluetooth entirely would meet the security aim but fail the headset requirement.",
+      "teaching_point": "Harden Bluetooth by disabling discoverability and requiring explicit pairing, rather than leaving the radio open.",
+      "reinforcement_example": "A law firm's MDM policy keeps Bluetooth available for approved car kits but blocks phones from being visible to unknown devices.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-pbq03",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.hardening-targets",
+        "4.1.baselines"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "hardening-misconfiguration",
+      "stem": "A manufacturer is writing hardening standards for each type of resource. Match each technique to the resource type it MOST directly applies to. One resource type has no technique in the list.",
+      "categories": [
+        "Mobile device",
+        "Workstation",
+        "Server",
+        "Network switch",
+        "Router",
+        "ICS/SCADA controller",
+        "Embedded system",
+        "Cloud infrastructure"
+      ],
+      "pairs": [
+        {
+          "item": "Enrol in MDM, enforce a passcode and enable remote wipe",
+          "answer": "Mobile device",
+          "rationale": "MDM policy, passcodes and remote wipe are the core controls for phones and tablets."
+        },
+        {
+          "item": "Block removable storage and remove local administrator rights from users",
+          "answer": "Workstation",
+          "rationale": "Endpoint policy that limits USB media and user privileges is typical workstation hardening."
+        },
+        {
+          "item": "Disable unused ports and limit the number of MAC addresses allowed on each access port",
+          "answer": "Network switch",
+          "rationale": "Shutting unused ports and port security are switch controls against unauthorised devices."
+        },
+        {
+          "item": "Filter traffic with access lists at the network edge and turn off IP source routing",
+          "answer": "Router",
+          "rationale": "Edge ACLs and disabling source routing are router hardening steps."
+        },
+        {
+          "item": "Monitor passively rather than scanning, because probes can halt a live process",
+          "answer": "ICS/SCADA controller",
+          "rationale": "Availability and safety rule out active probing of controllers."
+        },
+        {
+          "item": "Disable debug interfaces and boot only signed firmware",
+          "answer": "Embedded system",
+          "rationale": "Debug ports and unsigned firmware are the main attack routes on fixed-function devices."
+        },
+        {
+          "item": "Block public access to storage and apply least-privilege roles with temporary credentials",
+          "answer": "Cloud infrastructure",
+          "rationale": "Customer-configured storage permissions and identity roles are the main cloud hardening tasks."
+        }
+      ],
+      "concepts": {
+        "Network switch": "network-device-hardening",
+        "ICS/SCADA controller": "ics-scada-hardening",
+        "Embedded system": "iot-hardening",
+        "Cloud infrastructure": "cloud-hardening"
+      },
+      "explanation": "Hardening starts from what a resource is and who controls it. Phones depend on MDM; workstations on endpoint policy; switches on port-level controls; routers on edge filtering; industrial controllers on isolation and vendor-approved change; embedded devices on signed firmware and closed debug ports; cloud resources on customer-side permissions. The server type was not needed here but would be hardened by removing services and applying a benchmark.",
+      "teaching_point": "Choose hardening techniques from the type of resource and who controls its software and configuration.",
+      "reinforcement_example": "A hospital applies MDM to clinicians' phones, port security on ward switches, and segmentation plus signed firmware for infusion pumps.",
+      "refs": [
+        "official:4.1"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.1-029",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.appsec"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "cookie-expiry",
+      "stem": "A library kiosk lets visitors sign in to a web portal. Visitors often walk away without logging out, leaving the session open for the next user. Which web application control BEST limits this exposure?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Longer random session identifiers",
+          "correct": false,
+          "rationale": "Unpredictable identifiers stop guessing, but an abandoned valid session is still usable.",
+          "misconception": "Thinks stronger session IDs cover abandoned sessions.",
+          "concept": "session-id-generation"
+        },
+        {
+          "key": "B",
+          "text": "The HttpOnly cookie attribute",
+          "correct": false,
+          "rationale": "HttpOnly stops scripts reading the cookie; it does not end an abandoned session.",
+          "misconception": "Thinks cookie flags limit how long a session lasts.",
+          "concept": "cookie-httponly"
+        },
+        {
+          "key": "C",
+          "text": "A server-side inactivity timeout",
+          "correct": true,
+          "rationale": "Ending the session after a period without activity, and invalidating it on the server, closes the window for the next person to reuse it.",
+          "concept": "cookie-expiry"
+        },
+        {
+          "key": "D",
+          "text": "The Secure cookie attribute",
+          "correct": false,
+          "rationale": "Secure keeps the cookie off unencrypted connections, which does not help with a person walking away.",
+          "misconception": "Thinks cookie flags limit how long a session lasts.",
+          "concept": "cookie-secure"
+        }
+      ],
+      "explanation": "Secure session management has two parts: creating identifiers that are random and unpredictable, and limiting how long a session lives. The kiosk problem is about lifetime, so an inactivity timeout enforced on the server, ideally with the session invalidated, is the best fix. Cookie flags protect the cookie in transit or from scripts.",
+      "teaching_point": "Use a server-enforced inactivity timeout so abandoned sessions cannot be reused.",
+      "reinforcement_example": "An online banking portal logs users out after a few minutes of inactivity so a forgotten browser tab cannot be used by someone else.",
+      "refs": [
+        "official:4.1"
+      ]
+    },
+    {
+      "id": "4.1-030",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "heat-map",
+      "stem": "Before installing Wi-Fi in a new warehouse, an engineer walks the floor with a laptop, measuring signal strength and interference at planned access point positions. What is this activity called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Site survey",
+          "correct": true,
+          "rationale": "A survey measures coverage and interference to plan the placement of access points.",
+          "concept": "site-survey"
+        },
+        {
+          "key": "B",
+          "text": "Penetration test",
+          "correct": false,
+          "rationale": "A penetration test attacks a network to find weaknesses; it is not used to plan coverage.",
+          "misconception": "Confuses coverage planning with security testing.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "C",
+          "text": "Vulnerability scan",
+          "correct": false,
+          "rationale": "A scan checks for known weaknesses in systems, not radio coverage.",
+          "misconception": "Treats any measurement activity as scanning.",
+          "concept": "vulnerability-scan"
+        },
+        {
+          "key": "D",
+          "text": "Packet capture",
+          "correct": false,
+          "rationale": "Capturing packets examines traffic content, not signal strength.",
+          "misconception": "Mixes traffic analysis with radio measurement.",
+          "concept": "packet-captures"
+        }
+      ],
+      "explanation": "A wireless site survey measures signal and interference before or after installation. Its results are often drawn as a heat map.",
+      "teaching_point": "A site survey measures wireless coverage and interference to plan access point placement.",
+      "reinforcement_example": "A hospital repeats its survey after a new X-ray suite changes how signals travel on one floor.",
+      "refs": [
+        "official:4.1"
+      ]
+    },
+    {
+      "id": "4.1-031",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "heat-map",
+      "stem": "A wireless survey of a three-storey office shows strong coverage, but two neighbouring access points operate on identical frequencies and users nearby report slow speeds. Which installation consideration MOST needs attention?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Encryption protocol",
+          "correct": false,
+          "rationale": "The protocol protects traffic but does not explain slow speeds from shared channels.",
+          "misconception": "Blames security settings for a radio problem.",
+          "concept": "wpa3-sae"
+        },
+        {
+          "key": "B",
+          "text": "Captive portal",
+          "correct": false,
+          "rationale": "A portal controls guest login; it does not affect channel contention.",
+          "misconception": "Treats a login feature as a performance factor.",
+          "concept": "captive-portal"
+        },
+        {
+          "key": "C",
+          "text": "Channel overlap",
+          "correct": true,
+          "rationale": "Access points on the same channel compete for airtime, so speeds fall despite strong signal.",
+          "concept": "channel-overlap"
+        },
+        {
+          "key": "D",
+          "text": "MAC filtering",
+          "correct": false,
+          "rationale": "MAC filtering limits which devices connect and has no effect on channel use.",
+          "misconception": "Believes access lists change radio behaviour.",
+          "concept": "8021x-vs-mac-filtering"
+        }
+      ],
+      "explanation": "Good installation planning balances placement, signal strength and channel selection. Neighbouring access points should use non-overlapping channels so they do not interfere.",
+      "teaching_point": "Neighbouring access points should not share a channel.",
+      "reinforcement_example": "A conference centre sets its access points to channels 1, 6 and 11 on 2.4 GHz to avoid overlap.",
+      "refs": [
+        "official:4.1"
+      ]
+    },
+    {
+      "id": "4.1-032",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.wireless"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "wireless-enterprise-radius",
+      "stem": "A university's Wi-Fi uses WPA3 for encryption. Management now wants each student to sign in with their own directory credentials instead of a shared passphrase. Which element must be added?",
+      "options": [
+        {
+          "key": "A",
+          "text": "WPA3-Personal passphrase",
+          "correct": false,
+          "rationale": "A single shared passphrase is exactly what management wants to replace.",
+          "misconception": "Thinks a stronger passphrase gives individual accounts.",
+          "concept": "wpa3-sae"
+        },
+        {
+          "key": "B",
+          "text": "802.1X with RADIUS",
+          "correct": true,
+          "rationale": "802.1X passes credentials to a RADIUS server so each user authenticates individually.",
+          "concept": "wireless-enterprise-radius"
+        },
+        {
+          "key": "C",
+          "text": "Open network with portal",
+          "correct": false,
+          "rationale": "An open network offers no encryption and does not tie sessions to accounts.",
+          "misconception": "Mistakes a web login for network authentication.",
+          "concept": "captive-portal"
+        },
+        {
+          "key": "D",
+          "text": "MAC address filtering",
+          "correct": false,
+          "rationale": "MAC filtering identifies devices, not users, and is easily spoofed.",
+          "misconception": "Believes device lists equal user sign-in.",
+          "concept": "8021x-vs-mac-filtering"
+        }
+      ],
+      "explanation": "Wireless security has cryptographic protocols that protect traffic (WPA3) and authentication protocols that verify who is connecting (802.1X, EAP). Enterprise mode combines them with RADIUS.",
+      "teaching_point": "WPA3 encrypts; 802.1X with RADIUS authenticates individual users.",
+      "reinforcement_example": "A college moves from a shared Wi-Fi key to staff sign-in using their directory accounts.",
+      "refs": [
+        "official:4.1"
+      ]
+    },
+    {
+      "id": "4.1-033",
+      "objective_id": "4.1",
+      "topics": [
+        "4.1.mobile"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "mobile-deployment-model",
+      "stem": "A firm lets each employee choose a phone from a short approved list. The firm buys the handset, keeps ownership and manages it. Which deployment model is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bring your own device",
+          "correct": false,
+          "rationale": "In BYOD the employee owns the device, which is not the case here.",
+          "misconception": "Overlooks who owns the phone.",
+          "concept": "byod"
+        },
+        {
+          "key": "B",
+          "text": "Corporate-owned, personally enabled",
+          "correct": false,
+          "rationale": "COPE is also company-owned, but the company picks the device and allows personal use; here staff choose from a list.",
+          "misconception": "Overlooks that staff have the choice.",
+          "concept": "cope"
+        },
+        {
+          "key": "C",
+          "text": "Corporate-owned, business only",
+          "correct": false,
+          "rationale": "COBO is chosen by the company and bars personal use; the defining feature here is that staff choose from a list.",
+          "misconception": "Ignores the personal use allowed.",
+          "concept": "cobo"
+        },
+        {
+          "key": "D",
+          "text": "Choose your own device",
+          "correct": true,
+          "rationale": "Staff select from a company-approved list and the company owns the device.",
+          "concept": "cyod"
+        }
+      ],
+      "explanation": "Deployment models differ by who owns the device and who picks it. CYOD gives staff a choice from approved models while the firm retains ownership.",
+      "teaching_point": "CYOD means staff choose from approved devices that the company owns.",
+      "reinforcement_example": "A law firm offers three approved handsets and keeps them under mobile device management.",
+      "refs": [
+        "official:4.1"
+      ]
     }
   ]
 }

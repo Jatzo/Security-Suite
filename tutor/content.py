@@ -258,6 +258,11 @@ def validate_question(q: dict, topics: dict[str, dict], report: ValidationReport
             report.error(where, f"topic {t!r} belongs to another objective")
     if len(q["stem"]) < 25:
         report.error(where, "stem is too short")
+    for flag in ("retired", "mock_only"):
+        if flag in q and not isinstance(q[flag], bool):
+            report.error(where, f"'{flag}' must be true or false")
+    if q.get("retired") is True and q.get("mock_only") is True:
+        report.error(where, "a retired question cannot also be mock_only")
 
     qtype = q["type"]
     if qtype in ("single", "multi"):
@@ -496,13 +501,18 @@ class ContentBundle:
     topics_by_id: dict[str, dict]
     lessons: list[dict]
     lessons_by_id: dict[str, dict]
+    # Every question a session may draw from: everything valid except retired questions.
     questions: list[dict]
+    # Every valid question, retired ones included, so old sessions and attempts still resolve.
     questions_by_id: dict[str, dict]
     guide_pages: list[dict]
     guide_sections: dict
     acronyms: list[dict]
     glossary: list[dict]
     report: ValidationReport
+    # Questions for practice, lessons, reviews, drills and the diagnostic: no retired and no mock-only
+    # ones. Mock-only questions are kept back so every mock has questions the learner has never seen.
+    practice_questions: list[dict] = field(default_factory=list)
 
 
 def load_lessons(data_dir: Path = DATA_DIR) -> list[tuple[Path, dict]]:
@@ -582,7 +592,10 @@ def load_all(data_dir: Path = DATA_DIR, strict: bool = False) -> ContentBundle:
     glossary_path = data_dir / "glossary.json"
     glossary = _read_json(glossary_path).get("terms", []) if glossary_path.exists() else []
 
-    _coverage_warnings(obj_idx, top_idx, lessons, questions, report)
+    every_question = questions
+    questions = [q for q in every_question if not q.get("retired")]
+    practice_questions = [q for q in questions if not q.get("mock_only")]
+    _coverage_warnings(obj_idx, top_idx, lessons, questions, report, practice_questions)
 
     if strict and not report.ok:
         raise ContentError("content validation failed:\n" + "\n".join(report.errors[:50]))
@@ -594,27 +607,41 @@ def load_all(data_dir: Path = DATA_DIR, strict: bool = False) -> ContentBundle:
         lessons=lessons,
         lessons_by_id={l["id"]: l for l in lessons},
         questions=questions,
-        questions_by_id={q["id"]: q for q in questions},
+        questions_by_id={q["id"]: q for q in every_question},
         guide_pages=guide.get("pages", []),
         guide_sections=sections,
         acronyms=acronyms,
         glossary=glossary,
         report=report,
+        practice_questions=practice_questions,
     )
 
 
+# Fewest practice questions a topic may keep once some of its questions are held back for mocks.
+# Below this, reviews and lesson tests on the topic quietly return fewer questions.
+PRACTICE_FLOOR = 4
+
+
 def _coverage_warnings(obj_idx: dict, top_idx: dict, lessons: list[dict], questions: list[dict],
-                       report: ValidationReport) -> None:
+                       report: ValidationReport, practice_questions: list[dict] | None = None) -> None:
     taught = {t for l in lessons for t in l["topics"]}
     q_count: dict[str, int] = {}
     for q in questions:
         for t in q["topics"]:
             q_count[t] = q_count.get(t, 0) + 1
+    practice = practice_questions if practice_questions is not None else questions
+    p_count: dict[str, int] = {}
+    for q in practice:
+        for t in q["topics"]:
+            p_count[t] = p_count.get(t, 0) + 1
     for tid in top_idx:
         if tid not in taught:
             report.warn(f"topic {tid}", "not taught by any lesson")
         if q_count.get(tid, 0) < 2:
             report.warn(f"topic {tid}", f"only {q_count.get(tid, 0)} question(s)")
+        if q_count.get(tid, 0) > p_count.get(tid, 0) and p_count.get(tid, 0) < PRACTICE_FLOOR:
+            report.warn(f"topic {tid}", f"mock-only questions leave only {p_count.get(tid, 0)} for practice "
+                                        f"(at least {PRACTICE_FLOOR} needed)")
 
 
 def coverage_matrix(bundle: ContentBundle) -> list[dict]:

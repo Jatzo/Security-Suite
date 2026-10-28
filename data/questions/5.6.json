@@ -655,6 +655,629 @@
       "refs": [
         "official:5.6"
       ]
+    },
+    {
+      "id": "5.6-012",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "recognising-phishing",
+      "stem": "A member of staff at a hospital trust receives the message below.\n\n```\nReceived: Tuesday 02:47\nFrom:     \"Payroll Team\" <payroll@harrowfield-trust.org.uk>\nSubject:  April payslip available\nBody:     Dear colleague, your payslip is ready. Please sign in within\n          24 hours or it will be withdrawn.\nAction:   View payslip\n          Shown:  https://portal.harrowfield-trust.org.uk/payslip\n          Opens:  https://harrowfield-trust.org.uk.payslip-view.co/login\n```\n\nWhich observation is the STRONGEST evidence that the message is malicious?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The message gives the recipient only 24 hours to act",
+          "correct": false,
+          "rationale": "Urgency is a common phishing indicator, but genuine payroll deadlines also exist, so it is weaker evidence than a link that goes elsewhere.",
+          "misconception": "Treats urgency as proof rather than a warning sign.",
+          "concept": "recognising-phishing"
+        },
+        {
+          "key": "B",
+          "text": "The greeting is generic: \"Dear colleague\" instead of a name",
+          "correct": false,
+          "rationale": "A generic greeting is a weak sign. Many genuine internal notices use one.",
+          "misconception": "Treats a generic greeting as decisive.",
+          "concept": "recognising-phishing"
+        },
+        {
+          "key": "C",
+          "text": "The displayed address differs from the real destination domain",
+          "correct": true,
+          "rationale": "The button opens payslip-view.co, which is not the trust's domain. The trust's address only appears as a prefix of the attacker's domain."
+        },
+        {
+          "key": "D",
+          "text": "The message arrived at 02:47 on a Tuesday, outside office hours",
+          "correct": false,
+          "rationale": "Timing can be odd for legitimate automated mail too, and attackers often work in other time zones. It is a hint, not proof.",
+          "misconception": "Treats an unusual send time as conclusive.",
+          "concept": "recognising-phishing"
+        }
+      ],
+      "explanation": "The mismatch is the strongest evidence because it can be checked and it does not depend on judgement: the visible address says one thing and the link opens an unrelated registered domain. Urgency, a generic greeting and an odd send time are all common indicators, and the urgency is the runner-up, but each can occur in genuine mail.",
+      "teaching_point": "A link whose displayed address and real destination differ is strong evidence of phishing; check where it goes before clicking.",
+      "reinforcement_example": "A text message says it is from a delivery firm and shows a tracking address, but the link opens a different domain.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-013",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "responding-to-reports",
+      "stem": "A reported email is confirmed as phishing. Gateway logs show it reached 40 mailboxes and 6 recipients clicked the link. What should the SOC do NEXT?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Purge it, block the link and check the six accounts",
+          "correct": true,
+          "rationale": "Removing the message and blocking the link limits further exposure, and the six clickers' accounts may already be compromised.",
+          "concept": "responding-to-reports"
+        },
+        {
+          "key": "B",
+          "text": "Delete it from the reporter's mailbox and close the report",
+          "correct": false,
+          "rationale": "This handles one copy and ignores the 39 others and the six who clicked.",
+          "misconception": "Treats deleting the reporter's copy as a full response.",
+          "concept": "responding-to-reports"
+        },
+        {
+          "key": "C",
+          "text": "Ask the six users to clear their browsers and carry on",
+          "correct": false,
+          "rationale": "Clearing a browser does not undo a click on a credential-harvesting page. The accounts need to be checked.",
+          "misconception": "Believes a click leaves nothing beyond browser history."
+        },
+        {
+          "key": "D",
+          "text": "Tell staff not to click the link and wait for more reports",
+          "correct": false,
+          "rationale": "A warning helps, but waiting leaves the message in 40 mailboxes and the six accounts unchecked.",
+          "misconception": "Relies on user vigilance instead of containment.",
+          "concept": "responding-to-reports"
+        }
+      ],
+      "explanation": "Once the message is confirmed malicious, scope and containment come next: find every copy, remove it, block the indicators and check the accounts of people who interacted with it. Feedback to the reporter and an awareness note follow, but they do not replace containment.",
+      "teaching_point": "After confirming a reported phishing message, remove it everywhere, block its indicators and check anyone who interacted with it.",
+      "reinforcement_example": "A council's SOC finds a malicious attachment in 15 mailboxes and quarantines every copy before checking the two users who opened it.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-014",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "phishing-campaigns",
+      "stem": "HR asks the security awareness lead to use a fake redundancy notice as the next phishing simulation, because staff are anxious about a real restructuring. What should the lead do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Run it only against managers, who are better able to cope",
+          "correct": false,
+          "rationale": "Managers are equally affected by a real restructuring, and the same distress concern applies.",
+          "misconception": "Believes the ethical problem is who receives the lure.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "B",
+          "text": "Run it as asked, because real attackers exploit anxiety",
+          "correct": false,
+          "rationale": "Realism matters, and this would be the right call if the theme caused no harm. Here it would exploit real distress and damage trust in the programme.",
+          "misconception": "Treats realism as more important than staff wellbeing and trust.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "C",
+          "text": "Run it and publish the names of those who click",
+          "correct": false,
+          "rationale": "Naming staff punishes them and discourages reporting, whatever the theme.",
+          "misconception": "Thinks public embarrassment improves behaviour.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "D",
+          "text": "Switch to a realistic theme that avoids upsetting staff",
+          "correct": true,
+          "rationale": "Simulations should be realistic but not exploit real distress, so they teach without harming trust in the programme."
+        }
+      ],
+      "explanation": "A good simulation is realistic enough to teach and fair enough to keep staff's trust. A theme built on a real, upsetting event fails the second test. Running it as asked is the runner-up, correct only in a case where realism would not cause real distress.",
+      "teaching_point": "Design phishing simulations to be realistic and supportive, not to exploit real anxiety or shame staff.",
+      "reinforcement_example": "A bank avoids a fake bereavement-leave email in its simulations and uses a parcel delivery lure instead.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-015",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "recognising-phishing",
+      "stem": "A finance assistant takes a call from someone claiming to be the bank's fraud team, who asks him to read out a code just sent to his phone. What is the BEST response?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ask the caller for an employee number before continuing",
+          "correct": false,
+          "rationale": "A caller running a scam can invent an employee number. It does not verify who is calling.",
+          "misconception": "Believes a claimed identifier is proof of identity.",
+          "concept": "recognising-phishing"
+        },
+        {
+          "key": "B",
+          "text": "End the call and ring back on a number from the firm's records",
+          "correct": true,
+          "rationale": "Calling back on a trusted number confirms the request through a separate channel, which is out-of-band verification."
+        },
+        {
+          "key": "C",
+          "text": "Read out the code, because it expires within minutes",
+          "correct": false,
+          "rationale": "A one-time code is exactly what an attacker wants, and a few minutes is long enough to use it.",
+          "misconception": "Underestimates how quickly a stolen code can be used.",
+          "concept": "recognising-phishing"
+        },
+        {
+          "key": "D",
+          "text": "Transfer the call to the IT service desk",
+          "correct": false,
+          "rationale": "The service desk cannot verify the caller either, and the conversation continues on the caller's terms.",
+          "misconception": "Passes the problem on without verifying the request."
+        }
+      ],
+      "explanation": "A caller who asks for a one-time code is attempting social engineering by voice. The safe response is to verify through a channel the caller does not control, such as a number from the bank's website or card. Asking for an employee number or transferring the call does not prove identity.",
+      "teaching_point": "Verify unexpected requests for codes or credentials through a separate, trusted channel, never through the one the requester supplied.",
+      "reinforcement_example": "A manager receives an email from the chief executive asking for gift cards and phones her on her known number to check.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-016",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "operational-security",
+      "stem": "A man in a hi-vis jacket follows closely behind an employee through the staff entrance without using a badge. Staff are trained to spot this. Which training topic does that describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Operational security",
+          "correct": false,
+          "rationale": "Operational security protects pieces of information that an adversary could combine. It is not about noticing a person at the door.",
+          "misconception": "Mixes up protecting information with noticing the surroundings.",
+          "concept": "operational-security"
+        },
+        {
+          "key": "B",
+          "text": "Password management",
+          "correct": false,
+          "rationale": "Password management covers how credentials are created and stored. No password is involved.",
+          "misconception": "Chooses a familiar topic that does not fit.",
+          "concept": "password-management"
+        },
+        {
+          "key": "C",
+          "text": "Situational awareness",
+          "correct": true,
+          "rationale": "Noticing people and events around you, such as tailgating, is situational awareness."
+        },
+        {
+          "key": "D",
+          "text": "Removable media and cables",
+          "correct": false,
+          "rationale": "Nothing in the scenario involves a USB device or cable.",
+          "misconception": "Picks a topic that concerns physical objects.",
+          "concept": "removable-media-and-cables"
+        }
+      ],
+      "explanation": "Situational awareness is noticing what is happening around you and recognising threats such as tailgating, shoulder surfing or an unfamiliar visitor. Operational security is different: it concerns not giving away harmless-looking details that add up.",
+      "teaching_point": "Situational awareness means noticing and challenging unusual people or events in your surroundings.",
+      "reinforcement_example": "A receptionist asks a delivery driver who has no visitor badge to wait while she checks who he is visiting.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-017",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training",
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "unexpected-behaviour",
+      "stem": "A developer at a software company has resigned. This week he has copied several repository archives to a personal cloud account, which is outside his normal pattern. A colleague notices. What should the colleague do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ask him directly to stop and delete the copies",
+          "correct": false,
+          "rationale": "A direct challenge could tip him off or lead to data being moved or destroyed, and the colleague cannot judge intent.",
+          "misconception": "Believes informal confrontation is the safest first response.",
+          "concept": "unexpected-behaviour"
+        },
+        {
+          "key": "B",
+          "text": "Remove his repository access from the admin console",
+          "correct": false,
+          "rationale": "The colleague probably has no authority to do this, and acting alone bypasses the investigation process.",
+          "misconception": "Assumes anyone who notices a problem should enforce the fix."
+        },
+        {
+          "key": "C",
+          "text": "Say nothing, as the code is his own work",
+          "correct": false,
+          "rationale": "Code written for an employer belongs to the organisation. Staying silent leaves a possible data theft unreported.",
+          "misconception": "Thinks authorship gives personal ownership of the data."
+        },
+        {
+          "key": "D",
+          "text": "Report it to security through the official channel",
+          "correct": true,
+          "rationale": "Insider threat indicators are reported to people with authority to investigate, without confrontation."
+        }
+      ],
+      "explanation": "Unusual bulk copying by someone who is leaving is a recognised insider threat indicator. Staff should report it through the proper channel and leave investigation and access decisions to the security team and HR. Asking him to stop is the runner-up, but it could alert him and put evidence at risk.",
+      "teaching_point": "Staff who see signs of insider threat should report them through the official channel and not confront the person.",
+      "reinforcement_example": "A bank employee notices a colleague photographing customer records on screen and tells the security team instead of challenging him.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-018",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "unintentional-behaviour",
+      "stem": "An analyst at a bank forwards encrypted work documents to a personal webmail account because the VPN is slow. She knows the policy forbids it. How should this behaviour BEST be classified?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Risky",
+          "correct": true,
+          "rationale": "She knowingly breaks a policy for convenience, with no intent to cause harm."
+        },
+        {
+          "key": "B",
+          "text": "Unintentional",
+          "correct": false,
+          "rationale": "An unintentional act is an honest mistake. She is aware of the rule and chooses to break it.",
+          "misconception": "Treats any non-malicious act as accidental.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "C",
+          "text": "Unexpected",
+          "correct": false,
+          "rationale": "Unexpected behaviour deviates from a user's normal pattern or role. Forwarding documents for convenience is not a deviation of that kind.",
+          "misconception": "Labels any policy breach as unexpected.",
+          "concept": "unexpected-behaviour"
+        },
+        {
+          "key": "D",
+          "text": "Malicious",
+          "correct": false,
+          "rationale": "There is no sign of intent to harm the bank. She is trying to get work done.",
+          "misconception": "Assumes every deliberate policy breach is malicious."
+        }
+      ],
+      "explanation": "The three behaviour types turn on knowledge and intent. Risky behaviour is a known, deliberate shortcut taken for convenience. Unintentional behaviour is a mistake. Unexpected behaviour is out of pattern. Malicious behaviour needs intent to harm, which the scenario does not show.",
+      "teaching_point": "Risky behaviour is knowingly doing something unsafe, usually for convenience rather than harm.",
+      "reinforcement_example": "A warehouse supervisor shares a login with a new starter so the shift can begin on time.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-019",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "operational-security",
+      "stem": "A defence supplier's recruitment pages name its exact firewall and VPN products, and press images from an open day show whiteboards with project names. Which action BEST applies operational security?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ban personal social media use on all work devices",
+          "correct": false,
+          "rationale": "This limits one source but leaves the supplier's own publications untouched. The disclosures here come from the organisation itself.",
+          "misconception": "Believes OPSEC problems come only from staff social media use.",
+          "concept": "operational-security"
+        },
+        {
+          "key": "B",
+          "text": "Review what it publishes for details that could be combined",
+          "correct": true,
+          "rationale": "OPSEC protects individually harmless details that an attacker can piece together to plan an attack."
+        },
+        {
+          "key": "C",
+          "text": "Require MFA on every remote access connection and VPN login",
+          "correct": false,
+          "rationale": "MFA is a useful control, but it does not reduce the information the supplier is giving away.",
+          "misconception": "Reaches for a technical control that does not address disclosure."
+        },
+        {
+          "key": "D",
+          "text": "Increase the frequency of phishing simulations for staff",
+          "correct": false,
+          "rationale": "Simulations train recognition of phishing messages. The problem here is public disclosure.",
+          "misconception": "Applies a familiar awareness measure to a different problem.",
+          "concept": "phishing-campaigns"
+        }
+      ],
+      "explanation": "The risk is aggregation: product names, project names and layouts are each harmless but together help an adversary plan. Operational security means reviewing what the organisation and its staff reveal and removing details that add up. Banning staff social media is the runner-up, but it would not touch what the organisation publishes itself.",
+      "teaching_point": "Operational security protects small, harmless-looking details that an adversary could combine into a useful picture.",
+      "reinforcement_example": "A shipping company removes vessel names and crew rotas from its public photos before a sensitive contract bid.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-020",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "hybrid-remote-work",
+      "stem": "Staff at a charity work from home and keep work passwords on sticky notes beside their laptops. Which guidance is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Use one long passphrase for every work system",
+          "correct": false,
+          "rationale": "A long passphrase is good, but reusing it means one compromise exposes every system.",
+          "misconception": "Believes a strong password can safely be reused.",
+          "concept": "password-management"
+        },
+        {
+          "key": "B",
+          "text": "Rotate every password each 30 days and keep a written list",
+          "correct": false,
+          "rationale": "Routine forced rotation is discouraged by current guidance, and a written list brings back the original problem.",
+          "misconception": "Thinks frequent changes and a record make passwords safer.",
+          "concept": "password-management"
+        },
+        {
+          "key": "C",
+          "text": "Save the passwords in the browser on each home computer, locked by a device PIN",
+          "correct": false,
+          "rationale": "Browser storage on a personal home computer sits outside the organisation's approved tooling, MFA and oversight, so it is weaker than the approved manager.",
+          "misconception": "Assumes convenience storage is safe at home."
+        },
+        {
+          "key": "D",
+          "text": "Use the approved password manager, protected by MFA",
+          "correct": true,
+          "rationale": "A password manager lets staff use long, unique passwords without writing them down, and MFA protects the vault."
+        }
+      ],
+      "explanation": "Guidance for remote staff is to use an approved password manager with long unique passwords and MFA. Reusing one passphrase, forced frequent rotation with a written record, and browser storage on home devices each leave a weakness that the manager avoids.",
+      "teaching_point": "Remote staff should use an approved password manager with unique passwords and MFA, not notes, reuse or browser storage.",
+      "reinforcement_example": "A solicitors' firm rolls out a password manager to staff who work from home and bans written password lists.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-021",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "initial-vs-recurring",
+      "stem": "Which activity is an example of RECURRING, rather than initial, security awareness delivery?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Signing the acceptable use policy on the first day",
+          "correct": false,
+          "rationale": "Policy sign-off at joining is part of the initial stage for new starters.",
+          "misconception": "Treats every policy activity as ongoing.",
+          "concept": "initial-vs-recurring"
+        },
+        {
+          "key": "B",
+          "text": "A quarterly phishing simulation with updated lures",
+          "correct": true,
+          "rationale": "Repeated simulations with refreshed content keep skills current and track progress against the baseline."
+        },
+        {
+          "key": "C",
+          "text": "A security induction during the first week",
+          "correct": false,
+          "rationale": "An induction is initial training for new starters.",
+          "misconception": "Treats all training as recurring.",
+          "concept": "initial-vs-recurring"
+        },
+        {
+          "key": "D",
+          "text": "A baseline phishing test before any training",
+          "correct": false,
+          "rationale": "A baseline test is the initial measurement that later results are compared with.",
+          "misconception": "Mistakes the starting measurement for repeat testing.",
+          "concept": "initial-vs-recurring"
+        }
+      ],
+      "explanation": "Initial activities happen at the start of employment or of the programme, such as induction, policy sign-off and a baseline measurement. Recurring activities repeat to keep knowledge current and to show progress, such as regular refresher training and simulations.",
+      "teaching_point": "Initial awareness activities start the programme or the job; recurring activities repeat to keep skills current.",
+      "reinforcement_example": "A hospital trust gives new nurses security training in their first week and sends everyone a short refresher every quarter.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-022",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "awareness-metrics",
+      "stem": "A charity ran its first phishing simulation in January. After six months of training and monthly reminders, it sent the same message to the same 300 staff in June, with no other change to the simulation. The results are shown.\n\n```\n                    January    June\nClicked link          22%      14%\nReported message       8%      35%\nEntered password       9%       4%\n```\n\nWhich conclusion is BEST supported by the results?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Behaviour has improved, although some staff still click",
+          "correct": true,
+          "rationale": "Clicks and password entries fell while reports rose, which shows staff are recognising and reporting more."
+        },
+        {
+          "key": "B",
+          "text": "The programme has failed, because 14% of staff still click",
+          "correct": false,
+          "rationale": "Fewer clicks and far more reports show progress. No programme is expected to reach zero clicks.",
+          "misconception": "Judges the programme against perfection instead of the trend.",
+          "concept": "awareness-metrics"
+        },
+        {
+          "key": "C",
+          "text": "Attacks have increased, because more messages were reported",
+          "correct": false,
+          "rationale": "The same simulation was sent in both months. A higher report rate reflects more staff reporting it.",
+          "misconception": "Reads a rising report rate as a rise in threats.",
+          "concept": "awareness-metrics"
+        },
+        {
+          "key": "D",
+          "text": "Only the click rate matters, so the report rate can be ignored",
+          "correct": false,
+          "rationale": "Report rate shows engagement, and reports let the SOC act on real threats, so it is a key measure.",
+          "misconception": "Believes clicks are the only useful measure.",
+          "concept": "awareness-metrics"
+        }
+      ],
+      "explanation": "Behaviour metrics compare like with like over time. The click rate and password entries fell, and the report rate more than quadrupled, so staff behaviour has improved. A residual 14% click rate means more work is needed, which is why the failure option is wrong.",
+      "teaching_point": "Judge an awareness programme by the trend in behaviour metrics, including report rate, not by perfection or completion counts.",
+      "reinforcement_example": "A university sees its report rate climb from 10% to 40% over a year of simulations and takes that as evidence the culture is changing.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-023",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "programme-development",
+      "select": 2,
+      "stem": "A national charity is developing its security awareness programme. Which TWO activities belong in the development stage? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Identifying which roles face the highest risk",
+          "correct": true,
+          "rationale": "Development begins by understanding risks and audiences so the content can be targeted.",
+          "concept": "programme-development"
+        },
+        {
+          "key": "B",
+          "text": "Sending the first round of simulated phishing emails",
+          "correct": false,
+          "rationale": "Sending simulations is part of execution. Development comes before anything is delivered.",
+          "misconception": "Confuses delivery with planning.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "C",
+          "text": "Setting measurable objectives and success measures",
+          "correct": true,
+          "rationale": "Objectives and measures are defined in development so that results can later be judged.",
+          "concept": "programme-development"
+        },
+        {
+          "key": "D",
+          "text": "Delivering the annual refresher module",
+          "correct": false,
+          "rationale": "Delivery is the execution stage.",
+          "misconception": "Confuses a recurring delivery with planning.",
+          "concept": "initial-vs-recurring"
+        },
+        {
+          "key": "E",
+          "text": "Reporting click rates to the board",
+          "correct": false,
+          "rationale": "Reporting and monitoring happen once the programme is running.",
+          "misconception": "Treats reporting as a planning task.",
+          "concept": "awareness-metrics"
+        },
+        {
+          "key": "F",
+          "text": "Following up with staff who missed their training",
+          "correct": false,
+          "rationale": "Chasing completion is part of delivering the programme (execution).",
+          "misconception": "Assumes follow-up belongs in planning."
+        }
+      ],
+      "explanation": "Development is the planning stage: assess risks and audiences, win executive support, set objectives and choose methods. Execution delivers the training and simulations and keeps content current, and reporting and monitoring measure the results.",
+      "teaching_point": "Development plans the programme: risks, audiences, objectives and methods come before any delivery.",
+      "reinforcement_example": "A county council maps which teams handle payments, sets a target report rate, and only then books the first training sessions.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
     }
   ]
 }

@@ -1443,6 +1443,1194 @@
       "refs": [
         "official:1.4"
       ]
+    },
+    {
+      "id": "1.4-026",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.hashing"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "hashing",
+      "stem": "Which statement about the SHA-256 algorithm is correct?",
+      "options": [
+        {
+          "key": "A",
+          "text": "It gives a fixed-length digest for any input",
+          "correct": true,
+          "rationale": "A hash function maps input of any size to an output of fixed length.",
+          "concept": "hashing"
+        },
+        {
+          "key": "B",
+          "text": "It can be reversed using the sender's private key",
+          "correct": false,
+          "rationale": "Hashing is one-way and uses no key. A private key is used in asymmetric encryption and digital signatures.",
+          "misconception": "Confuses hashing with asymmetric decryption.",
+          "concept": "digital-signature"
+        },
+        {
+          "key": "C",
+          "text": "It needs a shared secret between both parties",
+          "correct": false,
+          "rationale": "A plain hash uses no secret. An HMAC adds a shared key, but SHA-256 alone does not.",
+          "misconception": "Mixes up a hash with a keyed message authentication code.",
+          "concept": "symmetric-vs-asymmetric"
+        },
+        {
+          "key": "D",
+          "text": "Its output grows with the size of the input",
+          "correct": false,
+          "rationale": "The output length of SHA-256 is always 256 bits.",
+          "misconception": "Assumes the digest is a compressed version of the input.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "SHA-256 is a **cryptographic hash function**: any input produces a **256-bit digest**, and the process is one-way and keyless. It supports integrity checking but does not provide secrecy or proof of origin.",
+      "teaching_point": "A hash function produces a fixed-length, one-way digest from input of any size.",
+      "reinforcement_example": "A software vendor publishes the SHA-256 value of an installer so customers can check the download has not been altered.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-027",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "symmetric-vs-asymmetric",
+      "stem": "Which of the following is a symmetric encryption algorithm?",
+      "options": [
+        {
+          "key": "A",
+          "text": "RSA",
+          "correct": false,
+          "rationale": "RSA is an asymmetric algorithm that uses a public and private key pair.",
+          "misconception": "Thinks the best-known algorithm is symmetric.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "B",
+          "text": "ECC",
+          "correct": false,
+          "rationale": "Elliptic curve cryptography is asymmetric and uses key pairs.",
+          "misconception": "Assumes shorter keys mean a symmetric design.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "C",
+          "text": "AES",
+          "correct": true,
+          "rationale": "AES is a symmetric block cipher that uses the same key to encrypt and decrypt.",
+          "concept": "symmetric-encryption"
+        },
+        {
+          "key": "D",
+          "text": "Diffie-Hellman",
+          "correct": false,
+          "rationale": "Diffie-Hellman is a key exchange method that lets two parties agree a shared key. It does not itself encrypt data.",
+          "misconception": "Believes a key exchange protocol is a cipher.",
+          "concept": "diffie-hellman"
+        }
+      ],
+      "explanation": "**AES** is the standard symmetric cipher, with one shared key for both directions. RSA and ECC are asymmetric, and Diffie-Hellman is used to agree a symmetric key, not to encrypt data.",
+      "teaching_point": "Symmetric algorithms such as AES use one shared key; asymmetric algorithms such as RSA and ECC use key pairs.",
+      "reinforcement_example": "A VPN uses Diffie-Hellman to agree a session key and then encrypts the traffic with AES.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-028",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "hsm",
+      "stem": "A payment processor is choosing a solution to protect its code-signing keys. The requirements are shown below. Which solution BEST meets them?\n\n| Requirement | Detail |\n|---|---|\n| Key protection | Keys are generated and used inside the device and never leave it in plaintext |\n| Assurance | FIPS 140 validated and tamper-responsive |\n| Sharing | Used over the network by about 40 application servers |\n| Location | Rack-mounted in the data centre |",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trusted Platform Module (TPM)",
+          "correct": false,
+          "rationale": "A TPM is a chip on a single device's motherboard. It is not a shared network appliance for 40 servers.",
+          "misconception": "Believes any hardware key store can serve many servers.",
+          "concept": "tpm"
+        },
+        {
+          "key": "B",
+          "text": "Hardware security module (HSM)",
+          "correct": true,
+          "rationale": "An HSM is a tamper-resistant appliance that generates and uses keys internally and can serve many servers over the network.",
+          "concept": "hsm"
+        },
+        {
+          "key": "C",
+          "text": "Secure enclave",
+          "correct": false,
+          "rationale": "A secure enclave is an isolated area within a processor, serving the device it is part of. It is not a rack-mounted shared device.",
+          "misconception": "Assumes an isolated processor area can serve a whole data centre.",
+          "concept": "secure-enclave"
+        },
+        {
+          "key": "D",
+          "text": "Key management system",
+          "correct": false,
+          "rationale": "A key management system manages the lifecycle of keys, and can be backed by an HSM. The tamper-responsive validated hardware requirement points to the HSM itself.",
+          "misconception": "Treats key lifecycle management as the same as protecting keys in hardware.",
+          "concept": "key-management-system"
+        }
+      ],
+      "explanation": "Tamper-responsive, validated hardware that holds keys and is **shared across servers** describes an **HSM**. A TPM and a secure enclave are built into one device, and a key management system governs lifecycle but is not itself the protective hardware.",
+      "teaching_point": "An HSM is a shared, tamper-resistant device that keeps keys and cryptographic operations inside the hardware.",
+      "reinforcement_example": "A bank's certificate authority keeps its root signing key inside a network HSM, and only authorised services can request signatures.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-029",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.obfuscation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "data-masking",
+      "stem": "A bank's development team needs realistic copies of customer records for testing. Names and account numbers must look genuine but must not reveal real customers, and nobody should ever be able to recover the originals. Which technique BEST meets this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tokenisation",
+          "correct": false,
+          "rationale": "Tokenisation replaces values with tokens that can be mapped back to the originals through a vault, so recovery is possible, which the stem rules out.",
+          "misconception": "Assumes any substitution technique is irreversible.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "B",
+          "text": "Hashing",
+          "correct": false,
+          "rationale": "A hash does not produce realistic names or account numbers, so the test data would not look genuine.",
+          "misconception": "Thinks a one-way function also produces realistic-looking data.",
+          "concept": "hashing"
+        },
+        {
+          "key": "C",
+          "text": "Data masking",
+          "correct": true,
+          "rationale": "Static data masking permanently replaces values in a copy with realistic fictitious ones, so the originals cannot be recovered from it.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "D",
+          "text": "Field-level encryption",
+          "correct": false,
+          "rationale": "Encryption is reversible by anyone holding the key, so the originals can be recovered. Ordinary ciphertext also does not look like genuine names or numbers.",
+          "misconception": "Equates encrypting a field with hiding its real content for testing.",
+          "concept": "record-level-encryption"
+        }
+      ],
+      "explanation": "Realistic but fictitious values with **no way back** describe **data masking**. Tokenisation is the runner-up because it also substitutes values, but a token vault allows recovery, which the stem excludes.",
+      "teaching_point": "Static data masking permanently replaces values in a copy with realistic fictitious ones, so the originals cannot be recovered from it; tokenisation keeps a mapping so values can be recovered.",
+      "reinforcement_example": "A retailer copies its customer table to a test system with names and card numbers replaced by invented values, so testers see familiar formats but no real data.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-030",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "diffie-hellman",
+      "stem": "A web server's TLS configuration uses ephemeral Diffie-Hellman key exchange. An attacker who recorded last month's sessions later steals the server's private key. Which property prevents the attacker decrypting those recordings?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Certificate pinning",
+          "correct": false,
+          "rationale": "Pinning makes clients accept only a specific certificate or key. It does not protect recorded sessions from later key theft.",
+          "misconception": "Believes pinning protects past traffic."
+        },
+        {
+          "key": "B",
+          "text": "Mutual client authentication",
+          "correct": false,
+          "rationale": "Mutual authentication makes both sides prove identity. It does not protect recorded sessions against later theft of a key.",
+          "misconception": "Confuses proving identity with protecting past sessions."
+        },
+        {
+          "key": "C",
+          "text": "Escrow of the server key",
+          "correct": false,
+          "rationale": "Escrow stores key copies for recovery, which would make recovery by others easier rather than harder.",
+          "misconception": "Thinks storing keys safely protects traffic already recorded.",
+          "concept": "key-escrow"
+        },
+        {
+          "key": "D",
+          "text": "Perfect forward secrecy",
+          "correct": true,
+          "rationale": "Each session key comes from a temporary exchange and is not derived from the server's long-term key, so stealing that key reveals nothing about past sessions.",
+          "concept": "diffie-hellman"
+        }
+      ],
+      "explanation": "Ephemeral Diffie-Hellman creates a fresh key for each session, so later theft of the server's long-term private key does not reveal old session keys. This property is **perfect forward secrecy**.",
+      "teaching_point": "Ephemeral key exchange gives perfect forward secrecy: past sessions stay protected even if the long-term key is later stolen.",
+      "reinforcement_example": "A bank's internet banking site uses ECDHE cipher suites, so traffic captured by an attacker last year cannot be decrypted after the certificate key leaks.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-031",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.pki"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "key-escrow",
+      "stem": "A law firm holds copies of partners' private keys in a key escrow store so that data can be recovered if a partner leaves. An audit finds that one administrator could retrieve any key alone. Which control BEST reduces this risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Daily rotation of escrowed keys",
+          "correct": false,
+          "rationale": "Rotation shortens the life of keys but does not stop one administrator retrieving whichever key is current.",
+          "misconception": "Assumes changing keys more often removes the single point of trust.",
+          "concept": "key-management-system"
+        },
+        {
+          "key": "B",
+          "text": "Dual control for recovery",
+          "correct": true,
+          "rationale": "Requiring two authorised people to approve and perform recovery stops one administrator acting alone.",
+          "concept": "key-escrow"
+        },
+        {
+          "key": "C",
+          "text": "Doubling the key length",
+          "correct": false,
+          "rationale": "A longer key resists cryptanalysis but does nothing to limit who can retrieve it from the store.",
+          "misconception": "Treats cryptographic strength as a substitute for access control.",
+          "concept": "key-length"
+        },
+        {
+          "key": "D",
+          "text": "Hashing the escrowed keys",
+          "correct": false,
+          "rationale": "A hash cannot be reversed, so the keys could not be recovered and the escrow store would be pointless.",
+          "misconception": "Believes that hashing protects any stored secret.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "The weakness is **trust in one person**. Dual control, with approval by two authorised people, addresses that directly. Rotation, longer keys and hashing leave the single administrator able to recover keys alone, or make recovery impossible.",
+      "teaching_point": "Key escrow needs strict controls such as dual control, because the store holds every key it protects.",
+      "reinforcement_example": "A council's HSM-backed escrow store requires two key custodians to present their cards before any recovery operation can run.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-032",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.signatures"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "digital-signature",
+      "stem": "A signer applies a digital signature to a 40 MB document. What does the signing software encrypt with the signer's private key?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The whole document",
+          "correct": false,
+          "rationale": "Public-key operations are slow and limited to small inputs, so the software signs a fixed-length hash of the document instead.",
+          "misconception": "Assumes the signature covers the document byte by byte.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "B",
+          "text": "A digest of the document",
+          "correct": true,
+          "rationale": "The software hashes the document and signs the digest, so anyone with the public key can verify origin and integrity.",
+          "concept": "digital-signature"
+        },
+        {
+          "key": "C",
+          "text": "The recipient's public key",
+          "correct": false,
+          "rationale": "Signing involves the signer's key pair only. The recipient's key is used when encrypting a message to them.",
+          "misconception": "Mixes up the signing process with encrypting for a recipient.",
+          "concept": "public-key"
+        },
+        {
+          "key": "D",
+          "text": "A symmetric session key",
+          "correct": false,
+          "rationale": "A session key is used for bulk encryption. It plays no part in creating a signature.",
+          "misconception": "Thinks signatures are produced with a session key.",
+          "concept": "symmetric-encryption"
+        }
+      ],
+      "explanation": "A digital signature is made by **hashing** the document and **signing the digest** with the private key. The recipient hashes the document again and checks the signature with the signer's public key, which confirms **integrity and origin**.",
+      "teaching_point": "Digital signatures sign a hash of the data with the private key, giving integrity, authentication and non-repudiation.",
+      "reinforcement_example": "A building contractor signs a 200-page tender: the software signs a 256-bit digest of the file, not the whole file, and the council verifies it with the contractor's public key.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-033",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.certificates"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "third-party-certificate",
+      "stem": "A contractor's laptop, which the university does not manage, shows a certificate warning when it connects to the intranet portal. The server presents the chain shown in the output below. What is the MOST likely cause?\n\n```\nCertificate chain\n 0 s:CN=portal.stclares.example\n   i:CN=St Clares Issuing CA 02\n 1 s:CN=St Clares Issuing CA 02\n   i:CN=St Clares Root CA\nVerification error: unable to get local issuer certificate (20)\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "The laptop's clock is set to the wrong date",
+          "correct": false,
+          "rationale": "A wrong clock would produce a validity error such as expired or not yet valid, not an error about the issuer.",
+          "misconception": "Treats every certificate warning as a date problem."
+        },
+        {
+          "key": "B",
+          "text": "The portal certificate is a wildcard certificate",
+          "correct": false,
+          "rationale": "The subject is a specific host name, and a wildcard would not produce an issuer error.",
+          "misconception": "Believes wildcard certificates cause trust errors.",
+          "concept": "wildcard-certificate"
+        },
+        {
+          "key": "C",
+          "text": "The laptop lacks the root CA certificate",
+          "correct": true,
+          "rationale": "The server sent the portal certificate and the intermediate, but the root that signed the intermediate belongs to a private CA that an unmanaged laptop does not hold in its trust store.",
+          "concept": "third-party-certificate"
+        },
+        {
+          "key": "D",
+          "text": "The root CA certificate has been revoked",
+          "correct": false,
+          "rationale": "A revoked certificate would give a revocation error, not an error about locating the issuer.",
+          "misconception": "Confuses a missing trust anchor with a revoked one.",
+          "concept": "certificate-revocation"
+        }
+      ],
+      "explanation": "Error 20, **unable to get local issuer certificate**, means the client cannot link the chain to a root it trusts. The root is the university's private CA, which managed devices have installed and an unmanaged laptop has not. A publicly trusted CA would avoid the problem for outside devices.",
+      "teaching_point": "Clients trust a certificate only if its chain leads to a root in their trust store; private roots are trusted only by devices that have installed them.",
+      "reinforcement_example": "A charity's intranet certificate from its own CA works on staff laptops with the root pushed by policy, but visitors' phones show a warning.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-034",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.hashing"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "key-stretching",
+      "select": 2,
+      "stem": "A fitness app stores passwords as unsalted SHA-1 hashes. After a breach, the company wants to make stolen hashes harder to crack. Which TWO changes should it make? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Add a unique salt to each credential",
+          "correct": true,
+          "rationale": "A unique salt makes identical passwords hash differently and defeats precomputed tables.",
+          "concept": "salting"
+        },
+        {
+          "key": "B",
+          "text": "Replace SHA-1 with MD5 for all passwords",
+          "correct": false,
+          "rationale": "MD5 is no stronger than SHA-1 and has well-known collision weaknesses.",
+          "misconception": "Believes any change of hash algorithm adds strength.",
+          "concept": "hashing"
+        },
+        {
+          "key": "C",
+          "text": "Use key stretching such as PBKDF2",
+          "correct": true,
+          "rationale": "Key stretching makes each guess slow by repeating the work many times, which hinders brute-force cracking.",
+          "concept": "key-stretching"
+        },
+        {
+          "key": "D",
+          "text": "Truncate each stored hash to eight characters",
+          "correct": false,
+          "rationale": "Shortening a hash creates more collisions and makes guessing easier, not harder.",
+          "misconception": "Thinks shorter stored values are harder to crack.",
+          "concept": "hashing"
+        },
+        {
+          "key": "E",
+          "text": "Encode each hash with Base64 before storing",
+          "correct": false,
+          "rationale": "Base64 is a reversible encoding that adds no protection.",
+          "misconception": "Confuses encoding with encryption or hashing.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "**Salting** stops identical passwords producing identical hashes and defeats precomputed tables; **key stretching** (PBKDF2, bcrypt, scrypt or Argon2) makes each guess expensive. Switching to MD5, truncating or encoding does not help.",
+      "teaching_point": "Salt every password uniquely and use a slow, key-stretching algorithm to make stolen hashes expensive to crack.",
+      "reinforcement_example": "A bank moves from salted SHA-256 to bcrypt with a high work factor, so an attacker with the database can try only a few guesses per second.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-035",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.blockchain"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "blockchain",
+      "stem": "Several councils want to share records of land transfers so that no single administrator can silently alter an entry and each council can verify the history independently. Which technology BEST fits this need?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hardware security module",
+          "correct": false,
+          "rationale": "An HSM protects keys in tamper-resistant hardware. It does not provide a shared record that several parties can verify.",
+          "misconception": "Believes secure key storage also provides a shared tamper-evident record.",
+          "concept": "hsm"
+        },
+        {
+          "key": "B",
+          "text": "Data masking",
+          "correct": false,
+          "rationale": "Masking hides sensitive values in a data set. It does not make records tamper-evident or shared.",
+          "misconception": "Confuses concealing data with proving it unchanged.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "C",
+          "text": "Blockchain",
+          "correct": true,
+          "rationale": "A blockchain links records with hashes and replicates them across participants, so changes are detectable and no one party controls the history.",
+          "concept": "blockchain"
+        },
+        {
+          "key": "D",
+          "text": "Key escrow",
+          "correct": false,
+          "rationale": "Escrow stores key copies for recovery. It does not record transactions or let parties verify them.",
+          "misconception": "Thinks key custody creates a verifiable record.",
+          "concept": "key-escrow"
+        }
+      ],
+      "explanation": "A shared, **hash-linked and replicated ledger** lets each participant verify the history and makes silent alteration detectable. This is what a blockchain provides; the other options protect or hide data without sharing a verifiable record.",
+      "teaching_point": "A blockchain is a distributed ledger whose hash-linked blocks make tampering evident to every participant.",
+      "reinforcement_example": "A group of logistics firms records custody transfers of shipping containers on a shared ledger so that each party can verify the chain of events.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-036",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.certificates"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "certificate-revocation",
+      "stem": "Which mechanism lets a browser check the revocation status of a single certificate on demand?",
+      "options": [
+        {
+          "key": "A",
+          "text": "CRL",
+          "correct": false,
+          "rationale": "A certificate revocation list is the full list of revoked certificates that the client downloads.",
+          "misconception": "Reverses the two revocation methods.",
+          "concept": "crl"
+        },
+        {
+          "key": "B",
+          "text": "CSR",
+          "correct": false,
+          "rationale": "A certificate signing request is sent to a CA to obtain a certificate. It has nothing to do with revocation status.",
+          "misconception": "Confuses requesting a certificate with checking one.",
+          "concept": "csr"
+        },
+        {
+          "key": "C",
+          "text": "SAN",
+          "correct": false,
+          "rationale": "A subject alternative name is a field listing additional names a certificate covers. It is not a revocation mechanism.",
+          "misconception": "Mistakes a certificate field for a status check.",
+          "concept": "san-certificate"
+        },
+        {
+          "key": "D",
+          "text": "OCSP",
+          "correct": true,
+          "rationale": "The Online Certificate Status Protocol returns the status of one certificate on request.",
+          "concept": "ocsp"
+        }
+      ],
+      "explanation": "**OCSP** gives a status answer for a single certificate, while a **CRL** is a complete list that must be downloaded. OCSP stapling lets the server supply a recent signed OCSP response to save the client a lookup.",
+      "teaching_point": "OCSP checks one certificate's status on demand; a CRL is a downloadable list of all revoked certificates.",
+      "reinforcement_example": "A browser connecting to an online shop sends an OCSP request for the shop's certificate serial number and receives a signed 'good' response.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-pbq03",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.certificates",
+        "1.4.pki"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "certificate-revocation",
+      "stem": "A retailer's shop certificate private key has been posted on a public forum. Its policy is to revoke first, then rebuild. Place the steps in the correct order.",
+      "steps": [
+        {
+          "text": "Confirm that the private key has been exposed and identify the affected certificate",
+          "rationale": "The team must establish the scope before acting, so the right certificate is revoked."
+        },
+        {
+          "text": "Ask the issuing CA to revoke the certificate",
+          "rationale": "Revocation tells relying parties to stop trusting a certificate whose key is no longer secret, so it follows confirmation and comes first under the policy."
+        },
+        {
+          "text": "Generate a new key pair on the server",
+          "rationale": "The exposed key must not be reused, so a fresh pair is needed before a new request."
+        },
+        {
+          "text": "Create a CSR containing the new public key and subject details",
+          "rationale": "The CSR carries the new public key and identity details, signed with the new private key."
+        },
+        {
+          "text": "The CA validates the request and issues a replacement certificate",
+          "rationale": "Issuance binds the new public key to the verified identity."
+        },
+        {
+          "text": "Install the new certificate and intermediate chain on the server",
+          "rationale": "The server cannot present the new certificate until it is installed with its chain."
+        },
+        {
+          "text": "Check that the old certificate shows as revoked and that browsers accept the new one",
+          "rationale": "Verification confirms both that revocation is published and that the replacement works before the incident is closed."
+        }
+      ],
+      "explanation": "When a private key is exposed, the certificate can no longer be trusted. After **confirming the exposure**, the team has the CA **revoke** the certificate so that the CRL and OCSP responses report it as revoked. They then **generate a new key pair**, create a **CSR**, obtain a **replacement** certificate, **install** it with its chain and finally **verify** both the revocation and the new certificate.",
+      "teaching_point": "A compromised key means revoking the certificate, creating a fresh key pair and CSR, and obtaining and installing a replacement.",
+      "reinforcement_example": "A university finds its portal's private key on a developer's public code repository, revokes the certificate the same day, and deploys a replacement generated on a new key.",
+      "refs": [
+        "official:1.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.4-037",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "public-key-algorithms",
+      "stem": "The security of the RSA algorithm depends mainly on the difficulty of which mathematical problem?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Reversing a cryptographic hash function",
+          "correct": false,
+          "rationale": "Hash functions are one-way, but breaking them is not what protects RSA keys.",
+          "misconception": "Confuses the one-way property of hashing with the hard problem behind RSA.",
+          "concept": "hashing"
+        },
+        {
+          "key": "B",
+          "text": "Factoring a product of large primes",
+          "correct": true,
+          "rationale": "RSA keys are built from the product of two large primes. Recovering the private key from the public key means factoring that product, which is infeasible at 2048 bits or more.",
+          "concept": "public-key-algorithms"
+        },
+        {
+          "key": "C",
+          "text": "Brute forcing a fixed-length symmetric key",
+          "correct": false,
+          "rationale": "Symmetric ciphers such as AES rely on the size of the key space, not on factoring.",
+          "misconception": "Treats asymmetric strength as brute-force key search.",
+          "concept": "symmetric-vs-asymmetric"
+        },
+        {
+          "key": "D",
+          "text": "Solving the elliptic curve discrete logarithm problem",
+          "correct": false,
+          "rationale": "That is the hard problem behind elliptic curve cryptography, not RSA.",
+          "misconception": "Mixes up RSA with ECC, which relies on a different mathematical problem.",
+          "concept": "public-key-algorithms"
+        }
+      ],
+      "explanation": "RSA generates a modulus by multiplying two large secret primes. The public key contains the modulus, and an attacker who could factor it back into its primes could rebuild the private key. Classical computers cannot do this in practice for 2048-bit or larger moduli. Elliptic curve cryptography and Diffie-Hellman rest on discrete logarithm problems instead.",
+      "teaching_point": "RSA is secure because factoring the product of two large primes is computationally infeasible.",
+      "reinforcement_example": "A bank choosing between RSA and Diffie-Hellman for key exchange should know that RSA depends on factoring while Diffie-Hellman depends on the discrete logarithm problem.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-038",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "public-key-algorithms",
+      "stem": "A water utility is fitting low-power sensors with limited memory that must use asymmetric algorithms. It wants strength roughly equal to 3072-bit RSA from much shorter keys. Which approach BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Triple DES in CBC mode",
+          "correct": false,
+          "rationale": "Triple DES is an ageing symmetric cipher, not a public key algorithm.",
+          "misconception": "Treats an older symmetric cipher as a compact asymmetric option.",
+          "concept": "symmetric-vs-asymmetric"
+        },
+        {
+          "key": "B",
+          "text": "RSA with much larger 15360-bit keys",
+          "correct": false,
+          "rationale": "Keys of that size match the strength of a 256-bit elliptic curve key, but they are enormous and slow, the opposite of what the sensors need.",
+          "misconception": "Assumes more key length always suits constrained devices.",
+          "concept": "key-length"
+        },
+        {
+          "key": "C",
+          "text": "SHA-384 hashing",
+          "correct": false,
+          "rationale": "A hash function has no keys and cannot provide public key encryption or key exchange.",
+          "misconception": "Confuses hashing with public key cryptography.",
+          "concept": "hashing"
+        },
+        {
+          "key": "D",
+          "text": "Elliptic curve cryptography",
+          "correct": true,
+          "rationale": "A 256-bit elliptic curve key gives roughly the strength of a 3072-bit RSA key, so storage, bandwidth and processing demands are far lower.",
+          "concept": "public-key-algorithms"
+        }
+      ],
+      "explanation": "Elliptic curve cryptography reaches a given security level with much smaller keys than RSA. For about 128 bits of security, NIST guidance pairs 3072-bit RSA with 256-bit elliptic curve keys. That matters on battery-powered or memory-limited devices, where smaller keys mean faster operations and less data to store and send.",
+      "teaching_point": "Elliptic curve cryptography gives comparable strength to RSA with much shorter keys.",
+      "reinforcement_example": "A mobile payments app signing transactions on a phone uses an elliptic curve algorithm to keep signatures small and quick to compute.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-039",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 2,
+      "concept": "public-key-algorithms",
+      "stem": "Which of the following is NOT based on asymmetric cryptography?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Blowfish encryption",
+          "correct": true,
+          "rationale": "Blowfish is a symmetric block cipher that uses one secret key for both encryption and decryption.",
+          "concept": "symmetric-vs-asymmetric"
+        },
+        {
+          "key": "B",
+          "text": "RSA key transport",
+          "correct": false,
+          "rationale": "RSA uses a public and private key pair, so it is asymmetric.",
+          "misconception": "Thinks RSA is a symmetric cipher because it encrypts data.",
+          "concept": "public-key-algorithms"
+        },
+        {
+          "key": "C",
+          "text": "ECDSA signatures",
+          "correct": false,
+          "rationale": "ECDSA is a signature algorithm built on elliptic curve key pairs.",
+          "misconception": "Thinks signature algorithms are symmetric because they involve a secret.",
+          "concept": "digital-signature"
+        },
+        {
+          "key": "D",
+          "text": "Elliptic curve Diffie-Hellman",
+          "correct": false,
+          "rationale": "ECDH is a key exchange built on elliptic curve key pairs.",
+          "misconception": "Assumes key exchange needs a symmetric pre-shared key.",
+          "concept": "diffie-hellman"
+        }
+      ],
+      "explanation": "RSA, ECDSA and elliptic curve Diffie-Hellman all use public and private key pairs. Blowfish is a symmetric block cipher, so the same secret key encrypts and decrypts. Knowing which algorithms are symmetric and which are asymmetric also tells you which ones need a separate method to share keys.",
+      "teaching_point": "Blowfish, AES and 3DES are symmetric; RSA, ECC and Diffie-Hellman are asymmetric.",
+      "reinforcement_example": "A designer listing algorithms for a secure messaging app puts AES in the bulk encryption column and RSA and ECDH in the key establishment column.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-040",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "asymmetric-encryption",
+      "stem": "A solicitor encrypts a statement with a client's public key. An attacker copies the ciphertext and also steals the solicitor's private key. Which key is BEST described as the one needed to decrypt the statement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The solicitor's private key",
+          "correct": false,
+          "rationale": "The solicitor's private key is paired with the solicitor's own public key, not the client's.",
+          "misconception": "Believes the sender's private key can reverse the sender's own encryption.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "B",
+          "text": "The client's public key",
+          "correct": false,
+          "rationale": "A public key encrypts or verifies; it cannot undo its own encryption.",
+          "misconception": "Thinks a public key works in both directions.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "C",
+          "text": "The client's private key",
+          "correct": true,
+          "rationale": "Data encrypted with a public key can only be decrypted with the matching private key, which only the client holds.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "D",
+          "text": "Any available public key",
+          "correct": false,
+          "rationale": "Public keys are freely available, so this would make the encryption pointless.",
+          "misconception": "Thinks public keys are interchangeable.",
+          "concept": "asymmetric-encryption"
+        }
+      ],
+      "explanation": "In asymmetric encryption the key pair works in one direction at a time: what the public key encrypts, only the matching private key decrypts. The stolen key belongs to the solicitor and matches a different public key, so it does not help the attacker read a message addressed to the client.",
+      "teaching_point": "Encrypt with the recipient's public key; only the recipient's private key decrypts.",
+      "reinforcement_example": "A charity encrypts a donor list for its auditor with the auditor's public key, so even the charity's own administrators cannot open the file.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-041",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.signatures"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "digital-signature",
+      "stem": "A pharmacy system must verify that a formulary update was signed by its supplier. Which key does the pharmacy system use for that check?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The supplier's private key",
+          "correct": false,
+          "rationale": "Only the supplier holds this key, and it is used to create the signature, not to check it.",
+          "misconception": "Thinks verification needs the signer's secret.",
+          "concept": "digital-signature"
+        },
+        {
+          "key": "B",
+          "text": "The supplier's public key",
+          "correct": true,
+          "rationale": "The signer applies the signature with a private key, and anyone can verify it with the matching public key.",
+          "concept": "digital-signature"
+        },
+        {
+          "key": "C",
+          "text": "The pharmacy's private key",
+          "correct": false,
+          "rationale": "This key belongs to the pharmacy and has no mathematical link to the supplier's signature.",
+          "misconception": "Confuses the verifier's own key with the signer's key.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "D",
+          "text": "The pharmacy's public key",
+          "correct": false,
+          "rationale": "This key would be used by others to send data to the pharmacy, not to verify the supplier's signature.",
+          "misconception": "Confuses the verifier's own key with the signer's key.",
+          "concept": "asymmetric-encryption"
+        }
+      ],
+      "explanation": "A digital signature is created with the signer's private key and checked with the signer's public key. Because the public key can be shared widely, anyone can verify who signed and whether the content changed, while only the signer can create a valid signature.",
+      "teaching_point": "Sign with your own private key; verify with the signer's public key.",
+      "reinforcement_example": "A browser checks a software installer's signature with the publisher's public key, supplied in a certificate, before it runs.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-042",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 1,
+      "concept": "asymmetric-encryption",
+      "stem": "A partner asks for your organisation's public key so it can encrypt files for you. Which action would NOT be appropriate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Publishing it on the company's public website",
+          "correct": false,
+          "rationale": "A public key is designed to be shared openly; secrecy is not needed.",
+          "misconception": "Believes a public key must be kept confidential like a password.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "B",
+          "text": "Emailing it to the partner's security team",
+          "correct": false,
+          "rationale": "Sending a public key by email is normal, ideally with the fingerprint confirmed another way.",
+          "misconception": "Believes a public key must never travel over email.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "C",
+          "text": "Adding it to a trusted public key directory",
+          "correct": false,
+          "rationale": "Key directories exist to distribute public keys.",
+          "misconception": "Believes a public key must be kept confidential like a password.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "D",
+          "text": "Sending the matching private key as well",
+          "correct": true,
+          "rationale": "The private key must stay secret. Anyone holding it could decrypt your files and sign as you.",
+          "concept": "asymmetric-encryption"
+        }
+      ],
+      "explanation": "The public key can be freely distributed because it cannot be used to derive or replace the private key. What needs protecting is its authenticity, which certificates and fingerprints help with. The private key must never leave the owner's control.",
+      "teaching_point": "Distribute the public key freely and never share the private key.",
+      "reinforcement_example": "A journalist publishes a PGP public key on a contact page so sources can write to her, while the private key stays on an encrypted device.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-043",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "diffie-hellman",
+      "stem": "Two servers that have never met run a Diffie-Hellman exchange across the internet. What do both servers hold once it completes?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The same shared secret value",
+          "correct": true,
+          "rationale": "Each side combines its own private value with the other's public value and independently reaches the same secret, which was never sent.",
+          "concept": "diffie-hellman"
+        },
+        {
+          "key": "B",
+          "text": "Each other's private values",
+          "correct": false,
+          "rationale": "Private values are never transmitted, which is the point of the protocol.",
+          "misconception": "Thinks the exchange swaps private keys.",
+          "concept": "diffie-hellman"
+        },
+        {
+          "key": "C",
+          "text": "A certificate signed by a CA",
+          "correct": false,
+          "rationale": "Diffie-Hellman does not issue certificates; authentication needs a separate mechanism.",
+          "misconception": "Confuses key exchange with PKI.",
+          "concept": "certificate-issuance-process"
+        },
+        {
+          "key": "D",
+          "text": "A matching public and private key pair",
+          "correct": false,
+          "rationale": "The result is one shared secret, not a new key pair shared between both.",
+          "misconception": "Thinks the exchange creates a jointly owned key pair.",
+          "concept": "asymmetric-encryption"
+        }
+      ],
+      "explanation": "Diffie-Hellman lets two parties agree on a shared secret over an untrusted channel. Each party keeps a private value and sends a public value; combining one's own private value with the other's public value gives both the same result. That secret is then used to derive a symmetric session key.",
+      "teaching_point": "Key exchange gives both parties the same shared secret without ever sending it.",
+      "reinforcement_example": "Two VPN gateways use a Diffie-Hellman exchange to derive the symmetric keys that will protect the tunnel traffic.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-044",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "symmetric-vs-asymmetric",
+      "stem": "Why do TLS sessions typically use asymmetric methods only at the start, then a symmetric cipher for the data that follows?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Asymmetric is faster; symmetric shares keys safely",
+          "correct": false,
+          "rationale": "The trade-offs are reversed: asymmetric operations are slow, and symmetric keys need a secure channel to share.",
+          "misconception": "Reverses which approach is faster and which solves key distribution.",
+          "concept": "symmetric-vs-asymmetric"
+        },
+        {
+          "key": "B",
+          "text": "Asymmetric cannot provide confidentiality in any form",
+          "correct": false,
+          "rationale": "Asymmetric encryption can protect confidentiality; it is simply too slow for bulk traffic.",
+          "misconception": "Thinks asymmetric algorithms are only for signatures.",
+          "concept": "asymmetric-encryption"
+        },
+        {
+          "key": "C",
+          "text": "Symmetric is faster; asymmetric shares keys safely",
+          "correct": true,
+          "rationale": "Symmetric ciphers handle bulk data far more efficiently, while asymmetric methods solve the problem of agreeing a key over an open network.",
+          "concept": "symmetric-vs-asymmetric"
+        },
+        {
+          "key": "D",
+          "text": "Asymmetric keys are shorter, saving bandwidth",
+          "correct": false,
+          "rationale": "Asymmetric keys are usually much longer than symmetric keys for the same strength.",
+          "misconception": "Thinks asymmetric keys are the compact option.",
+          "concept": "key-length"
+        }
+      ],
+      "explanation": "Asymmetric cryptography removes the need for a pre-shared secret, but it is computationally expensive. Symmetric cryptography is fast but needs both sides to hold the same key. Combining them gives both benefits: asymmetric methods or key exchange establish a session key, then a symmetric cipher protects the data.",
+      "teaching_point": "Hybrid designs use asymmetric methods for key establishment and symmetric ciphers for bulk data.",
+      "reinforcement_example": "An encrypted backup tool wraps a random AES key with the recipient's public key, then encrypts the whole archive with AES.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-045",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.certificates"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "certificate-issuance-process",
+      "stem": "Which PKI entity issues certificates and signs them to vouch for the identity of the subject?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Registration authority",
+          "correct": false,
+          "rationale": "An RA helps verify identities for the CA but does not issue or sign certificates.",
+          "misconception": "Confuses the identity-checking helper with the issuer.",
+          "concept": "registration-authority"
+        },
+        {
+          "key": "B",
+          "text": "OCSP responder",
+          "correct": false,
+          "rationale": "An OCSP responder reports whether a certificate has been revoked; it issues nothing.",
+          "misconception": "Mixes revocation checking with issuance.",
+          "concept": "ocsp-stapling"
+        },
+        {
+          "key": "C",
+          "text": "Key escrow agent",
+          "correct": false,
+          "rationale": "An escrow agent holds copies of keys for recovery; it has no role in signing certificates.",
+          "misconception": "Confuses key recovery with certificate issuance.",
+          "concept": "key-escrow"
+        },
+        {
+          "key": "D",
+          "text": "Certificate authority",
+          "correct": true,
+          "rationale": "The CA validates requests and signs the certificates it issues.",
+          "concept": "certificate-authority"
+        }
+      ],
+      "explanation": "The certificate authority is the trusted party whose signature makes a certificate believable. The registration authority supports it, OCSP checks status, and escrow stores keys.",
+      "teaching_point": "A certificate authority issues and signs certificates.",
+      "reinforcement_example": "A university runs its own CA to sign certificates for staff VPN access.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-046",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.pki"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "certificate-issuance-process",
+      "stem": "A company keeps its highest-level CA powered down in a safe and uses a second, online CA to sign staff certificates. Which element is the PKI's root of trust?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The self-signed CA certificate",
+          "correct": true,
+          "rationale": "The top CA's self-signed certificate is the trust anchor that every chain ends at.",
+          "concept": "root-of-trust"
+        },
+        {
+          "key": "B",
+          "text": "The online CA's server",
+          "correct": false,
+          "rationale": "The online CA is subordinate; its authority comes from the top of the chain.",
+          "misconception": "Treats the busiest component as the foundation.",
+          "concept": "subordinate-ca"
+        },
+        {
+          "key": "C",
+          "text": "Each staff public key",
+          "correct": false,
+          "rationale": "Staff keys are the end of a chain, not its anchor.",
+          "misconception": "Mistakes the leaf for the root.",
+          "concept": "public-key"
+        },
+        {
+          "key": "D",
+          "text": "The CRL distribution point",
+          "correct": false,
+          "rationale": "A CRL reports revoked certificates; it does not anchor trust.",
+          "misconception": "Confuses status checking with trust.",
+          "concept": "certificate-revocation"
+        }
+      ],
+      "explanation": "Relying parties trust a small set of root certificates already installed on their systems. Every other certificate is trusted only because a chain leads back to one of them, which is why the root key is kept offline.",
+      "teaching_point": "The root of trust is the self-signed root CA certificate at the top of the chain.",
+      "reinforcement_example": "A browser trusts a shop's certificate because it chains to a root already stored in the browser.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-047",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.encryption"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "full-disk-encryption",
+      "stem": "A consultant wants one section of a laptop's drive, holding only client files, encrypted while the rest of the drive is left alone. Which level of encryption fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Full-disk encryption",
+          "correct": false,
+          "rationale": "Full-disk encryption covers the entire drive, which goes beyond the stated need.",
+          "misconception": "Overlooks that the scope is a single section.",
+          "concept": "full-disk-encryption"
+        },
+        {
+          "key": "B",
+          "text": "File encryption",
+          "correct": false,
+          "rationale": "File encryption protects chosen files individually, not a whole section of the drive.",
+          "misconception": "Confuses a section with individual files.",
+          "concept": "file-encryption"
+        },
+        {
+          "key": "C",
+          "text": "Partition encryption",
+          "correct": true,
+          "rationale": "Partition encryption protects one section of a drive and leaves the others untouched.",
+          "concept": "partition-encryption"
+        },
+        {
+          "key": "D",
+          "text": "Database encryption",
+          "correct": false,
+          "rationale": "Database encryption protects data inside a database engine, which is not what is described.",
+          "misconception": "Applies a database control to a disk problem.",
+          "concept": "database-encryption"
+        }
+      ],
+      "explanation": "Encryption can be applied at several levels: full disk, partition, volume, file, database or record. Match the level to the scope the scenario gives.",
+      "teaching_point": "Partition encryption protects one section of a drive and leaves the rest alone.",
+      "reinforcement_example": "An engineer encrypts only the data partition of a dual-boot workstation so the operating system partition boots without a prompt.",
+      "refs": [
+        "official:1.4"
+      ]
     }
   ]
 }

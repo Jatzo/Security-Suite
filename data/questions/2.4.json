@@ -1720,6 +1720,963 @@
       "refs": [
         "official:2.4"
       ]
+    },
+    {
+      "id": "2.4-028",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.malware"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "logic-bomb-trigger",
+      "stem": "A review at a housing association finds the cron entry and script below on a file server. A contractor whose contract ends next week added them eleven months ago. The script has run every night since, and nothing else on the server has changed.\n\n```\n# /etc/cron.d/register-check\n0 0 * * *  root  /opt/tools/chk.sh\n\n# /opt/tools/chk.sh\nif id -u dev.contractor >/dev/null 2>&1; then\n    exit 0\nfi\nrm -rf /srv/exports/tenant-register\n```\n\nThe script does not copy itself, collect data or contact any other host. Which type of malware is it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trojan",
+          "correct": false,
+          "rationale": "A Trojan is malicious code disguised as useful software so that a user installs or runs it. Nothing here tricks a user into running it, and its defining trait is the account condition that fires it.",
+          "misconception": "Treats any hidden malicious code as a Trojan.",
+          "concept": "trojan-disguise"
+        },
+        {
+          "key": "B",
+          "text": "Logic bomb",
+          "correct": true,
+          "rationale": "It does nothing while the contractor's account exists and deletes the register once the account is gone. Code that waits for a condition before acting is a logic bomb.",
+          "concept": "logic-bomb-trigger"
+        },
+        {
+          "key": "C",
+          "text": "Ransomware",
+          "correct": false,
+          "rationale": "Ransomware locks or encrypts data and demands payment. This script deletes data and makes no demand.",
+          "misconception": "Assumes any destructive code is ransomware.",
+          "concept": "ransomware-extortion"
+        },
+        {
+          "key": "D",
+          "text": "Virus",
+          "correct": false,
+          "rationale": "A virus attaches itself to host files and spreads when they are run. This script attaches to nothing and copies nothing.",
+          "misconception": "Treats any malicious script as a virus.",
+          "concept": "virus-host-dependency"
+        }
+      ],
+      "explanation": "The script is dormant while the contractor's account exists and destroys data once it does not, so the condition is the trigger. That is a logic bomb. A Trojan is the closest alternative: it would fit if the code arrived inside software that a user was tricked into installing, but here the defining behaviour is the trigger, not deception. Reviewing scheduled tasks, change control and file integrity monitoring help to find this kind of insider-planted code.",
+      "teaching_point": "Malicious code that waits for a condition before acting is a logic bomb, whether or not it is disguised.",
+      "reinforcement_example": "A developer at a bank adds code that wipes the trading archive if her employee record is ever marked as having left.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-029",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.malware"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "bloatware-attack-surface",
+      "stem": "A scan of 120 new laptops at an NHS trust finds a manufacturer's games launcher listening on TCP port 8081 with a known remote code execution flaw. Nobody chose to install it, and it was not written to cause harm. Which term BEST describes the launcher?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Spyware",
+          "correct": false,
+          "rationale": "Spyware covertly collects information about a user's activity. Nothing says the launcher gathers data.",
+          "misconception": "Calls any unwanted background software spyware.",
+          "concept": "spyware-data-collection"
+        },
+        {
+          "key": "B",
+          "text": "Trojan",
+          "correct": false,
+          "rationale": "A Trojan is malicious software disguised as legitimate software. The launcher is genuine vendor software that happens to be vulnerable.",
+          "misconception": "Treats vulnerable legitimate software as malicious.",
+          "concept": "trojan-disguise"
+        },
+        {
+          "key": "C",
+          "text": "Logic bomb",
+          "correct": false,
+          "rationale": "A logic bomb waits for a trigger condition and then runs a harmful payload. No trigger or payload is described.",
+          "misconception": "Assumes any unexpected software hides a trigger.",
+          "concept": "logic-bomb-trigger"
+        },
+        {
+          "key": "D",
+          "text": "Bloatware",
+          "correct": true,
+          "rationale": "Unwanted pre-installed software adds to the attack surface and needs patching, even though it is not malicious.",
+          "concept": "bloatware-attack-surface"
+        }
+      ],
+      "explanation": "Bloatware is software the user did not choose that ships with a device. It is not designed to harm, but each extra program can carry vulnerabilities, services and patching work. Spyware and Trojans are malicious by design, which the scenario rules out.",
+      "teaching_point": "Bloatware is unwanted pre-installed software that enlarges the attack surface without being malicious by design.",
+      "reinforcement_example": "A bank's new phones arrive with a vendor's trial photo-sharing app that exposes a local web service; the bank removes it before issue.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-030",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.malware"
+      ],
+      "type": "multi",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "worm-self-propagation",
+      "stem": "Which TWO statements describe how a worm differs from a typical virus? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "It can spread between hosts without a user running an infected file",
+          "correct": true,
+          "rationale": "Worms propagate on their own, whereas viruses depend on a user or process running an infected host file.",
+          "concept": "worm-self-propagation"
+        },
+        {
+          "key": "B",
+          "text": "It must attach itself to a legitimate executable to run",
+          "correct": false,
+          "rationale": "That describes a virus, which depends on a host file.",
+          "misconception": "Attributes the virus's host dependence to worms.",
+          "concept": "virus-host-dependency"
+        },
+        {
+          "key": "C",
+          "text": "It can exploit a vulnerable network service to reach new hosts",
+          "correct": true,
+          "rationale": "Worms commonly scan for and exploit exposed services to infect other systems without help.",
+          "concept": "worm-self-propagation"
+        },
+        {
+          "key": "D",
+          "text": "It stays dormant until a date or event triggers it",
+          "correct": false,
+          "rationale": "That describes a logic bomb.",
+          "misconception": "Confuses a trigger condition with a spreading method.",
+          "concept": "logic-bomb-trigger"
+        },
+        {
+          "key": "E",
+          "text": "It modifies operating system components to hide its processes",
+          "correct": false,
+          "rationale": "That describes a rootkit.",
+          "misconception": "Confuses concealment with propagation.",
+          "concept": "rootkit-concealment"
+        },
+        {
+          "key": "F",
+          "text": "It relies on removable media to move between hosts",
+          "correct": false,
+          "rationale": "A worm does not depend on removable media, and viruses can also travel that way, so it does not separate the two.",
+          "misconception": "Treats a spreading route that both can use as a difference between them."
+        }
+      ],
+      "select": 2,
+      "explanation": "A worm is self-propagating: it needs no user action and typically exploits a vulnerable service to reach new hosts. A virus needs a host file and a user or process to run it. The other options describe viruses, logic bombs, rootkits and malware that relies on removable media, none of which separates worms from viruses.",
+      "teaching_point": "Worms spread by themselves over the network; viruses need a host file to be run.",
+      "reinforcement_example": "In a council network, one unpatched print server is infected and, within minutes, scans and infects every other print server without anyone opening a file.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-031",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.physical"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "rfid-cloning",
+      "stem": "Cloned 125 kHz proximity cards have been used to enter a university's research labs. The cards send a fixed identifier that anyone with a suitable reader can copy. Funding has been approved to replace every card. Which choice BEST removes the weakness that made cloning possible?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Challenge-response smart cards",
+          "correct": true,
+          "rationale": "The reader and card prove possession of a key, so copying a transmitted identifier is no longer enough.",
+          "concept": "rfid-cloning"
+        },
+        {
+          "key": "B",
+          "text": "Shielded sleeves for every card",
+          "correct": false,
+          "rationale": "Sleeves limit skimming while the card is inside, but the card still holds a fixed, copyable identifier. They are a stopgap when replacement is not funded.",
+          "misconception": "Treats limiting exposure as the same as fixing the weakness."
+        },
+        {
+          "key": "C",
+          "text": "Cameras covering every lab entrance",
+          "correct": false,
+          "rationale": "Cameras are detective and help to identify the person afterwards. They do not stop a cloned card working.",
+          "misconception": "Chooses a detective control for a preventive problem."
+        },
+        {
+          "key": "D",
+          "text": "Mantraps at every lab entrance",
+          "correct": false,
+          "rationale": "Mantraps stop tailgating by admitting one person at a time, but a cloned card still opens the inner door.",
+          "misconception": "Confuses cloning with tailgating.",
+          "concept": "tailgating"
+        }
+      ],
+      "explanation": "Cloning works because the card broadcasts a static value that a reader can record and replay. Replacing the cards with ones that perform cryptographic challenge-response removes that weakness. Shielded sleeves are the closest alternative and would be the sensible choice if replacement were not funded, but they leave the underlying weakness in place.",
+      "teaching_point": "RFID cloning is fixed by cards that prove possession of a secret, not by hiding or watching fixed-ID cards.",
+      "reinforcement_example": "A bank replaces its old fixed-code key fobs with fobs that answer a changing challenge, so a copied code from a car park is useless.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-032",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.network"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "dns-hijacking",
+      "stem": "Staff at a charity's head office are all sent to a fake Microsoft 365 sign-in page, while remote staff reach the real one. The office router's DNS server setting was changed overnight to 203.0.113.9 after its admin page accepted the vendor's published password. The upstream DNS service was not compromised. Which attack has occurred?",
+      "options": [
+        {
+          "key": "A",
+          "text": "DNS cache poisoning",
+          "correct": false,
+          "rationale": "Cache poisoning inserts forged records into a resolver's cache. The resolver was not attacked here; the router was pointed at a server the attacker controls.",
+          "misconception": "Treats any wrong DNS answer as cache poisoning.",
+          "concept": "dns-cache-poisoning"
+        },
+        {
+          "key": "B",
+          "text": "Typosquatting",
+          "correct": false,
+          "rationale": "Typosquatting relies on users mistyping a name. Staff typed the correct address.",
+          "misconception": "Assumes a fake sign-in page always comes from a lookalike domain.",
+          "concept": "typosquatting"
+        },
+        {
+          "key": "C",
+          "text": "DNS hijacking",
+          "correct": true,
+          "rationale": "Changing the DNS server setting so that queries go to an attacker-controlled server redirects names without touching the real DNS service.",
+          "concept": "dns-hijacking"
+        },
+        {
+          "key": "D",
+          "text": "Evil twin",
+          "correct": false,
+          "rationale": "An evil twin is a rogue wireless network imitating a real one. Nothing wireless is described.",
+          "misconception": "Confuses redirecting names with imitating a network.",
+          "concept": "evil-twin-deauthentication"
+        }
+      ],
+      "explanation": "The attacker changed where the office's devices send their DNS queries, so every name resolved by that router can be redirected. That is DNS hijacking. DNS cache poisoning is the closest alternative, but it would involve forged answers reaching a resolver's cache; the stem says the upstream service was not compromised and the router setting was altered instead.",
+      "teaching_point": "Altering the DNS server a network uses, or the records that name a domain, is DNS hijacking.",
+      "reinforcement_example": "An attacker changes a lawyer's home router DNS setting through its admin page, so the family's banking name resolves to a fake site.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-033",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.network"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "amplified-ddos",
+      "stem": "A hosting company's firewall shows 9 Gbps of inbound UDP with source port 53 from about 20,000 public DNS resolvers. Its servers queried none of them. Which attack is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "DNS tunnelling",
+          "correct": false,
+          "rationale": "Tunnelling hides data inside DNS queries between an infected host and a server the attacker controls. It involves small volumes from inside the network, not an inbound flood.",
+          "misconception": "Associates any unusual DNS traffic with data exfiltration."
+        },
+        {
+          "key": "B",
+          "text": "Amplified DNS DDoS",
+          "correct": true,
+          "rationale": "Small spoofed queries make open resolvers send far larger replies to the victim, which never asked for them.",
+          "concept": "amplified-ddos"
+        },
+        {
+          "key": "C",
+          "text": "DNS cache poisoning",
+          "correct": false,
+          "rationale": "Poisoning plants forged answers in a resolver's cache and sends users to the wrong address. It does not create a traffic flood.",
+          "misconception": "Treats any attack involving DNS as poisoning.",
+          "concept": "dns-cache-poisoning"
+        },
+        {
+          "key": "D",
+          "text": "DNS hijacking",
+          "correct": false,
+          "rationale": "Hijacking changes where a name resolves by altering records or settings. Nothing was altered here.",
+          "misconception": "Assumes unexpected DNS traffic means names have been redirected.",
+          "concept": "dns-hijacking"
+        }
+      ],
+      "explanation": "Thousands of resolvers replying to a host that never queried them means the queries were spoofed with the victim's address. Open resolvers reply with answers far larger than the queries, so the attacker's modest traffic becomes a flood. That combination is a reflected, amplified DDoS. Restricting open resolvers, filtering spoofed source addresses and upstream scrubbing are the usual defences.",
+      "teaching_point": "Unsolicited replies from many third-party servers point to a reflected attack, and large replies to small queries make it amplified.",
+      "reinforcement_example": "An attacker spoofs a school's address in tiny NTP requests; thousands of NTP servers send the school large monlist replies.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-034",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.network"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "credential-replay",
+      "stem": "A bank's identity provider logs two events for the same account. The user's laptop was infected with an infostealer yesterday.\n\n```\n09:12:03  OK  user=l.hussain  method=password+MFA   ip=192.0.2.60    session=7f3a91\n11:47:19  OK  user=l.hussain  method=session-cookie  ip=203.0.113.74  session=7f3a91\n```\n\nWhich attack does the second event MOST likely show?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Credential replay",
+          "correct": true,
+          "rationale": "A stolen session cookie was presented from another address, so the attacker reused captured authentication material without a password or MFA prompt.",
+          "concept": "credential-replay"
+        },
+        {
+          "key": "B",
+          "text": "Password spraying",
+          "correct": false,
+          "rationale": "Spraying produces many failed sign-ins across accounts. Only successful events appear here.",
+          "misconception": "Treats any unauthorised access as password guessing.",
+          "concept": "password-spraying"
+        },
+        {
+          "key": "C",
+          "text": "Online brute force",
+          "correct": false,
+          "rationale": "Brute force produces large numbers of failures against an account. There are none here.",
+          "misconception": "Assumes every account compromise involves guessing.",
+          "concept": "online-brute-force"
+        },
+        {
+          "key": "D",
+          "text": "On-path attack",
+          "correct": false,
+          "rationale": "An on-path attacker intercepts traffic as it passes. The cookie here was taken from the infected laptop and reused later.",
+          "misconception": "Assumes stolen session data must have been intercepted in transit.",
+          "concept": "arp-poisoning-on-path"
+        }
+      ],
+      "explanation": "The second event reuses session 7f3a91 from a different address with no password or MFA step, after an infostealer ran on the user's laptop. Infostealers harvest session cookies and tokens, which an attacker can replay. Short session lifetimes, token binding to the device and conditional access that checks the device and location all reduce the risk.",
+      "teaching_point": "Reusing a captured cookie, token or hash instead of a password is credential replay.",
+      "reinforcement_example": "An attacker copies a nurse's Kerberos ticket from a shared PC and uses it to open the records system on another machine.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-035",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.application"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "sql-injection",
+      "stem": "Which coding technique BEST prevents SQL injection?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Output encoding of page content",
+          "correct": false,
+          "rationale": "Output encoding mainly defends against cross-site scripting by making injected markup display as text.",
+          "misconception": "Applies a web-page defence to a database problem.",
+          "concept": "xss"
+        },
+        {
+          "key": "B",
+          "text": "Limiting login attempts per account",
+          "correct": false,
+          "rationale": "Attempt limits slow password guessing. They do not stop crafted input altering a query.",
+          "misconception": "Assumes any application protection stops all input attacks.",
+          "concept": "online-brute-force"
+        },
+        {
+          "key": "C",
+          "text": "Parameterised queries",
+          "correct": true,
+          "rationale": "The database treats supplied values purely as data, so input cannot change the structure of the query.",
+          "concept": "sql-injection"
+        },
+        {
+          "key": "D",
+          "text": "Hashing stored passwords",
+          "correct": false,
+          "rationale": "Hashing protects stored credentials if they are stolen. It does not stop a query being manipulated.",
+          "misconception": "Confuses protecting data at rest with validating input."
+        }
+      ],
+      "explanation": "SQL injection works when user input is concatenated into a query so that it is read as SQL. Parameterised queries (prepared statements) keep code and data separate. Input validation and least-privilege database accounts add depth, but parameterisation is the primary control.",
+      "teaching_point": "Parameterised queries stop SQL injection by keeping user input out of the query structure.",
+      "reinforcement_example": "A university rewrites its library search to pass the title as a bound parameter, so a quote character in the title is simply part of the text.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-036",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.application"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "csrf",
+      "stem": "A building society's online banking accepts payment instructions from the browser using only the session cookie. Which change BEST stops a malicious web page from triggering payments through a logged-in customer's browser?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Anti-forgery tokens in forms",
+          "correct": true,
+          "rationale": "A secret, unpredictable value tied to the session must accompany each state-changing request, and a third-party page cannot read or supply it.",
+          "concept": "csrf"
+        },
+        {
+          "key": "B",
+          "text": "Parameterised queries",
+          "correct": false,
+          "rationale": "These stop SQL injection. The forged requests here are valid in form and arrive from the customer's own browser.",
+          "misconception": "Treats every web attack as an injection problem.",
+          "concept": "sql-injection"
+        },
+        {
+          "key": "C",
+          "text": "Shorter session cookie lifetimes",
+          "correct": false,
+          "rationale": "A shorter lifetime narrows the window, but a customer who is logged in is still exposed during it.",
+          "misconception": "Mistakes reducing exposure time for preventing the attack."
+        },
+        {
+          "key": "D",
+          "text": "Output encoding of page content",
+          "correct": false,
+          "rationale": "Encoding defends against cross-site scripting. It does not check where a request originated.",
+          "misconception": "Confuses forged requests with injected scripts.",
+          "concept": "xss"
+        }
+      ],
+      "explanation": "Cross-site request forgery succeeds because the browser attaches the session cookie automatically to any request to the site. A per-session anti-forgery token, which an attacker's page cannot obtain, proves the request came from the site's own form. SameSite cookies are a useful second layer. Shorter lifetimes help only a little.",
+      "teaching_point": "CSRF is prevented by requiring a value that only the legitimate page can supply, such as an anti-forgery token.",
+      "reinforcement_example": "A council portal adds a hidden random value to its change-of-address form; a forged form on another site cannot include it, so the request is rejected.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-037",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.application"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "application-replay",
+      "stem": "A start-up's payments API accepts requests signed with HMAC-SHA256 and rejects any with an invalid signature. An auditor resubmits a valid request taken from a partner's proxy logs three days earlier, and it is accepted again. Which change BEST stops this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Move the signature from HMAC-SHA256 to HMAC-SHA512",
+          "correct": false,
+          "rationale": "A stronger hash makes forgery harder, but the replayed request already carries a perfectly valid signature.",
+          "misconception": "Assumes stronger cryptography stops reuse of valid messages."
+        },
+        {
+          "key": "B",
+          "text": "Require TLS 1.3 on the partner's connection",
+          "correct": false,
+          "rationale": "TLS protects traffic in transit. This request was copied from the partner's own logs, after TLS ended.",
+          "misconception": "Believes transport encryption prevents replay from stored copies."
+        },
+        {
+          "key": "C",
+          "text": "Limit each partner to 100 requests per minute",
+          "correct": false,
+          "rationale": "Rate limiting slows abuse but does not make a reused request invalid.",
+          "misconception": "Treats volume limits as a defence against reuse."
+        },
+        {
+          "key": "D",
+          "text": "Add a nonce and expiry time to each message",
+          "correct": true,
+          "rationale": "The server accepts each nonce once and rejects old timestamps, so a copied request fails.",
+          "concept": "application-replay"
+        }
+      ],
+      "explanation": "Replay uses a genuine captured message, so signature strength and transport encryption do not help once the message has been copied. The server must be able to tell that it has seen the message before or that it is too old, which is what a nonce plus a short validity window provide.",
+      "teaching_point": "Replay is stopped by making each message usable once and only briefly, through nonces and timestamps.",
+      "reinforcement_example": "A ticketing system issues a one-time code with every booking confirmation, so resending the same confirmation request is refused.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-038",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.crypto"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "downgrade-attack",
+      "stem": "A penetration tester on the network path alters the handshake between a browser and a company web server so that both use an old, vulnerable protocol version, although each supports the latest one. Which server change BEST stops this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Send an HSTS header on every response",
+          "correct": false,
+          "rationale": "HSTS makes browsers insist on HTTPS rather than plain HTTP. It does not stop a weaker TLS or SSL version being negotiated.",
+          "misconception": "Confuses forcing HTTPS with forbidding old protocol versions."
+        },
+        {
+          "key": "B",
+          "text": "Allow only TLS 1.2 and 1.3 on the server",
+          "correct": true,
+          "rationale": "If the server refuses old versions, a forced fallback to one of them fails.",
+          "concept": "downgrade-attack"
+        },
+        {
+          "key": "C",
+          "text": "Require TLS client certificates from browsers",
+          "correct": false,
+          "rationale": "Client certificates authenticate users. They do not stop the server agreeing to an old version.",
+          "misconception": "Confuses mutual authentication with version control."
+        },
+        {
+          "key": "D",
+          "text": "Replace the certificate with a longer RSA key",
+          "correct": false,
+          "rationale": "A longer key does not change which protocol versions the server will negotiate.",
+          "misconception": "Assumes key length governs protocol version."
+        }
+      ],
+      "explanation": "A downgrade attack forces a weaker protocol or cipher than both ends support. The fix is for the server to refuse the weak options altogether. HSTS is the closest alternative and is the right answer to an attack that strips HTTPS down to HTTP, but here the fallback is between protocol versions, so removing the old versions is what blocks it.",
+      "teaching_point": "Disable obsolete protocol versions and cipher suites so that a downgrade has nowhere to land.",
+      "reinforcement_example": "A bank's VPN gateway still allows IKEv1 with weak ciphers; removing them means an interfering device cannot push clients onto them.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-039",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.password"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "password-spraying",
+      "stem": "A council wants its SIEM to raise an alert when someone sprays passwords against its VPN. Which correlation rule is MOST likely to detect it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ten failed sign-ins for one account in five minutes",
+          "correct": false,
+          "rationale": "That pattern points to brute force against a single account.",
+          "misconception": "Looks for the pattern of a different password attack.",
+          "concept": "online-brute-force"
+        },
+        {
+          "key": "B",
+          "text": "A successful sign-in straight after a password reset",
+          "correct": false,
+          "rationale": "This can indicate account takeover but says nothing about guessing across accounts.",
+          "misconception": "Treats any post-compromise sign-in as the attack itself."
+        },
+        {
+          "key": "C",
+          "text": "A sign-in from a country the user has not visited before",
+          "correct": false,
+          "rationale": "This is a location indicator and does not reveal failed attempts spread across accounts.",
+          "misconception": "Confuses a location indicator with a guessing pattern.",
+          "concept": "impossible-travel"
+        },
+        {
+          "key": "D",
+          "text": "Failed sign-ins for many accounts from one address",
+          "correct": true,
+          "rationale": "Spraying tries a few passwords against many accounts, so failures spread thinly across accounts from one source.",
+          "concept": "password-spraying"
+        }
+      ],
+      "explanation": "Spraying avoids per-account lockout by trying one or two passwords on each of many accounts. The signal is therefore breadth, not depth: many accounts failing from the same source, or the same password pattern across accounts, in a short period. A rule based on repeated failures for one account would miss it.",
+      "teaching_point": "Spraying shows up as failures across many accounts from one source, not many failures on one account.",
+      "reinforcement_example": "A college's SIEM flags 600 student accounts each failing once from one address in ten minutes, although no account reaches the lockout limit.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-040",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.indicators"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "missing-logs",
+      "stem": "An analyst reviews the edge firewall's own records next to the SIEM, which normally receives about 30 events a minute from it. The approved change window for the device is Sunday 04:00 to 06:00.\n\n```\nTue 02:14:51  edge-fw01  admin login    user=netadmin  src=10.1.5.9\nTue 02:16:03  edge-fw01  config change  user=netadmin  \"remove syslog server 10.1.1.9\"\nTue 02:16:30  edge-fw01  admin logout   user=netadmin\n--            SIEM: no events received from edge-fw01 for 41 min 42 s\nTue 02:58:12  edge-fw01  admin login    user=netadmin  src=10.1.5.9\nTue 02:58:40  edge-fw01  config change  user=netadmin  \"add syslog server 10.1.1.9\"\n```\n\nWhich TWO indicators of malicious activity are present? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Impossible travel",
+          "correct": false,
+          "rationale": "No sign-ins from distant places are shown; both logins come from the same internal address.",
+          "misconception": "Treats any suspicious login as a location problem.",
+          "concept": "impossible-travel"
+        },
+        {
+          "key": "B",
+          "text": "Missing logs",
+          "correct": true,
+          "rationale": "The syslog server was removed from the configuration and no events arrived for 41 minutes on a device that normally sends about 30 a minute.",
+          "concept": "missing-logs"
+        },
+        {
+          "key": "C",
+          "text": "Concurrent session usage",
+          "correct": false,
+          "rationale": "The administrator's sessions do not overlap; each login is followed by a logout before the next.",
+          "misconception": "Assumes repeated logins by one account mean simultaneous sessions.",
+          "concept": "concurrent-session-usage"
+        },
+        {
+          "key": "D",
+          "text": "Out-of-cycle logging",
+          "correct": true,
+          "rationale": "Administrative changes at 02:16 and 02:58 on a Tuesday fall far outside the Sunday 04:00 to 06:00 change window."
+        },
+        {
+          "key": "E",
+          "text": "Blocked content",
+          "correct": false,
+          "rationale": "Nothing is shown being blocked by a security control.",
+          "misconception": "Assumes a security device's changes are always blocking something.",
+          "concept": "blocked-content"
+        },
+        {
+          "key": "F",
+          "text": "Published/documented",
+          "correct": false,
+          "rationale": "No public leak or advisory is mentioned.",
+          "misconception": "Treats a suspicious change as evidence of a public disclosure.",
+          "concept": "published-documented"
+        }
+      ],
+      "select": 2,
+      "explanation": "The event gap after the logging host was removed is the missing logs indicator, and the attacker re-enabled logging afterwards. The administrative changes happen in the early hours of a Tuesday, outside the approved Sunday window, which is out-of-cycle activity. Neither of the other timing or session indicators fits what is shown.",
+      "teaching_point": "A gap in logs and activity outside the approved schedule are separate indicators and often appear together.",
+      "reinforcement_example": "A domain controller's audit service is stopped at 03:00 on a Wednesday, and no events are recorded until it restarts at 03:40.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-041",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.indicators"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "impossible-travel",
+      "stem": "A SIEM raises an impossible-travel alert for an account that signed in from Leeds at 09:02 and Amsterdam at 09:21. Which finding MOST strongly suggests a false positive?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The second address is in a hosting provider's data centre range",
+          "correct": false,
+          "rationale": "Hosting ranges are common sources of attacker infrastructure, so this gives no reassurance and may point to a stolen session.",
+          "misconception": "Reads an unfamiliar network as harmless.",
+          "concept": "credential-replay"
+        },
+        {
+          "key": "B",
+          "text": "The second address appears on a threat intelligence list",
+          "correct": false,
+          "rationale": "A listed address supports the idea that someone else is using the account.",
+          "misconception": "Treats a known-bad source as a sign of a false alarm."
+        },
+        {
+          "key": "C",
+          "text": "The second address belongs to the organisation's cloud web proxy",
+          "correct": true,
+          "rationale": "Traffic sent through a proxy leaves from the proxy's address, so the location reflects the proxy, not the user.",
+          "concept": "impossible-travel"
+        },
+        {
+          "key": "D",
+          "text": "The second sign-in used a browser the account had not used before",
+          "correct": false,
+          "rationale": "A new browser supports the idea that someone else is using the account.",
+          "misconception": "Reads a new device as reassurance rather than a warning."
+        }
+      ],
+      "explanation": "Impossible travel is judged from the apparent source location. Anything that moves the apparent location without moving the user, such as a corporate cloud proxy, a VPN exit or mobile carrier routing, produces false positives. An address from hosting ranges or threat lists points the other way, and a successful MFA result is not reassuring in itself, because token theft and adversary-in-the-middle phishing can still produce one.",
+      "teaching_point": "Proxies and VPN exits can fake impossible travel, while suspicious source networks support a real compromise.",
+      "reinforcement_example": "A finance officer signs in from Manchester, then appears in Dublin two minutes later because her laptop's traffic leaves through the firm's cloud security gateway.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-042",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.indicators"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "blocked-content",
+      "stem": "An email gateway quarantines 14 messages in ten minutes, all carrying the same macro-enabled attachment and sent to the finance team. Which indicator does this BEST represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Blocked content",
+          "correct": true,
+          "rationale": "Security controls stopping attachments, downloads or sites show attempted delivery of something malicious.",
+          "concept": "blocked-content"
+        },
+        {
+          "key": "B",
+          "text": "Resource inaccessibility",
+          "correct": false,
+          "rationale": "No files, services or accounts have become unavailable.",
+          "misconception": "Assumes any attack must make something unavailable.",
+          "concept": "resource-inaccessibility"
+        },
+        {
+          "key": "C",
+          "text": "Account lockout",
+          "correct": false,
+          "rationale": "No failed sign-ins or locked accounts are described.",
+          "misconception": "Treats any attack on staff as an authentication attack.",
+          "concept": "account-lockout"
+        },
+        {
+          "key": "D",
+          "text": "Out-of-cycle logging",
+          "correct": false,
+          "rationale": "Nothing indicates activity at an unusual time or outside a schedule.",
+          "misconception": "Reads a burst of events as unusual timing.",
+          "concept": "out-of-cycle-logging"
+        }
+      ],
+      "explanation": "Quarantined attachments are content that a security control has blocked. A burst aimed at one team suggests a targeted attempt to deliver malware. It is an indicator that someone is trying, not proof that anything succeeded, so the next step is to check whether any copy was delivered or opened.",
+      "teaching_point": "Security controls blocking attachments, downloads or sites are the blocked content indicator.",
+      "reinforcement_example": "A web proxy at a school blocks forty requests from one laptop to a domain on a malware blocklist.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-043",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.indicators"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "resource-consumption",
+      "stem": "A retailer's network monitoring shows a multifunction printer sending 800 Mbps of outbound UDP to thousands of external addresses. It normally sends less than 1 MB a day. Which indicator does this BEST describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Out-of-cycle logging",
+          "correct": false,
+          "rationale": "Nothing in the scenario concerns the time of day or an expected schedule.",
+          "misconception": "Reads an unusual traffic volume as unusual timing.",
+          "concept": "out-of-cycle-logging"
+        },
+        {
+          "key": "B",
+          "text": "Resource consumption",
+          "correct": true,
+          "rationale": "Bandwidth used far beyond the device's normal level suggests it has been taken over, for example to join a DDoS botnet.",
+          "concept": "resource-consumption"
+        },
+        {
+          "key": "C",
+          "text": "Resource inaccessibility",
+          "correct": false,
+          "rationale": "No resource has become unavailable to users.",
+          "misconception": "Assumes heavy use must mean something is unreachable.",
+          "concept": "resource-inaccessibility"
+        },
+        {
+          "key": "D",
+          "text": "Blocked content",
+          "correct": false,
+          "rationale": "No control is reported blocking anything.",
+          "misconception": "Assumes unusual traffic must have been stopped by a security control.",
+          "concept": "blocked-content"
+        }
+      ],
+      "explanation": "High CPU, memory, disk or bandwidth use that the device would not normally generate is the resource consumption indicator. A printer sending hundreds of megabits of UDP to thousands of hosts suggests it is part of a botnet. Network segmentation for IoT devices and egress filtering would have limited the damage.",
+      "teaching_point": "Unexplained heavy use of bandwidth, CPU, memory or disk by a device is resource consumption.",
+      "reinforcement_example": "A hospital's smart TV starts using its full upload bandwidth overnight because it has been enrolled in a DDoS botnet.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.4-pbq05",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.password",
+        "2.4.indicators"
+      ],
+      "type": "pbq_log",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "authentication-log-analysis",
+      "stem": "A law firm's cloud identity provider raised an alert this afternoon. Review the sign-in log extract. Select the lines that show the attacker's activity, then answer the questions.",
+      "log_source": "Cloud identity provider sign-in log (times in UTC)",
+      "log": [
+        "2026-10-19T09:03:44Z OK      user=h.mistry  ip=192.0.2.18    geo=Manchester,GB  app=Webmail  mfa=approved",
+        "2026-10-19T13:56:12Z OK      user=e.fox     ip=192.0.2.31    geo=Leeds,GB       app=Webmail  mfa=approved",
+        "2026-10-19T14:07:50Z FAIL    user=r.pugh    ip=192.0.2.77    geo=Leeds,GB       app=Webmail  reason=InvalidPassword",
+        "2026-10-19T14:08:03Z OK      user=r.pugh    ip=192.0.2.77    geo=Leeds,GB       app=Webmail  mfa=approved",
+        "2026-10-19T14:11:26Z SIGNOUT user=e.fox     ip=192.0.2.31    geo=Leeds,GB       app=Webmail",
+        "2026-10-19T14:20:05Z FAIL    user=a.ali     ip=203.0.113.58  geo=Frankfurt,DE   app=IMAP     reason=InvalidPassword",
+        "2026-10-19T14:20:07Z FAIL    user=b.cooper  ip=203.0.113.58  geo=Frankfurt,DE   app=IMAP     reason=InvalidPassword",
+        "2026-10-19T14:20:09Z FAIL    user=c.dunn    ip=203.0.113.58  geo=Frankfurt,DE   app=IMAP     reason=InvalidPassword",
+        "2026-10-19T14:20:11Z FAIL    user=d.evans   ip=203.0.113.58  geo=Frankfurt,DE   app=IMAP     reason=InvalidPassword",
+        "2026-10-19T14:20:13Z OK      user=e.fox     ip=203.0.113.58  geo=Frankfurt,DE   app=IMAP     mfa=none",
+        "2026-10-19T14:20:15Z FAIL    user=f.green   ip=203.0.113.58  geo=Frankfurt,DE   app=IMAP     reason=InvalidPassword",
+        "2026-10-19T14:32:19Z OK      user=h.mistry  ip=192.0.2.18    geo=Manchester,GB  app=Webmail  mfa=approved",
+        "2026-10-19T15:01:57Z OK      user=r.pugh    ip=192.0.2.77    geo=Leeds,GB       app=Webmail  mfa=approved"
+      ],
+      "flag_lines": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "optional_lines": [],
+      "fields": [
+        {
+          "prompt": "Which attack produced the failed sign-ins from 203.0.113.58?",
+          "options": [
+            "Password spraying",
+            "Online brute force",
+            "Credential replay",
+            "Offline brute force",
+            "On-path attack"
+          ],
+          "answer": "Password spraying",
+          "rationale": "One source made a single failed attempt on each of many different accounts within seconds, and then succeeded on one.",
+          "misconceptions": {
+            "Online brute force": "Brute force makes many guesses against one account, not one attempt on each of many accounts.",
+            "Credential replay": "Replay reuses captured valid credentials or tokens and would not produce a run of failures.",
+            "Offline brute force": "Offline cracking works on stolen hashes away from the service and leaves no failed sign-ins.",
+            "On-path attack": "An on-path attacker intercepts traffic between two parties. The source here is signing in itself."
+          },
+          "concepts": {
+            "Password spraying": "password-spraying",
+            "Credential replay": "credential-replay",
+            "Offline brute force": "offline-brute-force"
+          }
+        },
+        {
+          "prompt": "Which indicator do the two e.fox sign-ins from Leeds and from Frankfurt show together?",
+          "options": [
+            "Impossible travel",
+            "Concurrent session usage",
+            "Out-of-cycle logging",
+            "Account lockout",
+            "Missing logs"
+          ],
+          "answer": "Impossible travel",
+          "rationale": "The account signed in from Leeds at 13:56 and from Frankfurt at 14:20, too far apart for the time between them.",
+          "misconceptions": {
+            "Concurrent session usage": "The Leeds session ended at 14:11 before the Frankfurt sign-in, so the sessions did not overlap.",
+            "Out-of-cycle logging": "Both sign-ins fall within normal working hours, so timing is not the issue.",
+            "Account lockout": "No lockout events appear in the extract.",
+            "Missing logs": "The extract is continuous and no gap or cleared log is shown."
+          },
+          "concepts": {
+            "Impossible travel": "impossible-travel"
+          }
+        },
+        {
+          "prompt": "Which SIEM rule would have flagged the first stage of this attack?",
+          "options": [
+            "Failed sign-ins for many accounts from one address",
+            "Many failed sign-ins for one account in a minute",
+            "A successful sign-in outside normal working hours",
+            "A sign-in from a device the account has not used",
+            "A single sign-in from a country outside the UK"
+          ],
+          "answer": "Failed sign-ins for many accounts from one address",
+          "rationale": "Spraying is visible as failures spread across many accounts from one source, which no single account's lockout counter would catch.",
+          "misconceptions": {
+            "Many failed sign-ins for one account in a minute": "That is the brute-force pattern. Each account here failed only once.",
+            "A successful sign-in outside normal working hours": "The sign-ins happened in the afternoon, so a time-of-day rule would not fire.",
+            "A sign-in from a device the account has not used": "This would flag the later success but not the failures that led to it.",
+            "A single sign-in from a country outside the UK": "A one-off foreign sign-in is a weak signal and would not show the spread of failed attempts."
+          }
+        }
+      ],
+      "explanation": "The run of single failures against different accounts from one address, ending in a success, is password spraying; the legacy IMAP protocol also skipped MFA. The successful account had signed in from Leeds only 24 minutes earlier, which is impossible travel. The benign lines are normal logins and an ordinary typing mistake by r.pugh, followed by a correct sign-in from the same Leeds address.",
+      "teaching_point": "Spraying shows as single failures across many accounts from one source, and a success from a distant location soon after a local sign-in is impossible travel.",
+      "reinforcement_example": "A college's VPN log shows one address failing once for each of 900 student accounts, then a student account signing in from Lagos eight minutes after its owner left a Manchester session.",
+      "refs": [
+        "official:2.4"
+      ],
+      "mock_only": true
     }
   ]
 }

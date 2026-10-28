@@ -47,6 +47,12 @@ MAX_REVIEW_QUESTIONS = 30
 DAILY_QUIZ_REVIEW_QUESTIONS = 5
 MANUAL_ACTIVITIES = {"recall", "exam_technique", "mock_review"}
 PBQ_TYPES = {t for t in QUESTION_TYPES if t.startswith("pbq")}
+# An attempt at a question never answered before. Repeats score about 20 points higher than first
+# attempts, so scores that should predict the real exam count first attempts only.
+FIRST_ATTEMPT = "NOT EXISTS (SELECT 1 FROM attempts p WHERE p.question_id = a.question_id AND p.id < a.id)"
+# Heuristic: below this many first attempts a measure is too noisy (about plus or minus 9 points at 30)
+# and readiness falls back to all attempts, saying so.
+FIRST_ATTEMPT_MIN = 30
 
 
 class TutorError(Exception):
@@ -77,8 +83,8 @@ class Tutor:
         self.topic_domain = {t: v["domain_id"] for t, v in bundle.topics_by_id.items()}
         # Concept tags a contrast drill can find questions for (see start_contrast). A PBQ mistake only
         # records a confusion pair when one of its tags is in here, so a recommended drill can always start.
-        self.drill_tags = {q["concept"] for q in bundle.questions if q["type"] in ("single", "multi")} | {
-            o["concept"] for q in bundle.questions if q["type"] in ("single", "multi")
+        self.drill_tags = {q["concept"] for q in bundle.practice_questions if q["type"] in ("single", "multi")} | {
+            o["concept"] for q in bundle.practice_questions if q["type"] in ("single", "multi")
             for o in q["options"] if o["correct"] and o.get("concept")}
 
     # ------------------------------------------------------------------ helpers
@@ -401,6 +407,15 @@ class Tutor:
                                                              bool(last["correct"]))
         return out
 
+    def concept_history(self) -> dict[str, int]:
+        """Times each concept has been answered, across every question that tests it."""
+        out: dict[str, int] = {}
+        for qid, h in self.question_history().items():
+            q = self.b.questions_by_id.get(qid)
+            if q:
+                out[q["concept"]] = out.get(q["concept"], 0) + h.times
+        return out
+
     # ------------------------------------------------------------------ sessions
     def _active_session(self) -> sqlite3.Row | None:
         return self.conn.execute("SELECT * FROM sessions WHERE status='active' ORDER BY id DESC LIMIT 1").fetchone()
@@ -488,13 +503,12 @@ class Tutor:
         return datetime.now(timezone.utc) >= deadline
 
     def public_question(self, q: dict, item: dict) -> dict:
-        """Question as shown to the learner: no correctness flags, rationales or explanations."""
-        topic_names = [self.b.topics_by_id[t]["name"] for t in q["topics"]]
-        out: dict[str, Any] = {
-            "id": q["id"], "objective_id": q["objective_id"], "topics": q["topics"], "topic_names": topic_names,
-            "type": q["type"], "difficulty": q["difficulty"], "stem_html": render(q["stem"]),
-            "objective_title": self.b.objectives_by_id[q["objective_id"]]["title"],
-        }
+        """Question as shown to the learner: no correctness flags, rationales or explanations.
+
+        The objective, topic names and difficulty are left out too. A topic name such as "Password
+        attacks" narrows the options in a way the real exam never does; they arrive with the feedback.
+        """
+        out: dict[str, Any] = {"id": q["id"], "type": q["type"], "stem_html": render(q["stem"])}
         if q["type"] in ("single", "multi"):
             by_key = {o["key"]: o for o in q["options"]}
             out["options"] = [{"key": k, "html": render(by_key[k]["text"])} for k in item["order"]]
@@ -699,7 +713,7 @@ class Tutor:
         follow = None
         if not correct and not item.get("follow_up_of"):
             exclude = {i["qid"] for i in items}
-            follow = selector.follow_up(q, self.b.questions, self.question_history(), exclude, self.rng())
+            follow = selector.follow_up(q, self.b.practice_questions, self.question_history(), exclude, self.rng())
             if follow:
                 items.insert(pos + 1, self._make_item(follow, self.rng(), follow_up_of=qid))
         self._save_items(sid, items)
@@ -805,6 +819,8 @@ class Tutor:
             "explanation_html": render(q["explanation"]), "teaching_point": q["teaching_point"],
             "reinforcement_html": render(q["reinforcement_example"]), "dont_know": bool(detail.get("dont_know")),
             "refs": q.get("refs", []), "objective_id": q["objective_id"],
+            "objective_title": self.b.objectives_by_id[q["objective_id"]]["title"],
+            "topic_names": [self.b.topics_by_id[t]["name"] for t in q["topics"]], "difficulty": q["difficulty"],
         }
         if q["type"] in ("single", "multi"):
             chosen = set(detail.get("chosen", []))
@@ -857,6 +873,24 @@ class Tutor:
         if s["kind"] in DEFERRED_KINDS:
             raise TutorError("Answers are shown after the assessment is submitted.")
         return self.submit_answer(sid, qid, None, None, None, dont_know=True)
+
+    def challenge_answer(self, sid: int, qid: str, reason: str) -> dict:
+        """Record that the learner disputes an answer key, so it gets checked rather than learned.
+
+        Only allowed once the answer has been shown, so a challenge can never be used to probe a mock.
+        Stored in the events table, which needs no schema change and is already exported.
+        """
+        s = self._session(sid)
+        item = next((i for i in json.loads(s["items_json"]) if i["qid"] == qid), None)
+        if item is None:
+            raise TutorError("That question is not part of this session.", 404)
+        if s["status"] == "active" and (s["kind"] in DEFERRED_KINDS or not item.get("attempt_id")):
+            raise TutorError("Answer the question and see the feedback first, then challenge it.", 409)
+        reason = (reason or "").strip()
+        if not 5 <= len(reason) <= 2000:
+            raise TutorError("Say in a sentence or two why the answer looks wrong (up to 2,000 characters).")
+        dbm.log_event(self.conn, "answer_challenge", {"question_id": qid, "session_id": sid, "reason": reason})
+        return {"ok": True}
 
     def finish_session(self, sid: int, reason: str = "finished") -> dict:
         s = self._session(sid)
@@ -989,7 +1023,27 @@ class Tutor:
                         "flagged": item.get("flagged", False), "confidence": a["confidence"] if a else None})
         reviewed = self.conn.execute("SELECT 1 FROM study_log WHERE activity='manual:mock_review' AND ref=?",
                                      (str(sid),)).fetchone() is not None
-        return {"session": self.session_state(sid), "items": out, "reviewed": reviewed}
+        first = self.first_seen_attempt_ids(sid)
+        for entry in out:
+            entry["first_seen"] = items[entry["index"]].get("attempt_id") in first
+        return {"session": self.session_state(sid), "items": out, "reviewed": reviewed,
+                "first_seen": self.first_seen_score(sid)}
+
+    def first_seen_attempt_ids(self, sid: int) -> set[int]:
+        """Attempts in this session at questions the learner had never answered before."""
+        return {r["id"] for r in self.conn.execute(
+            f"SELECT a.id FROM attempts a WHERE a.session_id=? AND {FIRST_ATTEMPT}", (sid,))}
+
+    def first_seen_score(self, sid: int) -> dict:
+        """Score on first-seen questions only, worked out from attempts so it covers past sessions too.
+
+        Questions seen only in an abandoned mock or diagnostic still count as first-seen, because those
+        sessions record no attempts.
+        """
+        r = self.conn.execute(
+            f"SELECT COUNT(*) AS n, COALESCE(SUM(a.correct), 0) AS c, COALESCE(SUM(a.score), 0) AS s "
+            f"FROM attempts a WHERE a.session_id=? AND {FIRST_ATTEMPT}", (sid,)).fetchone()
+        return {"n": r["n"], "correct": r["c"], "percent": round(r["s"] / r["n"] * 100, 1) if r["n"] else None}
 
     def mark_mock_reviewed(self, sid: int) -> None:
         s = self._session(sid)
@@ -1014,19 +1068,19 @@ class Tutor:
     def start_diagnostic(self) -> int:
         if not self.configured():
             raise TutorError("Set your exam date and study time first.", 409)
-        qids = selector.diagnostic_set(self.b.questions, self.objective_ids, self.rng())
+        qids = selector.diagnostic_set(self.b.practice_questions, self.objective_ids, self.rng())
         return self.create_session("diagnostic", qids, "Diagnostic assessment")
 
     def start_mock(self, length: str = "full") -> int:
         total, minutes = (90, 90) if length == "full" else (45, 45)
         qids = selector.mock_set(self.b.questions, self.question_history(), self.today(), self.rng(), total,
-                                 pbq_count=4 if length == "full" else 2)
+                                 pbq_count=4 if length == "full" else 2, concept_history=self.concept_history())
         return self.create_session("mock", qids, f"Mock exam ({'full' if length == 'full' else 'half'} length)",
                                    config={"length": length}, time_limit_sec=minutes * 60)
 
     def _pick(self, n: int, **kw: Any) -> list[str]:
-        return selector.choose(self.b.questions, self.question_history(), self.topic_levels(), self.today(), n,
-                               self.rng(), **kw)
+        return selector.choose(self.b.practice_questions, self.question_history(), self.topic_levels(), self.today(), n,
+                               self.rng(), concept_history=self.concept_history(), **kw)
 
     def start_practice(self, objectives: list[str] | None = None, domains: list[str] | None = None,
                        topics: list[str] | None = None, n: int = 10, difficulty: int | None = None) -> int:
@@ -1055,13 +1109,14 @@ class Tutor:
         due.sort(key=lambda d: (-d["overdue_days"], d["level"]))
         history = self.question_history()
         levels = self.topic_levels()
+        concepts = self.concept_history()
         chosen: list[str] = []
         rng = self.rng()
         for d in due:
             if len(chosen) >= n:
                 break
-            pick = selector.choose(self.b.questions, history, levels, self.today(), 1, rng, topics={d["topic_id"]},
-                                   exclude=set(chosen), types={"single", "multi"})
+            pick = selector.choose(self.b.practice_questions, history, levels, self.today(), 1, rng, topics={d["topic_id"]},
+                                   exclude=set(chosen), types={"single", "multi"}, concept_history=concepts)
             chosen.extend(pick)
         return self.create_session("review", chosen, f"Spaced review ({len(due)} topic(s) due)",
                                    config={"due_topics": [d["topic_id"] for d in due]})
@@ -1158,7 +1213,7 @@ class Tutor:
         return out
 
     def _concept_label(self, tag: str) -> str:
-        for q in self.b.questions:
+        for q in self.b.practice_questions:
             for o in q.get("options", []):
                 if o.get("concept") == tag:
                     return re.sub(r"\s+", " ", o["text"])[:80]
@@ -1166,7 +1221,7 @@ class Tutor:
 
     def _confusion_topics(self) -> set[str]:
         tags = {p["chosen"] for p in self.confusion_pairs()} | {p["correct"] for p in self.confusion_pairs()}
-        return {t for q in self.b.questions if q["concept"] in tags for t in q["topics"]}
+        return {t for q in self.b.practice_questions if q["concept"] in tags for t in q["topics"]}
 
     def start_contrast(self, chosen: str | None = None, correct: str | None = None) -> int:
         pairs = [p for p in self.confusion_pairs() if p["pending"]] or self.confusion_pairs()
@@ -1176,7 +1231,7 @@ class Tutor:
             raise TutorError("No repeated confusions recorded yet.", 409)
         pair = pairs[0]
         tags = {pair["chosen"], pair["correct"]}
-        cands = [q for q in self.b.questions if q["type"] in ("single", "multi") and
+        cands = [q for q in self.b.practice_questions if q["type"] in ("single", "multi") and
                  (q["concept"] in tags or any(o.get("concept") in tags and o["correct"] for o in q["options"]))]
         history = self.question_history()
         cands.sort(key=lambda q: (q["id"] in history, history[q["id"]].last_day if q["id"] in history else date.min))
@@ -1237,7 +1292,7 @@ class Tutor:
             "learning_objectives": lesson["learning_objectives"],
             "topics": [{"id": t, "name": self.b.topics_by_id[t]["name"], "level": levels[t],
                         "label": mm.LEVELS[levels[t]], "next_review": due.get(t),
-                        "official_items": _flatten_items(self.b.topics_by_id[t].get("items", [])) or
+                        "official_items": _flatten_items(self.b.topics_by_id[t]["items"]) or
                         self.b.topics_by_id[t]["official_bullets"]} for t in lesson["topics"]],
             "sections": [{"heading": s["heading"], "html": render(s["body"])} for s in lesson["sections"]],
             "exam_relevance_html": render(lesson["exam_relevance"]),
@@ -1488,28 +1543,54 @@ class Tutor:
         total = self.conn.execute("SELECT COALESCE(SUM(seconds),0) AS s FROM study_log").fetchone()["s"]
         return {"today": round(t / 60), "last7": round(w / 60), "total": round(total / 60)}
 
-    def domain_accuracy(self, recent: int = 60) -> dict[str, float | None]:
+    def domain_accuracy(self, recent: int = 60, first_only: bool = False) -> dict[str, float | None]:
         out: dict[str, float | None] = {}
+        need = FIRST_ATTEMPT_MIN if first_only else 5
         for d in self.domain_weights:
             rows = self.conn.execute(
-                "SELECT score FROM attempts WHERE objective_id LIKE ? AND session_kind != 'diagnostic' "
-                "ORDER BY id DESC LIMIT ?", (f"{d}.%", recent)).fetchall()
-            out[d] = (sum(r["score"] for r in rows) / len(rows)) if len(rows) >= 5 else None
+                "SELECT score FROM attempts a WHERE objective_id LIKE ? AND session_kind != 'diagnostic' "
+                + (f"AND {FIRST_ATTEMPT} " if first_only else "") + "ORDER BY id DESC LIMIT ?",
+                (f"{d}.%", recent)).fetchall()
+            out[d] = (sum(r["score"] for r in rows) / len(rows)) if len(rows) >= need else None
         return out
 
     def readiness(self) -> dict:
+        """Readiness from first attempts wherever there are enough of them, since repeats inflate scores.
+
+        Each measure that has to fall back to all attempts is named, so the estimate says where its
+        evidence is mostly repeated questions.
+        """
         levels = self.topic_levels()
-        hard = self.conn.execute("SELECT score FROM attempts WHERE difficulty=3 AND session_kind!='diagnostic' "
-                                 "ORDER BY id DESC LIMIT 60").fetchall()
-        mocks = self.conn.execute("SELECT result_json FROM sessions WHERE kind='mock' AND status='completed' "
+        repeat_heavy: list[str] = []
+        domain_acc = self.domain_accuracy(first_only=True)
+        fallback = self.domain_accuracy()
+        for d, acc in domain_acc.items():
+            if acc is None and fallback[d] is not None:
+                domain_acc[d] = fallback[d]
+                repeat_heavy.append(f"Domain {d} accuracy")
+        hard = self.conn.execute(f"SELECT score FROM attempts a WHERE difficulty=3 AND session_kind!='diagnostic' "
+                                 f"AND {FIRST_ATTEMPT} ORDER BY id DESC LIMIT 60").fetchall()
+        if len(hard) < FIRST_ATTEMPT_MIN:
+            hard = self.conn.execute("SELECT score FROM attempts WHERE difficulty=3 AND session_kind!='diagnostic' "
+                                     "ORDER BY id DESC LIMIT 60").fetchall()
+            if len(hard) >= 10:
+                repeat_heavy.append("hard-question accuracy")
+        mocks = self.conn.execute("SELECT id, result_json FROM sessions WHERE kind='mock' AND status='completed' "
                                   "AND json_extract(config_json, '$.length')='full' ORDER BY id").fetchall()
-        mock_scores = [json.loads(m["result_json"])["percent"] / 100 for m in mocks]
+        mock_scores = []
+        for m in mocks:
+            first = self.first_seen_score(m["id"])
+            if first["n"] >= FIRST_ATTEMPT_MIN:
+                mock_scores.append(first["percent"] / 100)
+            else:
+                mock_scores.append(json.loads(m["result_json"])["percent"] / 100)
+                repeat_heavy.append(f"mock {m['id']}")
         total = self.conn.execute("SELECT COUNT(*) AS c FROM attempts").fetchone()["c"]
         inp = readiness.ReadinessInput(
-            total_attempts=total, domain_accuracy=self.domain_accuracy(), domain_weights=self.domain_weights,
+            total_attempts=total, domain_accuracy=domain_acc, domain_weights=self.domain_weights,
             topic_levels=levels, topic_domain=self.topic_domain, objective_levels=self.objective_levels(levels),
             hard_accuracy=(sum(r["score"] for r in hard) / len(hard)) if len(hard) >= 10 else None,
-            retention_accuracy=self.retention_accuracy(), mock_scores=mock_scores)
+            retention_accuracy=self.retention_accuracy(), mock_scores=mock_scores, repeat_heavy=repeat_heavy)
         return readiness.estimate(inp)
 
     def retention_accuracy(self) -> float | None:
@@ -1551,7 +1632,8 @@ class Tutor:
                   for r in self.conn.execute("SELECT * FROM sessions WHERE status='completed' AND kind!='mock' "
                                              "ORDER BY id DESC LIMIT 6")]
         mocks = [{"id": r["id"], "title": r["title"], "completed_at": r["completed_at"],
-                  "result": json.loads(r["result_json"]) if r["result_json"] else None}
+                  "result": json.loads(r["result_json"]) if r["result_json"] else None,
+                  "first_seen": self.first_seen_score(r["id"])}
                  for r in self.conn.execute("SELECT * FROM sessions WHERE status='completed' AND kind='mock' ORDER BY id")]
         lessons_total = len(self.b.lessons)
         done = len(self.completed_lessons() & set(self.b.lessons_by_id))

@@ -1,3 +1,6 @@
+// Security+ SY0-701 study interface. Plain ES module, no dependencies.
+// Rule: every learner-entered or data string goes through esc(); only *_html fields from the
+// server (already escaped by the server's Markdown renderer) are inserted as HTML.
 
 const view = document.getElementById("view");
 const LEVELS = ["Not started", "Introduced", "Developing", "Practising", "Proficient", "Exam ready"];
@@ -7,8 +10,9 @@ const TYPE_LABELS = { single: "Single answer", multi: "Multiple answer", pbq_mat
 const FW_COLUMNS = [["source", "Source"], ["destination", "Destination"], ["protocol", "Protocol"], ["port", "Port"], ["action", "Action"]];
 let timerHandle = null;
 let diagramObserver = null;
-let activeState = null;
+let activeState = null; // answer state of the question on screen; locked once feedback is shown
 
+// ------------------------------------------------------------------ utilities
 function esc(v) {
   return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -49,6 +53,7 @@ function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandl
 function on(sel, ev, fn) { view.querySelectorAll(sel).forEach((el) => el.addEventListener(ev, fn)); }
 function errorBox(e) { return `<div class="notice bad">${esc(e.message || e)}</div>`; }
 
+// ------------------------------------------------------------------ activity launcher
 async function startActivity(kind, ref) {
   try {
     const map = {
@@ -77,6 +82,7 @@ function wireActivityButtons() {
   on("[data-act]", "click", (e) => startActivity(e.currentTarget.dataset.act, e.currentTarget.dataset.ref || null));
 }
 
+// ------------------------------------------------------------------ notices
 async function loadNotices() {
   try {
     const n = await api("/api/notices");
@@ -86,6 +92,7 @@ async function loadNotices() {
   } catch { /* the main view will show any connection problem */ }
 }
 
+// ------------------------------------------------------------------ setup
 async function viewSetup() {
   setNav("settings");
   const s = await api("/api/settings");
@@ -118,6 +125,7 @@ async function viewSetup() {
   });
 }
 
+// ------------------------------------------------------------------ dashboard
 async function viewDashboard() {
   setNav("dashboard");
   const d = await api("/api/dashboard");
@@ -171,13 +179,15 @@ async function viewDashboard() {
       <div class="card"><h2>Recent quizzes</h2>
         ${d.recent_sessions.length ? `<table><tbody>${d.recent_sessions.map((s) => `<tr><td>${esc(s.title)}</td><td>${s.percent ?? "n/a"}%</td><td><a href="#/results/${s.id}">Review</a></td></tr>`).join("")}</tbody></table>` : `<p class="muted small">No quizzes completed yet.</p>`}</div>
       <div class="card"><h2>Mock exams</h2>
-        ${d.mocks.length ? `<table><tbody>${d.mocks.map((m) => `<tr><td>${esc(fmtDate(m.completed_at))}</td><td>${esc(m.title)}</td><td>${m.result ? m.result.percent + "%" : ""}</td><td><a href="#/results/${m.id}">Review</a></td></tr>`).join("")}</tbody></table>` : `<p class="muted small">No mock exams yet. They are scheduled in the final phase of your plan.</p>`}
+        ${d.mocks.length ? `<table><tbody>${d.mocks.map((m) => `<tr><td>${esc(fmtDate(m.completed_at))}</td><td>${esc(m.title)}</td><td>${m.result ? m.result.percent + "%" : ""}</td><td class="small muted">${m.first_seen && m.first_seen.n ? `${m.first_seen.percent}% on new` : ""}</td><td><a href="#/results/${m.id}">Review</a></td></tr>`).join("")}</tbody></table>` : `<p class="muted small">No mock exams yet. They are scheduled in the final phase of your plan.</p>`}
         <p class="small muted">Mock percentages are practice scores, not CompTIA scaled scores.</p></div>
     </div>`;
   document.getElementById("continue").addEventListener("click", () => startActivity(n.kind, n.lesson_id || n.session_id || n.ref));
   wireActivityButtons();
 }
 
+// ------------------------------------------------------------------ plan
+// "#/plan/top" opens the plan at day 1 instead of scrolling to today, so a link can show the whole course.
 async function viewPlan(mode) {
   setNav("plan");
   const p = await api("/api/plan");
@@ -210,6 +220,7 @@ async function viewPlan(mode) {
   if (t && mode !== "top") t.scrollIntoView({ block: "center" });
 }
 
+// ------------------------------------------------------------------ curriculum
 async function viewCurriculum() {
   setNav("curriculum");
   const c = await api("/api/curriculum");
@@ -229,6 +240,7 @@ async function viewCurriculum() {
   });
 }
 
+// ------------------------------------------------------------------ lesson
 async function viewLesson(id, stepParam) {
   setNav("curriculum");
   const L = await api(`/api/lessons/${encodeURIComponent(id)}`);
@@ -338,6 +350,7 @@ function sourcesBlock(L) {
     <li><span class="chip">Lesson text</span> Original explanation written for this course from the sources above.</li></ul>`;
 }
 
+// ------------------------------------------------------------------ sessions
 async function viewSession(id) {
   setNav("practice");
   stopTimer();
@@ -387,7 +400,7 @@ function renderQuestion(S) {
     ${deferred ? `<div class="navigator" aria-label="Question navigator">${S.navigator.map((n) => `<button data-goto="${n.index}" class="${n.index === cur.index ? "current" : ""} ${n.answered ? "answered" : ""} ${n.flagged ? "flagged" : ""}" aria-label="Question ${n.index + 1}${n.answered ? ", answered" : ""}${n.flagged ? ", flagged" : ""}">${n.index + 1}</button>`).join("")}</div>` : ""}
     ${S.contrast ? `<div class="card" style="margin-bottom:14px"><h2>Contrast drill: ${S.contrast.concepts.map(esc).join(" vs ")}</h2><p class="small muted">You have mixed these up before. Look for the clue in each scenario that separates them.</p>${S.contrast.distinctions.map((d) => `<div><strong>${d.concepts.map(esc).join(" vs ")}</strong><div class="prose">${d.html}</div></div>`).join("")}</div>` : ""}
     <div class="card question">
-      <div class="meta">${esc(typeLabel(q))} &middot; Objective ${esc(q.objective_id)} &middot; ${q.topic_names.map(esc).join("; ")} &middot; difficulty ${q.difficulty}/3${cur.is_follow_up ? ` &middot; <span class="chip info">Follow-up: same principle, new context</span>` : ""}</div>
+      <div class="meta">${esc(typeLabel(q))}${cur.is_follow_up ? ` &middot; <span class="chip info">Follow-up: same principle, new context</span>` : ""}</div>
       <div class="prose">${q.stem_html}</div>
       ${answerHtml}
       <div class="confidence" role="group" aria-label="Confidence"><span class="small muted">How sure are you?</span>
@@ -400,6 +413,7 @@ function renderQuestion(S) {
       </div>
       <div id="fb"></div>
     </div>`;
+  // selection wiring
   view.querySelectorAll(".option input").forEach((inp) => {
     const key = inp.value;
     if ((q.type === "single" && state.choice === key) || (q.type === "multi" && state.choices.has(key))) { inp.checked = true; inp.closest(".option").classList.add("selected"); }
@@ -622,12 +636,30 @@ function feedbackHtml(q, r) {
   }
   const verdict = r.unanswered ? "Not answered" : r.dont_know ? "Answer shown" : r.correct ? "Correct" : (r.score > 0 ? `Partly correct (${Math.round(r.score * 100)}%)` : "Not quite");
   return `<div class="verdict ${r.correct ? "good" : "bad"}">${verdict}</div>
+    <p class="small muted">Objective ${esc(r.objective_id)}: ${esc(r.objective_title)} &middot; ${(r.topic_names || []).map(esc).join("; ")} &middot; difficulty ${esc(r.difficulty)}/3</p>
     ${!r.correct && r.misconception ? `<p><strong>The misunderstanding behind your answer:</strong> ${esc(r.misconception)}</p>` : ""}
     <h4>Why the correct answer is right</h4><div class="prose">${r.explanation_html}</div>
     <h4>${r.options ? "Every option explained" : "Item by item"}</h4>${detail}
     <p><strong>Principle:</strong> ${esc(r.teaching_point)}</p>
-    ${!r.correct ? `<h4>Another example</h4><div class="prose">${r.reinforcement_html}</div>` : ""}`;
+    ${!r.correct ? `<h4>Another example</h4><div class="prose">${r.reinforcement_html}</div>` : ""}
+    <details class="challenge"><summary class="small">Think this answer is wrong? Challenge it</summary>
+      <div class="field"><label for="ch-${esc(r.question_id)}" class="small">Why does the answer look wrong? A source helps.</label>
+      <textarea id="ch-${esc(r.question_id)}" rows="3" maxlength="2000" style="width:100%"></textarea></div>
+      <button data-challenge="${esc(r.question_id)}">Send challenge</button></details>`;
 }
+
+// One handler for every challenge button, wherever feedback is shown (live feedback or a review page).
+view.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-challenge]");
+  if (!btn) return;
+  const sid = (location.hash.match(/^#\/(?:session|results)\/(\d+)/) || [])[1];
+  const box = btn.closest(".challenge").querySelector("textarea");
+  if (!sid) return toast("Open the session again to send a challenge.");
+  try {
+    await post(`/api/sessions/${sid}/challenge`, { question_id: btn.dataset.challenge, reason: box.value });
+    btn.closest(".challenge").innerHTML = `<p class="small"><span class="chip good">Challenge recorded</span> It is saved with your progress, so you can check the answer against the sources.</p>`;
+  } catch (err) { toast(err.message); }
+});
 function showFeedback(S, q, r) {
   if (activeState) activeState.locked = true;
   view.querySelectorAll(".option input, [data-pair], [data-up], [data-down], [data-conf], [data-rule], [data-line], [data-field-tok], [data-ctl]").forEach((el) => (el.disabled = true));
@@ -646,9 +678,11 @@ function showFeedback(S, q, r) {
       window.scrollTo(0, 0);
     } catch (e) { toast(e.message); }
   });
+  // Focus the next button without scrolling, so the feedback above it stays in view.
   document.getElementById("nextq").focus({ preventScroll: true });
 }
 
+// ------------------------------------------------------------------ results and review
 async function viewResults(id) {
   setNav("practice");
   stopTimer();
@@ -657,30 +691,50 @@ async function viewResults(id) {
   const rv = await api(`/api/sessions/${id}/review`);
   const S = rv.session, R = S.result || { percent: 0, total: 0, by_domain: {}, by_objective: {}, by_type: {} };
   const ret = sessionStorage.getItem(`return-${id}`);
+  const F = rv.first_seen || { n: 0 };
+  // Wrong answers first, each group kept in question order, so the ones to work through are at the top.
+  const items = [...rv.items].sort((a, b) => (a.feedback.correct - b.feedback.correct) || (a.index - b.index));
+  const wrong = items.filter((it) => !it.feedback.correct).length, flagged = items.filter((it) => it.flagged).length;
   view.innerHTML = `
     <h1>${esc(S.title)}</h1>
     <p class="muted">${esc(S.label)} ${S.status === "abandoned" ? "(ended early)" : "completed"}.</p>
     <div class="grid three">
       <div class="card"><div class="stat">${R.percent}%</div><div class="statlabel">${R.correct ?? 0} fully correct of ${R.total}</div></div>
-      <div class="card"><div class="stat">${Math.round((R.elapsed_sec || 0) / 60)} min</div><div class="statlabel">time taken${R.time_limit_sec ? ` of ${R.time_limit_sec / 60}` : ""}</div></div>
-      <div class="card"><div class="row">${ret ? `<a class="btn primary" href="${esc(ret)}">Back to the lesson</a>` : ""}<a class="btn" href="#/dashboard">Dashboard</a></div></div>
+      <div class="card"><div class="stat">${F.n ? `${F.percent}%` : "-"}</div><div class="statlabel">${F.n ? `on the ${F.n} question(s) new to you (${F.correct} fully correct)` : "no questions here were new to you"}</div></div>
+      <div class="card"><div class="stat">${Math.round((R.elapsed_sec || 0) / 60)} min</div><div class="statlabel">time taken${R.time_limit_sec ? ` of ${R.time_limit_sec / 60}` : ""}</div>
+        <div class="row" style="margin-top:8px">${ret ? `<a class="btn primary" href="${esc(ret)}">Back to the lesson</a>` : ""}<a class="btn" href="#/dashboard">Dashboard</a></div></div>
     </div>
+    <p class="small muted">The score on new questions is the better guide to the real exam, because questions answered before score higher when they are remembered.${S.kind === "mock" ? " Questions seen only in an abandoned mock still count as new, because nothing was recorded." : ""}</p>
     ${R.note ? `<div class="notice info">${esc(R.note)}${S.kind === "diagnostic" ? " This diagnostic shows where to start; it is not a measure of exam readiness. Your plan has been adjusted to your results." : ""}</div>` : ""}
-    <div class="grid two" style="margin-top:16px">
+    <h2 style="margin-top:22px" id="review">Review: ${wrong} wrong${flagged ? `, ${flagged} flagged` : ""}</h2>
+    <p class="small muted">Wrong answers are listed first and have already lowered the affected mastery levels and scheduled reviews.${R.unanswered ? ` ${R.unanswered} unanswered question(s) count as wrong in the score but do not affect mastery.` : ""}</p>
+    <div class="row" role="group" aria-label="Show">
+      <button data-filter="all">All (${items.length})</button><button data-filter="wrong" class="primary">Wrong only (${wrong})</button>
+      ${flagged ? `<button data-filter="flagged">Flagged (${flagged})</button>` : ""}<button data-filter="new">New to you (${items.filter((it) => it.first_seen).length})</button>
+    </div>
+    ${S.kind === "mock" ? (rv.reviewed ? `<p><span class="chip good">Marked as reviewed</span></p>` : `<p><button id="mark-reviewed">I have worked through every incorrect answer</button></p>`) : ""}
+    ${items.map((it) => `<details class="review-item" data-wrong="${it.feedback.correct ? 0 : 1}" data-flagged="${it.flagged ? 1 : 0}" data-new="${it.first_seen ? 1 : 0}" ${it.feedback.correct ? "" : "open"}><summary>Q${it.index + 1}. ${it.feedback.correct ? "&#10003;" : "&#10007;"} Objective ${esc(it.feedback.objective_id)} ${it.first_seen ? '<span class="chip info">new to you</span>' : ""} ${it.flagged ? '<span class="chip warn">flagged</span>' : ""}</summary>
+      <div class="prose">${it.question.stem_html}</div><div class="feedback">${feedbackHtml(it.question, it.feedback)}</div></details>`).join("")}
+    <details style="margin-top:22px"><summary><strong>Score by domain and objective</strong></summary>
+    <div class="grid two" style="margin-top:12px">
       <div class="card"><h2>By domain</h2>${Object.entries(R.by_domain).map(([d, v]) => `<div class="spread small"><span>Domain ${esc(d)}</span><span>${v.percent}% (${v.n})</span></div>${bar(v.percent)}`).join("") || "<p class='muted'>None</p>"}</div>
       <div class="card"><h2>By objective</h2><table><tbody>${Object.entries(R.by_objective).map(([o, v]) => `<tr><td>${esc(o)}</td><td>${v.percent}%</td><td class="muted">${v.n} q</td></tr>`).join("")}</tbody></table></div>
-    </div>
-    <h2 style="margin-top:22px">Review every answer</h2>
-    <p class="small muted">Wrong answers have already lowered the affected mastery levels and scheduled reviews.${R.unanswered ? ` ${R.unanswered} unanswered question(s) count as wrong in the score but do not affect mastery.` : ""}</p>
-    ${S.kind === "mock" ? (rv.reviewed ? `<p><span class="chip good">Marked as reviewed</span></p>` : `<p><button id="mark-reviewed">I have worked through every incorrect answer</button></p>`) : ""}
-    ${rv.items.map((it) => `<details ${it.feedback.correct ? "" : "open"}><summary>Q${it.index + 1}. ${it.feedback.correct ? "&#10003;" : "&#10007;"} Objective ${esc(it.question.objective_id)} ${it.flagged ? '<span class="chip warn">flagged</span>' : ""}</summary>
-      <div class="prose">${it.question.stem_html}</div><div class="feedback">${feedbackHtml(it.question, it.feedback)}</div></details>`).join("")}`;
+    </div></details>`;
+  const applyFilter = (f) => {
+    view.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("primary", b.dataset.filter === f));
+    view.querySelectorAll(".review-item").forEach((d) => {
+      d.hidden = f !== "all" && d.dataset[f] !== "1";
+    });
+  };
+  on("[data-filter]", "click", (e) => applyFilter(e.currentTarget.dataset.filter));
+  applyFilter(wrong ? "wrong" : "all");
   const mr = document.getElementById("mark-reviewed");
   if (mr) mr.addEventListener("click", async () => {
     try { await post(`/api/sessions/${id}/reviewed`); toast("Marked as reviewed."); viewResults(id); } catch (e) { toast(e.message); }
   });
 }
 
+// ------------------------------------------------------------------ practice
 async function viewPractice() {
   setNav("practice");
   const c = await api("/api/curriculum");
@@ -714,6 +768,7 @@ async function viewPractice() {
   });
 }
 
+// ------------------------------------------------------------------ revision
 async function viewRevision() {
   setNav("revision");
   const r = await api("/api/review/status");
@@ -733,6 +788,7 @@ async function viewRevision() {
   });
 }
 
+// ------------------------------------------------------------------ mocks
 async function viewMocks() {
   setNav("mocks");
   const [list, tech] = await Promise.all([api("/api/sessions?kind=mock"), api("/api/exam-technique").catch(() => null)]);
@@ -742,12 +798,13 @@ async function viewMocks() {
       <p class="small muted">This is a text simulation and does not reproduce CompTIA's testing interface. Answers are hidden until you submit, you can flag and revisit questions, and the timer submits automatically at zero.</p>
       <div class="row"><button class="primary" data-act="mock" data-ref="full">Start full mock (90 questions, 90 minutes)</button><button data-act="mock" data-ref="half">Start half mock (45 questions, 45 minutes)</button></div></div>
     <div class="card" style="margin-top:16px"><h2>History</h2>
-      ${done.length ? `<table><thead><tr><th>Date</th><th>Mock</th><th>Score</th>${["1", "2", "3", "4", "5"].map((d) => `<th>D${d}</th>`).join("")}<th></th></tr></thead><tbody>
-      ${done.map((m) => `<tr><td>${esc(fmtDate(m.completed_at))}</td><td>${esc(m.title)}</td><td>${m.result.percent}%</td>${["1", "2", "3", "4", "5"].map((d) => `<td>${m.result.by_domain[d] ? m.result.by_domain[d].percent + "%" : "-"}</td>`).join("")}<td><a href="#/results/${m.id}">Review</a></td></tr>`).join("")}</tbody></table>` : `<p class="muted">No mocks completed yet.</p>`}</div>
+      ${done.length ? `<table><thead><tr><th>Date</th><th>Mock</th><th>Score</th><th>New to you</th>${["1", "2", "3", "4", "5"].map((d) => `<th>D${d}</th>`).join("")}<th></th></tr></thead><tbody>
+      ${done.map((m) => `<tr><td>${esc(fmtDate(m.completed_at))}</td><td>${esc(m.title)}</td><td>${m.result.percent}%</td><td>${m.first_seen && m.first_seen.n ? `${m.first_seen.percent}% <span class="muted small">of ${m.first_seen.n}</span>` : "-"}</td>${["1", "2", "3", "4", "5"].map((d) => `<td>${m.result.by_domain[d] ? m.result.by_domain[d].percent + "%" : "-"}</td>`).join("")}<td><a href="#/results/${m.id}">Review</a></td></tr>`).join("")}</tbody></table>` : `<p class="muted">No mocks completed yet.</p>`}</div>
     ${tech ? `<div class="card" style="margin-top:16px" id="technique"><h2>Exam technique</h2><div class="prose">${tech.html}</div></div>` : ""}`;
   wireActivityButtons();
 }
 
+// ------------------------------------------------------------------ analytics
 function lineChart(points) {
   if (points.length < 2) return `<p class="muted small">Complete more sessions to see a trend.</p>`;
   const w = 600, h = 170, pad = 28;
@@ -787,6 +844,7 @@ async function viewAnalytics() {
       ${a.mistakes.length ? `<table><thead><tr><th>Date</th><th>Objective</th><th>Misconception</th><th>Principle</th></tr></thead><tbody>${a.mistakes.map((m) => `<tr><td>${esc(fmtDate(m.answered_on))}</td><td>${esc(m.objective_id)}</td><td>${esc(m.misconception || (m.confidence ? "" : "Not known"))}</td><td class="small">${esc(m.teaching_point || "")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No mistakes recorded yet.</p>`}</div>`;
 }
 
+// ------------------------------------------------------------------ glossary and notes
 async function viewGlossary(q = "") {
   setNav("glossary");
   const r = await api(`/api/search?q=${encodeURIComponent(q)}`);
@@ -812,6 +870,7 @@ async function viewGlossary(q = "") {
   });
 }
 
+// ------------------------------------------------------------------ sources
 async function viewSources() {
   setNav("sources");
   const s = await api("/api/sources");
@@ -847,6 +906,7 @@ async function viewSources() {
     ${s.validation.errors.length ? `<div class="card" style="margin-top:16px"><h2>Content validation errors</h2><ul class="small">${s.validation.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div>` : ""}`;
 }
 
+// ------------------------------------------------------------------ settings
 async function viewSettings() {
   setNav("settings");
   const [s, backups] = await Promise.all([api("/api/settings"), api("/api/backups")]);
@@ -890,6 +950,7 @@ async function viewSettings() {
   });
 }
 
+// ------------------------------------------------------------------ router
 async function route() {
   stopTimer();
   const parts = (location.hash || "#/dashboard").slice(2).split("/");

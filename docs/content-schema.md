@@ -103,6 +103,10 @@ Common fields for every question:
 | `teaching_point` | one sentence stating the principle |
 | `reinforcement_example` | a different concrete example of the same principle, in a different context |
 | `refs` | optional list such as `["official:1.1", "guide:p4"]` |
+| `mock_only` | optional `true`: held back for mocks and never used in practice, lessons, reviews, drills or the diagnostic, so mocks always have unseen questions. See section 6 for the reserve sizes |
+| `retired` | optional `true`: never selected again, but kept so past sessions and attempts still load. A question cannot be both |
+
+**Ids are permanent.** Never delete, renumber or reuse a question id: past sessions refer to it, and their review pages re-mark old answers against the current content. Keep an id only for edits to wording, stem or rationale that leave every option's meaning and correctness unchanged. Any other change (a different answer, an option with a new meaning, a new scenario) means marking the old question `"retired": true` and adding the new version under a new id. Old attempts are not rescored.
 
 ### single (one best answer, exactly four options)
 
@@ -257,12 +261,32 @@ Any PBQ may carry an `exhibit` (Markdown, such as a short network description or
 ## 5. Question quality rules
 
 - At least 60% of each objective's questions must be scenario-based (`scenario`, `best`, `first`, `negative`, `pbq`). Use realistic organisations, roles, systems and incidents. Vary industries (retail, NHS-style healthcare trust, local council, bank, manufacturer, university, SaaS start-up, law firm, logistics).
-- Difficulty mix per objective: roughly 25% level 1, 50% level 2, 25% level 3.
+- Difficulty mix per objective: roughly 15% level 1, 45% level 2, 40% level 3 (see section 6).
 - Every wrong option must be plausible and grounded in a real misunderstanding. Give each a `misconception` naming that misunderstanding. No joke options, no "all/none of the above".
-- One clearly best answer. If a distractor could be argued correct, rewrite the scenario so the clue that eliminates it is explicit.
+- One clearly best answer. If a distractor could be argued correct, rewrite the scenario so the clue that eliminates it is explicit. At difficulty 3, exactly one option is best under the stated constraint, and the runner-up's rationale names the constraint that rules it out.
 - Negative wording: put NOT, LEAST or EXCEPT in capitals in the stem and use `"style": "negative"` sparingly (no more than about 10%).
 - BEST, FIRST, NEXT, MOST wording: capitalise the keyword and make the ranking defensible from the scenario.
 - Balance the correct-answer letter across each file (no letter more than about 35%). Do not let the longest option usually be correct.
 - Write several variants per concept in different contexts (same `concept` tag) so the learner can be retested without repeating an item.
 - Give every option a `concept` tag where it names a distinct concept; this powers confusion tracking.
-- Keep stems self-contained, typically 30 to 90 words. Options are usually short phrases.
+- Keep stems self-contained. Length mix and option form are set in section 6.
+
+## 6. Exam realism standard
+
+The aim is a bank the learner cannot pass by memory: every question as close to how CompTIA writes them as possible, and harder rather than easier. Real exam questions are confidential, so the standard is calibrated against what CompTIA publishes: the exam objectives and its free sample questions (https://www.comptia.org/en-us/certifications/security/v7/practice-questions/). Use the samples for style only; never copy or paraphrase them.
+
+What the samples show: stems of about 14 to 50 words (median about 24), four options of mostly one or two words, about four in ten short recall questions, the rest brief scenarios. Realism comes from wrong options close enough that only exact knowledge separates them, and from giving no clues.
+
+- **Length mix** (single and multi): about 40% short (up to 30 words), 45% medium (31 to 60), 15% long (over 60, usually with an exhibit such as a log extract, rule table or policy text). Term options of one or two words are normal; make all four the same form.
+- **Difficulty**: 15% level 1, 45% level 2, 40% level 3. Level 3 means the runner-up would be right in a slightly different scenario.
+- **Multi-select**: about 10% of single and multi questions.
+- **No clue echo.** No distinctive stem word may appear in the correct option unless a wrong option also has it. Watch for acronym echoes too (MFA in the stem, "multifactor" in the answer). The validator flags word echoes as warnings; acronym echoes need reading.
+- **Real wrong options.** Every wrong option is a real control, attack, protocol or term that would be the answer in another scenario.
+- **Parallel options.** Similar length and grammar. The correct option is never the only long or only qualified one.
+- **Variants.** At least 3 questions per `concept`, in different industries, testing the principle from different directions: identify it from a description, choose it for a need, reject it as wrong for a situation, or place it in a sequence.
+- **PBQs.** At least 2 per objective, of more than one type where the objective allows: firewall rules, log analysis, network placement, ordering, matching.
+- **Mock-only reserve.** Enough for 4 full mocks with no repeated question: 44 / 80 / 64 / 100 / 72 single and multi questions for Domains 1 to 5, and 16 PBQs. About a quarter of each new batch is marked `mock_only`, and no topic may be left with fewer than 4 practice questions. Once the reserve targets above are met, a batch written to enlarge a small practice pool may be entirely practice.
+- **Term-discrimination items.** Include short items on the objective's own terms (for example risk appetite, tolerance and threshold; controller, processor and custodian) where the wrong options are sibling terms. Keep the stem to a definition or a one-line scenario, describe the technology without naming it where that suits, and make the stem word the clue only when the definition itself is the knowledge being tested.
+- **Accuracy.** Each new batch is answered blind by a second reviewer without the key before it is accepted. Any disagreement with the key is resolved against standards sources (NIST, IETF RFCs, vendor documentation), not by majority.
+
+Run `python scripts/validate_content.py --objective <id>` to see the realism warnings for one objective item by item, or `--realism` for the whole bank. They are warnings. Read each one and decide.

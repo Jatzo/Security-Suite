@@ -38,6 +38,8 @@ class ReadinessInput:
     retention_accuracy: float | None  # accuracy on answers given 3+ days after the previous attempt
     mock_scores: list[float]  # percentages, oldest first, full-length timed mocks only
     mock_domain_scores: list[dict[str, float]] = field(default_factory=list)
+    # Measures that had too few first attempts and fell back to all attempts, repeats included.
+    repeat_heavy: list[str] = field(default_factory=list)
 
 
 def estimate(inp: ReadinessInput) -> dict:
@@ -81,6 +83,9 @@ def estimate(inp: ReadinessInput) -> dict:
             reasons.append(f"Latest full mock: {inp.mock_scores[-1]:.0%} (practice percentage).")
         if inp.retention_accuracy is not None and inp.retention_accuracy < 0.80:
             reasons.append(f"Retention on spaced reviews is {inp.retention_accuracy:.0%}.")
+    if inp.repeat_heavy:
+        reasons.append("Mostly repeated questions, so likely higher than on new ones: "
+                       + ", ".join(inp.repeat_heavy) + ".")
     if weak_objectives:
         reasons.append(f"{len(weak_objectives)} objectives remain below Practising: {', '.join(weak_objectives[:12])}"
                        + ("..." if len(weak_objectives) > 12 else ""))
@@ -93,6 +98,7 @@ def estimate(inp: ReadinessInput) -> dict:
         "hard_accuracy": None if inp.hard_accuracy is None else round(inp.hard_accuracy, 3),
         "retention_accuracy": None if inp.retention_accuracy is None else round(inp.retention_accuracy, 3),
         "mock_scores": [round(s, 3) for s in inp.mock_scores],
+        "repeat_heavy": inp.repeat_heavy,
         "weak_objectives": weak_objectives,
         "reasons": reasons,
         "disclaimer": DISCLAIMER,

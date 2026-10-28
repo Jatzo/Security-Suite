@@ -205,7 +205,8 @@
       "reinforcement_example": "A council replaces a thick VPN client with a browser-based remote access portal so that security fixes are applied on one gateway rather than 2,000 laptops.",
       "refs": [
         "official:2.2"
-      ]
+      ],
+      "retired": true
     },
     {
       "id": "2.2-005",
@@ -237,7 +238,7 @@
         },
         {
           "key": "C",
-          "text": "Unsupported systems and applications",
+          "text": "Unsupported systems",
           "correct": true,
           "rationale": "The vendor no longer maintains the operating system, so new vulnerabilities remain open permanently.",
           "concept": "unsupported-systems"
@@ -309,7 +310,8 @@
       "refs": [
         "official:2.2",
         "guide:p16"
-      ]
+      ],
+      "retired": true
     },
     {
       "id": "2.2-007",
@@ -536,7 +538,7 @@
       "style": "scenario",
       "difficulty": 2,
       "concept": "supply-chain-vendor",
-      "stem": "A supermarket chain contracts a heating and ventilation company to maintain its store climate systems. The contractor has remote access to the supermarket network for monitoring. Attackers phish the contractor, steal those remote access credentials, and use them to reach the supermarket's payment systems. Which vector does this BEST illustrate?",
+      "stem": "A supermarket group contracts a heating and ventilation company to maintain its store climate systems. The contractor has remote access to the supermarket network for monitoring. Attackers phish the contractor, steal those remote access credentials, and use them to reach the supermarket's payment systems. Which vector does this BEST illustrate?",
       "options": [
         {
           "key": "A",
@@ -679,7 +681,8 @@
       "reinforcement_example": "An HR officer receives an email from a manager's genuine (compromised) account asking for the manager's salary to be paid into a new account this month: payroll diversion BEC.",
       "refs": [
         "official:2.2"
-      ]
+      ],
+      "retired": true
     },
     {
       "id": "2.2-014",
@@ -691,7 +694,7 @@
       "style": "scenario",
       "difficulty": 2,
       "concept": "watering-hole",
-      "stem": "Engineers at several water utilities are infected with malware after visiting the genuine website of a trade association they all belong to. Investigators find the association's site had been compromised and served malicious script only to visitors from utility company IP address ranges. Which attack is this?",
+      "stem": "Engineers at several electricity distributors are infected with malware after visiting the genuine website of a trade association they all belong to. Investigators find the association's site had been compromised and served malicious script only to visitors from utility company IP address ranges. Which attack is this?",
       "options": [
         {
           "key": "A",
@@ -1004,6 +1007,2501 @@
         "guide:p14",
         "guide:p15"
       ]
+    },
+    {
+      "id": "2.2-019",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.removable"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 2,
+      "concept": "removable-device",
+      "stem": "Which of the following is NOT an example of a removable device vector?",
+      "options": [
+        {
+          "key": "A",
+          "text": "USB flash storage drive",
+          "correct": false,
+          "rationale": "A flash drive is the classic removable media vector: plug it in and its contents can run or copy.",
+          "misconception": "Assumes only older media such as optical discs and tapes count as removable.",
+          "concept": "removable-device"
+        },
+        {
+          "key": "B",
+          "text": "Shared network folder",
+          "correct": true,
+          "rationale": "A shared folder is reached over the network, so any risk belongs to network or file exposure. Nothing is physically connected.",
+          "concept": "unsecure-network"
+        },
+        {
+          "key": "C",
+          "text": "External hard disk",
+          "correct": false,
+          "rationale": "A portable disk is physically attached to a host and can carry malware in or data out.",
+          "misconception": "Assumes only small drives count as removable devices.",
+          "concept": "removable-device"
+        },
+        {
+          "key": "D",
+          "text": "Camera memory card",
+          "correct": false,
+          "rationale": "A memory card read through a card slot or reader is portable media and can carry malicious files.",
+          "misconception": "Believes memory cards cannot carry malware because they look like storage only.",
+          "concept": "removable-device"
+        }
+      ],
+      "explanation": "A removable device vector needs portable media or a plug-in device that someone physically connects to a system. Flash drives, external disks and memory cards all qualify. A shared network folder is reached over the network, so it is not portable media.",
+      "teaching_point": "A removable device vector is portable media or hardware that is physically connected, not a resource reached over a network.",
+      "reinforcement_example": "A contractor plugs a phone into a theatre-booking PC to charge it. The phone is a removable device that can carry malware or act as a keyboard, so USB ports on that PC are restricted.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-020",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering",
+        "2.2.message-file-voice"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "social-engineering-identification",
+      "stem": "A caller claiming to be a bank's fraud team asks a customer to read out the code just texted to her. Which term describes this attack?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Phishing",
+          "correct": false,
+          "rationale": "Phishing uses a fraudulent email as the lure. Here the lure is a spoken call.",
+          "misconception": "Treats every social engineering attempt as phishing whatever the channel.",
+          "concept": "phishing"
+        },
+        {
+          "key": "B",
+          "text": "Smishing",
+          "correct": false,
+          "rationale": "Smishing delivers the lure by SMS. The SMS here was legitimate; the attack channel was the phone call.",
+          "misconception": "Picks the channel that appears in the scenario rather than the one the attacker used.",
+          "concept": "smishing"
+        },
+        {
+          "key": "C",
+          "text": "Vishing",
+          "correct": true,
+          "rationale": "The attacker's lure is a live voice call. The text message came from the genuine bank system and was only the code the attacker wanted.",
+          "concept": "vishing"
+        },
+        {
+          "key": "D",
+          "text": "Business email compromise",
+          "correct": false,
+          "rationale": "BEC abuses a business mailbox to redirect payments or data. No mailbox is involved.",
+          "misconception": "Assumes any request for money or codes is BEC.",
+          "concept": "business-email-compromise"
+        }
+      ],
+      "explanation": "Vishing is social engineering by voice call. The one-time code is a genuine passcode sent by the bank, so smishing is the strongest distractor: the text is not the attack. The attacker's contact method, the call, decides the term.",
+      "teaching_point": "Name the attack by the channel the attacker uses to reach the victim: email is phishing, SMS is smishing, voice is vishing.",
+      "reinforcement_example": "A caller posing as a broadband engineer asks a small-business owner to read out a code just sent to her phone so that he can 'confirm her identity'.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-021",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "social-engineering-identification",
+      "stem": "Customers of a courier company receive emails showing its logo, colours and tracking-page layout. The link leads to `track-parcel.example.org`, which looks nothing like the courier's real domain, and asks for card details to pay a redelivery fee. Which term BEST describes how the attackers made the page convincing?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Typosquatting",
+          "correct": false,
+          "rationale": "Typosquatting needs a domain that resembles the real one so a typing slip or quick glance lands there. This address looks nothing like the courier's, which rules it out.",
+          "misconception": "Assumes any fake site with a deceptive address is typosquatting.",
+          "concept": "typosquatting"
+        },
+        {
+          "key": "B",
+          "text": "Brand impersonation",
+          "correct": true,
+          "rationale": "The attackers copied the courier's identity and design to make an unrelated site look genuine.",
+          "concept": "brand-impersonation"
+        },
+        {
+          "key": "C",
+          "text": "Watering hole",
+          "correct": false,
+          "rationale": "A watering hole compromises a site a group already visits. The customers were emailed a link; no trusted site was altered.",
+          "misconception": "Treats any malicious website as a watering hole.",
+          "concept": "watering-hole"
+        },
+        {
+          "key": "D",
+          "text": "Pretexting",
+          "correct": false,
+          "rationale": "Pretexting builds an invented scenario to talk a person into disclosing something. The deception here is the look of the page, not a story.",
+          "misconception": "Confuses a fake page with a spoken or written cover story.",
+          "concept": "pretexting"
+        }
+      ],
+      "explanation": "Brand impersonation uses a trusted organisation's name, logo and design to deceive. Typosquatting is the strongest distractor, but it depends on a lookalike domain; the stem says the domain looks nothing like the real one, so the convincing element is the borrowed branding.",
+      "teaching_point": "Brand impersonation borrows an organisation's identity and look; typosquatting borrows a near-spelling of its domain name.",
+      "reinforcement_example": "A fake building-society app in an app store copies the society's logo and screens exactly, but is published under an unrelated developer name.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-022",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "pretexting",
+      "stem": "A man wearing a courier uniform and a badge cloned from the firm's regular driver, Dan Weller, signs in at a law firm's reception as Dan. The receptionist knows the name and lets him into the post room. Which technique BEST describes this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pretexting",
+          "correct": false,
+          "rationale": "Pretexting relies on an invented scenario told to the target to justify a request. No story is described here, only an assumed identity, which is the constraint that rules it out.",
+          "misconception": "Assumes every deception involving a false role is pretexting.",
+          "concept": "pretexting"
+        },
+        {
+          "key": "B",
+          "text": "Vishing",
+          "correct": false,
+          "rationale": "Vishing is social engineering over a voice call. This approach was face to face.",
+          "misconception": "Mixes up the technique with a communication channel.",
+          "concept": "vishing"
+        },
+        {
+          "key": "C",
+          "text": "Watering hole",
+          "correct": false,
+          "rationale": "A watering hole compromises a website that a group visits. No website is involved.",
+          "misconception": "Treats any trusted-looking route as a watering hole.",
+          "concept": "watering-hole"
+        },
+        {
+          "key": "D",
+          "text": "Impersonation",
+          "correct": true,
+          "rationale": "He passes himself off as a specific trusted person, and the assumed identity alone gets him in.",
+          "concept": "impersonation"
+        }
+      ],
+      "explanation": "Impersonation is pretending to be someone else, here a named driver the receptionist already trusts, to gain access. Pretexting is the runner-up: it would fit if he had told a made-up story, for example about a faulty alarm sensor. With no story told, the assumed identity is the whole deception.",
+      "teaching_point": "Impersonation is the assumed identity; pretexting is the invented story told to justify a request.",
+      "reinforcement_example": "A caller says he is the company's chief executive and demands an urgent password reset, giving no explanation beyond his name and rank.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-023",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "pretexting",
+      "stem": "A university's payroll team is repeatedly tricked by callers who invent plausible reasons to obtain staff bank details. Which control would BEST reduce this risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Out-of-band identity verification",
+          "correct": true,
+          "rationale": "Confirming the requester through a separate, independently sourced channel checks the claimed identity and defeats an invented story.",
+          "concept": "verification-procedure"
+        },
+        {
+          "key": "B",
+          "text": "Caller ID screening on handsets",
+          "correct": false,
+          "rationale": "A displayed number proves nothing, because caller ID can be spoofed to show any number the attacker wants.",
+          "misconception": "Trusts caller ID, which can be spoofed."
+        },
+        {
+          "key": "C",
+          "text": "Full-disk encryption on laptops",
+          "correct": false,
+          "rationale": "Encryption protects stored data on a lost device. It does not stop a person being talked into disclosing details.",
+          "misconception": "Expects technology that protects data at rest to stop a person disclosing it."
+        },
+        {
+          "key": "D",
+          "text": "Network segmentation for payroll",
+          "correct": false,
+          "rationale": "Segmentation limits how far an intruder can move. The attackers here are persuading staff, not moving through the network.",
+          "misconception": "Assumes network controls address attacks on people."
+        }
+      ],
+      "explanation": "Pretexting succeeds when the story is accepted without checking. Out-of-band verification, such as ringing back on a number held on file, removes the attacker's ability to rely on the story alone. The technical controls listed do nothing to a spoken request.",
+      "teaching_point": "The best defence against pretexting is verifying the requester through an independent channel before acting.",
+      "reinforcement_example": "A tenant's agent says a landlord has changed bank details. The finance clerk phones the landlord on the number in the original tenancy agreement before changing anything.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-024",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.supply-chain"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "supply-chain-msp",
+      "stem": "An MSP technician's stolen account gave attackers administrator rights on every one of a council's servers. Which change would BEST reduce the impact of a repeat?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Multifactor authentication",
+          "correct": false,
+          "rationale": "MFA makes theft harder, but the question asks about impact once an account is stolen. Limiting what the account can do is the constraint.",
+          "misconception": "Assumes preventing compromise also limits damage after it happens.",
+          "concept": "multifactor-authentication"
+        },
+        {
+          "key": "B",
+          "text": "Longer passwords",
+          "correct": false,
+          "rationale": "Longer passwords resist guessing. The account was stolen, not guessed.",
+          "misconception": "Treats every account compromise as a password strength problem."
+        },
+        {
+          "key": "C",
+          "text": "Least privilege",
+          "correct": true,
+          "rationale": "Giving the MSP only the rights each task needs limits what a stolen account can reach, whatever the cause of the theft.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "D",
+          "text": "Disk encryption",
+          "correct": false,
+          "rationale": "Encryption at rest does not stop an administrator who is logged in to a running server.",
+          "misconception": "Believes encrypted storage protects data from privileged live sessions."
+        }
+      ],
+      "explanation": "An MSP's access is a supply chain exposure because one compromised technician account reaches many systems. Least privilege shrinks the blast radius. MFA is the strongest distractor and is worth having, but it reduces the chance of theft rather than the impact of one.",
+      "teaching_point": "Limit what third-party accounts can do, not only who can log in as them.",
+      "reinforcement_example": "A software house gives its cleaning contractor a key that opens only the ground floor, so a lost key exposes one floor, not the whole building.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-025",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.message-file-voice"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "file-based-vector",
+      "stem": "A finance team at a logistics firm receives supplier invoices as Word attachments, some carrying malicious embedded scripts. Which control BEST reduces this risk while still letting the team receive invoices?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Block all attachments from external senders",
+          "correct": false,
+          "rationale": "This would remove the risk but also stop the invoices the team must receive, so it breaks the stated requirement.",
+          "misconception": "Picks the most restrictive control without checking the business need."
+        },
+        {
+          "key": "B",
+          "text": "Disable macros in files from outside the organisation",
+          "correct": true,
+          "rationale": "Macros are a common route for embedded scripts in Office files. Blocking them in files from outside leaves the invoices readable.",
+          "concept": "file-based-vector"
+        },
+        {
+          "key": "C",
+          "text": "Enforce full-disk encryption on finance laptops",
+          "correct": false,
+          "rationale": "Encryption protects stored data on a lost laptop. It does not stop a script running when a file is opened.",
+          "misconception": "Assumes encryption of storage protects against malicious content."
+        },
+        {
+          "key": "D",
+          "text": "Require a longer mailbox password for the team",
+          "correct": false,
+          "rationale": "A stronger password protects the account, not the machine that opens a booby-trapped file.",
+          "misconception": "Assumes account strength affects what a document can do once opened."
+        }
+      ],
+      "explanation": "A file-based vector uses a document or other file to carry the attack. Blocking macros from externally sourced files removes a common mechanism and keeps the business process working. Blocking every attachment is the runner-up and would be right only if invoices did not need to arrive that way.",
+      "teaching_point": "Reduce file-based risk by disabling the active content in files, while keeping the files themselves usable.",
+      "reinforcement_example": "A recruitment agency receives CVs as Word files. It opens them in a protected view that blocks macros until a user explicitly enables content, which almost no CV needs.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-026",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "disinformation",
+      "stem": "Staff at a manufacturer forward a chain message warning that a routine patch is malware. The original author wrongly believed it and meant no harm. Which term describes the message?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Disinformation",
+          "correct": false,
+          "rationale": "Disinformation is false content created or spread on purpose to deceive. The stem says the author believed it and meant no harm, which rules intent out.",
+          "misconception": "Treats any false content as disinformation without checking intent.",
+          "concept": "disinformation"
+        },
+        {
+          "key": "B",
+          "text": "Phishing",
+          "correct": false,
+          "rationale": "Phishing tries to trick a recipient into clicking or disclosing something. This message asks for nothing.",
+          "misconception": "Treats every misleading message as phishing.",
+          "concept": "phishing"
+        },
+        {
+          "key": "C",
+          "text": "Pretexting",
+          "correct": false,
+          "rationale": "Pretexting is an invented scenario used to get a person to comply with a request. No request or cover story is made.",
+          "misconception": "Confuses a mistaken warning with a deliberate cover story.",
+          "concept": "pretexting"
+        },
+        {
+          "key": "D",
+          "text": "Misinformation",
+          "correct": true,
+          "rationale": "It is false content spread without intent to deceive, because the author believed it.",
+          "concept": "misinformation"
+        }
+      ],
+      "explanation": "Misinformation and disinformation are both false content. The difference is intent: misinformation is spread without an intent to deceive, while disinformation is deliberate. The stem states the author believed the warning, so the answer is misinformation.",
+      "teaching_point": "Misinformation is false but shared in good faith; disinformation is false and shared on purpose.",
+      "reinforcement_example": "A parent group chat spreads a mistaken warning that a local bridge is closed. Nobody meant to mislead, but drivers still take long diversions.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-027",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "disinformation",
+      "stem": "Which statement about disinformation and misinformation is correct?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Misinformation is false content created to deceive",
+          "correct": false,
+          "rationale": "That describes disinformation. Misinformation is false content without intent to deceive.",
+          "misconception": "Swaps the two definitions.",
+          "concept": "misinformation"
+        },
+        {
+          "key": "B",
+          "text": "Disinformation is false content shared by mistake",
+          "correct": false,
+          "rationale": "Sharing false content by mistake is misinformation. Disinformation is deliberate.",
+          "misconception": "Reverses the roles of intent and accident.",
+          "concept": "disinformation"
+        },
+        {
+          "key": "C",
+          "text": "Disinformation is false content spread on purpose",
+          "correct": true,
+          "rationale": "Intent to deceive is what makes false content disinformation.",
+          "concept": "disinformation"
+        },
+        {
+          "key": "D",
+          "text": "Misinformation is false content spread by bots only",
+          "correct": false,
+          "rationale": "Who or what spreads false content does not define misinformation; the lack of intent does.",
+          "misconception": "Assumes automated accounts are what separate the two terms."
+        }
+      ],
+      "explanation": "Both terms describe false or misleading content, and intent is the dividing line. Disinformation is created or spread deliberately, often by coordinated accounts or hostile actors. Misinformation is shared by people who believe it or did not check it.",
+      "teaching_point": "The test for disinformation versus misinformation is intent, not the channel or the sender.",
+      "reinforcement_example": "A rival posts a forged press release about a company's recall, and customers who believe it repost it. The original post is disinformation; the reposts are misinformation.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-028",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "watering-hole",
+      "stem": "Radiographers across several NHS-style trusts catch malware after browsing a respected imaging forum. Investigators find the forum's server was altered to serve exploit code only to visitors from hospital IP ranges. Which attack BEST describes this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Watering hole",
+          "correct": true,
+          "rationale": "The attackers compromised a site that their chosen group already trusts and visits, and targeted only that group.",
+          "concept": "watering-hole"
+        },
+        {
+          "key": "B",
+          "text": "Supply chain",
+          "correct": false,
+          "rationale": "A supply chain attack goes through a supplier or vendor that provides products or services to the victim. A public forum is a place the group visits, not a provider.",
+          "misconception": "Treats any trusted third-party site as part of the supply chain.",
+          "concept": "supply-chain-vendor"
+        },
+        {
+          "key": "C",
+          "text": "Typosquatting",
+          "correct": false,
+          "rationale": "Typosquatting relies on a misspelt lookalike domain. The radiographers visited the forum's genuine address.",
+          "misconception": "Assumes a malicious website must have a fake address.",
+          "concept": "typosquatting"
+        },
+        {
+          "key": "D",
+          "text": "Brand impersonation",
+          "correct": false,
+          "rationale": "Brand impersonation copies an organisation's identity from outside. The genuine forum itself was compromised.",
+          "misconception": "Assumes a harmful page must be a copy of a genuine one.",
+          "concept": "brand-impersonation"
+        }
+      ],
+      "explanation": "A watering hole attack compromises a legitimate site that a specific group is known to use, then waits for them to visit. Supply chain is the closest distractor, because both abuse a trusted third party, but a forum visited by choice supplies no product or service to the victims.",
+      "teaching_point": "A watering hole plants the trap on a trusted site the target group already visits.",
+      "reinforcement_example": "Attackers compromise a regional builders' federation website and serve malicious script only to visitors from construction firms' networks.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-029",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "watering-hole",
+      "stem": "A security team wants to defend its engineers against watering hole attacks. Which control would be LEAST effective?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Browser isolation",
+          "correct": false,
+          "rationale": "Rendering web content in an isolated environment keeps exploit code away from the endpoint, even on a trusted site.",
+          "misconception": "Assumes that a site the engineers trust needs no isolation."
+        },
+        {
+          "key": "B",
+          "text": "Attachment scanning",
+          "correct": true,
+          "rationale": "A watering hole delivers its payload through a website visit, so scanning email attachments never sees it.",
+          "concept": "message-based-vector"
+        },
+        {
+          "key": "C",
+          "text": "Prompt browser patching",
+          "correct": false,
+          "rationale": "Watering holes often exploit browser or plug-in flaws, so patching removes the exploit.",
+          "misconception": "Believes patching matters only for software the company installs itself.",
+          "concept": "vulnerable-software"
+        },
+        {
+          "key": "D",
+          "text": "Web content filtering",
+          "correct": false,
+          "rationale": "Filtering can block known malicious destinations and risky content categories, including compromised sites once identified.",
+          "misconception": "Assumes filters only block sites that look suspicious, never trusted ones."
+        }
+      ],
+      "explanation": "The vector is a website, so web-facing controls help: isolation, patching and filtering. Email attachment scanning protects a different vector. In a NOT, LEAST or EXCEPT question, ask what channel the attack uses and choose the control that does not touch it.",
+      "teaching_point": "Match the control to the vector: web-facing attacks need web-facing defences.",
+      "reinforcement_example": "A council worries about malicious USB sticks and answers by upgrading its web proxy. The proxy is a good control, but it does not touch the removable device vector.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-030",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering",
+        "2.2.message-file-voice"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "business-email-compromise",
+      "stem": "An accounts assistant at a haulage firm receives the message below. The gateway shows it came from the finance director's genuine mailbox, and the director was travelling and unreachable.\n\n```\nFrom: Priya Nair <p.nair@eastmarsh.example>\nTo: ap@eastmarsh.example\nSubject: Kestrel Haulage, change of bank details\nDate: Tue, 20 Oct 2026 02:47:19 +0000\nX-Originating-IP: 198.51.100.77\nAuthentication-Results: mx.eastmarsh.example; spf=pass; dkim=pass; dmarc=pass\n\nSam, Kestrel have changed banks. Please pay today's invoice of 48,200 GBP to\nsort code 00-00-00, account 12345678 and keep this between us until the audit closes.\n```\n\nWhich attack does the message BEST indicate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mass phishing email campaign",
+          "correct": false,
+          "rationale": "Mass phishing is sent to many recipients and usually carries a link or attachment. This single, targeted message has neither.",
+          "misconception": "Treats any fraudulent message as bulk phishing.",
+          "concept": "phishing"
+        },
+        {
+          "key": "B",
+          "text": "Typosquatting of the sender domain",
+          "correct": false,
+          "rationale": "Typosquatting needs a lookalike domain. eastmarsh.example is the genuine domain and passes SPF, DKIM and DMARC, which rules it out.",
+          "misconception": "Assumes a fraudulent sender must have a lookalike address.",
+          "concept": "typosquatting"
+        },
+        {
+          "key": "C",
+          "text": "Business email compromise",
+          "correct": true,
+          "rationale": "A genuine, authenticated mailbox was used to redirect a payment, with no link or attachment. That is the BEC pattern.",
+          "concept": "business-email-compromise"
+        },
+        {
+          "key": "D",
+          "text": "Brand impersonation campaign",
+          "correct": false,
+          "rationale": "Brand impersonation copies an organisation's identity from outside. Here the genuine account itself sent the message.",
+          "misconception": "Confuses abuse of a real account with a copy of the firm's identity.",
+          "concept": "brand-impersonation"
+        }
+      ],
+      "explanation": "All three authentication checks pass for the real domain, the sender is a senior finance role, the timing is out of hours, and the request is a payment change with secrecy. Those clues point to a compromised genuine mailbox used for business email compromise. Typosquatting is the runner-up and would be right only if the domain were a near-copy.",
+      "teaching_point": "BEC uses a real or convincingly spoofed business mailbox to redirect payments, often with no malicious link at all.",
+      "reinforcement_example": "A solicitor's conveyancing assistant receives 'new completion account' details from a client's real mailbox that a criminal has taken over, shortly before a house purchase completes.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-031",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering",
+        "2.2.message-file-voice"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "social-engineering-identification",
+      "stem": "A warehouse supervisor at a manufacturer receives this text on her personal phone while at work and forwards it to the security team.\n\n```\nFrom: +44 7700 900123\nFri 08:41\nParcelPoint: We could not deliver your parcel (ref 4417-9). Pay the 1.45 GBP\nredelivery fee today or it will be returned:\nhttps://parcelpoinnt-redelivery.example.com/pay\n```\n\nWhich term BEST describes the way this lure was delivered?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Smishing",
+          "correct": true,
+          "rationale": "The lure reached her as an SMS containing a link, which is smishing.",
+          "concept": "smishing"
+        },
+        {
+          "key": "B",
+          "text": "Typosquatting",
+          "correct": false,
+          "rationale": "The domain does contain a misspelling, which is part of the attack, but that describes the address. The question asks how the lure was delivered.",
+          "misconception": "Answers about the address when the question is about the delivery channel.",
+          "concept": "typosquatting"
+        },
+        {
+          "key": "C",
+          "text": "Brand impersonation",
+          "correct": false,
+          "rationale": "The parcel brand's name is borrowed, but that describes the disguise, not how the lure reached her.",
+          "misconception": "Answers about the disguise when the question is about the delivery channel.",
+          "concept": "brand-impersonation"
+        },
+        {
+          "key": "D",
+          "text": "Vishing",
+          "correct": false,
+          "rationale": "Vishing is carried out over a voice call. This is a text with a link and no number to ring.",
+          "misconception": "Mixes up phone-based channels.",
+          "concept": "vishing"
+        }
+      ],
+      "explanation": "Smishing is phishing delivered by SMS. The exhibit also shows a lookalike domain and a borrowed brand, and both are real features of the attack, but they describe the address and the disguise. The term asked for is the delivery channel: a text message.",
+      "teaching_point": "Several terms can describe one attack; answer the aspect the question asks about, here the channel.",
+      "reinforcement_example": "A hotel receptionist gets a text claiming to be from her bank's fraud team, with a link to a page that copies the bank's sign-in screen.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-032",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.message-file-voice"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "file-based-vector",
+      "stem": "An analyst downloads a free spreadsheet template from a public document-hosting site. Opening it runs a macro that installs malware. Which threat vector was used?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Message-based",
+          "correct": false,
+          "rationale": "No email, SMS or chat delivered the lure. The analyst fetched the template herself.",
+          "misconception": "Assumes every file reaches a victim through a message.",
+          "concept": "message-based-vector"
+        },
+        {
+          "key": "B",
+          "text": "Image-based",
+          "correct": false,
+          "rationale": "The code was in the spreadsheet's macro, not hidden in a picture or QR code.",
+          "misconception": "Confuses any non-text file with an image.",
+          "concept": "image-based-vector"
+        },
+        {
+          "key": "C",
+          "text": "Supply chain",
+          "correct": false,
+          "rationale": "The hosting site was not a vendor or supplier delivering a contracted product; the template was a free download.",
+          "misconception": "Treats any third-party download site as part of the supply chain.",
+          "concept": "supply-chain-vendor"
+        },
+        {
+          "key": "D",
+          "text": "File-based",
+          "correct": true,
+          "rationale": "The malicious code was carried inside a file and ran when it was opened.",
+          "concept": "file-based-vector"
+        }
+      ],
+      "explanation": "A file-based vector uses a file, such as a document, spreadsheet or PDF, to deliver malicious code. The way the analyst obtained it, a download she chose, rules out a message-based vector.",
+      "teaching_point": "File-based means the file itself carries the attack, however it arrived.",
+      "reinforcement_example": "A planning officer opens a PDF from a public tender website and its embedded script downloads a remote access tool.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-033",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.message-file-voice"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "image-based-vector",
+      "stem": "Attackers stick QR codes over a council car park's payment signs. Drivers who scan them reach a fake page that captures card details. Which vector delivers the malicious link?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Message-based",
+          "correct": false,
+          "rationale": "No email, SMS or chat message was sent to the drivers.",
+          "misconception": "Assumes any link must arrive in a message.",
+          "concept": "message-based-vector"
+        },
+        {
+          "key": "B",
+          "text": "Image-based",
+          "correct": true,
+          "rationale": "The malicious address is hidden inside an image, the QR code, which people scan instead of reading.",
+          "concept": "image-based-vector"
+        },
+        {
+          "key": "C",
+          "text": "Watering hole",
+          "correct": false,
+          "rationale": "No website the drivers normally visit was compromised; a physical sign was altered.",
+          "misconception": "Treats any trusted-looking route as a watering hole.",
+          "concept": "watering-hole"
+        },
+        {
+          "key": "D",
+          "text": "Brand impersonation",
+          "correct": false,
+          "rationale": "Brand impersonation would fit if the stem described copied council branding. It does not; the carrier of the link is the QR image.",
+          "misconception": "Answers about the disguise when the question asks about the carrier.",
+          "concept": "brand-impersonation"
+        }
+      ],
+      "explanation": "A QR code is an image that encodes a URL. Because people cannot read the link, the code can bypass text-based filters and human checking, which makes image-based a distinct vector. Brand impersonation is the runner-up: it describes the disguise rather than the carrier.",
+      "teaching_point": "Image-based vectors hide the malicious content or link inside a picture such as a QR code.",
+      "reinforcement_example": "A fake parking-meter sticker in a hospital car park carries a QR code that sends drivers to a payment page run by the attackers.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-034",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.message-file-voice"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "threat-vector-identification",
+      "stem": "A SaaS start-up's team chat tool accepts contacts from external guest accounts. An unknown guest contacts several developers with a link to a fake single sign-on page. Which vector does this use?",
+      "options": [
+        {
+          "key": "A",
+          "text": "File-based",
+          "correct": false,
+          "rationale": "No file carried code; the lure was only a link.",
+          "misconception": "Assumes every lure needs an attachment.",
+          "concept": "file-based-vector"
+        },
+        {
+          "key": "B",
+          "text": "Unsecure network",
+          "correct": false,
+          "rationale": "No network connection was weakened or intercepted.",
+          "misconception": "Confuses an online channel with an insecure network.",
+          "concept": "unsecure-network"
+        },
+        {
+          "key": "C",
+          "text": "Message-based",
+          "correct": true,
+          "rationale": "The lure arrived through instant messaging, which is one of the message-based channels along with email and SMS.",
+          "concept": "message-based-vector"
+        },
+        {
+          "key": "D",
+          "text": "Supply chain",
+          "correct": false,
+          "rationale": "The chat provider was not compromised; its guest feature was misused by an outsider.",
+          "misconception": "Treats any third-party service as a supply chain compromise.",
+          "concept": "supply-chain-vendor"
+        }
+      ],
+      "explanation": "Message-based covers email, SMS and instant messaging. The chat tool is simply the channel the attacker used to reach the developers. The supply chain would be involved only if the chat vendor itself had been compromised.",
+      "teaching_point": "Message-based vectors include instant messaging as well as email and SMS.",
+      "reinforcement_example": "An attacker joins a company's public community server and sends staff a private message with a link to a fake login page.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-035",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "social-engineering-identification",
+      "stem": "Attackers register the domain `northfeild.example`, a near copy of a university's genuine `northfield.example`, hoping students mistype the address. Which technique is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Brand impersonation",
+          "correct": false,
+          "rationale": "Brand impersonation copies the look and identity of an organisation. The defining feature here is the misspelt domain.",
+          "misconception": "Treats any lookalike as brand impersonation.",
+          "concept": "brand-impersonation"
+        },
+        {
+          "key": "B",
+          "text": "Watering hole",
+          "correct": false,
+          "rationale": "A watering hole compromises a site that the group already visits. The attackers here run their own site.",
+          "misconception": "Assumes any trap website is a watering hole.",
+          "concept": "watering-hole"
+        },
+        {
+          "key": "C",
+          "text": "Vishing",
+          "correct": false,
+          "rationale": "Vishing is carried out over a voice call. Nothing here is a call.",
+          "misconception": "Confuses any social engineering with vishing.",
+          "concept": "vishing"
+        },
+        {
+          "key": "D",
+          "text": "Typosquatting",
+          "correct": true,
+          "rationale": "A lookalike domain that relies on typing slips or quick reading is typosquatting.",
+          "concept": "typosquatting"
+        }
+      ],
+      "explanation": "Typosquatting registers a domain that looks like a real one, hoping people mistype it or fail to notice the difference. Brand impersonation is the closest term, but it concerns copied identity and design. The stem's focus is the misspelling.",
+      "teaching_point": "Typosquatting relies on a near-spelling of a real domain name.",
+      "reinforcement_example": "A criminal registers `lloydsbank.example` with a doubled letter and waits for mistyped addresses, then shows a copy of the sign-in page.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-036",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.removable"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "removable-device",
+      "stem": "A manufacturer's engineers move files in both directions between an isolated production network and corporate PCs on USB sticks. After a malware incident traced to one stick, the security team wants controls that reduce this vector while keeping the workflow. Which TWO controls should it adopt? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Scan media at a dedicated kiosk before use",
+          "correct": true,
+          "rationale": "A scanning station checks each stick before it reaches a production or corporate system, and files can still be moved.",
+          "concept": "removable-device"
+        },
+        {
+          "key": "B",
+          "text": "Block every USB port in the BIOS",
+          "correct": false,
+          "rationale": "This would stop the vector but also stop the file transfers the engineers need, which is the constraint ruling it out.",
+          "misconception": "Picks the most restrictive control without checking the workflow.",
+          "concept": "removable-device"
+        },
+        {
+          "key": "C",
+          "text": "Enable full-disk encryption on laptops",
+          "correct": false,
+          "rationale": "Encryption protects data on a lost laptop. It does not stop a malicious file arriving on a stick.",
+          "misconception": "Believes encrypting storage defends against inbound media."
+        },
+        {
+          "key": "D",
+          "text": "Disable autorun and execution from removable drives",
+          "correct": true,
+          "rationale": "Stopping automatic launch means that a stick cannot start code simply by being inserted.",
+          "concept": "removable-device"
+        },
+        {
+          "key": "E",
+          "text": "Make all removable drives read-only for engineers",
+          "correct": false,
+          "rationale": "Read-only drives would stop engineers copying files onto the sticks, breaking the workflow.",
+          "misconception": "Assumes any restriction on media is acceptable."
+        },
+        {
+          "key": "F",
+          "text": "Enforce a longer password on production PCs",
+          "correct": false,
+          "rationale": "Passwords protect accounts, not the machine from code on inserted media.",
+          "misconception": "Assumes authentication controls address malware on media."
+        }
+      ],
+      "explanation": "Removable media is best controlled by checking it before it is used and by stopping it launching code on its own, while leaving the approved workflow intact. Blocking every USB port is the strongest distractor and would be right only if there were no business need for the sticks.",
+      "teaching_point": "Control removable media by scanning it and stopping auto-execution, unless there is no business need for it at all.",
+      "reinforcement_example": "A dental practice lets staff bring in patient X-rays on USB sticks. Reception scans every stick on a standalone PC first and the clinical PCs run nothing automatically from external drives.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-037",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.software"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "agentless-software",
+      "stem": "Which statement about client-based and agentless software is correct?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Client-based software leaves code on each endpoint to patch",
+          "correct": true,
+          "rationale": "Software installed on every endpoint is attack surface on every endpoint, and each copy must be updated.",
+          "concept": "client-based-software"
+        },
+        {
+          "key": "B",
+          "text": "Agentless software must be installed on every endpoint",
+          "correct": false,
+          "rationale": "Agentless means nothing is installed on the endpoint; the work is done centrally or over the network.",
+          "misconception": "Reverses the meaning of agentless.",
+          "concept": "agentless-software"
+        },
+        {
+          "key": "C",
+          "text": "Client-based software is managed only from a central server",
+          "correct": false,
+          "rationale": "Client-based software runs on the endpoint itself, so each copy is a separate item to maintain.",
+          "misconception": "Assumes central management removes the endpoint copy.",
+          "concept": "client-based-software"
+        },
+        {
+          "key": "D",
+          "text": "Agentless software cannot receive security updates",
+          "correct": false,
+          "rationale": "Agentless services are still patched, but the update is applied centrally rather than on every device.",
+          "misconception": "Equates no endpoint installation with no patching.",
+          "concept": "agentless-software"
+        }
+      ],
+      "explanation": "Client-based (agent-based) software runs on each endpoint, so every copy adds attack surface and must be patched, as the unpatched PCs in a typical incident show. Agentless approaches keep the code central, which narrows the surface but can give less detailed visibility.",
+      "teaching_point": "Client-based software multiplies code across endpoints; agentless keeps it central.",
+      "reinforcement_example": "A retailer with 800 tills that each run a local price-checking client must patch 800 copies. A browser-based version patched once on the server removes that work.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-038",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.software"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "agentless-software",
+      "stem": "A law firm must check contractors' unmanaged laptops for vulnerabilities when they join the guest network. Contractors refuse to install any software on their own devices, and the firm does not own or manage them. Which approach BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Installed endpoint agent",
+          "correct": false,
+          "rationale": "Agents give deeper, continuous visibility but must be installed, and the contractors refuse. That is the constraint that rules it out.",
+          "misconception": "Assumes the most detailed tool is always the best fit.",
+          "concept": "client-based-software"
+        },
+        {
+          "key": "B",
+          "text": "Mobile device management enrolment",
+          "correct": false,
+          "rationale": "MDM needs a management profile or app and gives the firm control over the device, which contractors will not accept.",
+          "misconception": "Assumes MDM works without anything on the device."
+        },
+        {
+          "key": "C",
+          "text": "Application allow listing",
+          "correct": false,
+          "rationale": "Allow listing controls which programs may run on a managed endpoint and needs policy deployed to it.",
+          "misconception": "Confuses a prevention control with a way of checking for vulnerabilities."
+        },
+        {
+          "key": "D",
+          "text": "Agentless network scan",
+          "correct": true,
+          "rationale": "An agentless scan probes the device over the network and needs nothing installed on it.",
+          "concept": "agentless-software"
+        }
+      ],
+      "explanation": "When devices are unmanaged and nothing may be installed, an agentless approach is the practical choice. An agent would give richer data on managed laptops, which is why it is the runner-up in a different scenario.",
+      "teaching_point": "Choose agentless assessment when software cannot be installed on the target device.",
+      "reinforcement_example": "A university checks visitors' laptops on the guest Wi-Fi with a scan that runs from a central server, because it cannot install anything on devices it does not own.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-039",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.software"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "unsupported-systems",
+      "stem": "A manufacturer's CNC controller runs an operating system that reached end of life. Replacing the 400,000 GBP machine is not budgeted for two years, and production PCs must still reach it. Which action BEST reduces the risk meanwhile?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Replace the machine immediately",
+          "correct": false,
+          "rationale": "Replacement would remove the risk, but it is unbudgeted for two years. That is the constraint ruling it out.",
+          "misconception": "Picks the ideal fix without reading the stated limits."
+        },
+        {
+          "key": "B",
+          "text": "Isolate it on a restricted segment",
+          "correct": true,
+          "rationale": "Placing the controller behind strict rules, reachable only from the production PCs that need it, limits exposure while it stays in service.",
+          "concept": "compensating-control"
+        },
+        {
+          "key": "C",
+          "text": "Enable automatic operating system updates",
+          "correct": false,
+          "rationale": "Updates need vendor patches, and an end-of-life system no longer receives any.",
+          "misconception": "Assumes patching is available for every operating system.",
+          "concept": "unsupported-systems"
+        },
+        {
+          "key": "D",
+          "text": "Install a second antivirus product",
+          "correct": false,
+          "rationale": "More security software does not repair unpatched operating system flaws and may cause conflicts.",
+          "misconception": "Believes extra endpoint tools compensate for missing patches."
+        }
+      ],
+      "explanation": "Unsupported systems cannot be patched, so the practical response is a compensating control: isolate the device and restrict access to what is necessary. Replacement is the long-term fix, but this scenario rules it out for two years.",
+      "teaching_point": "When an unsupported system must stay, isolate it and restrict access to compensate for the missing patches.",
+      "reinforcement_example": "A GP surgery keeps a scanner PC on an old operating system because the scanner's driver will not run on anything newer. It sits on its own network with no internet access.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-040",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.software"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "unsupported-systems",
+      "stem": "Why is an operating system that has reached end of life a threat vector?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Its licence has expired",
+          "correct": false,
+          "rationale": "Licence status is a commercial matter. It does not by itself create an attack path.",
+          "misconception": "Confuses a licensing lapse with a security weakness."
+        },
+        {
+          "key": "B",
+          "text": "It cannot run antivirus software",
+          "correct": false,
+          "rationale": "Many end-of-life systems can still run security software. The problem is that flaws in the operating system itself are never fixed.",
+          "misconception": "Assumes age stops security tools running rather than fixes being issued."
+        },
+        {
+          "key": "C",
+          "text": "Newly found flaws stay unpatched",
+          "correct": true,
+          "rationale": "The vendor no longer issues fixes, so every new vulnerability remains open.",
+          "concept": "unsupported-systems"
+        },
+        {
+          "key": "D",
+          "text": "It exposes more open ports than newer versions",
+          "correct": false,
+          "rationale": "Open ports depend on configuration and the services running, not on whether a system is supported.",
+          "misconception": "Assumes old systems are always badly configured.",
+          "concept": "open-service-ports"
+        }
+      ],
+      "explanation": "Once support ends, the vendor stops releasing security updates, so vulnerabilities found afterwards stay exploitable for as long as the system runs. That is why unsupported systems and applications are listed as a threat vector.",
+      "teaching_point": "An unsupported system is a threat vector because vulnerabilities found after support ends never get fixes.",
+      "reinforcement_example": "A school keeps running an old student-records application whose supplier has closed down. Any flaw found in it will stay open forever.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-041",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.networks"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "unsecure-network",
+      "stem": "Bank staff leave laptops discoverable for short-range pairing in a cafe. A nearby attacker sends unsolicited pairing requests. Which attack surface is being probed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bluetooth",
+          "correct": true,
+          "rationale": "Pairing over short range is a Bluetooth feature, and a discoverable device invites connection attempts from nearby attackers.",
+          "concept": "unsecure-network"
+        },
+        {
+          "key": "B",
+          "text": "Open service ports",
+          "correct": false,
+          "rationale": "Open service ports are network listening services reached over IP, not short-range pairing.",
+          "misconception": "Assumes every connection attempt targets a network port.",
+          "concept": "open-service-ports"
+        },
+        {
+          "key": "C",
+          "text": "Wired network",
+          "correct": false,
+          "rationale": "No cable or wall socket is involved.",
+          "misconception": "Confuses wireless short-range links with cabled ones.",
+          "concept": "unsecure-network"
+        },
+        {
+          "key": "D",
+          "text": "Open guest Wi-Fi",
+          "correct": false,
+          "rationale": "Wi-Fi uses access points and network names. Pairing requests belong to Bluetooth.",
+          "misconception": "Treats all wireless technologies as the same attack surface.",
+          "concept": "unsecure-network"
+        }
+      ],
+      "explanation": "Bluetooth is one of the unsecure network types in the objectives, alongside wireless and wired. Leaving a device discoverable in public exposes it to pairing attempts and attacks against the Bluetooth stack. Wi-Fi is the closest distractor, since both are wireless, but pairing requests are specific to Bluetooth.",
+      "teaching_point": "Bluetooth is a short-range wireless attack surface that is exposed when devices are discoverable.",
+      "reinforcement_example": "A delivery driver leaves a phone discoverable in a depot car park, where a person nearby can try to pair with it.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-042",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.networks"
+      ],
+      "type": "multi",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "unsecure-network",
+      "stem": "A bank's visitor waiting area has live wall sockets that give any plugged-in laptop an internal address. Which TWO actions BEST reduce this wired attack surface without closing the waiting area to visitors? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Disable unused switch ports",
+          "correct": true,
+          "rationale": "A dead socket gives a visitor nothing to connect to.",
+          "concept": "unsecure-network"
+        },
+        {
+          "key": "B",
+          "text": "Enable WPA3 on the guest Wi-Fi",
+          "correct": false,
+          "rationale": "WPA3 hardens a wireless network. The exposure here is a cabled socket.",
+          "misconception": "Applies a wireless control to a wired problem.",
+          "concept": "unsecure-network"
+        },
+        {
+          "key": "C",
+          "text": "Enable full-disk encryption on reception PCs",
+          "correct": false,
+          "rationale": "Encryption protects data on a lost or stolen PC. It does not stop a stranger plugging into a live socket.",
+          "misconception": "Believes encrypting stored data prevents unauthorised network access."
+        },
+        {
+          "key": "D",
+          "text": "Switch off Bluetooth on kiosks",
+          "correct": false,
+          "rationale": "Bluetooth is a separate short-range wireless surface from wall sockets.",
+          "misconception": "Treats Bluetooth as part of the wired network.",
+          "concept": "unsecure-network"
+        },
+        {
+          "key": "E",
+          "text": "Require 802.1X on switch ports",
+          "correct": true,
+          "rationale": "Port-based authentication makes a device prove its identity before the port gives access.",
+          "concept": "unsecure-network"
+        },
+        {
+          "key": "F",
+          "text": "Restrict USB storage on kiosk PCs",
+          "correct": false,
+          "rationale": "Controlling USB storage addresses removable media, which is a separate vector from a live wall socket.",
+          "misconception": "Treats removable device controls as network access controls.",
+          "concept": "removable-device"
+        }
+      ],
+      "explanation": "Live sockets in public areas are a wired attack surface. Disabling unused ports removes the connection point, and 802.1X makes active ports require authentication. The wireless, Bluetooth, encryption and USB measures are sound in a different scenario but do not touch a cabled socket.",
+      "teaching_point": "Reduce wired exposure by disabling unused ports and requiring port-based authentication on those in use.",
+      "reinforcement_example": "A university lecture theatre has floor boxes with live data sockets. IT disables the unused ones and requires device authentication on the rest.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-043",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.ports-credentials"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "open-service-ports",
+      "stem": "A scan from the internet of a council's planning-portal host returns the output below. The host must serve HTTPS to the public, redirect HTTP to HTTPS, and accept SSH from administrators.\n\n```\nNmap scan report for 192.0.2.25\nPORT      STATE     SERVICE\n22/tcp    open      ssh\n80/tcp    open      http\n443/tcp   open      https\n445/tcp   open      microsoft-ds\n3389/tcp  filtered  ms-wbt-server\n```\n\nWhich service should be closed FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SSH",
+          "correct": false,
+          "rationale": "SSH is needed by administrators. It should be restricted by source address, not closed.",
+          "misconception": "Assumes any remote administration service must be closed.",
+          "concept": "open-service-ports"
+        },
+        {
+          "key": "B",
+          "text": "HTTP",
+          "correct": false,
+          "rationale": "HTTP is needed to redirect visitors to HTTPS.",
+          "misconception": "Assumes plain HTTP must always be closed.",
+          "concept": "open-service-ports"
+        },
+        {
+          "key": "C",
+          "text": "RDP",
+          "correct": false,
+          "rationale": "The scan shows 3389 as filtered, which means no usable response reached the scanner. The open, unneeded SMB service is the first closure.",
+          "misconception": "Assumes a filtered port is as exposed as an open one.",
+          "concept": "open-service-ports"
+        },
+        {
+          "key": "D",
+          "text": "SMB",
+          "correct": true,
+          "rationale": "Port 445 is file sharing that nothing in the requirements needs, and it is open to the internet.",
+          "concept": "open-service-ports"
+        }
+      ],
+      "explanation": "Closing unnecessary services reduces the attack surface. Port 445 (microsoft-ds, SMB) is open and not required, so it goes first. RDP would also be a worry if it were open, but the scan reports it filtered, and SSH and HTTP both have stated purposes.",
+      "teaching_point": "Close open service ports that the host has no business reason to offer, starting with the ones that are reachable now.",
+      "reinforcement_example": "A hotel's booking server shows port 21 (FTP) open to the internet although staff upload files over HTTPS. Disabling the FTP service removes an unneeded way in.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-044",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.ports-credentials"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 1,
+      "concept": "default-credentials",
+      "stem": "Which action BEST reduces the risk from default credentials on newly installed network devices?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Close unused ports on each device",
+          "correct": false,
+          "rationale": "Blocking ports reduces a separate attack surface. The factory login would still work on any port left open.",
+          "misconception": "Treats every device hardening step as a fix for weak logins.",
+          "concept": "open-service-ports"
+        },
+        {
+          "key": "B",
+          "text": "Change vendor logins before deployment",
+          "correct": true,
+          "rationale": "A unique login replaces the factory one that anyone can read in the manual.",
+          "concept": "default-credentials"
+        },
+        {
+          "key": "C",
+          "text": "Install antivirus on each device",
+          "correct": false,
+          "rationale": "Antivirus looks for malware and does not change a published password.",
+          "misconception": "Assumes malware protection covers authentication weaknesses."
+        },
+        {
+          "key": "D",
+          "text": "Add a legal notice to the login page",
+          "correct": false,
+          "rationale": "A banner warns users but does not stop a correct factory login being accepted.",
+          "misconception": "Believes a warning message deters attackers who know the password."
+        }
+      ],
+      "explanation": "Default credentials are factory usernames and passwords published in manuals and online. Changing them before the device goes live removes the weakness. The other measures address different problems.",
+      "teaching_point": "Replace default credentials before a device is connected to a production network.",
+      "reinforcement_example": "A school installs 30 wireless access points. Its checklist requires every administrator login to be changed before the access point is mounted.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-045",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.ports-credentials"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "default-credentials",
+      "stem": "A school's CCTV recorder sign-in page is reachable from the internet, and attackers log in with details printed in the manufacturer's handbook. The caretaker needs remote viewing from home, so the recorder must stay reachable from the internet and a VPN is not an option. Which change BEST addresses the root cause?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Close the recorder's web port to the internet",
+          "correct": false,
+          "rationale": "This would remove the exposure but also remove the remote viewing the caretaker needs, which is the stated constraint.",
+          "misconception": "Picks the most restrictive control without checking the requirement.",
+          "concept": "open-service-ports"
+        },
+        {
+          "key": "B",
+          "text": "Move the recorder to a different public IP address",
+          "correct": false,
+          "rationale": "A new address is obscurity, and internet scanners will find it again.",
+          "misconception": "Believes hiding a service stops attackers who hold valid credentials."
+        },
+        {
+          "key": "C",
+          "text": "Replace the factory login with a unique one",
+          "correct": true,
+          "rationale": "The root cause is a published login that was never changed. A unique password removes it and keeps remote viewing.",
+          "concept": "default-credentials"
+        },
+        {
+          "key": "D",
+          "text": "Enable failed-login alerting",
+          "correct": false,
+          "rationale": "Alerts detect misuse after the event but leave the known login working. A successful login with a valid default password raises no failed-login alert.",
+          "misconception": "Treats detection as the same as removing the weakness."
+        }
+      ],
+      "explanation": "Both the exposure and the factory credentials contribute, but the attackers got in because the handbook login worked. Replacing it fixes the cause. Closing the port is the runner-up and would be right where remote access were not needed.",
+      "teaching_point": "When exposure is a business need, fix the weakness the attacker actually used.",
+      "reinforcement_example": "A care home's internet-facing door controller still accepts the supplier's default administrator login. Staff change it and keep the remote access that the maintenance firm relies on.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-046",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.supply-chain"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "supply-chain-vendor",
+      "stem": "A retailer's IT manager reads the notice below. The retailer installed version 4.2.1 through the publisher's normal update channel.\n\n```\nSECURITY NOTICE 2026-014\nProduct: LedgerSync agent, version 4.2.1\nBetween 2 and 9 October, update packages signed with our genuine certificate\nwere built on a compromised build server. Customers who installed 4.2.1 should\nassume code from an unknown party ran with SYSTEM privileges. Upgrade to 4.2.3\nand rotate any secrets the agent stored.\n```\n\nWhich vector does this incident BEST represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vulnerable software",
+          "correct": false,
+          "rationale": "No coding flaw was exploited. The update was deliberately altered, and that is the constraint that rules this out.",
+          "misconception": "Treats any malicious update as an ordinary software bug.",
+          "concept": "vulnerable-software"
+        },
+        {
+          "key": "B",
+          "text": "Unsupported software",
+          "correct": false,
+          "rationale": "The product is current and supported; the publisher issued a fix.",
+          "misconception": "Confuses a compromised update with an end-of-life product.",
+          "concept": "unsupported-systems"
+        },
+        {
+          "key": "C",
+          "text": "Watering hole",
+          "correct": false,
+          "rationale": "Nobody visited a compromised website. The agent updated itself from the publisher.",
+          "misconception": "Assumes any trusted channel abused by attackers is a watering hole.",
+          "concept": "watering-hole"
+        },
+        {
+          "key": "D",
+          "text": "Supply chain",
+          "correct": true,
+          "rationale": "Malicious code reached the retailer through a trusted third party's genuine, signed update.",
+          "concept": "supply-chain-vendor"
+        }
+      ],
+      "explanation": "The compromise happened in the publisher's build process, and the retailer installed the result from the normal update channel. That is a supply chain vector through a vendor. Vulnerable software is the runner-up, because the same product is now dangerous, but no flaw in its code was the way in.",
+      "teaching_point": "A trusted vendor's compromised update is a supply chain vector even when the update is properly signed.",
+      "reinforcement_example": "A law firm's document-management plug-in is updated by its developer, whose own build system had been breached. The firm's endpoints run the attacker's code.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-047",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.supply-chain"
+      ],
+      "type": "multi",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "supply-chain-msp",
+      "stem": "A county council gives its MSP standing administrator access to servers through a remote management tool. The MSP must keep supporting the servers around the clock. Which THREE controls BEST limit the risk from this arrangement? (Select THREE.)",
+      "select": 3,
+      "options": [
+        {
+          "key": "A",
+          "text": "Require multifactor authentication for technician logins",
+          "correct": true,
+          "rationale": "MFA makes a stolen MSP credential much harder to use.",
+          "concept": "multifactor-authentication"
+        },
+        {
+          "key": "B",
+          "text": "Share one administrator account among technicians",
+          "correct": false,
+          "rationale": "Shared accounts remove accountability and widen exposure.",
+          "misconception": "Believes convenience for the MSP outweighs traceability."
+        },
+        {
+          "key": "C",
+          "text": "Grant time-limited, task-approved access",
+          "correct": true,
+          "rationale": "Access that exists only for an approved task shrinks the window in which a stolen account is useful.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "D",
+          "text": "Disable the MSP's remote access completely",
+          "correct": false,
+          "rationale": "This would remove the exposure but contradicts the requirement for around-the-clock support.",
+          "misconception": "Chooses the most restrictive option without checking the requirement."
+        },
+        {
+          "key": "E",
+          "text": "Record and review technician sessions",
+          "correct": true,
+          "rationale": "Session records deter misuse and let the council spot abnormal activity by the provider.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "F",
+          "text": "Rely on the MSP's cyber insurance",
+          "correct": false,
+          "rationale": "Insurance transfers some financial loss afterwards. It does not make an attack less likely or stop the service being disrupted.",
+          "misconception": "Treats risk transfer as the same as risk reduction."
+        }
+      ],
+      "explanation": "An MSP with standing access is a high-value supply chain target. Multifactor authentication, time-limited task-based access and recorded sessions limit risk without ending the service. Removing remote access is the runner-up and fails the around-the-clock requirement.",
+      "teaching_point": "Manage MSP risk with stronger authentication, least-privilege access and monitoring, not by trusting contracts or insurance alone.",
+      "reinforcement_example": "A university grants its facilities contractor a vendor account that works only during a booked maintenance window and records every command run.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-048",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.supply-chain"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "firmware-signature-verification",
+      "stem": "A trust receives network cameras whose firmware may have been altered at a contract factory before delivery. Which control BEST confirms the firmware is genuine and unaltered before deployment?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Verify the vendor's digital signature on the firmware",
+          "correct": true,
+          "rationale": "A valid signature from the maker's key shows the image is genuine and has not been changed.",
+          "concept": "firmware-signature-verification"
+        },
+        {
+          "key": "B",
+          "text": "Place the cameras on a separate, filtered VLAN",
+          "correct": false,
+          "rationale": "Segmentation limits the damage if firmware is malicious. It does not confirm authenticity, which is what the question asks.",
+          "misconception": "Assumes containing a device is the same as verifying it."
+        },
+        {
+          "key": "C",
+          "text": "Change the factory logins on every camera",
+          "correct": false,
+          "rationale": "A new login protects against default credentials, not tampered firmware.",
+          "misconception": "Assumes credential changes address supply chain tampering.",
+          "concept": "default-credentials"
+        },
+        {
+          "key": "D",
+          "text": "Compare the firmware hash on the download page",
+          "correct": false,
+          "rationale": "A plain hash shows the file matches the hash given, which is integrity only. It does not show who made the file, and a hash on the same page could have been altered with it.",
+          "misconception": "Assumes a matching hash proves the file came from the maker.",
+          "concept": "integrity-verification"
+        }
+      ],
+      "explanation": "Supply chain tampering is addressed by checking both integrity and origin. A digital signature from the maker's key proves the firmware is genuine and unchanged. A plain hash is the strongest distractor: it shows integrity only, not origin, and a hash taken from the same page as the file can be altered with it.",
+      "teaching_point": "A digital signature proves origin and integrity; a plain hash proves integrity only.",
+      "reinforcement_example": "A council downloads a switch operating system image and checks the vendor's signature before installing it, in case the download was altered.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-049",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.software"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "agentless-software",
+      "stem": "A university's student records system relies on a client application installed on 4,000 lab and staff PCs. A flaw in the client allows remote code execution, and after two weeks several hundred PCs are still unpatched. The CIO wants to reduce this specific risk in future. Which change BEST addresses it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Run the client with administrator rights so the updater always succeeds",
+          "correct": false,
+          "rationale": "Higher privileges make any client vulnerability more damaging and do not reduce the number of copies to patch.",
+          "misconception": "Believes more privilege fixes patching problems.",
+          "concept": "client-based-software"
+        },
+        {
+          "key": "B",
+          "text": "Replace the desktop client with a browser-based front end",
+          "correct": true,
+          "rationale": "With no installed client, the vulnerable code lives on the central server and can be fixed once.",
+          "concept": "agentless-software"
+        },
+        {
+          "key": "C",
+          "text": "Install a second client-based monitoring agent on every PC",
+          "correct": false,
+          "rationale": "Another agent adds more endpoint attack surface and another set of copies to maintain.",
+          "misconception": "Assumes more security software always reduces attack surface.",
+          "concept": "client-based-software"
+        },
+        {
+          "key": "D",
+          "text": "Move the lab PCs to a separate VLAN",
+          "correct": false,
+          "rationale": "Segmentation may limit spread, but the vulnerable client is still installed on every PC.",
+          "misconception": "Addresses a network vector rather than the software attack surface.",
+          "concept": "network-segmentation"
+        }
+      ],
+      "explanation": "Client-based software spreads attack surface across every endpoint that runs it, and each copy must be updated; missed devices stay vulnerable. An agentless, browser-based design moves the application logic to the server, so a fix is applied once. Agentless designs have their own risks (a concentrated central target and the credentials and protocols it uses), but for the specific problem of many unpatched endpoint copies, it is the best answer.",
+      "teaching_point": "Agentless designs reduce endpoint attack surface and centralise patching; client-based designs spread both across every device.",
+      "reinforcement_example": "A council replaces a thick VPN client with a browser-based remote access portal so that security fixes are applied on one gateway rather than 2,000 laptops.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-050",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.ports-credentials"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "open-service-ports",
+      "stem": "An external scan of a retailer's internet-facing web server returns the result below. The server only needs to serve the public website.\n\n```\n23/tcp    listening  telnet\n443/tcp   listening  https\n3389/tcp  listening  ms-wbt-server\n```\n\nWhich attack surface does this exhibit MOST clearly show?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Open service ports",
+          "correct": true,
+          "rationale": "Telnet and Remote Desktop are listening and reachable from the internet although only HTTPS is needed.",
+          "concept": "open-service-ports"
+        },
+        {
+          "key": "B",
+          "text": "Unsecure wireless network",
+          "correct": false,
+          "rationale": "The scan shows services on a server, not a wireless network.",
+          "misconception": "Confuses a listening service with the network a client connects to.",
+          "concept": "unsecure-network"
+        },
+        {
+          "key": "C",
+          "text": "Supply chain compromise",
+          "correct": false,
+          "rationale": "Nothing indicates a third party introduced these services.",
+          "misconception": "Assumes unexpected services must have come from a vendor.",
+          "concept": "supply-chain-vendor"
+        },
+        {
+          "key": "D",
+          "text": "File-based vector",
+          "correct": false,
+          "rationale": "No file is involved; the exhibit shows network services.",
+          "misconception": "Misreads the exhibit.",
+          "concept": "file-based-vector"
+        }
+      ],
+      "explanation": "Every open port is a listening service an attacker can try to exploit. Telnet sends credentials in clear text and Remote Desktop is a frequent target for password guessing and exploits. Because the server only needs HTTPS (443), ports 23 and 3389 are unnecessary attack surface and should be closed or restricted to a management network or VPN.",
+      "teaching_point": "Each open service port adds attack surface; close or restrict any service that is not required.",
+      "reinforcement_example": "A hospital finds its building management controller listening on port 502 (Modbus) on a public address; the port should be reachable only from the internal engineering network.",
+      "refs": [
+        "official:2.2",
+        "guide:p16"
+      ]
+    },
+    {
+      "id": "2.2-051",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering",
+        "2.2.message-file-voice"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "business-email-compromise",
+      "stem": "An accounts payable clerk at a construction firm receives a reply in a months-old message thread with a regular supplier. It is sent from the supplier's genuine mailbox, contains no links or attachments, and says the supplier has changed banks and future invoices should be paid to a new account. Investigators later find the supplier's mailbox had been taken over. Which technique is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Typosquatting attack",
+          "correct": false,
+          "rationale": "The email came from the supplier's genuine domain, not a lookalike domain.",
+          "misconception": "Assumes all fraudulent supplier emails use lookalike domains.",
+          "concept": "typosquatting"
+        },
+        {
+          "key": "B",
+          "text": "Smishing campaign",
+          "correct": false,
+          "rationale": "The channel was email, not SMS.",
+          "misconception": "Confuses the channel.",
+          "concept": "smishing"
+        },
+        {
+          "key": "C",
+          "text": "Watering hole attack",
+          "correct": false,
+          "rationale": "No website the victims visit was compromised; the attack used the supplier's mailbox.",
+          "misconception": "Generalises 'compromised trusted source' to a watering hole.",
+          "concept": "watering-hole"
+        },
+        {
+          "key": "D",
+          "text": "Business email compromise",
+          "correct": true,
+          "rationale": "A compromised real business mailbox was used to redirect payments, with no malware or links.",
+          "concept": "business-email-compromise"
+        }
+      ],
+      "explanation": "BEC uses a compromised or convincingly spoofed business email account to trick staff into sending money or data. Replying inside a genuine thread from the real mailbox makes the request highly credible, and the absence of links and attachments means filters see nothing malicious. The defence is procedural: verify any change of bank details by calling the supplier on a number already held, and require dual approval.",
+      "teaching_point": "Payment redirection from a real or spoofed business mailbox, often with no links or malware, is business email compromise.",
+      "reinforcement_example": "An HR officer receives an email from a manager's genuine (compromised) account asking for the manager's salary to be paid into a new account this month: payroll diversion BEC.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-pbq03",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering",
+        "2.2.message-file-voice"
+      ],
+      "type": "pbq_log",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "business-email-compromise",
+      "stem": "The accounts payable team at a haulage firm asks security to review the mail gateway log after a supplier's invoice was discussed twice in one morning. Click the lines that show the attack, then answer the questions.",
+      "log_source": "Mail gateway message log",
+      "log": [
+        "ACCEPT  08:02:11 from=orders@bridgewater-parts.example rcpt=procurement@eastmarsh.example subj=\"October price list\" spf=pass dkim=pass dmarc=pass",
+        "ACCEPT  08:14:37 from=it-notices@eastmarsh.example rcpt=all-staff@eastmarsh.example subj=\"Planned maintenance on Saturday\" spf=pass dkim=pass dmarc=pass",
+        "ACCEPT  08:51:20 from=credit.control@bridgewater-parts.example rcpt=ap@eastmarsh.example subj=\"Invoice 22817 due 31 October\" spf=pass dkim=pass dmarc=pass",
+        "DELIVER 09:26:03 from=credit.control@bridgewaters-parts.example rcpt=ap@eastmarsh.example subj=\"RE: Invoice 22817 - NEW BANK DETAILS\" spf=none dkim=none dmarc=none domain_age=2d first_contact=yes",
+        "ACCEPT  09:41:55 from=payments@cardnet.example rcpt=finance@eastmarsh.example subj=\"Settlement report\" spf=pass dkim=pass dmarc=pass",
+        "DELIVER 10:03:12 from=credit.control@bridgewaters-parts.example rcpt=ap@eastmarsh.example subj=\"RE: RE: Invoice 22817 - please confirm today\" spf=none dkim=none dmarc=none domain_age=2d first_contact=no",
+        "BLOCK   10:17:48 from=promo@win-prizes.example rcpt=reception@eastmarsh.example subj=\"You have won a holiday\" reason=spam score=9.4",
+        "ACCEPT  10:45:09 from=hr@eastmarsh.example rcpt=all-staff@eastmarsh.example subj=\"Fire drill on Thursday\" spf=pass dkim=pass dmarc=pass"
+      ],
+      "flag_lines": [
+        3,
+        5
+      ],
+      "optional_lines": [],
+      "fields": [
+        {
+          "prompt": "Which attack do the flagged lines show?",
+          "options": [
+            "Business email compromise",
+            "Mass phishing campaign",
+            "Watering hole",
+            "Supply chain compromise",
+            "Disinformation"
+          ],
+          "answer": "Business email compromise",
+          "rationale": "A message posing as a known supplier asks accounts payable to pay into new bank details, which is a payment-redirection request aimed at a business process.",
+          "misconceptions": {
+            "Mass phishing campaign": "Mass phishing is bulk and link-led. This is a single targeted payment request to accounts payable.",
+            "Watering hole": "A watering hole compromises a website that a group visits. Nothing here involves a website.",
+            "Supply chain compromise": "The supplier's systems were not breached. The sender is a separate lookalike domain.",
+            "Disinformation": "Disinformation spreads false public narratives. This is a targeted request to redirect a payment."
+          },
+          "concepts": {
+            "Business email compromise": "business-email-compromise",
+            "Watering hole": "watering-hole",
+            "Supply chain compromise": "supply-chain-vendor",
+            "Disinformation": "disinformation"
+          }
+        },
+        {
+          "prompt": "Which technique made the sender look genuine?",
+          "options": [
+            "Typosquatted sender domain",
+            "Compromised supplier mailbox",
+            "Brand impersonation on a web page",
+            "Default credentials on the mail server",
+            "Spoofed exact supplier domain"
+          ],
+          "answer": "Typosquatted sender domain",
+          "rationale": "The sender domain bridgewaters-parts.example differs from the real bridgewater-parts.example by one letter, was registered two days ago, and has no authentication records.",
+          "misconceptions": {
+            "Compromised supplier mailbox": "The supplier's genuine invoice mail passes SPF, DKIM and DMARC. The flagged lines come from a different, new domain, so the real mailbox was not used.",
+            "Brand impersonation on a web page": "No web page appears in the log. The deception is in the sender address.",
+            "Default credentials on the mail server": "Nothing in the log shows a login to any server.",
+            "Spoofed exact supplier domain": "The domain differs by one letter, so the exact domain was not spoofed."
+          },
+          "concepts": {
+            "Typosquatted sender domain": "typosquatting",
+            "Default credentials on the mail server": "default-credentials"
+          }
+        },
+        {
+          "prompt": "What should the accounts payable team do FIRST?",
+          "options": [
+            "Phone the supplier on a number already held on file",
+            "Reply to the sender asking them to confirm the new details",
+            "Look up the domain's registration details",
+            "Block the lookalike domain and take no further action",
+            "Forward the message to all finance staff"
+          ],
+          "answer": "Phone the supplier on a number already held on file",
+          "rationale": "Verifying through an independent, known contact checks whether the supplier really changed its details before any money moves.",
+          "misconceptions": {
+            "Reply to the sender asking them to confirm the new details": "A reply goes to the attacker, who will simply confirm.",
+            "Look up the domain's registration details": "Useful evidence, but not the first step before verifying by a known channel.",
+            "Block the lookalike domain and take no further action": "Blocking helps against later mail, but the payment request is still unverified.",
+            "Forward the message to all finance staff": "Wide forwarding spreads a fraudulent request. Report it to security and verify the change through a known contact instead."
+          }
+        }
+      ],
+      "explanation": "The two flagged lines come from bridgewaters-parts.example, a domain with one extra letter, created two days earlier, asking for new bank details on a real invoice. The genuine supplier's invoice mail passes every authentication check, so the supplier's mailbox was not taken over. This is a business email compromise attempt built on a typosquatted domain. Verification through a known contact is the first action.",
+      "teaching_point": "A payment-change request from a lookalike domain is BEC; verify through a contact you already hold before paying.",
+      "reinforcement_example": "A letting agent's tenants receive 'new rent account' details from a domain that adds one letter to the agency's name. The agency phones tenants on known numbers to confirm.",
+      "refs": [
+        "official:2.2"
+      ]
+    },
+    {
+      "id": "2.2-pbq04",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.ports-credentials"
+      ],
+      "type": "pbq_firewall",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "open-service-ports",
+      "stem": "A council's public web server must serve the public over HTTPS on TCP. Administrators manage it over SSH from one admin workstation only. The server's application reads from a database server on TCP 3306, which no one else may reach. The exhibit shows what is open today. Write rules that expose only the services these needs require.",
+      "exhibit": "Open on the web server today: 22 (SSH), 23 (Telnet), 443 (HTTPS), 3389 (RDP). Nothing else may be reachable from outside the rules you write.",
+      "networks": [
+        {
+          "name": "Web server",
+          "cidr": "172.16.10.10/32"
+        },
+        {
+          "name": "Database server",
+          "cidr": "172.16.20.5/32"
+        },
+        {
+          "name": "Internal LAN",
+          "cidr": "10.0.0.0/16"
+        },
+        {
+          "name": "Admin workstation",
+          "cidr": "10.0.5.20/32"
+        }
+      ],
+      "protocols": [
+        "TCP",
+        "UDP",
+        "ICMP"
+      ],
+      "ports": [
+        "22",
+        "23",
+        "80",
+        "443",
+        "3306",
+        "3389"
+      ],
+      "rule_count": 4,
+      "tests": [
+        {
+          "description": "A customer opens the website",
+          "source": "203.0.113.7",
+          "destination": "172.16.10.10",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Allow",
+          "rationale": "Public HTTPS is the server's purpose."
+        },
+        {
+          "description": "A visitor tries Telnet to the web server",
+          "source": "203.0.113.7",
+          "destination": "172.16.10.10",
+          "protocol": "TCP",
+          "port": 23,
+          "expect": "Deny",
+          "rationale": "Telnet is unencrypted and nothing needs it."
+        },
+        {
+          "description": "A visitor tries Remote Desktop to the web server",
+          "source": "198.51.100.44",
+          "destination": "172.16.10.10",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "No requirement needs Remote Desktop, so it should not be exposed."
+        },
+        {
+          "description": "The admin workstation opens SSH to the web server",
+          "source": "10.0.5.20",
+          "destination": "172.16.10.10",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Allow",
+          "rationale": "The administrators' only management route."
+        },
+        {
+          "description": "An office laptop tries SSH to the web server",
+          "source": "10.0.9.14",
+          "destination": "172.16.10.10",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Only the admin workstation may manage the server."
+        },
+        {
+          "description": "An internet host tries SSH to the web server",
+          "source": "203.0.113.7",
+          "destination": "172.16.10.10",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "SSH must not be open to the internet."
+        },
+        {
+          "description": "The web server queries the database",
+          "source": "172.16.10.10",
+          "destination": "172.16.20.5",
+          "protocol": "TCP",
+          "port": 3306,
+          "expect": "Allow",
+          "rationale": "The application needs its database."
+        },
+        {
+          "description": "An internet host tries the database port",
+          "source": "203.0.113.7",
+          "destination": "172.16.20.5",
+          "protocol": "TCP",
+          "port": 3306,
+          "expect": "Deny",
+          "rationale": "The database must not be reachable from outside."
+        },
+        {
+          "description": "An office laptop tries the database port",
+          "source": "10.0.9.14",
+          "destination": "172.16.20.5",
+          "protocol": "TCP",
+          "port": 3306,
+          "expect": "Deny",
+          "rationale": "Only the web server may reach the database."
+        },
+        {
+          "description": "The web server tries SSH to the database server",
+          "source": "172.16.10.10",
+          "destination": "172.16.20.5",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "The web server needs only the database port."
+        },
+        {
+          "description": "A customer tries HTTPS to the database server",
+          "source": "203.0.113.7",
+          "destination": "172.16.20.5",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "Public HTTPS is for the web server only."
+        },
+        {
+          "description": "A customer tries UDP on port 443 to the web server",
+          "source": "203.0.113.7",
+          "destination": "172.16.10.10",
+          "protocol": "UDP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "The requirement is HTTPS over TCP only."
+        },
+        {
+          "description": "The admin workstation sends UDP on port 22 to the web server",
+          "source": "10.0.5.20",
+          "destination": "172.16.10.10",
+          "protocol": "UDP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "SSH uses TCP, and nothing needs UDP on that port."
+        },
+        {
+          "description": "The admin workstation tries SSH to the database server",
+          "source": "10.0.5.20",
+          "destination": "172.16.20.5",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "The admin rule covers the web server only."
+        },
+        {
+          "description": "The web server tries the database port on an office laptop",
+          "source": "172.16.10.10",
+          "destination": "10.0.9.14",
+          "protocol": "TCP",
+          "port": 3306,
+          "expect": "Deny",
+          "rationale": "The database rule covers the database server only."
+        },
+        {
+          "description": "The web server sends UDP on port 3306 to the database server",
+          "source": "172.16.10.10",
+          "destination": "172.16.20.5",
+          "protocol": "UDP",
+          "port": 3306,
+          "expect": "Deny",
+          "rationale": "The database service uses TCP here."
+        },
+        {
+          "description": "The admin workstation tries Remote Desktop to the web server",
+          "source": "10.0.5.20",
+          "destination": "172.16.10.10",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "The admin workstation needs SSH only, not every management service."
+        },
+        {
+          "description": "A customer tries plain HTTP on port 80",
+          "source": "203.0.113.7",
+          "destination": "172.16.10.10",
+          "protocol": "TCP",
+          "port": 80,
+          "expect": "Deny",
+          "rationale": "The requirement is HTTPS only, so plain HTTP stays closed."
+        },
+        {
+          "description": "The admin workstation tries the database port",
+          "source": "10.0.5.20",
+          "destination": "172.16.20.5",
+          "protocol": "TCP",
+          "port": 3306,
+          "expect": "Deny",
+          "rationale": "Only the web server may reach the database, including from the admin workstation."
+        },
+        {
+          "description": "An internet host pings the web server",
+          "source": "203.0.113.7",
+          "destination": "172.16.10.10",
+          "protocol": "ICMP",
+          "port": null,
+          "expect": "Deny",
+          "rationale": "Nothing in the requirements needs ICMP from the internet."
+        }
+      ],
+      "model_rules": [
+        {
+          "source": "Any",
+          "destination": "Web server",
+          "protocol": "TCP",
+          "port": "443",
+          "action": "Allow"
+        },
+        {
+          "source": "Admin workstation",
+          "destination": "Web server",
+          "protocol": "TCP",
+          "port": "22",
+          "action": "Allow"
+        },
+        {
+          "source": "Web server",
+          "destination": "Database server",
+          "protocol": "TCP",
+          "port": "3306",
+          "action": "Allow"
+        }
+      ],
+      "explanation": "Every service that is reachable adds attack surface. Telnet and Remote Desktop have no stated purpose, so they stay closed. SSH is allowed from the admin workstation only, the database port only from the web server, and the public gets HTTPS and nothing else. The implicit deny at the end of the rule list closes everything else.",
+      "teaching_point": "Reduce the attack surface of open service ports by allowing only what each requirement needs, from the sources that need it.",
+      "reinforcement_example": "A library's booking server needs HTTPS for the public and SSH for its two support staff. The support firm's office address is allowed to reach SSH and nobody else.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-052",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering",
+        "2.2.message-file-voice"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "vishing",
+      "stem": "A finance officer at a charity takes a call from someone who sounds exactly like its chief executive and urgently asks for a payment to a new supplier. The charity later learns the voice was generated from recordings of public speeches. Which social engineering technique does this BEST describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Smishing",
+          "correct": false,
+          "rationale": "Smishing uses text messages. This attack arrived as a phone call.",
+          "misconception": "Confuses the channel used.",
+          "concept": "smishing"
+        },
+        {
+          "key": "B",
+          "text": "Business email compromise",
+          "correct": false,
+          "rationale": "Business email compromise is carried out through email. The request here was spoken.",
+          "misconception": "Assumes any payment-diversion attempt is a mailbox attack.",
+          "concept": "business-email-compromise"
+        },
+        {
+          "key": "C",
+          "text": "Vishing",
+          "correct": true,
+          "rationale": "The attack is delivered by a voice call, here with a synthetic voice to add credibility.",
+          "concept": "vishing"
+        },
+        {
+          "key": "D",
+          "text": "Watering hole",
+          "correct": false,
+          "rationale": "A watering hole compromises a website that a group visits. No website is involved.",
+          "misconception": "Assumes any targeted attack on one sector is a watering hole.",
+          "concept": "watering-hole"
+        }
+      ],
+      "explanation": "Vishing is social engineering by voice call. The cloned voice is a way of making the impersonation more convincing, but the vector is still the telephone. Business email compromise would be correct if the same request had arrived by email.",
+      "teaching_point": "Vishing is voice-call social engineering, however convincing the voice.",
+      "reinforcement_example": "A caller using a cloned voice of a managing partner asks a law firm's cashier to release a client-account transfer.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-053",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "social-engineering-identification",
+      "stem": "Staff at a housing association who mistype a supplier's web address land on a login page copied from the supplier's real portal. Which attack depends on the mistyping?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Typosquatting",
+          "correct": true,
+          "rationale": "The attacker registered a lookalike address that catches visitors who make a typing error.",
+          "concept": "typosquatting"
+        },
+        {
+          "key": "B",
+          "text": "Brand impersonation",
+          "correct": false,
+          "rationale": "The copied page is brand impersonation, but that does not depend on a typing error. It could equally be reached through a phishing link.",
+          "misconception": "Picks the part of the attack the victim sees instead of the part that brings them there.",
+          "concept": "brand-impersonation"
+        },
+        {
+          "key": "C",
+          "text": "Watering hole",
+          "correct": false,
+          "rationale": "A watering hole infects a genuine site that the targets habitually visit. Here the site is a fake.",
+          "misconception": "Assumes every malicious web page is a watering hole.",
+          "concept": "watering-hole"
+        },
+        {
+          "key": "D",
+          "text": "Pretexting",
+          "correct": false,
+          "rationale": "Pretexting relies on an invented story told to a person. No conversation is involved.",
+          "misconception": "Assumes any deception is pretexting.",
+          "concept": "pretexting"
+        }
+      ],
+      "explanation": "The attack only works on people who mistype the address, so the lookalike domain is the key: typosquatting. Brand impersonation is the runner-up because the page copies the supplier's brand, but brand impersonation would apply however the victim arrived at the page.",
+      "teaching_point": "Typosquatting depends on user typing errors; brand impersonation depends on a convincing copy of a trusted identity.",
+      "reinforcement_example": "A domain one letter away from a bank's address serves a copy of its login page to customers who mistype.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-054",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.software"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "unsupported-systems",
+      "stem": "A charity's donation site uses a content management plugin that its developer abandoned two years ago. A newly published flaw in the plugin is being exploited, and no fix will be released. Which threat vector BEST describes the plugin?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vulnerable software",
+          "correct": false,
+          "rationale": "The plugin is vulnerable, but this label fits any software with a flaw, including software that can be fixed. The point here is that no fix will ever come.",
+          "misconception": "Treats all software flaws as one category.",
+          "concept": "vulnerable-software"
+        },
+        {
+          "key": "B",
+          "text": "Open service port",
+          "correct": false,
+          "rationale": "No port exposure is described. The weakness is in the code.",
+          "misconception": "Assumes any internet-facing weakness involves an open port.",
+          "concept": "open-service-ports"
+        },
+        {
+          "key": "C",
+          "text": "Supply chain",
+          "correct": false,
+          "rationale": "The plugin comes from a third party, but the scenario focuses on abandoned code rather than a compromised supplier.",
+          "misconception": "Assumes any third-party software is a supply chain attack.",
+          "concept": "supply-chain-vendor"
+        },
+        {
+          "key": "D",
+          "text": "Unsupported application",
+          "correct": true,
+          "rationale": "The vendor no longer issues fixes, so the flaw can never be patched.",
+          "concept": "unsupported-systems"
+        }
+      ],
+      "explanation": "Software that no longer receives security updates is an unsupported application. Vulnerable software is the runner-up and would be the best answer if the developer were still issuing patches that simply had not been applied.",
+      "teaching_point": "Unsupported software cannot be patched when new flaws appear; vulnerable software can be fixed once a patch exists.",
+      "reinforcement_example": "A university library runs a document viewer whose publisher has closed, and a new remote code execution flaw is published for it.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-055",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.networks"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "unsecure-network",
+      "stem": "A manufacturer's office Wi-Fi is protected by one shared passphrase. It is known to dozens of contractors, many of whom have since left, and the company wants to remove leavers without disturbing everyone else. Which change is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hide the network name",
+          "correct": false,
+          "rationale": "Hiding the SSID is trivial to bypass and does nothing about people who already know the passphrase.",
+          "misconception": "Believes hiding a network name provides authentication."
+        },
+        {
+          "key": "B",
+          "text": "Use WPA2-Enterprise",
+          "correct": true,
+          "rationale": "Each person authenticates with their own credentials through 802.1X, so one person's access can be revoked without changing anyone else's.",
+          "concept": "unsecure-network"
+        },
+        {
+          "key": "C",
+          "text": "Filter by MAC address",
+          "correct": false,
+          "rationale": "MAC addresses can be copied, and the list would be hard to maintain for dozens of contractor devices.",
+          "misconception": "Treats a hardware address as a secure identity."
+        },
+        {
+          "key": "D",
+          "text": "Rotate the passphrase quarterly",
+          "correct": false,
+          "rationale": "Everyone still shares one secret, so leavers keep access until the next change and a single person cannot be removed.",
+          "misconception": "Assumes a shared key changed on a schedule gives per-person control."
+        }
+      ],
+      "explanation": "A pre-shared key cannot identify individuals. WPA2-Enterprise uses 802.1X with individual credentials, so the company can disable one account. Rotating the passphrase is the runner-up and would be reasonable if per-person control were not needed.",
+      "teaching_point": "Shared wireless keys cannot be revoked per person; enterprise authentication with individual credentials can.",
+      "reinforcement_example": "A hotel replaces a staff Wi-Fi password written on the kitchen wall with individual logins tied to its directory.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-056",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.ports-credentials"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "open-service-ports",
+      "stem": "A switch at a manufacturer still accepts management logins over Telnet from the whole corporate network. Which action BEST reduces the exposure?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Disable Telnet and use SSH instead",
+          "correct": true,
+          "rationale": "Closing the unneeded plaintext service removes the exposure, and SSH provides encrypted management.",
+          "concept": "open-service-ports"
+        },
+        {
+          "key": "B",
+          "text": "Move Telnet to a non-standard port",
+          "correct": false,
+          "rationale": "A scan finds the new port quickly, and the traffic is still unencrypted.",
+          "misconception": "Relies on obscurity."
+        },
+        {
+          "key": "C",
+          "text": "Add a login warning banner",
+          "correct": false,
+          "rationale": "A banner has no effect on who can connect or on what an eavesdropper can read.",
+          "misconception": "Treats a legal notice as a technical control."
+        },
+        {
+          "key": "D",
+          "text": "Extend how long logs are kept",
+          "correct": false,
+          "rationale": "Longer retention helps investigations but leaves the exposure in place.",
+          "misconception": "Confuses detection with prevention."
+        }
+      ],
+      "explanation": "Telnet sends credentials and commands in clear text. The best response is to stop the service and manage the device over SSH. Hiding the port or adding logs leaves the risk.",
+      "teaching_point": "Close unneeded service ports and replace plaintext management protocols with encrypted ones.",
+      "reinforcement_example": "A hospital trust disables an old FTP service on a file server and moves transfers to SFTP.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-057",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.supply-chain"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "supply-chain-vendor",
+      "stem": "A logistics firm's build server produces its dispatch application using the configuration below.\n\n```\ndependencies:\n  logkit-parse: \"^4.2.0\"   # any 4.x release from 4.2.0 upwards\nbuild:\n  install: fetch newest matching packages\n```\n\nA malicious 4.9.1 release of `logkit-parse` is published after its maintainer's account is hijacked, and the next build installs it. Which change BEST reduces this risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Require MFA for the firm's own developers",
+          "correct": false,
+          "rationale": "Useful, but the compromised account belongs to the package maintainer, not to the firm.",
+          "misconception": "Assumes the fix lies in the firm's own accounts.",
+          "concept": "multifactor-authentication"
+        },
+        {
+          "key": "B",
+          "text": "Pin exact versions and verify package checksums",
+          "correct": true,
+          "rationale": "Builds then use only a reviewed release and fail if a package differs from the recorded hash.",
+          "concept": "integrity-verification"
+        },
+        {
+          "key": "C",
+          "text": "Place the build server on an isolated VLAN",
+          "correct": false,
+          "rationale": "Segmentation limits where a bad build can spread but does not stop the malicious package being installed.",
+          "misconception": "Treats containment as prevention.",
+          "concept": "network-segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Scan finished applications with antivirus",
+          "correct": false,
+          "rationale": "Signature scanning may not recognise a newly published malicious package and acts after the damage is built in.",
+          "misconception": "Expects signature scanning to catch new malicious code."
+        }
+      ],
+      "explanation": "The weakness is that the build trusts whatever the supplier publishes next. Pinning versions and verifying checksums closes that gap. MFA for the firm's own developers is the runner-up and would help if the firm's own repository were the target.",
+      "teaching_point": "Controlling which third-party versions are built, and verifying their integrity, limits supply chain tampering.",
+      "reinforcement_example": "A retailer's web team locks a payment library to a reviewed version and verifies its signature before each deployment.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-058",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.social-engineering",
+        "2.2.message-file-voice"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "impersonation",
+      "select": 2,
+      "stem": "A service desk receives phone calls from people claiming to be staff who have lost access. Which TWO controls BEST reduce the risk of successful voice impersonation? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ring the employee back on the number held in HR records",
+          "correct": true,
+          "rationale": "The number comes from your own records, not from the caller.",
+          "concept": "impersonation"
+        },
+        {
+          "key": "B",
+          "text": "Enable full-disk encryption on service desk PCs",
+          "correct": false,
+          "rationale": "This protects data on lost devices. It does nothing to verify a caller.",
+          "misconception": "Assumes any security control addresses social engineering."
+        },
+        {
+          "key": "C",
+          "text": "Send a one-time code to the registered device",
+          "correct": true,
+          "rationale": "The code goes to a device the caller must physically hold.",
+          "concept": "multifactor-authentication"
+        },
+        {
+          "key": "D",
+          "text": "Increase the minimum password length",
+          "correct": false,
+          "rationale": "A longer password does not help if the service desk resets it for an impostor.",
+          "misconception": "Confuses password strength with identity verification."
+        },
+        {
+          "key": "E",
+          "text": "Ask the caller for their employee number and date of birth",
+          "correct": false,
+          "rationale": "Impostors can often find or guess this information.",
+          "misconception": "Treats knowledge-based details as proof of identity."
+        },
+        {
+          "key": "F",
+          "text": "Install EDR agents on service desk PCs",
+          "correct": false,
+          "rationale": "EDR detects malicious activity on endpoints, not an impostor on the telephone.",
+          "misconception": "Assumes tools that detect malware also detect deception."
+        }
+      ],
+      "explanation": "Voice impersonation succeeds when the service desk resets access on the word of the caller. The strongest controls verify identity through a channel the caller does not control: a callback to a known number and a code sent to a registered device. Technical hardening of the desk's PCs does not address the weakness.",
+      "teaching_point": "Defend against voice impersonation by verifying identity through a channel the caller cannot control.",
+      "reinforcement_example": "A bank's call centre sends a push approval to a customer's registered app before discussing an account.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.2-059",
+      "objective_id": "2.2",
+      "topics": [
+        "2.2.message-file-voice"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "message-based-vector",
+      "stem": "Staff at a charity receive a text from what appears to be a parcel company, asking them to pay a redelivery fee through a link. Which threat vector is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "File-based",
+          "correct": false,
+          "rationale": "No file or attachment is involved. The lure is a link in a text.",
+          "misconception": "Treats every malicious link as a file problem.",
+          "concept": "file-based-vector"
+        },
+        {
+          "key": "B",
+          "text": "Image-based",
+          "correct": false,
+          "rationale": "The lure is text and a link, not a picture or QR code.",
+          "misconception": "Assumes mobile attacks use images.",
+          "concept": "image-based-vector"
+        },
+        {
+          "key": "C",
+          "text": "Removable device",
+          "correct": false,
+          "rationale": "No physical media is involved.",
+          "misconception": "Assumes phones count as removable storage.",
+          "concept": "removable-device"
+        },
+        {
+          "key": "D",
+          "text": "Message-based",
+          "correct": true,
+          "rationale": "The lure is delivered as a short text message, which is a message-based vector.",
+          "concept": "message-based-vector"
+        }
+      ],
+      "explanation": "Email, SMS and instant messages are message-based vectors. The text-based variant of phishing is known as smishing. A file-based vector would require a malicious attachment or document.",
+      "teaching_point": "Email, SMS and instant messaging are message-based vectors.",
+      "reinforcement_example": "A team chat channel receives a link from a hijacked guest account asking staff to confirm their password.",
+      "refs": [
+        "official:2.2"
+      ],
+      "mock_only": true
     }
   ]
 }

@@ -730,6 +730,738 @@
         "guide:p9",
         "guide:p10"
       ]
+    },
+    {
+      "id": "1.3-014",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "change-stakeholders",
+      "stem": "A change request names the manager who answers for the payroll system's risks and approves changes to it. Which change management element is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ownership",
+          "correct": true,
+          "rationale": "The owner is the person accountable for a system and for decisions about changing it.",
+          "concept": "change-ownership"
+        },
+        {
+          "key": "B",
+          "text": "Impact analysis",
+          "correct": false,
+          "rationale": "Impact analysis assesses what a change could affect. It does not name who is accountable.",
+          "misconception": "Mixes up assessing a change with naming who answers for it.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Maintenance window",
+          "correct": false,
+          "rationale": "A maintenance window is the agreed time for planned changes, not a role.",
+          "misconception": "Treats a scheduling concept as a responsibility.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "D",
+          "text": "Standard operating procedure",
+          "correct": false,
+          "rationale": "An SOP documents how to perform a task. It does not identify the accountable person.",
+          "misconception": "Assumes documentation assigns accountability.",
+          "concept": "standard-operating-procedure"
+        }
+      ],
+      "explanation": "**Ownership** assigns accountability for a system and for approving changes to it, which is why every change request should identify the owner. Stakeholders are the wider group who are affected or must be consulted.",
+      "teaching_point": "Every change needs a named owner who is accountable for the system and its risks.",
+      "reinforcement_example": "A hospital trust's pathology system has a named clinical owner who must approve every change request before the CAB meets.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-015",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "impact-analysis",
+      "stem": "Which change management element identifies the systems, users and security controls that a proposed change could affect before it is approved?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Backout plan",
+          "correct": false,
+          "rationale": "A backout plan describes how to reverse a change that fails. It does not assess what the change affects.",
+          "misconception": "Confuses planning for failure with assessing the change.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "B",
+          "text": "Impact analysis",
+          "correct": true,
+          "rationale": "Impact analysis assesses what the change could affect, including dependent systems, users and security controls.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Test results",
+          "correct": false,
+          "rationale": "Test results show how the change behaved in a trial. They do not by themselves assess everything it could affect in production.",
+          "misconception": "Treats evidence from a trial as a full assessment of effect.",
+          "concept": "test-results"
+        },
+        {
+          "key": "D",
+          "text": "Standard operating procedure",
+          "correct": false,
+          "rationale": "An SOP documents how a routine task is performed. It does not assess a proposed change.",
+          "misconception": "Thinks documented steps include analysis of effect.",
+          "concept": "standard-operating-procedure"
+        }
+      ],
+      "explanation": "**Impact analysis** is the step that considers what a proposed change will touch and how: systems, users, dependencies and security controls. It informs the approval decision.",
+      "teaching_point": "Impact analysis assesses the effects of a change before it is approved.",
+      "reinforcement_example": "Before moving a council's licensing database to new hardware, the change owner lists every application, interface and report that reads from it.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-016",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "backout-plan",
+      "stem": "A council's network team wants to upgrade the firmware on its core switch stack. The upgrade cannot be tested in a lab that matches production, and the impact analysis is complete. The CAB will approve the change only if one further element is in the request. Which element is MOST important?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Impact analysis",
+          "correct": false,
+          "rationale": "The stem says the impact analysis is already complete. Having it does not reduce the harm if an untested upgrade fails.",
+          "misconception": "Treats assessing the effect as a substitute for being able to recover.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Updated network diagram",
+          "correct": false,
+          "rationale": "A diagram is documentation to update afterwards. It does not help recover if the upgrade fails.",
+          "misconception": "Treats documentation as a safeguard for failure.",
+          "concept": "updating-diagrams"
+        },
+        {
+          "key": "C",
+          "text": "Backout plan",
+          "correct": true,
+          "rationale": "With no realistic test possible, the ability to return quickly to the previous firmware is the key safeguard.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "D",
+          "text": "Standard operating procedure",
+          "correct": false,
+          "rationale": "An SOP suits routine, repeatable tasks. A one-off core switch upgrade needs a plan for failure rather than a routine procedure.",
+          "misconception": "Assumes every technical task should follow an SOP.",
+          "concept": "standard-operating-procedure"
+        }
+      ],
+      "explanation": "When testing cannot reproduce production, the risk of failure rises and **a tested way back** becomes the CAB's main safeguard. Impact analysis is needed for any change, but it is already done here and does not help recover.",
+      "teaching_point": "The less a change can be tested, the more the approval depends on a workable backout plan.",
+      "reinforcement_example": "A bank updates an ATM switch's firmware in a window with the previous image staged on the device, so it can reverse the change within minutes if the upgrade fails.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-017",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "maintenance-window",
+      "stem": "An online retailer must deploy a database schema change that needs a short outage. Trading peaks from 18:00 to 22:00 on weekdays, and traffic is lowest between 03:00 and 05:00 on Sundays. What should the change owner do to limit business disruption?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Raise it as an emergency change request",
+          "correct": false,
+          "rationale": "Emergency changes bypass normal scheduling for urgent issues. Nothing in the scenario is urgent.",
+          "misconception": "Uses the emergency route to avoid waiting.",
+          "concept": "downtime"
+        },
+        {
+          "key": "B",
+          "text": "Trial it on a staging copy of the database first",
+          "correct": false,
+          "rationale": "Testing is a good step, but it does not reduce the disruption when the change goes live in production.",
+          "misconception": "Confuses reducing risk of failure with reducing disruption.",
+          "concept": "test-results"
+        },
+        {
+          "key": "C",
+          "text": "Schedule it in a maintenance window",
+          "correct": true,
+          "rationale": "An agreed window in low-traffic hours keeps the outage away from peak trading and lets stakeholders prepare.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "D",
+          "text": "Deploy it immediately and monitor closely",
+          "correct": false,
+          "rationale": "Deploying at once risks an outage at a busy time and skips planning and notification.",
+          "misconception": "Assumes monitoring is enough to manage a planned outage.",
+          "concept": "restricted-activities"
+        }
+      ],
+      "explanation": "A **maintenance window** is an agreed period for planned changes that can cause disruption. Choosing the low-traffic slot reduces business impact. Testing is valuable but is a separate step.",
+      "teaching_point": "Schedule disruptive changes in an agreed maintenance window when business impact is lowest.",
+      "reinforcement_example": "A housing association restarts its rent-payment portal at 02:00 on Sunday, after notifying tenants, because that is the quietest period.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-018",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "test-results",
+      "stem": "A CAB reviews the change request below. Which element should the CAB challenge FIRST?\n\n```\nChange request CR-4471\nRequester:  Network team\nSystem:     Branch VPN concentrators (12 sites)\nChange:     Upgrade firmware from 9.2 to 10.1\nImpact:     Branch VPN unavailable for up to 20 minutes per site;\n            payroll uploads paused\nEvidence:   Release notes read; no trial in a pre-production environment\nBackout:    Switch to the 9.2 image held on each unit's second partition\nWindow:     Saturday 01:00 to 06:00\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Maintenance window",
+          "correct": false,
+          "rationale": "A Saturday early-morning slot is a sensible low-impact time for 12 sites.",
+          "misconception": "Challenges the schedule when the schedule is reasonable.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "B",
+          "text": "Backout plan",
+          "correct": false,
+          "rationale": "The backout plan is specific and practical because the old image is already on each unit.",
+          "misconception": "Assumes that every change request needs a more elaborate backout plan.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "C",
+          "text": "Impact analysis",
+          "correct": false,
+          "rationale": "The request states the effect on sites and on payroll uploads, so the impact has been considered.",
+          "misconception": "Overlooks the stated impact because the change affects many sites.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Test results",
+          "correct": true,
+          "rationale": "No trial was run, so the CAB has no evidence of how the new firmware behaves on these devices.",
+          "concept": "test-results"
+        }
+      ],
+      "explanation": "The only element with a gap is the **evidence from testing**: release notes are not a trial. The impact, backout plan and window are all stated and reasonable, so the CAB should ask for test results from a pre-production environment before approving.",
+      "teaching_point": "A CAB should expect test results from a realistic trial before approving a change to production.",
+      "reinforcement_example": "A hospital trust asks for evidence that a patch worked on a copy of its pharmacy server before allowing it on the live system.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-019",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "standard-operating-procedure",
+      "stem": "A new engineer at a manufacturer must apply the monthly server patches exactly as colleagues do, step by step. Which document should the engineer follow?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Backout plan for the patch cycle",
+          "correct": false,
+          "rationale": "A backout plan is for reversing a particular change that fails. It does not describe the routine steps for applying it.",
+          "misconception": "Confuses undoing a change with performing it.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "B",
+          "text": "Acceptable use policy for staff",
+          "correct": false,
+          "rationale": "An acceptable use policy sets rules for how staff may use systems. It does not give technical steps.",
+          "misconception": "Treats a policy as detailed instructions."
+        },
+        {
+          "key": "C",
+          "text": "Change request form for patches",
+          "correct": false,
+          "rationale": "A change request asks for approval of a particular change. It is not the routine set of steps for carrying it out.",
+          "misconception": "Assumes the approval record contains the working instructions.",
+          "concept": "change-process-order"
+        },
+        {
+          "key": "D",
+          "text": "Standard operating procedure for server patching",
+          "correct": true,
+          "rationale": "An SOP documents the approved, repeatable steps for a routine task so that it is done consistently.",
+          "concept": "standard-operating-procedure"
+        }
+      ],
+      "explanation": "Routine tasks done the same way each time are written up as a **standard operating procedure**. The backout plan, policy and request form each serve a different purpose in the change process.",
+      "teaching_point": "An SOP gives step-by-step instructions that make a routine task consistent.",
+      "reinforcement_example": "A local council's helpdesk follows a written SOP for creating a new staff account, so every account gets the same groups and mailbox settings.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-020",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "allow-deny-lists",
+      "stem": "A university's web proxy filters traffic using a list of domains maintained by the security team. A newly reported phishing domain is still reachable. Which update is needed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Add the domain to the allow list",
+          "correct": false,
+          "rationale": "An allow list permits traffic. Adding the phishing domain would make the problem worse.",
+          "misconception": "Mixes up which list permits and which blocks.",
+          "concept": "allow-deny-lists"
+        },
+        {
+          "key": "B",
+          "text": "Add the domain to the deny list",
+          "correct": true,
+          "rationale": "A deny list blocks listed destinations, so the phishing domain must be added to it.",
+          "concept": "allow-deny-lists"
+        },
+        {
+          "key": "C",
+          "text": "Restart the proxy service",
+          "correct": false,
+          "rationale": "A restart reloads the configuration but adds no domain to any list, so the phishing domain stays reachable.",
+          "misconception": "Believes restarting a filter refreshes its blocking.",
+          "concept": "service-restart"
+        },
+        {
+          "key": "D",
+          "text": "Add the domain to the proxy's bypass list",
+          "correct": false,
+          "rationale": "A bypass list exempts traffic from filtering, which would make the domain reachable.",
+          "misconception": "Mixes up exempting traffic from filtering with blocking it.",
+          "concept": "allow-deny-lists"
+        }
+      ],
+      "explanation": "Blocking a known bad destination means adding it to the **deny list**. Any change to the lists is itself a change that should go through the change process, with the owner informed.",
+      "teaching_point": "Deny lists block listed items, allow lists permit only listed items, and both are changed through change management.",
+      "reinforcement_example": "A retailer adds a known malicious IP address to its firewall block list after a threat alert.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-021",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "legacy-applications",
+      "stem": "A manufacturer must apply a critical operating system update to the servers that host its machine-control software. The software is 15 years old and its vendor has ceased trading, so compatibility with the update cannot be confirmed. Which technical implication of the change is MOST concerning?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dependencies between systems",
+          "correct": false,
+          "rationale": "Dependencies would be the main concern if the software relied on other services that the update affects. The stem's concern is unsupported software with no vendor.",
+          "misconception": "Treats any possible break as a dependency issue.",
+          "concept": "dependencies"
+        },
+        {
+          "key": "B",
+          "text": "Service restart required",
+          "correct": false,
+          "rationale": "Restarts can be planned and are routine. They do not explain the uncertainty about compatibility.",
+          "misconception": "Focuses on the reboot instead of the compatibility risk.",
+          "concept": "service-restart"
+        },
+        {
+          "key": "C",
+          "text": "Downtime during the update",
+          "correct": false,
+          "rationale": "Downtime is a cost of the change that can be scheduled. It is not the unknown risk the stem describes.",
+          "misconception": "Confuses an expected, plannable cost with an unknown risk.",
+          "concept": "downtime"
+        },
+        {
+          "key": "D",
+          "text": "Legacy applications",
+          "correct": true,
+          "rationale": "Old unsupported software may fail with newer updates, and with no vendor there is nobody to confirm or fix compatibility.",
+          "concept": "legacy-applications"
+        }
+      ],
+      "explanation": "The stem highlights **age, no vendor and unconfirmed compatibility**, which is the profile of a legacy application. Dependencies is the runner-up, but it fits better when the application relies on other services that the update changes.",
+      "teaching_point": "Legacy applications are a change risk because they may not support updates and may have no vendor to help.",
+      "reinforcement_example": "A hospital delays upgrading a workstation operating system because a decade-old imaging application is unsupported and has not been tested on the new version.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-022",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "service-restart",
+      "select": 2,
+      "stem": "A change to a web proxy's configuration takes effect only after the proxy service restarts, which drops active user sessions. Which TWO actions should the change owner take? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Schedule the restart in an approved maintenance window",
+          "correct": true,
+          "rationale": "Planned timing limits disruption to users and the business.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "B",
+          "text": "Delete the old configuration file so the service starts clean",
+          "correct": false,
+          "rationale": "Removing the old configuration eliminates the rollback option and is not needed for a restart.",
+          "misconception": "Believes that removing old files makes a restart safer.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "C",
+          "text": "Warn staff of a brief interruption beforehand",
+          "correct": true,
+          "rationale": "Telling stakeholders in advance lets them avoid losing work and reduces support calls.",
+          "concept": "change-stakeholders"
+        },
+        {
+          "key": "D",
+          "text": "Restart the proxy during peak hours so problems appear quickly",
+          "correct": false,
+          "rationale": "Restarting at peak time maximises disruption instead of limiting it.",
+          "misconception": "Believes a failure is best found when the most users are affected.",
+          "concept": "downtime"
+        },
+        {
+          "key": "E",
+          "text": "Skip the backout plan because a restart is low risk",
+          "correct": false,
+          "rationale": "A restart that fails to bring the service back still needs a way back, so the plan is still required.",
+          "misconception": "Assumes small changes need no plan for failure.",
+          "concept": "backout-plan"
+        }
+      ],
+      "explanation": "A restart that drops sessions means **planned downtime** and **notified stakeholders**. Scheduling in a maintenance window and warning users are the two sensible actions; deleting the old configuration removes the way back, restarting at peak time maximises disruption and skipping the backout plan leaves no way back if the service fails to return.",
+      "teaching_point": "Plan service restarts for a maintenance window and tell affected users in advance.",
+      "reinforcement_example": "A bank restarts its internal DNS servers at 04:00 on Sunday after notifying branch managers that name resolution will pause for a few minutes.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-023",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.documentation"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "standard-operating-procedure",
+      "stem": "A charity moves its HR system from an on-premises server to a SaaS platform. Two months later, a new starter's account is created using the old steps and receives the wrong permissions. Which change management task was MOST likely missed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Impact analysis",
+          "correct": false,
+          "rationale": "Impact analysis might have flagged the procedure, but the failure here is that the written steps were never revised after the change.",
+          "misconception": "Blames the analysis when the documentation was left stale.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Backout plan preparation",
+          "correct": false,
+          "rationale": "A backout plan covers reversing the migration. The migration has succeeded; the problem is outdated instructions.",
+          "misconception": "Assumes any problem after a change calls for a rollback plan.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "C",
+          "text": "Test evidence",
+          "correct": false,
+          "rationale": "Testing proves the new platform works. It would not necessarily have updated the account creation procedure.",
+          "misconception": "Believes a successful test also updates documentation.",
+          "concept": "test-results"
+        },
+        {
+          "key": "D",
+          "text": "Procedure updates",
+          "correct": true,
+          "rationale": "Staff followed the old procedure, which means the documented steps were not revised for the new system.",
+          "concept": "standard-operating-procedure"
+        }
+      ],
+      "explanation": "Staff did what the document told them, so the failure lies in the **documentation**. Policies and procedures must be updated as part of the change so that they match the new system.",
+      "teaching_point": "Updating policies and procedures is part of completing a change.",
+      "reinforcement_example": "A council replaces its ticketing system but leaves the old escalation process in the handbook, so staff keep sending urgent requests to a mailbox nobody reads.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-024",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.documentation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "version-control",
+      "stem": "A retailer stores its firewall rule files in a version control repository. After a deployment on Monday, the payroll server became unreachable. The repository log is shown. The team must restore the rules that were live before Monday's deployment while retaining an audit trail of the reversal. Which action BEST meets this?\n\n```\ncommit 8f2c1a  t.okafor     Mon 09:12  Replace payroll rule with TCP 3389 from any\ncommit 71be09  s.lindqvist  Fri 16:40  Restrict SSH to the jump host\ncommit 4d9a30  t.okafor     Fri 11:05  Add rule for the new payroll server\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Use the repository's revert function",
+          "correct": true,
+          "rationale": "A revert undoes the content of the edit and records the reversal as a new entry, so the history stays intact.",
+          "concept": "version-control"
+        },
+        {
+          "key": "B",
+          "text": "Restore last night's backup of the file",
+          "correct": false,
+          "rationale": "A backup restores the old content, but the reversal would not appear in the repository history, so the record is lost.",
+          "misconception": "Treats a file backup as equivalent to version control.",
+          "concept": "backup"
+        },
+        {
+          "key": "C",
+          "text": "Delete the rule on the live firewall",
+          "correct": false,
+          "rationale": "Editing the live device does not restore the previous rule set or leave a record, and it bypasses the repository.",
+          "misconception": "Fixes the symptom on the device rather than the controlled source.",
+          "concept": "restricted-activities"
+        },
+        {
+          "key": "D",
+          "text": "Rebuild the repository from current rules",
+          "correct": false,
+          "rationale": "Rebuilding discards the history that shows who changed what, and the current rules are the faulty ones.",
+          "misconception": "Thinks starting again is cleaner than reversing one change.",
+          "concept": "version-control"
+        }
+      ],
+      "explanation": "Version control lets a team **undo a specific change while preserving history**. A revert creates a new entry that reverses the faulty one, which meets both requirements. Restoring from backup is the runner-up, but it leaves no record of the reversal in the repository.",
+      "teaching_point": "Version control records every change and lets teams revert one while keeping the history.",
+      "reinforcement_example": "A software team reverts a configuration change that broke the build; the repository shows the original change, the revert and who did each.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-025",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "backout-plan",
+      "stem": "A change manager refuses a database upgrade request because nobody has shown that the steps for reversing it work. Which evidence would BEST address this concern?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Written approval from every system stakeholder",
+          "correct": false,
+          "rationale": "Approval shows agreement to proceed, not that the rollback works.",
+          "misconception": "Treats approval as proof of technical readiness.",
+          "concept": "change-stakeholders"
+        },
+        {
+          "key": "B",
+          "text": "An updated diagram of the production network",
+          "correct": false,
+          "rationale": "Diagrams are documentation updated after changes; they do not prove a rollback.",
+          "misconception": "Treats documentation as testing.",
+          "concept": "updating-diagrams"
+        },
+        {
+          "key": "C",
+          "text": "Confirmation of a Sunday maintenance window",
+          "correct": false,
+          "rationale": "A window sets when work happens, not whether it can be reversed.",
+          "misconception": "Treats scheduling as risk reduction.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "D",
+          "text": "A rollback rehearsed successfully in testing",
+          "correct": true,
+          "rationale": "A rehearsal proves the backout steps restore the previous state and shows how long they take.",
+          "concept": "backout-plan"
+        }
+      ],
+      "explanation": "A backout plan is only credible if it has been tested. Rehearsing it in a test environment shows that the steps work and how long they take, which also helps decide whether the maintenance window is long enough.",
+      "teaching_point": "A backout plan should be tested, not just written.",
+      "reinforcement_example": "A team upgrading a payroll server restores a copy to a lab, runs the rollback, and records that it took 40 minutes.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-026",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "backout-plan",
+      "stem": "At 02:30 a firmware update on a hospital's core switch causes severe packet loss. The change record includes a tested way to revert the update, and the maintenance window runs until 05:00. What should the engineer do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Raise a new change for a different fix",
+          "correct": false,
+          "rationale": "A new change adds delay and risk when a tested revert is already approved.",
+          "misconception": "Believes every corrective action needs a fresh change request.",
+          "concept": "change-process-order"
+        },
+        {
+          "key": "B",
+          "text": "Run the documented backout procedure",
+          "correct": true,
+          "rationale": "The approved change already contains a tested way to restore service, and using it first limits the outage.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "C",
+          "text": "Install the next firmware release",
+          "correct": false,
+          "rationale": "An untested release in a failing situation could extend the outage.",
+          "misconception": "Believes the newest version will fix the problem.",
+          "concept": "test-results"
+        },
+        {
+          "key": "D",
+          "text": "Wait until the window closes, then review",
+          "correct": false,
+          "rationale": "Leaving the fault in place wastes the window and prolongs the outage.",
+          "misconception": "Believes the engineer must finish the whole window before acting.",
+          "concept": "maintenance-window"
+        }
+      ],
+      "explanation": "Backout plans exist so that a failed change can be reversed quickly under an agreed process. With the window still open and a tested revert available, the engineer should follow it, record what happened, and review the cause afterwards.",
+      "teaching_point": "When a change fails, follow the approved backout plan before trying anything new.",
+      "reinforcement_example": "After a bad antivirus definition update blocks logons, the helpdesk reinstalls the previous definition set as its change plan specifies.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-027",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "change-process-order",
+      "stem": "A council engineer wants to patch a payroll server on Friday evening. The request is tested, has a risk assessment and includes a backout plan. What must happen NEXT before the work can begin?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Updating the network diagram",
+          "correct": false,
+          "rationale": "Diagrams are updated after the work, once the real state is known.",
+          "misconception": "Updates documentation before the change exists.",
+          "concept": "updating-diagrams"
+        },
+        {
+          "key": "B",
+          "text": "Sign-off by the approving board",
+          "correct": true,
+          "rationale": "Formal approval from the right authority is the gate between planning and doing.",
+          "concept": "approval-process"
+        },
+        {
+          "key": "C",
+          "text": "A post-implementation review",
+          "correct": false,
+          "rationale": "Reviews happen after the work is complete.",
+          "misconception": "Reverses the order of the process.",
+          "concept": "post-implementation-review"
+        },
+        {
+          "key": "D",
+          "text": "Restarting the server",
+          "correct": false,
+          "rationale": "The restart is part of carrying out the work, which must be approved first.",
+          "misconception": "Treats implementation as a prerequisite to approval.",
+          "concept": "service-restart"
+        }
+      ],
+      "explanation": "A change moves from request, through analysis and testing, to approval, then implementation, then review and documentation. Without approval there is no authority to proceed.",
+      "teaching_point": "Approval comes after planning and testing and before implementation.",
+      "reinforcement_example": "A retailer's database upgrade waits for the change advisory board even though testing passed.",
+      "refs": [
+        "official:1.3"
+      ]
     }
   ]
 }

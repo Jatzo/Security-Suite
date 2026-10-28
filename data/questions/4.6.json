@@ -1183,6 +1183,1039 @@
         "official:4.6",
         "guide:p35"
       ]
+    },
+    {
+      "id": "4.6-020",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.lifecycle"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "deprovisioning",
+      "stem": "A bank's consultant finished a three-month project, but her account was still enabled 60 days later and was used from an unfamiliar address. Which control would BEST have prevented this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Role-based provisioning at onboarding",
+          "correct": false,
+          "rationale": "Role-based provisioning controls what access is granted at the start. It does not remove an account when the engagement finishes.",
+          "misconception": "Treats granting correctly as the same thing as removing on time.",
+          "concept": "role-based-provisioning"
+        },
+        {
+          "key": "B",
+          "text": "A 90-day maximum password age",
+          "correct": false,
+          "rationale": "Expiry forces a password change but does nothing about an account that should no longer exist.",
+          "misconception": "Believes forced password changes remove stale accounts.",
+          "concept": "password-expiration"
+        },
+        {
+          "key": "C",
+          "text": "Identity proofing before the account was issued",
+          "correct": false,
+          "rationale": "Proofing verifies who the person is at the start. The account was genuine; it simply outlived the contract.",
+          "misconception": "Confuses verifying a person with ending their access.",
+          "concept": "identity-proofing"
+        },
+        {
+          "key": "D",
+          "text": "Automated de-provisioning tied to the end date",
+          "correct": true,
+          "rationale": "Driving removal from the authoritative record disables the account when the engagement ends, without relying on someone remembering.",
+          "concept": "deprovisioning"
+        }
+      ],
+      "explanation": "The fault is in the leaver step: nothing removed access when the work ended. Automating de-provisioning from the contract record closes that gap. The other controls act at onboarding or on passwords, so none of them would have disabled the account.",
+      "teaching_point": "Tie account removal to an authoritative end date so access does not outlive the engagement.",
+      "reinforcement_example": "A university disables visiting researchers' accounts automatically on the last day of their appointment recorded by the department.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-021",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.lifecycle",
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "least-privilege",
+      "stem": "An audit at a housing association finds that one finance officer can both add a new supplier and approve payments to it. The board wants to prevent a single person committing payment fraud, not merely detect it afterwards. Which action is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enable detailed audit logging of supplier changes",
+          "correct": false,
+          "rationale": "Logging would record a fraud after it happened. It would be the right answer if detection were enough, but the board wants prevention.",
+          "misconception": "Treats a detective control as if it prevented the act."
+        },
+        {
+          "key": "B",
+          "text": "Split the two permissions between different roles",
+          "correct": true,
+          "rationale": "With the permissions held by different people, no single account can complete the whole fraud, which is prevention rather than detection.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "C",
+          "text": "Require MFA for every payment approval",
+          "correct": false,
+          "rationale": "MFA protects against a stolen password. The officer is the legitimate user, so it would not stop the officer.",
+          "misconception": "Assumes stronger authentication stops a legitimate insider.",
+          "concept": "mfa-factors"
+        },
+        {
+          "key": "D",
+          "text": "Add a time-of-day restriction to the finance system",
+          "correct": false,
+          "rationale": "Restricting hours limits when the system can be used, not which combination of tasks one person can complete.",
+          "misconception": "Believes limiting when someone works limits what they can do.",
+          "concept": "time-of-day-restrictions"
+        }
+      ],
+      "explanation": "This is a toxic combination of permissions. Preventing it means separating the duties so two people are needed. Audit logging is the runner-up: it is the answer when the requirement is detection, but the stem asks for prevention.",
+      "teaching_point": "Give incompatible permissions to different people so one account cannot complete a fraud alone.",
+      "reinforcement_example": "A council lets one officer raise purchase orders and a different officer approve them, so no order can be both raised and approved by the same account.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-022",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "saml-sso",
+      "stem": "In SAML single sign-on, which party authenticates the user and issues the signed assertion?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Identity provider",
+          "correct": true,
+          "rationale": "The IdP authenticates the user and sends the signed assertion that the service provider trusts.",
+          "concept": "saml-sso"
+        },
+        {
+          "key": "B",
+          "text": "Service provider",
+          "correct": false,
+          "rationale": "The service provider consumes the assertion and starts a session. It does not authenticate the user itself.",
+          "misconception": "Reverses the roles of the two parties.",
+          "concept": "saml-sso"
+        },
+        {
+          "key": "C",
+          "text": "Directory server",
+          "correct": false,
+          "rationale": "A directory holds identity data and may be queried by the IdP, but it does not issue SAML assertions.",
+          "misconception": "Treats the identity store as the issuer.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "D",
+          "text": "Certificate authority",
+          "correct": false,
+          "rationale": "A certificate authority issues certificates. The IdP's signing certificate may come from one, but the CA does not issue assertions.",
+          "misconception": "Confuses the issuer of certificates with the issuer of assertions."
+        }
+      ],
+      "explanation": "In SAML the identity provider authenticates the user and vouches for them to the service provider with a digitally signed assertion.",
+      "teaching_point": "The IdP issues the signed SAML assertion; the SP trusts it and creates the session.",
+      "reinforcement_example": "Staff at a charity sign in to the corporate identity provider once and then open an expenses site that accepts its assertion.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-023",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "oauth-delegation",
+      "stem": "A recruitment agency's scheduling app uses an OAuth 2.0 access token that can read, send and delete mail, although the app only needs to read calendar entries. What should the agency change?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Replace the token with the user's password",
+          "correct": false,
+          "rationale": "Sharing the password gives the app full access and removes the delegation that OAuth provides.",
+          "misconception": "Believes a password is a safer way to give an app limited access."
+        },
+        {
+          "key": "B",
+          "text": "Move the app to an LDAP simple bind",
+          "correct": false,
+          "rationale": "LDAP is a directory protocol and has no concept of limited delegated access to a user's mail service.",
+          "misconception": "Treats a directory protocol as a way to delegate access.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "C",
+          "text": "Request a narrower scope for the token",
+          "correct": true,
+          "rationale": "Scopes define what a token allows. Asking only for calendar read access follows least privilege.",
+          "concept": "oauth-delegation"
+        },
+        {
+          "key": "D",
+          "text": "Exchange the token for a SAML assertion",
+          "correct": false,
+          "rationale": "A SAML assertion proves who the user is to a service provider. It does not limit an app's access to a user's data.",
+          "misconception": "Mixes up web sign-in assertions with delegated access.",
+          "concept": "saml-sso"
+        }
+      ],
+      "explanation": "OAuth limits what a client can do through the scopes in the token. The agency should request the narrowest scope that does the job.",
+      "teaching_point": "OAuth scopes limit what a token can do, so request only what the app needs.",
+      "reinforcement_example": "A budgeting app asks a bank for read-only access to transactions, not permission to make payments.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-024",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "mac",
+      "stem": "A defence supplier's document system produced this audit entry after an author tried to share her own file with a colleague on the same project team.\n\n```\nDocument: Q3-Bid-Strategy   Label: SECRET\nUser: a.rahman   Clearance: SECRET   Status: author of the document\nAction: share with j.field (Clearance: SECRET)\nResult: DENIED (only the security administrator can change labels or access)\n```\n\nWhich access control model is in use?",
+      "options": [
+        {
+          "key": "A",
+          "text": "DAC",
+          "correct": false,
+          "rationale": "Under DAC the owner decides who gets access, so the author could have shared the file.",
+          "misconception": "Assumes the creator always controls sharing.",
+          "concept": "dac"
+        },
+        {
+          "key": "B",
+          "text": "MAC",
+          "correct": true,
+          "rationale": "The system enforces access by comparing labels and clearances, and even the author cannot override it. Only the security administrator can change labels.",
+          "concept": "mac"
+        },
+        {
+          "key": "C",
+          "text": "RBAC",
+          "correct": false,
+          "rationale": "RBAC grants access through job roles. The entry turns on labels and clearances, not a role.",
+          "misconception": "Reads any central control as role-based.",
+          "concept": "rbac"
+        },
+        {
+          "key": "D",
+          "text": "Rule-based",
+          "correct": false,
+          "rationale": "Rule-based control applies administrator-set conditions such as time or network. Here the decision follows classification labels.",
+          "misconception": "Treats any denied request as a rule match.",
+          "concept": "rule-based-access"
+        }
+      ],
+      "explanation": "Labels, clearances and the fact that the author cannot share the file point to mandatory access control. In a discretionary model the owner would decide.",
+      "teaching_point": "Under MAC the system compares labels and clearances, and owners cannot override the result.",
+      "reinforcement_example": "A police intelligence database refuses to let an analyst copy a restricted report to a colleague with a lower clearance, whatever the analyst's seniority.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-025",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "abac",
+      "stem": "A council wants planning officers to edit an application only if it belongs to their own ward, they are using a council-managed laptop and the case is still open. Two officers with the same job title must not receive identical access. Which model BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "RBAC",
+          "correct": false,
+          "rationale": "A role would give both officers the same access. It suits cases where job function alone decides, which the stem rules out.",
+          "misconception": "Assumes job title is enough to express a context-aware policy.",
+          "concept": "rbac"
+        },
+        {
+          "key": "B",
+          "text": "MAC",
+          "correct": false,
+          "rationale": "MAC compares classification labels with clearances. The requirement is about ward, device and case status.",
+          "misconception": "Uses labels where the decision depends on context.",
+          "concept": "mac"
+        },
+        {
+          "key": "C",
+          "text": "ABAC",
+          "correct": true,
+          "rationale": "ABAC evaluates attributes of the user (ward), the resource (case status) and the environment (managed device) for each request.",
+          "concept": "abac"
+        },
+        {
+          "key": "D",
+          "text": "DAC",
+          "correct": false,
+          "rationale": "DAC lets the owner of each application decide, so there is no consistent policy based on ward, device or status.",
+          "misconception": "Treats owner discretion as policy enforcement.",
+          "concept": "dac"
+        }
+      ],
+      "explanation": "Several conditions about the user, the object and the environment must all be true, so the policy engine needs attributes. RBAC is the runner-up and would suit the case if the job role alone were enough.",
+      "teaching_point": "ABAC combines attributes of the user, the resource and the environment in one policy.",
+      "reinforcement_example": "A university allows a lecturer to open exam scripts only for their own module, on a university device, before marking closes.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-026",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "mfa-factors",
+      "stem": "A data centre's fingerprint readers admitted an unauthorised contractor twice this month. The security manager must reduce the chance of an impostor being accepted by adjusting the readers, and accepts that more genuine staff will be rejected. Which change achieves this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Raise the matching threshold",
+          "correct": true,
+          "rationale": "A stricter threshold lowers the false acceptance rate and raises the false rejection rate, which is the trade the manager accepts."
+        },
+        {
+          "key": "B",
+          "text": "Lower the matching threshold",
+          "correct": false,
+          "rationale": "A more forgiving threshold reduces false rejections but raises false acceptances, making the problem worse.",
+          "misconception": "Reverses the direction of the FAR and FRR trade-off."
+        },
+        {
+          "key": "C",
+          "text": "Set the threshold at the crossover error rate",
+          "correct": false,
+          "rationale": "The crossover point balances the two error rates. It does not specifically push false acceptances down.",
+          "misconception": "Assumes the balance point is the most secure setting."
+        },
+        {
+          "key": "D",
+          "text": "Disable the liveness check",
+          "correct": false,
+          "rationale": "Liveness detection resists fake fingerprints, so disabling it would make impersonation easier.",
+          "misconception": "Believes removing a check reduces false matches."
+        }
+      ],
+      "explanation": "False acceptance is the security-critical error. Making the match stricter reduces it, at the price of more false rejections. The crossover error rate is useful for comparing products but is not the setting that minimises impostors.",
+      "teaching_point": "A stricter biometric threshold lowers false acceptance and raises false rejection.",
+      "reinforcement_example": "A research lab tightens its iris readers after an unauthorised visitor gets in and expects staff to need a second attempt more often.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-027",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "phishing-resistant-mfa",
+      "stem": "Finance staff keep entering their sign-in codes into a convincing fake page. Which authenticator would have failed to work on the fake page?",
+      "options": [
+        {
+          "key": "A",
+          "text": "TOTP authenticator app",
+          "correct": false,
+          "rationale": "The code is typed by the user, so it can be entered into a fake page and relayed in real time.",
+          "misconception": "Thinks a short-lived code cannot be captured.",
+          "concept": "hotp-vs-totp"
+        },
+        {
+          "key": "B",
+          "text": "SMS one-time code",
+          "correct": false,
+          "rationale": "An SMS code can be typed into a fake page and relayed, and it can also be intercepted.",
+          "misconception": "Believes any second factor defeats phishing.",
+          "concept": "sms-otp"
+        },
+        {
+          "key": "C",
+          "text": "Push notification approval",
+          "correct": false,
+          "rationale": "A push approval can be accepted by a user who is tricked or worn down, and the fake page can trigger it.",
+          "misconception": "Treats approval prompts as phishing-proof.",
+          "concept": "push-mfa-fatigue"
+        },
+        {
+          "key": "D",
+          "text": "FIDO2 security key",
+          "correct": true,
+          "rationale": "The key signs a challenge only for the site it registered with, so a look-alike address gets nothing usable.",
+          "concept": "phishing-resistant-mfa"
+        }
+      ],
+      "explanation": "A FIDO2 key is bound to the genuine website's origin and there is no code to type, so the fake page cannot obtain a usable response. Codes and approvals can all be captured or prompted.",
+      "teaching_point": "FIDO2 security keys resist phishing because they only answer the genuine site.",
+      "reinforcement_example": "A solicitors' firm gives partners security keys after criminals use a fake Microsoft sign-in page to capture authenticator codes.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-028",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "nist-password-guidance",
+      "stem": "Staff at a charity must change their password every 60 days. Help desk tickets show many now use patterns such as Spring2026 followed by Summer2026. The security lead wants to follow current NIST SP 800-63B guidance. Which TWO changes fit? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Shorten the expiry period to 30 days",
+          "correct": false,
+          "rationale": "More frequent forced changes push users further toward predictable patterns.",
+          "misconception": "Thinks more frequent change means stronger passwords.",
+          "concept": "password-expiration"
+        },
+        {
+          "key": "B",
+          "text": "Stop routine expiry; reset on suspected compromise",
+          "correct": true,
+          "rationale": "Current guidance advises against periodic forced changes and for a change when compromise is suspected.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "C",
+          "text": "Require two special characters in every password",
+          "correct": false,
+          "rationale": "Composition rules lead to predictable substitutions and are not recommended.",
+          "misconception": "Believes complexity rules create strong passwords.",
+          "concept": "password-complexity"
+        },
+        {
+          "key": "D",
+          "text": "Block passwords found in breached-password lists",
+          "correct": true,
+          "rationale": "Screening against known compromised passwords is a recommended control.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "E",
+          "text": "Increase password history to 24 entries",
+          "correct": false,
+          "rationale": "A longer history addresses reuse of old passwords. It does nothing about predictable patterns.",
+          "misconception": "Treats history length as a measure of password quality.",
+          "concept": "password-reuse"
+        }
+      ],
+      "select": 2,
+      "explanation": "NIST SP 800-63B favours length, screening against breached and common passwords, and changing a password only when there is evidence of compromise. Forced expiry and composition rules produce the pattern the help desk is seeing.",
+      "teaching_point": "Current NIST guidance drops routine expiry and composition rules and screens against breached passwords.",
+      "reinforcement_example": "A council removes its 90-day password change, blocks 'Password1' and similar, and sees fewer lockouts and reset calls.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-029",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "password-age-history",
+      "stem": "Which password setting stops a user changing a password again straight after a change?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Maximum password age",
+          "correct": false,
+          "rationale": "Maximum age forces a change after a set period. It does not stop an early change.",
+          "misconception": "Mixes up the longest and shortest permitted password lifetime.",
+          "concept": "password-expiration"
+        },
+        {
+          "key": "B",
+          "text": "Minimum password age",
+          "correct": true,
+          "rationale": "A minimum age blocks another change for a set time, so history cannot be cycled to reuse an old password.",
+          "concept": "password-age-history"
+        },
+        {
+          "key": "C",
+          "text": "Password complexity",
+          "correct": false,
+          "rationale": "Complexity sets the character types required in a new password.",
+          "misconception": "Associates any password rule with stopping changes.",
+          "concept": "password-complexity"
+        },
+        {
+          "key": "D",
+          "text": "Account lockout threshold",
+          "correct": false,
+          "rationale": "Lockout stops sign-in after repeated failures and is unrelated to changing a password.",
+          "misconception": "Confuses sign-in throttling with password change limits.",
+          "concept": "account-lockout"
+        }
+      ],
+      "explanation": "Minimum password age is the lower limit on how soon a password can be changed again. Paired with password history, it stops users cycling back to a favourite password.",
+      "teaching_point": "Minimum password age prevents users from cycling through changes to reuse an old password.",
+      "reinforcement_example": "A hospital trust sets a one-day minimum age so staff cannot change their password 12 times in a row to get back to the original.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-030",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.pam"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "jit-vs-vaulting",
+      "stem": "An insurer's three network engineers share the local admin account on 40 branch firewalls, because the vendor does not support named accounts. The log below led auditors to ask who removed an access list.\n\n```\n09:12  admin  login from 10.5.1.14  (firewall BR-02)\n09:40  admin  login from 10.5.1.22  (firewall BR-02)\n09:41  admin  config change: ACL 14 removed\n```\n\nWhich control BEST addresses the audit finding?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ephemeral credentials issued per session",
+          "correct": false,
+          "rationale": "Short-lived credentials suit platforms that can issue them. These firewalls support only one fixed local account.",
+          "misconception": "Assumes every device can accept temporary credentials.",
+          "concept": "ephemeral-credentials"
+        },
+        {
+          "key": "B",
+          "text": "Just-in-time permissions for the admin role",
+          "correct": false,
+          "rationale": "JIT limits when rights exist, but the shared account would still be indistinguishable between engineers. It would suit named accounts that can hold elevated roles.",
+          "misconception": "Treats time-limited rights as the fix for shared account attribution.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "C",
+          "text": "Password vaulting with check-out and rotation",
+          "correct": true,
+          "rationale": "Engineers check the credential out under their own identity, each check-out is recorded against a named engineer so the 09:41 change can be matched to one check-out, and the vault rotates the password afterwards.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "D",
+          "text": "A time-of-day restriction on the account",
+          "correct": false,
+          "rationale": "Restricting hours would not show who made a change within the permitted period.",
+          "misconception": "Believes limiting hours identifies the user.",
+          "concept": "time-of-day-restrictions"
+        }
+      ],
+      "explanation": "The account cannot be removed, so the exposure is shared knowledge of its password and no attribution. A vault checks the credential out to a named person, records the use and changes the password afterwards. JIT is the runner-up and fits where individuals have their own accounts.",
+      "teaching_point": "Use a vault to control, attribute and rotate shared privileged credentials that cannot be removed.",
+      "reinforcement_example": "A hospital trust keeps the break-glass domain administrator password in a vault, where each check-out needs a reason and triggers automatic rotation.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-031",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "mfa-factors",
+      "stem": "A banking app approves a sign-in only if the phone's GPS shows it is inside the UK, in addition to a password. Which authentication factor does the location check represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Something you have",
+          "correct": false,
+          "rationale": "The phone could be a possession factor, but the check here uses its position.",
+          "misconception": "Treats the device rather than its location as the factor.",
+          "concept": "something-you-have"
+        },
+        {
+          "key": "B",
+          "text": "Something you are",
+          "correct": false,
+          "rationale": "A biometric measures physical traits; location is not one.",
+          "misconception": "Confuses place with physical identity.",
+          "concept": "something-you-are"
+        },
+        {
+          "key": "C",
+          "text": "Something you do",
+          "correct": false,
+          "rationale": "This factor concerns behaviour such as typing rhythm, not location.",
+          "misconception": "Confuses actions with position.",
+          "concept": "something-you-do"
+        },
+        {
+          "key": "D",
+          "text": "Somewhere you are",
+          "correct": true,
+          "rationale": "Location is an attribute of where the user or device is.",
+          "concept": "somewhere-you-are"
+        }
+      ],
+      "explanation": "The classic factors are something you know, have and are. Attributes such as somewhere you are and something you do can add context but are less commonly relied upon alone.",
+      "teaching_point": "Location is the 'somewhere you are' factor.",
+      "reinforcement_example": "A VPN refuses sign-in from countries where the firm has no staff.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-032",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "mfa-factors",
+      "stem": "Staff at a defence supplier use a key-fob device displaying a six-digit code. Staff at a charity use an authenticator app on their phones. Which pair of labels describes these tokens, in that order?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hard token, soft token",
+          "correct": true,
+          "rationale": "The fob is a dedicated device; the app is software on a general-purpose phone.",
+          "concept": "hard-soft-token"
+        },
+        {
+          "key": "B",
+          "text": "Soft token, hard token",
+          "correct": false,
+          "rationale": "This reverses which is hardware and which is software.",
+          "misconception": "Mixes up the two terms.",
+          "concept": "hard-soft-token"
+        },
+        {
+          "key": "C",
+          "text": "Hard token, hard token",
+          "correct": false,
+          "rationale": "The app is software, not a dedicated device.",
+          "misconception": "Assumes anything generating codes is hardware.",
+          "concept": "hard-soft-token"
+        },
+        {
+          "key": "D",
+          "text": "Soft token, soft token",
+          "correct": false,
+          "rationale": "The fob is a physical device, so it is a hard token.",
+          "misconception": "Assumes both are software.",
+          "concept": "hard-soft-token"
+        }
+      ],
+      "explanation": "Hard tokens are dedicated physical devices such as fobs and smart cards. Soft tokens are software on a device the user already owns, such as an authenticator app.",
+      "teaching_point": "A hard token is dedicated hardware; a soft token is software on another device.",
+      "reinforcement_example": "A bank issues fobs to cautious customers and an app to everyone else.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-033",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 1,
+      "concept": "mfa-factor-classification",
+      "stem": "Which of the following is NOT a biometric authentication method?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Retina scan",
+          "correct": false,
+          "rationale": "A retina scan measures a physical trait, so it is biometric.",
+          "misconception": "Thinks eye scans are possession checks.",
+          "concept": "something-you-are"
+        },
+        {
+          "key": "B",
+          "text": "Gait analysis",
+          "correct": false,
+          "rationale": "Gait analysis identifies a person by the way they walk, a behavioural biometric.",
+          "misconception": "Assumes biometrics are only physical traits.",
+          "concept": "something-you-are"
+        },
+        {
+          "key": "C",
+          "text": "Smart card with PIN",
+          "correct": true,
+          "rationale": "A smart card is something you have, and the PIN is something you know; neither is biometric.",
+          "concept": "something-you-have"
+        },
+        {
+          "key": "D",
+          "text": "Voice recognition",
+          "correct": false,
+          "rationale": "Voice recognition identifies a person by vocal characteristics.",
+          "misconception": "Treats voice as a password-like secret.",
+          "concept": "something-you-are"
+        }
+      ],
+      "explanation": "Biometrics identify people by physical or behavioural characteristics: fingerprints, retina, voice, gait and so on. Cards and PINs are possession and knowledge factors.",
+      "teaching_point": "Biometrics use traits of the person; cards and PINs do not.",
+      "reinforcement_example": "A call centre verifies customers by voiceprint instead of security questions.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-034",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "passwordless",
+      "stem": "A SaaS firm wants staff to sign in without typing any secret. A phone prompt uses a private key held in the device's secure hardware, unlocked by the user's fingerprint. Which approach is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SMS one-time password",
+          "correct": false,
+          "rationale": "An SMS code is a secret the user must read and type.",
+          "misconception": "Treats any second factor as passwordless.",
+          "concept": "sms-otp"
+        },
+        {
+          "key": "B",
+          "text": "Passwordless FIDO2 credentials",
+          "correct": true,
+          "rationale": "The private key stays on the device and signs a challenge; no shared secret is typed.",
+          "concept": "passwordless"
+        },
+        {
+          "key": "C",
+          "text": "Knowledge-based questions",
+          "correct": false,
+          "rationale": "Security questions are shared secrets the user must recall.",
+          "misconception": "Mistakes extra questions for removing secrets.",
+          "concept": "knowledge-based-authentication"
+        },
+        {
+          "key": "D",
+          "text": "Federated single sign-on",
+          "correct": false,
+          "rationale": "SSO reduces sign-ins but may still use a password at the identity provider.",
+          "misconception": "Confuses one login with no password.",
+          "concept": "federation-vs-sso"
+        }
+      ],
+      "explanation": "Passwordless methods replace typed secrets with cryptographic credentials stored on a device and unlocked locally, often with a biometric or PIN. Examples include passkeys and FIDO2 keys.",
+      "teaching_point": "Passwordless sign-in uses a device-held private key rather than a typed secret.",
+      "reinforcement_example": "An airline lets pilots sign in with a hardware security key and a PIN.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-035",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "nist-password-guidance",
+      "stem": "A council forces all staff to change passwords every 30 days. Help-desk tickets show staff adding one to a trailing number each time. Which change aligns BEST with current NIST guidance?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Expire passwords every 14 days",
+          "correct": false,
+          "rationale": "Shorter expiry would worsen the predictable-change habit.",
+          "misconception": "Believes faster rotation means stronger security.",
+          "concept": "password-age-history"
+        },
+        {
+          "key": "B",
+          "text": "Require a symbol each change",
+          "correct": false,
+          "rationale": "Composition rules lead to predictable patterns and do not stop trailing numbers.",
+          "misconception": "Believes more complexity rules fix weak habits.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "C",
+          "text": "Lengthen history to 24 passwords",
+          "correct": false,
+          "rationale": "History blocks reuse but does not stop incremental variants.",
+          "misconception": "Thinks a longer history stops predictable changes.",
+          "concept": "password-age-history"
+        },
+        {
+          "key": "D",
+          "text": "Change on suspected compromise",
+          "correct": true,
+          "rationale": "Routine expiry encourages predictable changes; change is needed when compromise is suspected.",
+          "concept": "password-expiration"
+        }
+      ],
+      "explanation": "Current NIST guidance discourages forced periodic expiry and composition rules. It favours long passphrases, screening against breached passwords, and forced change only after evidence of compromise.",
+      "teaching_point": "Change passwords on evidence of compromise, not on a fixed timetable.",
+      "reinforcement_example": "A university drops 90-day expiry and screens new passwords against a breached-password list.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-036",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.pam"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "jit-vs-vaulting",
+      "stem": "A cloud team wants engineers to hold no standing admin rights. After an approved request, they receive admin rights for two hours, then the rights are removed. Engineers keep their normal logins throughout. Which PAM concept BEST describes this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Just-in-time permissions",
+          "correct": true,
+          "rationale": "Elevated rights appear only for an approved window and then disappear.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "B",
+          "text": "Password vaulting",
+          "correct": false,
+          "rationale": "Vaulting stores and checks out shared credentials; engineers here keep their own logins.",
+          "misconception": "Confuses stored credentials with temporary rights.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "C",
+          "text": "Ephemeral credentials",
+          "correct": false,
+          "rationale": "These are short-lived credentials; here the credentials stay the same and only rights change.",
+          "misconception": "Mixes temporary credentials with temporary privileges.",
+          "concept": "ephemeral-credentials"
+        },
+        {
+          "key": "D",
+          "text": "Role-based access control",
+          "correct": false,
+          "rationale": "RBAC assigns permanent rights through roles; it does not time-limit them.",
+          "misconception": "Assumes roles are temporary by default.",
+          "concept": "role-based-provisioning"
+        }
+      ],
+      "explanation": "Just-in-time permissions give elevated rights only when needed and remove them afterwards, so no standing privilege exists to be stolen.",
+      "teaching_point": "Just-in-time permissions grant elevated rights for a limited, approved period.",
+      "reinforcement_example": "A bank's database administrators request production access per incident, and it expires after the fix.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-037",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "mfa-factor-classification",
+      "stem": "A research laboratory's secure door opens only when the vein pattern in an employee's palm matches the stored template. Which authentication factor does this represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Something you are",
+          "correct": true,
+          "rationale": "Vein patterns are a physical trait of the person, which is the inherence factor.",
+          "concept": "something-you-are"
+        },
+        {
+          "key": "B",
+          "text": "Something you know",
+          "correct": false,
+          "rationale": "Knowledge factors are secrets the user remembers, such as a password or PIN.",
+          "misconception": "Treats any secret-like data as knowledge.",
+          "concept": "something-you-know"
+        },
+        {
+          "key": "C",
+          "text": "Something you have",
+          "correct": false,
+          "rationale": "Possession factors are objects such as cards and tokens; the palm is part of the person.",
+          "misconception": "Confuses a body part with an object carried.",
+          "concept": "something-you-have"
+        },
+        {
+          "key": "D",
+          "text": "Somewhere you are",
+          "correct": false,
+          "rationale": "Location factors check where the user or device is, not a physical trait.",
+          "misconception": "Confuses a door's location with the factor used.",
+          "concept": "somewhere-you-are"
+        }
+      ],
+      "explanation": "Biometrics measure a physical trait of the person, so they are the 'something you are' factor. Palm vein, fingerprint, iris and face recognition all belong here. The location of the door does not change the factor being checked.",
+      "teaching_point": "Biometric traits are the 'something you are' factor.",
+      "reinforcement_example": "A call centre's phone system recognises staff by voiceprint before releasing account details, which is also something you are.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-038",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "mfa-factors",
+      "stem": "Entry to a data centre cage needs a proximity card and a six-digit code from a hardware token fob. Management calls this two-factor authentication, but the auditor disagrees. Which addition would turn it into true multifactor authentication?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Second proximity card",
+          "correct": false,
+          "rationale": "A second card is another object carried, so it is still something you have.",
+          "misconception": "Believes more devices mean more factors.",
+          "concept": "something-you-have"
+        },
+        {
+          "key": "B",
+          "text": "FIDO2 security key",
+          "correct": false,
+          "rationale": "A security key is a possession factor like the card and the fob.",
+          "misconception": "Treats a stronger possession item as a different factor.",
+          "concept": "security-keys"
+        },
+        {
+          "key": "C",
+          "text": "Fingerprint reader",
+          "correct": true,
+          "rationale": "A fingerprint is something you are, a different factor from the two possession items.",
+          "concept": "something-you-are"
+        },
+        {
+          "key": "D",
+          "text": "Smart card with embedded chip",
+          "correct": false,
+          "rationale": "A chip card is another possession factor unless a PIN is added.",
+          "misconception": "Assumes a more advanced card adds a new factor.",
+          "concept": "something-you-have"
+        }
+      ],
+      "explanation": "The card and the fob token are both things the user has, so together they are two items from one factor. True multifactor authentication needs different categories. A fingerprint adds something you are. A PIN would add something you know.",
+      "teaching_point": "Several items of the same factor type do not make multifactor authentication.",
+      "reinforcement_example": "A building that asks for a badge and a second badge held by a colleague still relies on one factor; adding a PIN would make it two.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-039",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "mfa-factor-classification",
+      "stem": "A laptop at a legal practice asks the user for a password, then a PIN, then a fingerprint scan. How many different authentication factors does this sequence use?",
+      "options": [
+        {
+          "key": "A",
+          "text": "One",
+          "correct": false,
+          "rationale": "The fingerprint is a biometric, so a second category is present.",
+          "misconception": "Thinks biometrics do not count as a factor.",
+          "concept": "something-you-are"
+        },
+        {
+          "key": "B",
+          "text": "Two",
+          "correct": true,
+          "rationale": "Password and PIN are something you know; the fingerprint is something you are.",
+          "concept": "mfa-factors"
+        },
+        {
+          "key": "C",
+          "text": "Three",
+          "correct": false,
+          "rationale": "The password and PIN are both knowledge, so only two categories appear.",
+          "misconception": "Counts each prompt as a separate factor.",
+          "concept": "mfa-factors"
+        },
+        {
+          "key": "D",
+          "text": "Four",
+          "correct": false,
+          "rationale": "There are only three prompts, and two of them fall into one category.",
+          "misconception": "Counts prompts plus an assumed device factor.",
+          "concept": "something-you-have"
+        }
+      ],
+      "explanation": "The password and the PIN are both secrets the user remembers, so they form one factor. The fingerprint is a second factor, something you are. Counting prompts is not the same as counting factors.",
+      "teaching_point": "Count the categories of evidence, not the number of prompts.",
+      "reinforcement_example": "A cash machine uses a card (have) and a PIN (know), which is two factors; adding a second PIN would not make it three.",
+      "refs": [
+        "official:4.6"
+      ]
     }
   ]
 }

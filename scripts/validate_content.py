@@ -7,6 +7,9 @@ Usage:
     python scripts/validate_content.py --objective 1.1 # only report problems for one objective
     python scripts/validate_content.py --coverage      # also print per-topic coverage table
     python scripts/validate_content.py --write-report  # write docs/coverage-report.md
+    python scripts/validate_content.py --realism       # list every realism warning, item by item
+
+Realism checks (tutor/realism.py) are warnings only. With --objective they are listed item by item.
 
 Exit code 1 if any errors are found.
 """
@@ -20,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from tutor import realism  # noqa: E402
 from tutor.content import coverage_matrix, load_all  # noqa: E402
 
 
@@ -28,6 +32,7 @@ def main() -> int:
     ap.add_argument("--objective", help="filter messages to one objective id, for example 2.4")
     ap.add_argument("--coverage", action="store_true")
     ap.add_argument("--write-report", action="store_true")
+    ap.add_argument("--realism", action="store_true", help="list realism warnings for every question")
     args = ap.parse_args()
 
     bundle = load_all()
@@ -78,6 +83,7 @@ def main() -> int:
                 print("WARN    the correct option is too often the longest; learners could guess by length")
         scenario_like = sum(1 for q in qs if q["style"] in ("scenario", "best", "first", "negative", "pbq"))
         print(f"scenario-style share: {scenario_like / len(qs):.0%}")
+        print_realism(bundle, qs, item_by_item=bool(args.objective or args.realism))
 
     rows = coverage_matrix(bundle)
     if args.objective:
@@ -93,6 +99,26 @@ def main() -> int:
     if args.write_report:
         write_report(bundle)
     return 1 if errors else 0
+
+
+def print_realism(bundle, qs: list[dict], item_by_item: bool) -> None:
+    print("\nrealism (warnings only):")
+    print("stem length mix (single and multi):", realism.length_mix(qs), "target about short 0.40, medium 0.45, long 0.15")
+    flagged = [(q, w) for q in qs for w in realism.item_warnings(q)]
+    print(f"items with a realism warning: {len({q['id'] for q, _ in flagged})}/{len(qs)}")
+    if item_by_item:
+        for q, w in flagged:
+            print(f"REALISM  {q['id']}: {w}")
+    by_objective: dict[str, list[dict]] = collections.defaultdict(list)
+    for q in qs:
+        by_objective[q["objective_id"]].append(q)
+    for oid in sorted(by_objective, key=lambda o: tuple(map(int, o.split(".")))):
+        for w in realism.objective_summary(by_objective[oid]):
+            print(f"REALISM  objective {oid}: {w}")
+    if len(by_objective) > 1:
+        reserve = realism.mock_reserve(bundle.questions)
+        print("mock-only reserve (held / target):", ", ".join(
+            f"{'Domain ' + d if d != 'pbq' else 'PBQs'} {h}/{t}" for d, (h, t) in reserve.items()))
 
 
 def write_report(bundle) -> None:

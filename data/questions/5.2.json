@@ -1311,6 +1311,1000 @@
       "refs": [
         "official:5.2"
       ]
+    },
+    {
+      "id": "5.2-024",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "ale-calculation",
+      "stem": "A risk analyst estimates that a major flood will affect a data centre about once every 20 years. What is the annualised rate of occurrence (ARO)?",
+      "options": [
+        {
+          "key": "A",
+          "text": "0.05",
+          "correct": true,
+          "rationale": "One event in 20 years is 1 divided by 20, which is 0.05 events a year.",
+          "concept": "ale-calculation"
+        },
+        {
+          "key": "B",
+          "text": "0.5",
+          "correct": false,
+          "rationale": "This would be one event every two years.",
+          "misconception": "Slips a decimal place when dividing 1 by 20."
+        },
+        {
+          "key": "C",
+          "text": "5",
+          "correct": false,
+          "rationale": "This would be five events a year, which is the wrong direction for a rare event.",
+          "misconception": "Treats a rare event as a frequent one."
+        },
+        {
+          "key": "D",
+          "text": "20",
+          "correct": false,
+          "rationale": "This is the number of years between events, not the rate per year.",
+          "misconception": "Uses the interval between events as the rate.",
+          "concept": "aro-conversion"
+        }
+      ],
+      "explanation": "ARO is the number of times an event is expected in a year. If an event is expected once in 20 years, ARO = 1 / 20 = 0.05. Events that happen more than once a year have an ARO above 1.",
+      "teaching_point": "ARO is a yearly rate, so an event expected once every N years has an ARO of 1 divided by N.",
+      "reinforcement_example": "A warehouse expects a major power failure once every four years, so its ARO is 0.25.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-025",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "ale-calculation",
+      "stem": "A hospital trust's analysts calculate an annualised loss expectancy of £60,000 for theft of mobile devices, and each theft costs £20,000. What ARO does this imply?",
+      "options": [
+        {
+          "key": "A",
+          "text": "0.33",
+          "correct": false,
+          "rationale": "This is the SLE divided by the ALE, which inverts the relationship.",
+          "misconception": "Divides the loss per event by the annual loss, which inverts the calculation."
+        },
+        {
+          "key": "B",
+          "text": "4",
+          "correct": false,
+          "rationale": "This comes from adding the ALE and SLE before dividing by the SLE.",
+          "misconception": "Adds the figures instead of dividing the ALE by the SLE."
+        },
+        {
+          "key": "C",
+          "text": "3",
+          "correct": true,
+          "rationale": "ALE is SLE multiplied by ARO, so ARO is the ALE divided by the SLE: 60,000 / 20,000 = 3.",
+          "concept": "ale-calculation"
+        },
+        {
+          "key": "D",
+          "text": "6",
+          "correct": false,
+          "rationale": "This results from halving the SLE by mistake.",
+          "misconception": "Misreads the loss per event."
+        }
+      ],
+      "explanation": "ALE = SLE x ARO. Rearranging gives ARO = ALE / SLE = £60,000 / £20,000 = 3 thefts a year. Questions can give any two of the three values and ask for the third.",
+      "teaching_point": "ALE is SLE multiplied by ARO, so ARO is ALE divided by SLE.",
+      "reinforcement_example": "A retailer has an ALE of £24,000 for till shortages and each incident costs £2,000, so it expects 12 incidents a year.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-026",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "control-cost-benefit",
+      "stem": "A charity's annualised loss expectancy for card skimming at its shops is £30,000. It is considering one of the controls below. Which choice gives the greatest net annual benefit?\n\n```\nControl   Annual cost   ALE after control\nP         £9,000        £24,000\nQ         £6,000        £20,000\nR         £14,000       £15,000\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Control P",
+          "correct": false,
+          "rationale": "P reduces the ALE by £6,000 but costs £9,000, a net loss of £3,000.",
+          "misconception": "Chooses a control without comparing its cost with the reduction."
+        },
+        {
+          "key": "B",
+          "text": "Control Q",
+          "correct": true,
+          "rationale": "Q reduces the ALE by £10,000 and costs £6,000, a net benefit of £4,000.",
+          "concept": "control-cost-benefit"
+        },
+        {
+          "key": "C",
+          "text": "Control R",
+          "correct": false,
+          "rationale": "R gives the largest reduction (£15,000) but costs £14,000, a net benefit of only £1,000.",
+          "misconception": "Picks the largest reduction instead of the best net benefit."
+        },
+        {
+          "key": "D",
+          "text": "No control",
+          "correct": false,
+          "rationale": "Doing nothing leaves a net benefit of zero, which is worse than Q.",
+          "misconception": "Assumes a control is only worthwhile if it removes most of the risk.",
+          "concept": "risk-accept"
+        }
+      ],
+      "explanation": "Net benefit = reduction in ALE minus annual cost. P: £6,000 - £9,000 = -£3,000. Q: £10,000 - £6,000 = £4,000. R: £15,000 - £14,000 = £1,000. Q has the best net benefit even though R reduces the risk the most. R would be the better choice only if its cost were lower or the charity wanted the lowest residual risk regardless of cost.",
+      "teaching_point": "Choose the control with the highest ALE reduction minus annual cost, not the one with the biggest reduction.",
+      "reinforcement_example": "A bank compares two fraud tools: one cuts expected losses by £90,000 for £70,000 a year and another cuts them by £50,000 for £15,000 a year, so the second gives the better net benefit.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-027",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.bia"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "rto",
+      "stem": "Which TWO measures are targets agreed with the business during a business impact analysis? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Recovery time objective (RTO)",
+          "correct": true,
+          "rationale": "RTO is the target time within which a service must be restored.",
+          "concept": "rto"
+        },
+        {
+          "key": "B",
+          "text": "Mean time to repair (MTTR)",
+          "correct": false,
+          "rationale": "MTTR is normally a measured average of repair times, not a recovery target agreed in the BIA.",
+          "misconception": "Treats a measured average as a target set by the business.",
+          "concept": "mttr"
+        },
+        {
+          "key": "C",
+          "text": "Recovery point objective (RPO)",
+          "correct": true,
+          "rationale": "RPO is the maximum acceptable data loss, measured in time.",
+          "concept": "rpo"
+        },
+        {
+          "key": "D",
+          "text": "Mean time between failures (MTBF)",
+          "correct": false,
+          "rationale": "MTBF is a measured reliability average for equipment.",
+          "misconception": "Treats a reliability statistic as a recovery target.",
+          "concept": "mtbf"
+        },
+        {
+          "key": "E",
+          "text": "Annualised loss expectancy (ALE)",
+          "correct": false,
+          "rationale": "ALE is an output of quantitative risk analysis, not a recovery target.",
+          "misconception": "Confuses a risk figure with a recovery target.",
+          "concept": "ale-calculation"
+        }
+      ],
+      "select": 2,
+      "explanation": "The BIA identifies critical functions and sets recovery targets with the business: RTO for how quickly service returns and RPO for how much data can be lost. MTTR and MTBF are averages measured from equipment and repair history, and ALE comes from risk analysis.",
+      "teaching_point": "RTO and RPO are business targets set in the BIA; MTTR and MTBF are measured averages.",
+      "reinforcement_example": "A council agrees that its housing repairs system must be back within 8 hours and lose no more than one hour of entries, while the supplier reports a measured repair average of 5 hours.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-028",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "qualitative-analysis",
+      "stem": "A newly formed start-up must rank its top ten risks for an investor presentation next week. It has no incident history, no reliable asset valuations and only two staff available to run the exercise. Which approach is MOST practical?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Quantitative risk analysis",
+          "correct": false,
+          "rationale": "This needs reliable asset values and event frequencies, which the start-up lacks.",
+          "misconception": "Assumes numbers are always better than ratings.",
+          "concept": "quantitative-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Business impact analysis",
+          "correct": false,
+          "rationale": "A BIA identifies critical functions and recovery needs; it does not rank threats.",
+          "misconception": "Confuses a BIA with a risk ranking exercise.",
+          "concept": "business-impact-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Vulnerability assessment",
+          "correct": false,
+          "rationale": "This finds technical weaknesses, but does not rank business risks by likelihood and impact.",
+          "misconception": "Mixes up finding weaknesses with analysing risk."
+        },
+        {
+          "key": "D",
+          "text": "Qualitative risk analysis",
+          "correct": true,
+          "rationale": "It ranks risks by judged likelihood and impact, so it works without historical data or valuations.",
+          "concept": "qualitative-analysis"
+        }
+      ],
+      "explanation": "With no data for frequencies or values, a quantitative approach would rest on guesses presented as figures. Qualitative analysis uses expert judgement and rating scales, so it is quick and suits the constraint. Quantitative analysis is the runner-up and becomes sensible once loss data and valuations exist.",
+      "teaching_point": "Qualitative analysis suits situations with limited data; quantitative analysis needs reliable values and frequencies.",
+      "reinforcement_example": "A small charity rates 15 risks as low, medium or high in a half-day workshop, then moves to costed estimates only for the three highest.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-029",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.identification-assessment"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "continuous-assessment",
+      "stem": "A utility's risk team repeats the same assessment of its control systems on the first Monday of every quarter. Which type of risk assessment is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Recurring",
+          "correct": true,
+          "rationale": "A recurring assessment repeats at set intervals, which is what happens each quarter."
+        },
+        {
+          "key": "B",
+          "text": "Continuous",
+          "correct": false,
+          "rationale": "Continuous assessment runs all the time, usually automated, rather than at intervals.",
+          "misconception": "Treats any frequent review as continuous.",
+          "concept": "continuous-assessment"
+        },
+        {
+          "key": "C",
+          "text": "Ad hoc",
+          "correct": false,
+          "rationale": "Ad hoc assessments react to an unexpected need or event and are not scheduled.",
+          "misconception": "Assumes any assessment outside the annual cycle is ad hoc.",
+          "concept": "ad-hoc-assessment"
+        },
+        {
+          "key": "D",
+          "text": "One-time",
+          "correct": false,
+          "rationale": "A one-time assessment is performed once for a bounded purpose and is not repeated.",
+          "misconception": "Ignores the repetition in the scenario.",
+          "concept": "one-time-assessment"
+        }
+      ],
+      "explanation": "A fixed schedule with the same method is recurring. Continuous assessment is the runner-up, but it would involve ongoing automated monitoring and scoring rather than a quarterly event.",
+      "teaching_point": "Recurring assessments repeat at set intervals; continuous assessments run constantly.",
+      "reinforcement_example": "A bank repeats its third-party risk review every six months for critical suppliers, which is recurring, while its cloud scanner scores assets daily, which is continuous.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-030",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "risk-appetite-types",
+      "stem": "Trustees of a pension scheme adopt new technology only after it has a long track record elsewhere, and they prefer proven controls even when these cost more. Which risk appetite does this describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Expansionary",
+          "correct": false,
+          "rationale": "An expansionary appetite accepts higher risk to pursue growth, which is the opposite of this approach.",
+          "misconception": "Mixes up the cautious and growth-seeking ends of the scale.",
+          "concept": "expansionary-appetite"
+        },
+        {
+          "key": "B",
+          "text": "Neutral",
+          "correct": false,
+          "rationale": "A neutral appetite balances risk and reward without a strong lean either way.",
+          "misconception": "Assumes a sensible organisation is always in the middle.",
+          "concept": "neutral-appetite"
+        },
+        {
+          "key": "C",
+          "text": "Conservative",
+          "correct": true,
+          "rationale": "A conservative appetite prefers low risk and proven approaches, even at higher cost."
+        },
+        {
+          "key": "D",
+          "text": "Risk threshold",
+          "correct": false,
+          "rationale": "A threshold is a trigger point for action on a specific risk, not an overall attitude to risk.",
+          "misconception": "Confuses an overall stance with a trigger point.",
+          "concept": "risk-threshold"
+        }
+      ],
+      "explanation": "Preferring proven options and accepting higher cost to avoid new risk is a conservative appetite. Appetite is the broad, strategic willingness to take risk, whereas a threshold is a specific trigger for action.",
+      "teaching_point": "Risk appetite can be expansionary, neutral or conservative depending on how much risk the organisation will pursue.",
+      "reinforcement_example": "A fast-growing games studio releases features weekly and accepts some instability, while a nuclear regulator accepts almost no change risk.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-031",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "key-risk-indicator",
+      "stem": "A bank's risk register includes the risk of a departing employee taking customer data. The risk owner wants a metric that gives early warning that this risk is rising. Which metric would work BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Phishing simulation click rate",
+          "correct": false,
+          "rationale": "This tracks a different risk, credential phishing, and says nothing about leaver data theft.",
+          "misconception": "Assumes any security metric indicates every risk."
+        },
+        {
+          "key": "B",
+          "text": "Annual spend on security awareness training",
+          "correct": false,
+          "rationale": "Spend is an input, not a signal that the likelihood of this risk is changing.",
+          "misconception": "Assumes budget reflects exposure."
+        },
+        {
+          "key": "C",
+          "text": "Percentage of laptops with full-disk encryption",
+          "correct": false,
+          "rationale": "This tracks a different risk, loss of devices, and does not warn of rising leaver risk.",
+          "misconception": "Assumes any control coverage figure indicates every risk."
+        },
+        {
+          "key": "D",
+          "text": "Former staff accounts still active after 24 hours",
+          "correct": true,
+          "rationale": "This metric rises when offboarding fails, so it warns that the likelihood of data theft is increasing.",
+          "concept": "key-risk-indicator"
+        }
+      ],
+      "explanation": "A key risk indicator tracks something that moves before the loss does and is tied to the specific risk. Accounts of former staff that remain active are directly linked to leaver data theft. The other metrics measure performance or activity rather than rising exposure.",
+      "teaching_point": "A key risk indicator is a measurable early-warning signal that a specific risk is rising.",
+      "reinforcement_example": "A hospital trust tracks the number of critical vulnerabilities older than 30 days on internet-facing servers as an indicator of rising breach risk.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-032",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.strategies"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "risk-avoid",
+      "stem": "A travel agency stores customers' passport scans. Which action is an example of risk avoidance?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Encrypting the stored scans",
+          "correct": false,
+          "rationale": "Encryption reduces the impact of a breach, which is mitigation.",
+          "misconception": "Treats any control as avoidance."
+        },
+        {
+          "key": "B",
+          "text": "Ceasing to store the scans",
+          "correct": true,
+          "rationale": "Stopping the activity removes the risk, which is avoidance.",
+          "concept": "risk-avoid"
+        },
+        {
+          "key": "C",
+          "text": "Buying insurance against a breach",
+          "correct": false,
+          "rationale": "Insurance moves some financial impact to a third party, which is transfer.",
+          "misconception": "Thinks insurance removes the risk.",
+          "concept": "risk-transfer"
+        },
+        {
+          "key": "D",
+          "text": "Documenting the risk as acceptable",
+          "correct": false,
+          "rationale": "A recorded decision to live with the risk is acceptance.",
+          "misconception": "Thinks that documenting a risk makes it disappear.",
+          "concept": "risk-accept"
+        }
+      ],
+      "explanation": "Avoidance means ending the activity that creates the risk. Encrypting reduces the risk, insurance transfers part of the loss, and a signed-off decision to live with it is acceptance.",
+      "teaching_point": "Avoiding a risk means no longer doing the activity that creates it.",
+      "reinforcement_example": "A school stops collecting pupils' biometric data, so the risk of a biometric breach no longer exists.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-033",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "risk-threshold",
+      "stem": "A retailer's risk policy requires any risk with a residual score above 12 to be escalated to the board. Which entry in the register extract below must be escalated?\n\n```\nID  Risk                                    Residual  Treatment\nR1  Phishing leads to account misuse           9      Mitigate\nR2  Legacy HR system cannot be patched        12      Accept\nR3  Payment host supplier outage              15      Transfer\nR4  Backup media lost in transit               6      Accept\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "R1",
+          "correct": false,
+          "rationale": "A residual score of 9 is below the escalation point.",
+          "misconception": "Escalates because the risk is familiar."
+        },
+        {
+          "key": "B",
+          "text": "R2",
+          "correct": false,
+          "rationale": "A score of 12 is at the limit but not above it, so the stated rule does not require escalation.",
+          "misconception": "Treats 'above 12' as '12 or more'."
+        },
+        {
+          "key": "C",
+          "text": "R3",
+          "correct": true,
+          "rationale": "A residual score of 15 is above 12, and the treatment choice does not remove the need to escalate.",
+          "concept": "risk-threshold"
+        },
+        {
+          "key": "D",
+          "text": "R4",
+          "correct": false,
+          "rationale": "A residual score of 6 is below the escalation point, even though it has been accepted.",
+          "misconception": "Assumes accepted risks always need escalation.",
+          "concept": "risk-accept"
+        }
+      ],
+      "explanation": "The threshold is the trigger point for action: above 12 means escalate. Only R3 qualifies. R2 sits exactly on 12 and is the trap, and the treatment column is irrelevant to the trigger.",
+      "teaching_point": "A risk threshold is a defined trigger point at which a risk must be escalated or treated.",
+      "reinforcement_example": "A building society's policy says any risk with an annualised loss expectancy over £250,000 goes to the executive committee, so a £300,000 risk is escalated even if insurance is in place.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-034",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.strategies"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "risk-transfer",
+      "stem": "A council buys cyber insurance that covers ransomware recovery costs. At the next committee meeting, a councillor says the ransomware risk has now been eliminated. Which response is MOST accurate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The insurer has reduced the attack likelihood",
+          "correct": false,
+          "rationale": "Insurance pays toward costs and has no effect on how likely an attack is.",
+          "misconception": "Believes insurance makes attacks less likely."
+        },
+        {
+          "key": "B",
+          "text": "The council has transferred its regulatory accountability",
+          "correct": false,
+          "rationale": "The council remains accountable to regulators and residents whatever it insures.",
+          "misconception": "Thinks paying a premium moves legal accountability."
+        },
+        {
+          "key": "C",
+          "text": "The risk is avoided because losses are covered",
+          "correct": false,
+          "rationale": "Avoidance ends the activity; the council still runs the systems and can still be attacked.",
+          "misconception": "Confuses avoiding a risk with transferring its cost.",
+          "concept": "risk-avoid"
+        },
+        {
+          "key": "D",
+          "text": "Part of the loss is covered but the risk remains",
+          "correct": true,
+          "rationale": "Insurance transfers part of the financial impact, subject to policy terms, and the chance of an attack remains.",
+          "concept": "risk-transfer"
+        }
+      ],
+      "explanation": "Insurance is a transfer strategy: it moves some of the financial consequences to the insurer. It does not reduce likelihood, remove regulatory accountability or end the activity, and policies often require the council to maintain controls such as backups and MFA.",
+      "teaching_point": "Transfer shifts part of the financial impact to a third party; it does not reduce likelihood or remove accountability.",
+      "reinforcement_example": "A charity insures against theft of laptops but still uses cable locks and encryption, because insurance does not stop thefts or protect the data.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-035",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.bia"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "rpo",
+      "stem": "A BIA requires a hospital's pathology system to be restored within 4 hours and to lose no more than 30 minutes of data. After a storage failure the system returned after 3 hours, but the latest backup used was 2 hours old. Which statement is accurate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "RTO met, RPO missed",
+          "correct": true,
+          "rationale": "Restoring in 3 hours meets the 4-hour restoration target, but 2 hours of data loss exceeds the 30-minute limit.",
+          "concept": "rpo"
+        },
+        {
+          "key": "B",
+          "text": "RPO met, RTO missed",
+          "correct": false,
+          "rationale": "The restoration time was inside the limit and the data loss was outside it, so the roles are reversed.",
+          "misconception": "Swaps time to restore with data loss.",
+          "concept": "rto"
+        },
+        {
+          "key": "C",
+          "text": "Both targets met",
+          "correct": false,
+          "rationale": "The data loss of 2 hours is four times the 30-minute limit.",
+          "misconception": "Checks only the time taken to restore."
+        },
+        {
+          "key": "D",
+          "text": "Both targets missed",
+          "correct": false,
+          "rationale": "The 3-hour restoration is within the 4-hour limit.",
+          "misconception": "Assumes a failure that loses data must also be slow."
+        }
+      ],
+      "explanation": "RTO concerns how long restoration takes: 3 hours is within the 4 hours allowed. RPO concerns how much data is lost, measured back to the last good backup: 2 hours exceeds the 30 minutes allowed. The hospital would need more frequent backups or replication to meet its RPO.",
+      "teaching_point": "RTO is judged by how long restoration takes, and RPO by the age of the data restored.",
+      "reinforcement_example": "A retailer restores its order system in 40 minutes against a 1-hour RTO, but the last backup was 5 hours old against a 15-minute RPO, so only the RTO is met.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-pbq03",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.strategies"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "risk-strategy-classification",
+      "stem": "A housing association is recording its risk decisions. Match each decision to the risk management strategy it represents. Exemptions and exceptions are both forms of acceptance, so choose the most specific category that fits.",
+      "categories": [
+        "Mitigate",
+        "Transfer",
+        "Avoid",
+        "Accept",
+        "Exemption",
+        "Exception"
+      ],
+      "pairs": [
+        {
+          "item": "Requiring a second approver for any change to a supplier's bank details",
+          "answer": "Mitigate",
+          "rationale": "A control that reduces the likelihood of fraud."
+        },
+        {
+          "item": "Closing a plan to let tenants upload identity documents through a new web form",
+          "answer": "Avoid",
+          "rationale": "The activity is not carried out, so the risk does not arise."
+        },
+        {
+          "item": "Paying an insurer to cover the cost of recovering from a ransomware attack",
+          "answer": "Transfer",
+          "rationale": "Shifts part of the financial impact to a third party."
+        },
+        {
+          "item": "The board records that it will live with the risk of short outages of the staff intranet because the fix costs more than the expected loss",
+          "answer": "Accept",
+          "rationale": "A deliberate, documented decision to retain the risk."
+        },
+        {
+          "item": "The CISO permanently releases a stand-alone card printer, which has no network connection, from the patching standard",
+          "answer": "Exemption",
+          "rationale": "The requirement does not apply to this device, so it is released from it."
+        },
+        {
+          "item": "A lift controller cannot meet the encryption standard until a vendor update next spring, so a nine-month deviation is approved with extra monitoring",
+          "answer": "Exception",
+          "rationale": "A time-limited, approved deviation from a requirement that still applies."
+        },
+        {
+          "item": "Moving payment card processing to a provider whose contract makes it liable for card data breaches",
+          "answer": "Transfer",
+          "rationale": "Liability for part of the impact moves to the provider."
+        },
+        {
+          "item": "Adding multifactor authentication to every remote connection",
+          "answer": "Mitigate",
+          "rationale": "Reduces the likelihood that stolen credentials give access."
+        }
+      ],
+      "concepts": {
+        "Transfer": "risk-transfer",
+        "Avoid": "risk-avoid",
+        "Accept": "risk-accept",
+        "Exemption": "risk-exemption",
+        "Exception": "risk-exception"
+      },
+      "explanation": "Mitigate reduces likelihood or impact with controls, transfer shifts financial consequences to a third party, and avoid stops the activity. Accept keeps the risk knowingly; an exemption releases something from a requirement that does not apply to it, and an exception is an approved, usually temporary, deviation from a requirement that still applies.",
+      "teaching_point": "Match each decision to what it does to the risk: reduce it, move it, stop it, or knowingly keep it, as a general acceptance, an exemption or an exception.",
+      "reinforcement_example": "A university removes a student-facing service that stored card numbers (avoid), insures the remaining payment risk (transfer), and approves a six-month exception for an old lab PC that cannot run the endpoint agent.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-036",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "risk-tolerance",
+      "stem": "Which term describes the acceptable degree of variation from a target that management will permit for one specific risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Risk appetite",
+          "correct": false,
+          "rationale": "Appetite is the broad, strategic amount and type of risk an organisation will pursue.",
+          "misconception": "Treats the strategic statement as the specific allowance.",
+          "concept": "risk-appetite-types"
+        },
+        {
+          "key": "B",
+          "text": "Risk tolerance",
+          "correct": true,
+          "rationale": "Risk tolerance is the acceptable variation around objectives for a particular risk.",
+          "concept": "risk-tolerance"
+        },
+        {
+          "key": "C",
+          "text": "Risk threshold",
+          "correct": false,
+          "rationale": "A threshold is the point at which action or escalation is triggered.",
+          "misconception": "Treats a trigger point as an allowance.",
+          "concept": "risk-threshold"
+        },
+        {
+          "key": "D",
+          "text": "Residual risk",
+          "correct": false,
+          "rationale": "Residual risk is what remains after controls are applied.",
+          "misconception": "Confuses a measure of remaining risk with an acceptable limit.",
+          "concept": "residual-risk"
+        }
+      ],
+      "explanation": "Appetite is the broad statement of how much risk the organisation will pursue. Tolerance narrows that to the acceptable variation for a particular risk or objective, usually with numbers. A threshold is a specific level that triggers escalation or action.",
+      "teaching_point": "Risk tolerance is the acceptable variation around a target for a specific risk.",
+      "reinforcement_example": "A hospital accepts system recovery within 4 hours, plus up to 30 minutes of overrun, before the miss counts as a breach of tolerance.",
+      "refs": [
+        "official:5.2"
+      ]
+    },
+    {
+      "id": "5.2-037",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "risk-tolerance",
+      "stem": "A charity's board states it will accept up to £400,000 of cyber losses in a year across all risks. For ransomware specifically, management allows actual losses to run no more than £60,000 above the £150,000 planned. What does the £60,000 allowance represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Risk tolerance",
+          "correct": true,
+          "rationale": "It is an allowed variation above plan for one specific risk, which is risk tolerance.",
+          "concept": "risk-tolerance"
+        },
+        {
+          "key": "B",
+          "text": "Risk appetite",
+          "correct": false,
+          "rationale": "The £400,000 board statement across all risks is closer to appetite.",
+          "misconception": "Treats any figure set by management as appetite.",
+          "concept": "risk-appetite-types"
+        },
+        {
+          "key": "C",
+          "text": "Risk threshold",
+          "correct": false,
+          "rationale": "A threshold is a trigger point for action, and the scenario describes an allowance for variation.",
+          "misconception": "Treats any numeric limit as a threshold.",
+          "concept": "risk-threshold"
+        },
+        {
+          "key": "D",
+          "text": "Annualised loss expectancy",
+          "correct": false,
+          "rationale": "ALE is an expected annual loss figure calculated from SLE and ARO.",
+          "misconception": "Confuses an allowed variation with an expected loss.",
+          "concept": "ale-calculation"
+        }
+      ],
+      "explanation": "The board's £400,000 is the broad appetite. The £60,000 is the permitted variation from the £150,000 plan for ransomware, which is tolerance. ALE would be the expected annual loss, not a permitted overrun.",
+      "teaching_point": "Appetite is the broad strategic level; tolerance is the specific permitted variation.",
+      "reinforcement_example": "A logistics firm plans 99.9% uptime and tolerates a dip to 99.5% for its tracking service before senior review.",
+      "refs": [
+        "official:5.2"
+      ]
+    },
+    {
+      "id": "5.2-038",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "risk-tolerance",
+      "stem": "Which statement correctly relates risk appetite to risk tolerance?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tolerance is strategic; appetite sets specific allowable variation limits",
+          "correct": false,
+          "rationale": "This reverses the two terms.",
+          "misconception": "Reverses which term is strategic and which is specific.",
+          "concept": "risk-appetite-types"
+        },
+        {
+          "key": "B",
+          "text": "Both terms mean the same measure",
+          "correct": false,
+          "rationale": "They are related but different: one is strategic, the other specific.",
+          "misconception": "Treats the terms as interchangeable.",
+          "concept": "risk-tolerance"
+        },
+        {
+          "key": "C",
+          "text": "Appetite is calculated as SLE multiplied by ARO",
+          "correct": false,
+          "rationale": "That is the formula for ALE, a quantitative loss estimate.",
+          "misconception": "Confuses appetite with a calculated loss.",
+          "concept": "ale-calculation"
+        },
+        {
+          "key": "D",
+          "text": "Appetite is strategic; tolerance sets specific allowable variation",
+          "correct": true,
+          "rationale": "Appetite is a broad board-level statement; tolerance turns it into allowable variation for specific risks.",
+          "concept": "risk-tolerance"
+        }
+      ],
+      "explanation": "The board expresses appetite in broad terms, for example low appetite for data loss. Management expresses tolerance in measurable terms for individual risks, which can then be monitored with indicators and thresholds.",
+      "teaching_point": "Appetite is the strategic risk stance; tolerance expresses it as measurable limits.",
+      "reinforcement_example": "A board with low appetite for downtime lets each service owner set its own tolerance as a maximum outage in minutes.",
+      "refs": [
+        "official:5.2"
+      ]
+    },
+    {
+      "id": "5.2-039",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "risk-threshold",
+      "stem": "A bank tracks the percentage of failed nightly backups. Management agrees that any week above 5% triggers an escalation to the CIO. What is the 5% figure?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Risk appetite",
+          "correct": false,
+          "rationale": "Appetite is the broad stance on risk, not a specific trigger level.",
+          "misconception": "Treats any number set by management as appetite.",
+          "concept": "risk-appetite-types"
+        },
+        {
+          "key": "B",
+          "text": "Key risk indicator",
+          "correct": false,
+          "rationale": "The failed backup percentage is the indicator being measured; 5% is the level set against it.",
+          "misconception": "Confuses the measured metric with the trigger level.",
+          "concept": "key-risk-indicator"
+        },
+        {
+          "key": "C",
+          "text": "Risk threshold",
+          "correct": true,
+          "rationale": "It is a defined level that triggers escalation or action, which is a risk threshold.",
+          "concept": "risk-threshold"
+        },
+        {
+          "key": "D",
+          "text": "Recovery point objective",
+          "correct": false,
+          "rationale": "RPO is the maximum acceptable data loss time, not a failure rate.",
+          "misconception": "Confuses a backup measure with a risk trigger.",
+          "concept": "rpo"
+        }
+      ],
+      "explanation": "The failed backup percentage is the key risk indicator, the thing being measured. The 5% limit that triggers escalation is the risk threshold. Together they turn a vague risk into something that can be monitored and acted on.",
+      "teaching_point": "A risk threshold is the level on an indicator that triggers action or escalation.",
+      "reinforcement_example": "An IT team sets a rule that more than 10 critical patches overdue triggers a report to the risk committee.",
+      "refs": [
+        "official:5.2"
+      ]
+    },
+    {
+      "id": "5.2-040",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "qualitative-analysis",
+      "stem": "At a hospital trust's risk workshop, staff rate how likely a ransomware infection is within the next twelve months as low, medium or high, and then separately rate how damaging it would be. Which element of risk does the first rating describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Impact",
+          "correct": false,
+          "rationale": "Impact is the damage, which is the second rating in the workshop.",
+          "misconception": "Mixes up the chance of an event with its effect.",
+          "concept": "impact"
+        },
+        {
+          "key": "B",
+          "text": "Single loss expectancy",
+          "correct": false,
+          "rationale": "SLE is a monetary figure for one event, not a low, medium or high rating of chance.",
+          "misconception": "Treats a financial measure as a rating of chance.",
+          "concept": "sle"
+        },
+        {
+          "key": "C",
+          "text": "Probability",
+          "correct": true,
+          "rationale": "Probability, also called likelihood, is the chance that the event occurs in the period.",
+          "concept": "probability"
+        },
+        {
+          "key": "D",
+          "text": "Exposure factor",
+          "correct": false,
+          "rationale": "Exposure factor is the percentage of an asset's value lost in one event.",
+          "misconception": "Confuses chance with proportion of loss.",
+          "concept": "exposure-factor"
+        }
+      ],
+      "explanation": "Risk is assessed by combining probability (likelihood) with impact. A qualitative workshop rates each on a scale such as low, medium and high. Exposure factor and single loss expectancy belong to quantitative analysis and describe the loss, not the chance.",
+      "teaching_point": "Probability (likelihood) is the chance of an event; impact is its effect; risk combines them.",
+      "reinforcement_example": "A school rates the chance of a lost laptop as high and its impact as low, giving a moderate overall rating.",
+      "refs": [
+        "official:5.2"
+      ]
+    },
+    {
+      "id": "5.2-041",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "quantitative-analysis",
+      "stem": "A bank estimates each event's probability per year and the loss from one occurrence.\n\n| ID | Event | Probability per year | Loss per occurrence |\n|---|---|---|---|\n| R1 | ATM card skimming | 50% | £70,000 |\n| R2 | Insider data theft | 10% | £400,000 |\n| R3 | Data centre fire | 1% | £3,000,000 |\n| R4 | Website defacement | 80% | £30,000 |\n\nWhich risk has the highest expected annual loss?",
+      "options": [
+        {
+          "key": "A",
+          "text": "R1",
+          "correct": false,
+          "rationale": "Its expected annual loss is £35,000, below the insider theft figure.",
+          "misconception": "Picks the second-highest result after multiplying.",
+          "concept": "ale-calculation"
+        },
+        {
+          "key": "B",
+          "text": "R2",
+          "correct": true,
+          "rationale": "Probability 0.10 multiplied by £400,000 gives £40,000, the highest.",
+          "concept": "ale-calculation"
+        },
+        {
+          "key": "C",
+          "text": "R3",
+          "correct": false,
+          "rationale": "The largest single loss gives only £30,000 a year because the probability is so low.",
+          "misconception": "Chooses the event with the biggest single loss.",
+          "concept": "impact"
+        },
+        {
+          "key": "D",
+          "text": "R4",
+          "correct": false,
+          "rationale": "The most likely event gives only £24,000 a year because each loss is small.",
+          "misconception": "Chooses the event with the highest probability.",
+          "concept": "probability"
+        }
+      ],
+      "explanation": "Expected annual loss is probability per year multiplied by the loss per occurrence: £35,000, £40,000, £30,000 and £24,000. The highest probability and the highest single loss are both distractors, because only the product measures risk in this model.",
+      "teaching_point": "Quantitative risk multiplies probability by impact; neither alone ranks the risk.",
+      "reinforcement_example": "A warehouse with a 20% yearly chance of a £100,000 forklift accident has an expected annual loss of £20,000.",
+      "refs": [
+        "official:5.2"
+      ]
     }
   ]
 }

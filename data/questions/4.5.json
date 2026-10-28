@@ -1118,6 +1118,935 @@
         "official:4.5",
         "guide:p34"
       ]
+    },
+    {
+      "id": "4.5-018",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "screened-subnet",
+      "stem": "A retailer's reverse proxy (172.16.20.10) in the screened subnet forwards orders to an application server (10.10.4.20) that listens on TCP 8443 on the internal network. The firewall team must permit this flow so that, if the proxy is compromised, the attacker can reach nothing else internally. Which rule is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Allow any protocol from 172.16.20.10 to 10.10.0.0/16",
+          "correct": false,
+          "rationale": "This lets a compromised proxy reach every internal host on every port, which is the exposure the team wants to avoid.",
+          "misconception": "Treats a trusted server as safe to reach the whole internal network.",
+          "concept": "least-privilege-rules"
+        },
+        {
+          "key": "B",
+          "text": "Allow TCP 8443 from 172.16.20.10 to 10.10.4.20",
+          "correct": true,
+          "rationale": "One source, one destination and one port: the smallest rule that delivers the service, so a compromised proxy gains no other internal reach.",
+          "concept": "least-privilege-rules"
+        },
+        {
+          "key": "C",
+          "text": "Allow TCP 8443 from 172.16.20.0/24 to 10.10.4.20",
+          "correct": false,
+          "rationale": "Close, but any other host in the screened subnet could also reach the application server. It would suit a farm of proxies, but the stem names a single proxy and asks for nothing else to be reachable.",
+          "misconception": "Widens the source to the whole zone for convenience.",
+          "concept": "screened-subnet"
+        },
+        {
+          "key": "D",
+          "text": "Allow TCP 8443 from Any to 10.10.4.20",
+          "correct": false,
+          "rationale": "This lets the Internet reach the internal application server directly and bypasses the screened subnet.",
+          "misconception": "Forgets that the screened subnet exists to keep internal servers off the Internet."
+        }
+      ],
+      "explanation": "The requirement is a single flow with nothing else reachable. A rule naming the proxy, the application server and TCP 8443 delivers it. Using the whole screened subnet as the source is the runner-up: it would be reasonable for several proxies, but here it lets any other screened host reach the server.",
+      "teaching_point": "Allow only the exact source, destination and port a flow needs when a screened subnet host must reach the internal network.",
+      "reinforcement_example": "A council's public booking site (192.168.30.10) in its screened subnet may query one licence database (10.2.1.15) on TCP 1433 and nothing else.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-019",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 2,
+      "concept": "rule-order-first-match",
+      "stem": "A manufacturer's firewall evaluates rules from the top, and the first match decides. The security team wants contractors on 10.30.8.0/24 blocked from HTTPS, but they can still browse. The policy is shown below.\n\n```\n1  ALLOW  TCP  10.30.0.0/16   any         443\n2  ALLOW  UDP  10.30.0.0/16   192.0.2.53  53\n3  DENY   TCP  10.30.8.0/24   any         443\n4  DENY   any  any            any         any\n```\n\nWhich rule will NOT be applied to any packet?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rule 1",
+          "correct": false,
+          "rationale": "Rule 1 matches all HTTPS from the 10.30.0.0/16 range, so it is applied to a great deal of traffic.",
+          "misconception": "Assumes the first rule is the one that is redundant."
+        },
+        {
+          "key": "B",
+          "text": "Rule 2",
+          "correct": false,
+          "rationale": "Rule 2 is the only rule that matches DNS to 192.0.2.53 over UDP, so it is applied.",
+          "misconception": "Overlooks that a different protocol means a different match."
+        },
+        {
+          "key": "C",
+          "text": "Rule 3",
+          "correct": true,
+          "rationale": "Every packet that rule 3 would match (TCP 443 from 10.30.8.0/24) is already matched by rule 1, because 10.30.8.0/24 sits inside 10.30.0.0/16. Rule 3 is shadowed and can never fire.",
+          "concept": "rule-order-first-match"
+        },
+        {
+          "key": "D",
+          "text": "Rule 4",
+          "correct": false,
+          "rationale": "Rule 4 catches everything that no earlier rule matched, so it is applied constantly.",
+          "misconception": "Treats a final deny as redundant because an implicit deny exists.",
+          "concept": "implicit-deny"
+        }
+      ],
+      "explanation": "Rules are read in order, and a packet stops at its first match. Rule 1 already allows TCP 443 from the whole /16, which includes the /24 that rule 3 tries to block, so rule 3 is shadowed. To make the block work, rule 3 would have to move above rule 1.",
+      "teaching_point": "A specific rule placed below a broader rule that covers the same traffic never fires.",
+      "reinforcement_example": "A college allows UDP 123 from all staff addresses on line 2 of its list and then tries to block UDP 123 from one lab on line 5; the lab is still allowed until the deny moves above line 2.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-020",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.ids-ips"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "signature-vs-anomaly",
+      "stem": "A council's inline IPS failed to block an exploit that was publicly documented four months ago. Investigation shows the device has received nothing new since its contract with the vendor lapsed last year. What is the BEST fix?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Renew the licence and install signatures",
+          "correct": true,
+          "rationale": "Signature-based detection only recognises what it has been told about. Restoring the update feed gives the IPS the pattern for the documented exploit.",
+          "concept": "signature-vs-anomaly"
+        },
+        {
+          "key": "B",
+          "text": "Switch the IPS to detection-only mode",
+          "correct": false,
+          "rationale": "Detection-only mode stops the device blocking anything, so it would make the outcome worse.",
+          "misconception": "Confuses alerting with preventing.",
+          "concept": "ids-vs-ips"
+        },
+        {
+          "key": "C",
+          "text": "Move the sensor to a SPAN port",
+          "correct": false,
+          "rationale": "An out-of-band sensor would no longer be able to block traffic, and it would still lack the missing signatures.",
+          "misconception": "Believes sensor placement fixes missing detection content.",
+          "concept": "ids-placement"
+        },
+        {
+          "key": "D",
+          "text": "Lower the alert threshold on the existing rules",
+          "correct": false,
+          "rationale": "Thresholds change how sensitive existing rules are. They cannot add a rule that does not exist.",
+          "misconception": "Assumes more sensitivity can detect an attack the device has no pattern for.",
+          "concept": "ids-tuning"
+        }
+      ],
+      "explanation": "The attack was known and documented, so a current signature would have caught it. The cause is an expired update feed. Anomaly detection could help with unknown attacks, but the stated fault is stale signatures, and neither a mode change nor a sensor move supplies them.",
+      "teaching_point": "A signature-based IPS is only as good as its last signature update.",
+      "reinforcement_example": "A bank's IDS misses a worm that appeared in a vendor bulletin last month because the update server is blocked by a new proxy setting; fixing the update path restores detection.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-021",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.web-dns-filtering"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "dns-filtering",
+      "stem": "A university lets students use personal laptops and phones on its Wi-Fi. It wants to block newly registered and low-reputation domains, but students will not install agents or trust a custom root certificate. Which control BEST meets the requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Agent-based web filtering on each device",
+          "correct": false,
+          "rationale": "An agent would filter well, but the stem rules it out because students will not install software.",
+          "misconception": "Assumes unmanaged devices can be given software.",
+          "concept": "agent-vs-proxy-filtering"
+        },
+        {
+          "key": "B",
+          "text": "A proxy that decrypts HTTPS traffic",
+          "correct": false,
+          "rationale": "Decrypting HTTPS needs the proxy's certificate to be trusted by each device. The stem rules that out; without it, students would see certificate errors.",
+          "misconception": "Forgets that TLS inspection depends on a trusted certificate on the client.",
+          "concept": "agent-vs-proxy-filtering"
+        },
+        {
+          "key": "C",
+          "text": "Group Policy URL block lists",
+          "correct": false,
+          "rationale": "Group Policy only reaches domain-joined computers, not students' personal phones and laptops.",
+          "misconception": "Treats Group Policy as a way to manage any device on the network.",
+          "concept": "group-policy"
+        },
+        {
+          "key": "D",
+          "text": "DNS filtering at the resolver",
+          "correct": true,
+          "rationale": "Devices get the filtering resolver from DHCP, so no agent or certificate is needed, and the resolver can refuse names that are new or have a poor reputation.",
+          "concept": "dns-filtering"
+        }
+      ],
+      "explanation": "DNS filtering works on the name lookup, so it protects any device that uses the resolver and needs nothing installed. The decrypting proxy is the runner-up: it would be the answer if the university could push a trusted certificate to every device.",
+      "teaching_point": "DNS filtering covers unmanaged devices because it needs only a resolver setting, not software or certificates.",
+      "reinforcement_example": "A hospital guest network uses a filtering resolver so visitors' phones cannot reach known phishing domains, even though the hospital controls none of the devices.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-022",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.web-dns-filtering"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "agent-vs-proxy-filtering",
+      "stem": "Staff at a housing association keep being sent to https://files.sharehub.example/u/8841/invoice, a malicious page on an otherwise trusted file-sharing site. Other staff still need the site for legitimate work. The web filter already decrypts HTTPS. Which control can stop this one page and leave the rest available?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A web filter rule on the full address",
+          "correct": true,
+          "rationale": "A web filter that inspects decrypted traffic sees the whole address, so it can block one path."
+        },
+        {
+          "key": "B",
+          "text": "A DNS filter entry for the domain name",
+          "correct": false,
+          "rationale": "A DNS filter only sees the domain, so blocking it would remove the whole site.",
+          "misconception": "Believes DNS filtering can match a single page.",
+          "concept": "dns-filtering"
+        },
+        {
+          "key": "C",
+          "text": "A firewall rule against the web server's IP address",
+          "correct": false,
+          "rationale": "An address-based rule blocks every page on the site and may affect other sites sharing the address.",
+          "misconception": "Treats the IP address as equivalent to one web page.",
+          "concept": "ports-protocols"
+        },
+        {
+          "key": "D",
+          "text": "Content categorisation of file-sharing sites",
+          "correct": false,
+          "rationale": "Categorisation blocks a whole class of sites, so legitimate use would be blocked too.",
+          "misconception": "Mistakes a broad category policy for a precise block.",
+          "concept": "content-categorisation"
+        }
+      ],
+      "explanation": "A web filter that decrypts HTTPS can see the full address, so it can separate one path from the rest of a domain. DNS filtering, address-based firewall rules and category blocks all act on a coarser unit, so they block the whole site.",
+      "teaching_point": "A web filter can act on the full URL; a DNS filter can act only on the domain name.",
+      "reinforcement_example": "A school blocks one student-uploaded video on an otherwise allowed video site by adding its exact address to the proxy block list.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-023",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.os-security-protocols"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "selinux",
+      "stem": "Attackers compromised a Linux web service and ran code as root. Which control BEST stops that process reading other applications' files in future?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SELinux in permissive mode",
+          "correct": false,
+          "rationale": "Permissive mode logs what would be denied but blocks nothing.",
+          "misconception": "Treats logging as enforcement.",
+          "concept": "selinux"
+        },
+        {
+          "key": "B",
+          "text": "File integrity monitoring on the web root",
+          "correct": false,
+          "rationale": "File integrity monitoring alerts when files change. It does not stop a process reading files.",
+          "misconception": "Confuses detecting changes with restricting access.",
+          "concept": "fim"
+        },
+        {
+          "key": "C",
+          "text": "SELinux in enforcing mode",
+          "correct": true,
+          "rationale": "Enforcing mode applies the policy, so the web service's label limits what it can read even when it runs as root.",
+          "concept": "selinux"
+        },
+        {
+          "key": "D",
+          "text": "A Group Policy Object",
+          "correct": false,
+          "rationale": "Group Policy configures Windows domain computers and does not apply to a Linux server.",
+          "misconception": "Applies a Windows tool to a Linux host.",
+          "concept": "group-policy"
+        }
+      ],
+      "explanation": "SELinux is mandatory access control: the process type, not the user ID, decides what it may touch. The mode matters because permissive mode only records denials.",
+      "teaching_point": "SELinux must be in enforcing mode to confine a process; permissive mode only logs.",
+      "reinforcement_example": "A university's Linux file server keeps its database process confined to its own labelled directory, so a flaw in the web front end cannot read research data.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-024",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.os-security-protocols"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "secure-protocol-selection",
+      "stem": "A council needs a supplier to upload files to a server in its screened subnet. The firewall team will open only one inbound TCP port for the service, and the protocol must encrypt both credentials and data. Which protocol BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "FTP",
+          "correct": false,
+          "rationale": "FTP sends credentials and data in cleartext and uses a separate data connection.",
+          "misconception": "Believes any file transfer protocol is acceptable behind a firewall."
+        },
+        {
+          "key": "B",
+          "text": "TFTP",
+          "correct": false,
+          "rationale": "TFTP has no authentication or encryption and runs over UDP.",
+          "misconception": "Picks the simplest transfer protocol without checking security."
+        },
+        {
+          "key": "C",
+          "text": "FTPS",
+          "correct": false,
+          "rationale": "FTPS encrypts with TLS, but it needs a control port plus data connections, so it does not meet the single-port limit. It would be right where the extra ports are acceptable.",
+          "misconception": "Assumes TLS protection means one port.",
+          "concept": "secure-protocol-selection"
+        },
+        {
+          "key": "D",
+          "text": "SFTP",
+          "correct": true,
+          "rationale": "SFTP runs inside an SSH session, encrypts credentials and data, and uses only TCP 22.",
+          "concept": "secure-protocol-selection"
+        }
+      ],
+      "explanation": "SFTP is a subsystem of SSH, so everything travels through one encrypted connection on TCP 22. FTPS is also encrypted but is FTP wrapped in TLS, with data connections that need further ports.",
+      "teaching_point": "SFTP uses SSH on a single port; FTPS is FTP over TLS and needs additional data ports.",
+      "reinforcement_example": "A charity lets its accountants collect statements through SFTP, so only TCP 22 is open on the bank-facing firewall.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-025",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.email-security"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "spf",
+      "stem": "Which DNS record type does an organisation use to publish its SPF policy?",
+      "options": [
+        {
+          "key": "A",
+          "text": "MX",
+          "correct": false,
+          "rationale": "MX records name the servers that receive mail for a domain, not which servers may send it.",
+          "misconception": "Mixes up receiving and sending servers.",
+          "concept": "mx-record"
+        },
+        {
+          "key": "B",
+          "text": "TXT",
+          "correct": true,
+          "rationale": "An SPF policy is published as a TXT record that lists the permitted sending servers.",
+          "concept": "spf"
+        },
+        {
+          "key": "C",
+          "text": "PTR",
+          "correct": false,
+          "rationale": "PTR records map an address back to a name and are not used to publish SPF.",
+          "misconception": "Confuses reverse lookups with sender authorisation."
+        },
+        {
+          "key": "D",
+          "text": "CNAME",
+          "correct": false,
+          "rationale": "A CNAME creates an alias for another name and cannot carry the SPF policy text.",
+          "misconception": "Thinks an alias can hold policy text."
+        }
+      ],
+      "explanation": "SPF, DKIM selectors and DMARC policies are all published as TXT records in DNS. MX records only say where mail for the domain is delivered.",
+      "teaching_point": "SPF is published as a DNS TXT record.",
+      "reinforcement_example": "A charity checks its DNS zone and finds its SPF line inside a TXT record next to its DMARC record.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-026",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.email-security"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "dmarc",
+      "stem": "A housing association's mail gateway logged the headers below for a newsletter that an email marketing platform sent for a sponsor. The sponsor's domain publishes a DMARC policy, and the newsletter was rejected. The administrator asks which statement BEST explains the dmarc=fail result.\n\n```\nAuthentication-Results: mx.reception.example;\n  spf=pass smtp.mailfrom=bounce.freebulk.example;\n  dkim=pass header.d=freebulk.example;\n  dmarc=fail header.from=brightcare.example\nFrom: \"Accounts\" <accounts@brightcare.example>\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "The message was altered after the signature was applied",
+          "correct": false,
+          "rationale": "A modified message would show dkim=fail. The exhibit shows dkim=pass.",
+          "misconception": "Reads any authentication failure as a broken signature.",
+          "concept": "dkim"
+        },
+        {
+          "key": "B",
+          "text": "The sending address is missing from the From domain's SPF record",
+          "correct": false,
+          "rationale": "SPF is checked against the envelope sender domain, and it shows spf=pass.",
+          "misconception": "Thinks SPF checks the visible From address.",
+          "concept": "spf"
+        },
+        {
+          "key": "C",
+          "text": "Neither authenticated domain matches the visible From domain",
+          "correct": true,
+          "rationale": "SPF and DKIM passed for freebulk.example, but DMARC needs a pass that aligns with brightcare.example. With no alignment, DMARC fails.",
+          "concept": "dmarc"
+        },
+        {
+          "key": "D",
+          "text": "The DKIM selector is not published in DNS",
+          "correct": false,
+          "rationale": "A missing selector would make DKIM fail or return none. The exhibit shows dkim=pass.",
+          "misconception": "Blames DKIM key publishing for an alignment problem.",
+          "concept": "dkim"
+        }
+      ],
+      "explanation": "DMARC passes only when SPF or DKIM passes and the passing domain aligns with the From domain. Here both passes belong to the marketing platform's domain, so there is no aligned pass. The fix is for the platform to sign with a key for brightcare.example or to use a return-path in that domain.",
+      "teaching_point": "DMARC needs an SPF or DKIM pass for the same domain as the visible From address.",
+      "reinforcement_example": "A university's alumni emails sent through a fundraising platform fail DMARC until the platform signs with the university's own domain.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-027",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.endpoint-data"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "edr-vs-xdr",
+      "stem": "Which tool records process launches and command lines on each laptop and lets an analyst isolate a suspect host remotely?",
+      "options": [
+        {
+          "key": "A",
+          "text": "EDR",
+          "correct": true,
+          "rationale": "EDR agents capture detailed endpoint activity and give responders actions such as isolating a host.",
+          "concept": "edr-vs-xdr"
+        },
+        {
+          "key": "B",
+          "text": "FIM",
+          "correct": false,
+          "rationale": "File integrity monitoring compares files with a baseline and does not isolate hosts.",
+          "misconception": "Mistakes change monitoring for behaviour recording.",
+          "concept": "fim"
+        },
+        {
+          "key": "C",
+          "text": "DLP",
+          "correct": false,
+          "rationale": "DLP controls sensitive data leaving, such as through email or USB, and does not record process activity.",
+          "misconception": "Associates endpoint agents with data protection only.",
+          "concept": "dlp"
+        },
+        {
+          "key": "D",
+          "text": "UBA",
+          "correct": false,
+          "rationale": "User behaviour analytics baselines user activity and flags anomalies. It does not record process command lines.",
+          "misconception": "Treats user analytics as host telemetry.",
+          "concept": "uba"
+        }
+      ],
+      "explanation": "EDR combines detailed endpoint telemetry with response actions such as isolation. The other tools answer different questions: changed files, leaving data, or unusual user behaviour.",
+      "teaching_point": "EDR records endpoint behaviour and gives responders containment actions on the host.",
+      "reinforcement_example": "A manufacturer's analyst sees a spreadsheet launch an encoded command on a depot laptop and isolates the laptop from the EDR console.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-028",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.endpoint-data"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "nac-posture",
+      "stem": "A college runs NAC with 802.1X. A staff laptop connects with missing operating system updates and anti-malware signatures a week old. Which TWO are standard NAC responses to this posture failure? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Place it in a remediation VLAN that reaches only update servers",
+          "correct": true,
+          "rationale": "Quarantine on a restricted VLAN is a standard NAC response so the laptop can fix itself.",
+          "concept": "nac-posture"
+        },
+        {
+          "key": "B",
+          "text": "Quarantine its outbound email that contains card numbers",
+          "correct": false,
+          "rationale": "That is a DLP action on data leaving, not a NAC response to device health.",
+          "misconception": "Mixes up device posture with data content.",
+          "concept": "dlp"
+        },
+        {
+          "key": "C",
+          "text": "Deny access to the staff network until the check is passed",
+          "correct": true,
+          "rationale": "NAC can hold a non-compliant device off the production network until it meets policy.",
+          "concept": "nac-posture"
+        },
+        {
+          "key": "D",
+          "text": "Alert that a system file differs from its hash baseline",
+          "correct": false,
+          "rationale": "That is file integrity monitoring, which watches files after the device is on the network.",
+          "misconception": "Confuses a connection-time check with file monitoring.",
+          "concept": "fim"
+        },
+        {
+          "key": "E",
+          "text": "Block the sign-in because it happened outside normal hours",
+          "correct": false,
+          "rationale": "Unusual timing is a user behaviour analytics or time-of-day concern, not a posture check.",
+          "misconception": "Treats behaviour analytics as a device health check.",
+          "concept": "uba"
+        }
+      ],
+      "select": 2,
+      "explanation": "NAC decides before access is granted, based on the device's identity and posture. A failing device is either denied or limited to a remediation network. Data content, file changes and sign-in timing belong to other tools.",
+      "teaching_point": "NAC reacts to a failing posture by denying access or restricting the device to a remediation network.",
+      "reinforcement_example": "A law firm's guest laptops without a firewall are sent to an Internet-only VLAN until the firewall is enabled.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-pbq04",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "type": "pbq_firewall",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "least-privilege-rules",
+      "stem": "A charity's branch office firewall must enforce these requirements and nothing more. Staff browse the web over HTTPS only. Staff send mail through the branch mail relay, and only the relay delivers mail to the Internet over SMTP. Staff use the internal resolvers for DNS, over UDP and TCP, and no other resolver. Administrators manage branch devices over SSH from the admin subnet only. Write the rules.",
+      "networks": [
+        {
+          "name": "Staff LAN",
+          "cidr": "10.60.10.0/24"
+        },
+        {
+          "name": "Guest Wi-Fi",
+          "cidr": "10.60.50.0/24"
+        },
+        {
+          "name": "Mail relay",
+          "cidr": "10.60.20.25/32"
+        },
+        {
+          "name": "Internal resolvers",
+          "cidr": "10.60.20.52/31"
+        },
+        {
+          "name": "Admin subnet",
+          "cidr": "10.60.99.0/24"
+        },
+        {
+          "name": "Managed devices",
+          "cidr": "10.60.30.0/24"
+        }
+      ],
+      "protocols": [
+        "TCP",
+        "UDP",
+        "ICMP"
+      ],
+      "ports": [
+        "22",
+        "25",
+        "53",
+        "80",
+        "443",
+        "587",
+        "3389"
+      ],
+      "rule_count": 6,
+      "model_rules": [
+        {
+          "source": "Staff LAN",
+          "destination": "Any",
+          "protocol": "TCP",
+          "port": "443",
+          "action": "Allow"
+        },
+        {
+          "source": "Staff LAN",
+          "destination": "Mail relay",
+          "protocol": "TCP",
+          "port": "587",
+          "action": "Allow"
+        },
+        {
+          "source": "Mail relay",
+          "destination": "Any",
+          "protocol": "TCP",
+          "port": "25",
+          "action": "Allow"
+        },
+        {
+          "source": "Staff LAN",
+          "destination": "Internal resolvers",
+          "protocol": "Any",
+          "port": "53",
+          "action": "Allow"
+        },
+        {
+          "source": "Admin subnet",
+          "destination": "Managed devices",
+          "protocol": "TCP",
+          "port": "22",
+          "action": "Allow"
+        }
+      ],
+      "tests": [
+        {
+          "description": "A staff PC opens an HTTPS website",
+          "source": "10.60.10.44",
+          "destination": "203.0.113.80",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Allow",
+          "rationale": "Staff browsing over HTTPS is a stated requirement."
+        },
+        {
+          "description": "A staff mail client submits a message to the relay",
+          "source": "10.60.10.44",
+          "destination": "10.60.20.25",
+          "protocol": "TCP",
+          "port": 587,
+          "expect": "Allow",
+          "rationale": "Staff send mail through the relay."
+        },
+        {
+          "description": "The mail relay delivers a message to an external mail server",
+          "source": "10.60.20.25",
+          "destination": "198.51.100.25",
+          "protocol": "TCP",
+          "port": 25,
+          "expect": "Allow",
+          "rationale": "Only the relay delivers mail to the Internet."
+        },
+        {
+          "description": "A staff PC sends a DNS query to an internal resolver",
+          "source": "10.60.10.44",
+          "destination": "10.60.20.53",
+          "protocol": "UDP",
+          "port": 53,
+          "expect": "Allow",
+          "rationale": "Staff must use the internal resolvers."
+        },
+        {
+          "description": "A staff PC repeats a large DNS query to an internal resolver over TCP",
+          "source": "10.60.10.44",
+          "destination": "10.60.20.52",
+          "protocol": "TCP",
+          "port": 53,
+          "expect": "Allow",
+          "rationale": "DNS falls back to TCP 53 for large responses, and the resolvers are the approved destination."
+        },
+        {
+          "description": "An administrator connects over SSH to a managed device",
+          "source": "10.60.99.15",
+          "destination": "10.60.30.5",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Allow",
+          "rationale": "Management is allowed from the admin subnet."
+        },
+        {
+          "description": "A guest phone browses an HTTPS website",
+          "source": "10.60.50.20",
+          "destination": "203.0.113.80",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "Only staff browsing is required. Guests are not in the requirements."
+        },
+        {
+          "description": "A staff PC browses a website over plain HTTP",
+          "source": "10.60.10.44",
+          "destination": "203.0.113.80",
+          "protocol": "TCP",
+          "port": 80,
+          "expect": "Deny",
+          "rationale": "Browsing is HTTPS only."
+        },
+        {
+          "description": "A staff PC sends UDP to port 443 on an Internet host",
+          "source": "10.60.10.44",
+          "destination": "203.0.113.80",
+          "protocol": "UDP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "The requirement is HTTPS over TCP. Nothing needs UDP 443."
+        },
+        {
+          "description": "The mail relay opens a website over HTTPS",
+          "source": "10.60.20.25",
+          "destination": "203.0.113.80",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "Only staff browse the web. The relay has no need to."
+        },
+        {
+          "description": "A staff PC submits mail straight to an external server on port 587",
+          "source": "10.60.10.44",
+          "destination": "198.51.100.25",
+          "protocol": "TCP",
+          "port": 587,
+          "expect": "Deny",
+          "rationale": "Staff must send mail through the relay, not around it."
+        },
+        {
+          "description": "A staff PC sends UDP to port 587 on the mail relay",
+          "source": "10.60.10.44",
+          "destination": "10.60.20.25",
+          "protocol": "UDP",
+          "port": 587,
+          "expect": "Deny",
+          "rationale": "Mail submission uses TCP. Nothing needs UDP here."
+        },
+        {
+          "description": "A guest phone submits mail to the relay",
+          "source": "10.60.50.20",
+          "destination": "10.60.20.25",
+          "protocol": "TCP",
+          "port": 587,
+          "expect": "Deny",
+          "rationale": "Only staff use the relay."
+        },
+        {
+          "description": "A staff PC attempts remote desktop to the mail relay",
+          "source": "10.60.10.44",
+          "destination": "10.60.20.25",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "Staff only need mail submission to the relay."
+        },
+        {
+          "description": "A staff PC delivers mail straight to an external server on port 25",
+          "source": "10.60.10.44",
+          "destination": "198.51.100.25",
+          "protocol": "TCP",
+          "port": 25,
+          "expect": "Deny",
+          "rationale": "Only the relay delivers mail to the Internet."
+        },
+        {
+          "description": "The mail relay sends UDP to port 25 on an external host",
+          "source": "10.60.20.25",
+          "destination": "198.51.100.25",
+          "protocol": "UDP",
+          "port": 25,
+          "expect": "Deny",
+          "rationale": "SMTP uses TCP. Nothing needs UDP 25."
+        },
+        {
+          "description": "A staff PC queries an external resolver",
+          "source": "10.60.10.44",
+          "destination": "198.51.100.53",
+          "protocol": "UDP",
+          "port": 53,
+          "expect": "Deny",
+          "rationale": "Staff may use the internal resolvers only."
+        },
+        {
+          "description": "A guest phone queries the internal resolver",
+          "source": "10.60.50.20",
+          "destination": "10.60.20.53",
+          "protocol": "UDP",
+          "port": 53,
+          "expect": "Deny",
+          "rationale": "The internal resolvers serve staff only."
+        },
+        {
+          "description": "A staff PC attempts SSH to an internal resolver",
+          "source": "10.60.10.44",
+          "destination": "10.60.20.52",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Staff need DNS from the resolvers, nothing else."
+        },
+        {
+          "description": "A staff PC attempts SSH to a managed device",
+          "source": "10.60.10.44",
+          "destination": "10.60.30.5",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Management comes from the admin subnet only."
+        },
+        {
+          "description": "The admin subnet attempts remote desktop to a managed device",
+          "source": "10.60.99.15",
+          "destination": "10.60.30.5",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "Management is SSH only."
+        },
+        {
+          "description": "The admin subnet attempts SSH to a staff PC",
+          "source": "10.60.99.15",
+          "destination": "10.60.10.44",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Administrators manage branch devices, not staff PCs."
+        },
+        {
+          "description": "The admin subnet sends UDP to port 22 on a managed device",
+          "source": "10.60.99.15",
+          "destination": "10.60.30.5",
+          "protocol": "UDP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "SSH uses TCP. Nothing needs UDP 22."
+        }
+      ],
+      "explanation": "Each requirement becomes one narrow allow rule, and the implicit deny at the end handles everything else. Staff browsing needs HTTPS from the staff LAN only. The mail relay is the only host that may send SMTP to the Internet, and staff reach it on the submission port. Letting staff reach only the internal resolvers on port 53, with no protocol limit, covers both UDP queries and TCP fallback for large responses. Administration is SSH from the admin subnet to the managed devices. Widening any source, destination, protocol or port in these rules would let at least one of the denied cases through.",
+      "teaching_point": "Write one narrow allow rule per requirement, specific in source, destination, protocol and port, and let the implicit deny stop everything else.",
+      "reinforcement_example": "A dental practice allows its reception PCs to reach a payments gateway on TCP 443 only, its backup server to reach cloud storage on TCP 443 only, and its supplier to administer the booking server over SSH from one fixed address.",
+      "refs": [
+        "official:4.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.5-029",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.web-dns-filtering"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "dns-filtering",
+      "stem": "A school wants to block whole kinds of site, such as gambling and adult material, without listing individual addresses. Which web filtering feature does this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Manual deny list",
+          "correct": false,
+          "rationale": "A deny list names individual sites, which the school wants to avoid.",
+          "misconception": "Assumes blocking always means listing each address.",
+          "concept": "allow-deny-lists"
+        },
+        {
+          "key": "B",
+          "text": "Content categorisation",
+          "correct": true,
+          "rationale": "The filter sorts sites into categories and blocks by category.",
+          "concept": "content-categorisation"
+        },
+        {
+          "key": "C",
+          "text": "Reputation scoring",
+          "correct": false,
+          "rationale": "Reputation scoring ranks sites by risk of malware, not by subject matter.",
+          "misconception": "Confuses safety scoring with topic filtering.",
+          "concept": "reputation-filtering"
+        },
+        {
+          "key": "D",
+          "text": "Egress firewall rule",
+          "correct": false,
+          "rationale": "A firewall rule works by address and port, not by type of site.",
+          "misconception": "Applies network filtering to a content question.",
+          "concept": "firewall-rule-analysis"
+        }
+      ],
+      "explanation": "Web and DNS filters can block by category, by reputation, or by a manual list. Categories let administrators block a topic without maintaining thousands of entries.",
+      "teaching_point": "Content categorisation blocks whole classes of site by topic.",
+      "reinforcement_example": "A library's filter blocks the 'gambling' category on children's computers.",
+      "refs": [
+        "official:4.5"
+      ]
     }
   ]
 }
