@@ -707,7 +707,7 @@
         },
         {
           "key": "C",
-          "text": "Host-based intrusion prevention system (HIPS)",
+          "text": "HIPS (Host-based intrusion prevention system)",
           "correct": true,
           "rationale": "A HIPS monitors process behaviour on the host and blocks actions that match attack patterns, such as reading credential memory.",
           "concept": "hips"
@@ -1789,6 +1789,2490 @@
         "official:2.5"
       ],
       "mock_only": true
+    },
+    {
+      "id": "2.5-pbq02",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "pbq_firewall",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "segmentation-rules",
+      "stem": "A hospital trust has just recovered from ransomware that spread from machine to machine over SMB (TCP 445). You are replacing its flat network rules with segmentation. Clinical workstations use the records server over HTTPS and the imaging servers over TCP 104, and print to the ward printers on TCP 9100. The backup server copies data from the records server and the imaging servers over SFTP on TCP 22. Nothing else is needed, and no device may reach another over SMB. Write the rules.",
+      "exhibit": "Segments: clinical workstations 10.40.1.0/24, ward printers 10.40.5.0/24, imaging servers 10.40.20.0/24, records server 10.40.30.10, backup server 10.40.40.5. Return traffic is allowed automatically.",
+      "networks": [
+        {
+          "name": "Clinical workstations",
+          "cidr": "10.40.1.0/24"
+        },
+        {
+          "name": "Ward printers",
+          "cidr": "10.40.5.0/24"
+        },
+        {
+          "name": "Imaging servers",
+          "cidr": "10.40.20.0/24"
+        },
+        {
+          "name": "Records server",
+          "cidr": "10.40.30.10/32"
+        },
+        {
+          "name": "Backup server",
+          "cidr": "10.40.40.5/32"
+        }
+      ],
+      "protocols": [
+        "TCP",
+        "UDP"
+      ],
+      "ports": [
+        "22",
+        "104",
+        "443",
+        "445",
+        "3389",
+        "9100"
+      ],
+      "rule_count": 6,
+      "model_rules": [
+        {
+          "source": "Clinical workstations",
+          "destination": "Records server",
+          "protocol": "TCP",
+          "port": "443",
+          "action": "Allow"
+        },
+        {
+          "source": "Clinical workstations",
+          "destination": "Imaging servers",
+          "protocol": "TCP",
+          "port": "104",
+          "action": "Allow"
+        },
+        {
+          "source": "Clinical workstations",
+          "destination": "Ward printers",
+          "protocol": "TCP",
+          "port": "9100",
+          "action": "Allow"
+        },
+        {
+          "source": "Backup server",
+          "destination": "Records server",
+          "protocol": "TCP",
+          "port": "22",
+          "action": "Allow"
+        },
+        {
+          "source": "Backup server",
+          "destination": "Imaging servers",
+          "protocol": "TCP",
+          "port": "22",
+          "action": "Allow"
+        }
+      ],
+      "tests": [
+        {
+          "description": "A workstation opens the records system",
+          "source": "10.40.1.15",
+          "destination": "10.40.30.10",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Allow",
+          "rationale": "Clinical staff use the records system."
+        },
+        {
+          "description": "A workstation retrieves an image",
+          "source": "10.40.1.15",
+          "destination": "10.40.20.11",
+          "protocol": "TCP",
+          "port": 104,
+          "expect": "Allow",
+          "rationale": "Clinical staff view images over TCP 104."
+        },
+        {
+          "description": "A workstation prints to a ward printer",
+          "source": "10.40.1.15",
+          "destination": "10.40.5.20",
+          "protocol": "TCP",
+          "port": 9100,
+          "expect": "Allow",
+          "rationale": "Print jobs go to the printers."
+        },
+        {
+          "description": "The backup server copies from the records server",
+          "source": "10.40.40.5",
+          "destination": "10.40.30.10",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Allow",
+          "rationale": "Backup uses SFTP."
+        },
+        {
+          "description": "The backup server copies from an imaging server",
+          "source": "10.40.40.5",
+          "destination": "10.40.20.11",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Allow",
+          "rationale": "Backup uses SFTP."
+        },
+        {
+          "description": "A printer tries SMB to a workstation",
+          "source": "10.40.5.20",
+          "destination": "10.40.1.15",
+          "protocol": "TCP",
+          "port": 445,
+          "expect": "Deny",
+          "rationale": "This is the kind of spread path the ransomware used."
+        },
+        {
+          "description": "A workstation tries SMB to the records server",
+          "source": "10.40.1.15",
+          "destination": "10.40.30.10",
+          "protocol": "TCP",
+          "port": 445,
+          "expect": "Deny",
+          "rationale": "Records are reached over HTTPS only."
+        },
+        {
+          "description": "A workstation sends UDP to port 443 on the records server",
+          "source": "10.40.1.15",
+          "destination": "10.40.30.10",
+          "protocol": "UDP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "The records system uses TCP."
+        },
+        {
+          "description": "A printer tries HTTPS to the records server",
+          "source": "10.40.5.20",
+          "destination": "10.40.30.10",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "Printers have no need of records."
+        },
+        {
+          "description": "A workstation tries HTTPS to the backup server",
+          "source": "10.40.1.15",
+          "destination": "10.40.40.5",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "Staff never use the backup server."
+        },
+        {
+          "description": "The backup server tries the imaging port on an imaging server",
+          "source": "10.40.40.5",
+          "destination": "10.40.20.11",
+          "protocol": "TCP",
+          "port": 104,
+          "expect": "Deny",
+          "rationale": "Backup uses SFTP, not the viewing port."
+        },
+        {
+          "description": "A workstation tries the imaging port on the records server",
+          "source": "10.40.1.15",
+          "destination": "10.40.30.10",
+          "protocol": "TCP",
+          "port": 104,
+          "expect": "Deny",
+          "rationale": "TCP 104 is for the imaging servers."
+        },
+        {
+          "description": "A workstation tries SMB to an imaging server",
+          "source": "10.40.1.15",
+          "destination": "10.40.20.11",
+          "protocol": "TCP",
+          "port": 445,
+          "expect": "Deny",
+          "rationale": "Imaging is reached over TCP 104 only."
+        },
+        {
+          "description": "A workstation sends UDP to port 104 on an imaging server",
+          "source": "10.40.1.15",
+          "destination": "10.40.20.11",
+          "protocol": "UDP",
+          "port": 104,
+          "expect": "Deny",
+          "rationale": "The viewing service uses TCP."
+        },
+        {
+          "description": "The backup server tries to print to a ward printer",
+          "source": "10.40.40.5",
+          "destination": "10.40.5.20",
+          "protocol": "TCP",
+          "port": 9100,
+          "expect": "Deny",
+          "rationale": "Only workstations print."
+        },
+        {
+          "description": "A workstation tries to print on an imaging server",
+          "source": "10.40.1.15",
+          "destination": "10.40.20.11",
+          "protocol": "TCP",
+          "port": 9100,
+          "expect": "Deny",
+          "rationale": "Printing goes to the printers."
+        },
+        {
+          "description": "A workstation tries SMB to a ward printer",
+          "source": "10.40.1.15",
+          "destination": "10.40.5.20",
+          "protocol": "TCP",
+          "port": 445,
+          "expect": "Deny",
+          "rationale": "Printers take print jobs on 9100 only."
+        },
+        {
+          "description": "A workstation sends UDP to port 9100 on a printer",
+          "source": "10.40.1.15",
+          "destination": "10.40.5.20",
+          "protocol": "UDP",
+          "port": 9100,
+          "expect": "Deny",
+          "rationale": "Print jobs use TCP."
+        },
+        {
+          "description": "A workstation tries SFTP to the records server",
+          "source": "10.40.1.15",
+          "destination": "10.40.30.10",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Only the backup server uses SFTP."
+        },
+        {
+          "description": "The backup server tries SFTP to a ward printer",
+          "source": "10.40.40.5",
+          "destination": "10.40.5.20",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Backup covers records and imaging only."
+        },
+        {
+          "description": "The backup server tries SMB to the records server",
+          "source": "10.40.40.5",
+          "destination": "10.40.30.10",
+          "protocol": "TCP",
+          "port": 445,
+          "expect": "Deny",
+          "rationale": "No device may reach another over SMB."
+        },
+        {
+          "description": "The backup server sends UDP to port 22 on the records server",
+          "source": "10.40.40.5",
+          "destination": "10.40.30.10",
+          "protocol": "UDP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "SFTP uses TCP."
+        },
+        {
+          "description": "A workstation tries SFTP to an imaging server",
+          "source": "10.40.1.15",
+          "destination": "10.40.20.11",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Only the backup server uses SFTP."
+        },
+        {
+          "description": "The backup server tries SFTP to a workstation",
+          "source": "10.40.40.5",
+          "destination": "10.40.1.15",
+          "protocol": "TCP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "Backup covers records and imaging only."
+        },
+        {
+          "description": "The backup server tries SMB to an imaging server",
+          "source": "10.40.40.5",
+          "destination": "10.40.20.11",
+          "protocol": "TCP",
+          "port": 445,
+          "expect": "Deny",
+          "rationale": "No device may reach another over SMB."
+        },
+        {
+          "description": "The backup server sends UDP to port 22 on an imaging server",
+          "source": "10.40.40.5",
+          "destination": "10.40.20.11",
+          "protocol": "UDP",
+          "port": 22,
+          "expect": "Deny",
+          "rationale": "SFTP uses TCP."
+        }
+      ],
+      "explanation": "Each flow gets one narrow allow rule between the two segments that need it, and the implicit deny at the end stops everything else, including SMB between any pair of devices. That is what breaks the path ransomware uses to spread: a workstation can reach only the few services it needs, and not the other workstations.",
+      "teaching_point": "Segmentation limits spread by allowing only the specific flows each segment needs and denying the rest.",
+      "reinforcement_example": "A council places its finance systems in their own segment, allows only the accounts team to reach them on one port, and blocks file sharing between every other pair of segments.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-033",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "segmentation",
+      "stem": "A software company runs a web tier, an application tier and a database tier in one cloud network, and every instance can currently reach every other. Attackers compromised a web server last month. Which change BEST limits how far a future compromise of the web tier can spread?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Place a web application firewall in front of the web tier",
+          "correct": false,
+          "rationale": "A web application firewall filters requests arriving from outside, but once a web server is compromised it does not stop that server reaching other tiers.",
+          "misconception": "Assumes a perimeter filter limits movement inside the network.",
+          "concept": "web-application-firewall"
+        },
+        {
+          "key": "B",
+          "text": "Turn on flow logging for the whole cloud network",
+          "correct": false,
+          "rationale": "Flow logs record connections so that spread can be detected. They do not prevent it.",
+          "misconception": "Treats a detective control as one that contains an attacker.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "C",
+          "text": "Allow database connections only from the application tier",
+          "correct": true,
+          "rationale": "Rules that permit only the application tier to reach the database tier segment the network, so a compromised web server cannot connect to the database directly.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Encrypt the database volumes with new keys",
+          "correct": false,
+          "rationale": "Volume encryption protects data at rest. A compromised host that is allowed to connect can still query the live database.",
+          "misconception": "Believes encryption at rest blocks access by a connected attacker.",
+          "concept": "encryption-at-rest"
+        }
+      ],
+      "explanation": "Segmentation divides a network into zones and permits only the traffic each zone needs. Restricting the database tier to connections from the application tier means an attacker on a web server cannot reach the database directly. A firewall at the edge, logging and encryption each help, but none of them limits lateral movement between tiers.",
+      "teaching_point": "Segmentation limits lateral movement by allowing only the connections each zone genuinely needs.",
+      "reinforcement_example": "A hospital places its imaging devices in a zone that can reach only the imaging archive, not the patient administration network.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-034",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "isolation",
+      "stem": "An analyst at a law firm finds that a workstation is sending beacons to a known malicious address. Data in its memory must be preserved for the investigation. What should the analyst do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Take it off the network but leave it powered on",
+          "correct": true,
+          "rationale": "Disconnecting it isolates the machine and stops the beaconing, while leaving it powered on preserves the memory contents.",
+          "concept": "isolation"
+        },
+        {
+          "key": "B",
+          "text": "Shut it down and remove its drive for imaging",
+          "correct": false,
+          "rationale": "Powering off destroys the memory contents that the scenario says must be preserved.",
+          "misconception": "Assumes shutting down is always the safest containment step.",
+          "concept": "evidence-preservation"
+        },
+        {
+          "key": "C",
+          "text": "Reimage it from the standard build straight away",
+          "correct": false,
+          "rationale": "Reimaging removes the malware and also the evidence, and it does nothing to the malware's connection until it finishes.",
+          "misconception": "Puts recovery before containment and evidence.",
+          "concept": "recovery"
+        },
+        {
+          "key": "D",
+          "text": "Run a full antivirus scan while it stays connected",
+          "correct": false,
+          "rationale": "While the machine is connected the attacker keeps their channel, and a scan may alter evidence.",
+          "misconception": "Expects a scan to contain an active intrusion.",
+          "concept": "endpoint-protection"
+        }
+      ],
+      "explanation": "Isolation cuts the compromised system off from everything else so the attacker loses their channel and the infection cannot spread. Leaving the machine powered on keeps volatile evidence such as running processes and network connections in memory. Eradication and recovery come after containment.",
+      "teaching_point": "Isolate a compromised host from the network first, and keep it powered on if memory evidence matters.",
+      "reinforcement_example": "A school's IT team unplugs the network cable from an infected office PC, then captures its memory before doing anything else.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-035",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "application-allow-list",
+      "stem": "A hotel group compares a list of known-bad programs with a list of approved programs for its reception computers. What is the main advantage of the approved list?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Approved programs no longer need to be patched as often",
+          "correct": false,
+          "rationale": "Allow listing controls what may run. Approved programs still need patching, because their flaws remain exploitable.",
+          "misconception": "Believes approval makes a program safe from flaws.",
+          "concept": "patching"
+        },
+        {
+          "key": "B",
+          "text": "Anything not yet approved, including new malware, is blocked",
+          "correct": true,
+          "rationale": "An allow list denies by default, so malware that no signature covers yet is still blocked because nobody has approved it.",
+          "concept": "application-allow-list"
+        },
+        {
+          "key": "C",
+          "text": "Every approved program is rescanned for malware each night",
+          "correct": false,
+          "rationale": "Allow listing does not scan anything. That is the job of endpoint protection.",
+          "misconception": "Mixes up allow listing with scheduled scanning.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "D",
+          "text": "Each program installation is logged against the user who made it",
+          "correct": false,
+          "rationale": "Logging installations is useful, but it is an audit feature and not the reason allow listing is strong.",
+          "misconception": "Confuses an audit trail with a preventive control.",
+          "concept": "monitoring"
+        }
+      ],
+      "explanation": "A deny list blocks what is known to be bad, so anything new gets through until it is added. An allow list reverses this: only approved programs run and everything else is blocked by default. That is why it handles new and unknown malware better, at the cost of effort to maintain the list.",
+      "teaching_point": "An allow list blocks everything not approved, which stops unknown and brand-new malware as well as known malware.",
+      "reinforcement_example": "A pharmacy's dispensing terminals run only the dispensing software and a browser, so a downloaded game or tool will not start.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-036",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "least-privilege",
+      "stem": "A bank engages an external auditor who must view one monthly risk report in its reporting system for two weeks. The analysts' group can view every report and export data. Which approach BEST applies least privilege?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Add the auditor to the analysts' group and remove them afterwards",
+          "correct": false,
+          "rationale": "The group gives access to every report and to exporting data, which is far more than the auditor needs.",
+          "misconception": "Reuses an existing group without checking how much it grants.",
+          "concept": "group-membership"
+        },
+        {
+          "key": "B",
+          "text": "Share a reporting account and change its password after two weeks",
+          "correct": false,
+          "rationale": "A shared account has no individual accountability, and it still carries whatever rights that account already has.",
+          "misconception": "Thinks a time limit alone makes shared access acceptable.",
+          "concept": "shared-account"
+        },
+        {
+          "key": "C",
+          "text": "Grant temporary administrator rights so the auditor can find the report",
+          "correct": false,
+          "rationale": "Administrator rights are the opposite of least privilege and would expose far more than one report.",
+          "misconception": "Treats convenience as a reason for broad access.",
+          "concept": "privileged-access"
+        },
+        {
+          "key": "D",
+          "text": "Create a read-only role for that report that expires in two weeks",
+          "correct": true,
+          "rationale": "The auditor gets only the permission needed, on the one report needed, for only as long as needed, and in a named account.",
+          "concept": "least-privilege"
+        }
+      ],
+      "explanation": "Least privilege means giving only the access needed for the task, for only as long as needed. A purpose-built read-only role scoped to one report, attached to the auditor's own account and set to expire, meets all three limits. Reusing the analysts' group or a shared account grants too much or loses accountability.",
+      "teaching_point": "Least privilege limits a user to the specific access needed, on the specific resource, for the specific time needed.",
+      "reinforcement_example": "A software supplier's engineer receives read access to one log file for the duration of a support ticket, then the access is removed.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-037",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "acl-permissions",
+      "stem": "On a Linux file server, payroll.csv must be editable by its owner, readable by the owning group and inaccessible to everyone else. Which permission mode meets this requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "chmod 600",
+          "correct": false,
+          "rationale": "Mode 600 gives the owner read and write access but gives the owning group nothing, so the group cannot read the file.",
+          "misconception": "Forgets that the middle digit sets the group's access.",
+          "concept": "restrictive-permissions"
+        },
+        {
+          "key": "B",
+          "text": "chmod 644",
+          "correct": false,
+          "rationale": "Mode 644 lets every other user read the file, which the requirement forbids.",
+          "misconception": "Reads the last digit as the group's access instead of everyone else's.",
+          "concept": "world-readable-permissions"
+        },
+        {
+          "key": "C",
+          "text": "chmod 640",
+          "correct": true,
+          "rationale": "Owner read and write (6), group read only (4), others no access (0) matches the requirement exactly.",
+          "concept": "acl-permissions"
+        },
+        {
+          "key": "D",
+          "text": "chmod 660",
+          "correct": false,
+          "rationale": "Mode 660 lets the owning group edit the file as well as read it, which is more than the requirement allows.",
+          "misconception": "Assumes the group needs write access whenever it needs read access.",
+          "concept": "group-write-permissions"
+        }
+      ],
+      "explanation": "Each digit of the mode is a sum of read (4), write (2) and execute (1), for the owner, the group and everyone else in that order. The requirement needs read and write for the owner (6), read only for the group (4) and nothing for others (0), which is 640.",
+      "teaching_point": "Unix permission digits apply in the order owner, group, others, and each digit adds read 4, write 2 and execute 1.",
+      "reinforcement_example": "A shared drive gives a project folder to a team with read access, while only the project lead may change files.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-038",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "patching",
+      "stem": "A council has time in its maintenance window to patch one host. Severity is the base score out of 10. Using the table, which host should be patched FIRST?\n\n```\nHost     Exposure             Severity  Exploit status\nFIL01    Internal only        9.8       No known exploit\nDEV07    Internal, 3 users    8.8       Proof of concept only\nWEB01    Internet-facing      8.1       Exploited in the wild\nPRN03    Internal only        4.3       Exploit code public\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "WEB01",
+          "correct": true,
+          "rationale": "It is reachable from the internet and attackers are already using the flaw, so it carries the highest real-world risk even though its score is lower than FIL01.",
+          "concept": "patching"
+        },
+        {
+          "key": "B",
+          "text": "FIL01",
+          "correct": false,
+          "rationale": "The score is the highest, but the host is internal and no exploit is known, so the likelihood of attack is lower than for an exposed, exploited host.",
+          "misconception": "Ranks by severity score alone and ignores exposure and exploitation.",
+          "concept": "severity-score"
+        },
+        {
+          "key": "C",
+          "text": "DEV07",
+          "correct": false,
+          "rationale": "Only a proof of concept exists and only three users can reach it, so the likelihood of attack is low.",
+          "misconception": "Treats a high score as enough reason to go first.",
+          "concept": "proof-of-concept"
+        },
+        {
+          "key": "D",
+          "text": "PRN03",
+          "correct": false,
+          "rationale": "Public exploit code exists, but the score is low and the host is internal only, so it is lower priority than an exposed host being exploited now.",
+          "misconception": "Gives public exploit code more weight than active exploitation of an exposed system.",
+          "concept": "public-exploit-code"
+        }
+      ],
+      "explanation": "Patch priority combines how bad the flaw is with how likely it is to be used against that host. A flaw that is being exploited in the wild on an internet-facing system is the most urgent, because attackers can reach it and are already using it. A higher score on an internal host with no known exploit can wait for the next window.",
+      "teaching_point": "Prioritise patches by exposure and active exploitation as well as by the severity score.",
+      "reinforcement_example": "A university patches its public login portal the same day an exploit is reported, and leaves a higher-scoring internal database for the scheduled window.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-039",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "configuration-enforcement",
+      "stem": "At a housing association, staff sometimes lengthen the screen-lock timeout on their laptops, against the security baseline. The IT manager wants the setting restored automatically each time it changes, without relying on staff. Which control BEST achieves this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A quarterly scan that compares each laptop with the baseline and reports gaps",
+          "correct": false,
+          "rationale": "A scan detects drift after the fact and reports it. It does not restore the setting automatically.",
+          "misconception": "Treats detection as enforcement.",
+          "concept": "vulnerability-scanning"
+        },
+        {
+          "key": "B",
+          "text": "An acceptable use policy signed by every member of staff each year",
+          "correct": false,
+          "rationale": "A policy tells staff what to do, but the manager wants enforcement that does not rely on them.",
+          "misconception": "Believes a signed policy forces compliance.",
+          "concept": "directive-control"
+        },
+        {
+          "key": "C",
+          "text": "Annual security awareness training for all staff, with a short test",
+          "correct": false,
+          "rationale": "Training can influence behaviour but cannot restore a setting that has been changed.",
+          "misconception": "Expects awareness to replace technical enforcement.",
+          "concept": "security-awareness"
+        },
+        {
+          "key": "D",
+          "text": "Group policy that reapplies the approved value at each refresh",
+          "correct": true,
+          "rationale": "Group policy pushes the approved value to every laptop and reapplies it at each refresh, so any local change is reversed without staff involvement.",
+          "concept": "configuration-enforcement"
+        }
+      ],
+      "explanation": "Configuration enforcement means a system actively restores approved settings instead of just checking them. Central policy tools reapply the baseline at regular intervals, so drift is corrected automatically. Scans, policies and training are useful but they detect or advise, and do not enforce.",
+      "teaching_point": "Configuration enforcement automatically restores approved settings, whereas scanning only reports departures from them.",
+      "reinforcement_example": "A bank's device management platform resets a phone's passcode rules each time a user weakens them.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-040",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 1,
+      "concept": "decommissioning",
+      "stem": "A company retires an old customer database server. Which action BEST completes decommissioning so that no forgotten attack surface remains?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Power the server off and leave it racked in case it is needed again",
+          "correct": false,
+          "rationale": "A powered-off server can be switched back on, and its accounts, certificates and records remain in place.",
+          "misconception": "Believes switching a system off is the same as retiring it.",
+          "concept": "power-off"
+        },
+        {
+          "key": "B",
+          "text": "Remove its accounts and certificates, then update the asset inventory",
+          "correct": true,
+          "rationale": "Removing every account, certificate and record that points to the server, and recording its retirement, leaves nothing forgotten to be abused.",
+          "concept": "decommissioning"
+        },
+        {
+          "key": "C",
+          "text": "Move the server to an unused network segment so it can be reused later",
+          "correct": false,
+          "rationale": "Moving it keeps it as a live asset, and anything left on it stays exposed.",
+          "misconception": "Treats relocation as retirement.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Suppress its monitoring alerts so that nobody is paged about the retired server",
+          "correct": false,
+          "rationale": "Silencing alerts hides the server instead of retiring it, and no one would notice if it were misused.",
+          "misconception": "Confuses reducing noise with removing risk.",
+          "concept": "monitoring"
+        }
+      ],
+      "explanation": "Decommissioning removes a system's footprint as well as its power: accounts, certificates, DNS (Domain Name System) entries, firewall rules and its place in the inventory. Forgotten entries can be reused by attackers, for example through a dangling name that points to infrastructure they can claim.",
+      "teaching_point": "Decommissioning removes a retired system's accounts, certificates and records, and updates the inventory.",
+      "reinforcement_example": "A bank retires an old payment gateway by revoking its certificates, closing its firewall openings and sanitising its drives.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-041",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.encryption-monitoring"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "encryption-at-rest",
+      "stem": "A land surveyor carries client site plans on memory sticks that are sometimes lost on site. Which control BEST protects the confidentiality of the plans on a lost stick?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Digitally sign every plan with the surveyor's certificate before copying",
+          "correct": false,
+          "rationale": "A digital signature shows who produced a file and whether it changed. It does not stop anyone reading it.",
+          "misconception": "Mixes up integrity and authenticity with confidentiality.",
+          "concept": "digital-signature"
+        },
+        {
+          "key": "B",
+          "text": "Back up the contents of each stick to cloud storage nightly",
+          "correct": false,
+          "rationale": "Backups protect availability. A lost stick would still be readable by whoever finds it.",
+          "misconception": "Treats a copy as protection against disclosure.",
+          "concept": "backup"
+        },
+        {
+          "key": "C",
+          "text": "Hardware-encrypted sticks that lock until a PIN is entered",
+          "correct": true,
+          "rationale": "Encryption at rest on the device means the data is unreadable without the PIN, even if the stick is lost.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "D",
+          "text": "Record a cryptographic hash of every plan in a central register",
+          "correct": false,
+          "rationale": "A hash lets you check that a file has not changed. It does not hide the contents.",
+          "misconception": "Expects a hash to conceal the data.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "Confidentiality of data on portable media is protected by encrypting the media, so that the stored data is unreadable without the key or PIN. Signatures and hashes address integrity, and backups address availability, so none of them helps when a stick is found by a stranger.",
+      "teaching_point": "Encrypt portable media so that lost devices do not expose the data stored on them.",
+      "reinforcement_example": "A journalist's laptop uses full-disk encryption so that a stolen device reveals nothing without the passphrase.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-042",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.encryption-monitoring"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "monitoring",
+      "stem": "A retailer cannot add multi-factor authentication to a legacy supplier portal this year. The security team wants a mitigation that would let it spot stolen supplier passwords being used soon after the first misuse. Which is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Alert when an account signs in from two countries within an hour",
+          "correct": true,
+          "rationale": "Monitoring sign-in behaviour can flag a stolen password within minutes of its first use, which is the stated need.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "B",
+          "text": "Review the list of portal users and their last sign-in every quarter",
+          "correct": false,
+          "rationale": "Reviews are detective, but a quarterly check is too slow to catch misuse soon after it begins.",
+          "misconception": "Treats any detective control as fast enough.",
+          "concept": "access-review"
+        },
+        {
+          "key": "C",
+          "text": "Require every supplier to change the portal password every month",
+          "correct": false,
+          "rationale": "Regular changes may limit how long a stolen password works, but they do not reveal when one is being misused.",
+          "misconception": "Treats password rotation as detection.",
+          "concept": "password-policy"
+        },
+        {
+          "key": "D",
+          "text": "Move the portal to a separate network segment behind a firewall",
+          "correct": false,
+          "rationale": "Segmentation limits what the portal can reach but does not show whether a login is genuine.",
+          "misconception": "Expects network separation to identify stolen credentials.",
+          "concept": "segmentation"
+        }
+      ],
+      "explanation": "When a preventive control such as multi-factor authentication is not possible, monitoring can reduce the time an attacker has. Rules that spot impossible travel or unusual sign-ins raise alerts quickly. Slow reviews, password rotation and network separation do not tell the team that a stolen password is in use.",
+      "teaching_point": "Monitoring can compensate for a missing preventive control by detecting misuse quickly.",
+      "reinforcement_example": "A solicitor's firm alerts on any mailbox rule that forwards mail to an external address, since that often follows an account takeover.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-043",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "unnecessary-software",
+      "stem": "Why is unnecessary software removed from a server's build as part of hardening?",
+      "options": [
+        {
+          "key": "A",
+          "text": "It removes the need for endpoint protection on the server",
+          "correct": false,
+          "rationale": "Removing software reduces the attack surface but does not replace protection for what remains.",
+          "misconception": "Thinks a smaller build makes security tools unnecessary.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "B",
+          "text": "It guarantees that the remaining programs are free of flaws",
+          "correct": false,
+          "rationale": "Nothing guarantees that remaining software is free of flaws, so patching is still required.",
+          "misconception": "Believes removal improves the quality of what is left.",
+          "concept": "patching"
+        },
+        {
+          "key": "C",
+          "text": "It allows the server to be patched less frequently than others",
+          "correct": false,
+          "rationale": "Remaining software still needs timely patches, so the patching schedule does not relax.",
+          "misconception": "Treats a smaller build as a reason to patch less.",
+          "concept": "patching"
+        },
+        {
+          "key": "D",
+          "text": "Fewer installed programs means fewer flaws to be exploited",
+          "correct": true,
+          "rationale": "Every installed program is a potential source of vulnerabilities, so removing unneeded ones shrinks the attack surface.",
+          "concept": "unnecessary-software"
+        }
+      ],
+      "explanation": "Every program on a server may contain flaws, ship with default settings or open a listening service. Removing what the server does not need leaves less to patch, monitor and attack. The remaining software still needs patching and protection.",
+      "teaching_point": "Remove software a system does not need to shrink the attack surface and the patching workload.",
+      "reinforcement_example": "A build team strips games, compilers and sample applications from its standard server image.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-044",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "unnecessary-software",
+      "stem": "A university is building a Linux host that will only run its room-booking service. Which TWO items should be removed as unnecessary software? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "The agent that forwards logs to the central logging service",
+          "correct": false,
+          "rationale": "The server still needs to send logs for monitoring, so this is required software.",
+          "misconception": "Removes a monitoring component because it is not part of the service itself.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "B",
+          "text": "The compiler and developer tools",
+          "correct": true,
+          "rationale": "A production server that only runs a service does not need a compiler, and attackers could use one to build tools on the host.",
+          "concept": "unnecessary-software"
+        },
+        {
+          "key": "C",
+          "text": "The endpoint protection agent",
+          "correct": false,
+          "rationale": "Endpoint protection is part of the hardened build, not unnecessary software.",
+          "misconception": "Treats a security control as clutter.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "D",
+          "text": "The database client library the service uses",
+          "correct": false,
+          "rationale": "The service depends on it, so removing it would break the service.",
+          "misconception": "Removes a dependency that the service needs.",
+          "concept": "dependency"
+        },
+        {
+          "key": "E",
+          "text": "The sample applications bundled with the web server",
+          "correct": true,
+          "rationale": "Sample applications serve no purpose in production and often contain known weaknesses, so they should be removed.",
+          "concept": "unnecessary-software"
+        }
+      ],
+      "explanation": "Removal of unnecessary software leaves only what the server needs to do its job and to be managed. Compilers and bundled sample applications give an attacker tools and flaws without helping the service. Logging and endpoint agents and the service's own libraries are needed.",
+      "teaching_point": "Remove anything the server's job does not need, but keep the service's dependencies and its security and logging agents.",
+      "reinforcement_example": "A bank deletes demo databases and unused language runtimes from a new application server but keeps the monitoring agent.",
+      "refs": [
+        "official:2.5"
+      ],
+      "select": 2
+    },
+    {
+      "id": "2.5-045",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "hips",
+      "stem": "Attackers sent a payload to an engineering firm's build server inside an encrypted remote session. The server sits in a data centre behind a perimeter firewall. The firm's network-based intrusion prevention system saw only encrypted traffic and raised no alert. The host-based intrusion prevention system installed on the server, however, blocked an unauthorised change to system files and logged the event. What BEST explains why the host-based system succeeded?",
+      "options": [
+        {
+          "key": "A",
+          "text": "It inspects traffic before it reaches the organisation's perimeter firewall",
+          "correct": false,
+          "rationale": "Inspecting traffic at the perimeter is the network system's role, and that system could not read the encrypted session.",
+          "misconception": "Mixes up where each type of system sits.",
+          "concept": "network-intrusion-prevention"
+        },
+        {
+          "key": "B",
+          "text": "It observes what each process does at the endpoint itself",
+          "correct": true,
+          "rationale": "Software on the host sees what processes actually do, whatever the network traffic looked like or whether it was encrypted, so it can block an unauthorised change to system files.",
+          "concept": "hips"
+        },
+        {
+          "key": "C",
+          "text": "It receives signature updates faster than network devices do",
+          "correct": false,
+          "rationale": "Update speed is not the reason: the attack was blocked because of what the host could observe.",
+          "misconception": "Assumes better detection comes from newer signatures.",
+          "concept": "signature-detection"
+        },
+        {
+          "key": "D",
+          "text": "It blocks any program that was not approved in advance",
+          "correct": false,
+          "rationale": "Blocking unapproved programs describes application allow listing, not host-based intrusion prevention.",
+          "misconception": "Confuses behaviour monitoring with allow listing.",
+          "concept": "application-allow-list"
+        }
+      ],
+      "explanation": "A host-based intrusion prevention system runs on the endpoint, so it can see activity that is invisible on the wire, such as decrypted content and what a process does to files or memory. A network-based system watching an encrypted session sees only the ciphertext. That is why the two are complementary.",
+      "teaching_point": "A host-based intrusion prevention system sees and can block behaviour on the endpoint, even when network traffic is encrypted.",
+      "reinforcement_example": "An agent on a finance server blocks a script from creating a new service, although the command arrived over an encrypted remote session.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-046",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "default-password-change",
+      "stem": "A new database product ships with a built-in administrator account whose password is published in the vendor's public documentation. Nothing in the company's design uses the account. Which hardening action BEST deals with it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Add the account to the weekly privileged access review",
+          "correct": false,
+          "rationale": "Reviewing the account only detects its use afterwards, and it leaves a well-known login open meanwhile.",
+          "misconception": "Treats review as a substitute for removing exposure.",
+          "concept": "access-review"
+        },
+        {
+          "key": "B",
+          "text": "Rotate the account's password every 90 days",
+          "correct": false,
+          "rationale": "The published password would stay valid until the first rotation, and an unneeded privileged account would still exist.",
+          "misconception": "Believes scheduled rotation fixes a known default.",
+          "concept": "password-policy"
+        },
+        {
+          "key": "C",
+          "text": "Install the vendor's latest security patches",
+          "correct": false,
+          "rationale": "Patches fix code flaws. A documented default account is a configuration problem that patching does not remove.",
+          "misconception": "Treats every weakness as something a patch fixes.",
+          "concept": "patching"
+        },
+        {
+          "key": "D",
+          "text": "Disable it, because no workload depends on it",
+          "correct": true,
+          "rationale": "An account that nothing needs only adds risk, and disabling it removes a well-known login completely.",
+          "concept": "default-password-change"
+        }
+      ],
+      "explanation": "Default accounts with published credentials are among the first things attackers try. If the account is needed, its password must be changed immediately; if nothing needs it, disabling it is the stronger option because it removes the target entirely. Review, scheduled rotation and patching leave the known login in place.",
+      "teaching_point": "Disable or remove default accounts that are not needed, and change the credentials of any that are.",
+      "reinforcement_example": "A hospital disables the built-in guest account on every new server image instead of just giving it a new password.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-047",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "isolation-vs-segmentation",
+      "stem": "Which statement correctly distinguishes isolation from segmentation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Isolation filters traffic between zones, whereas segmentation removes every communication path",
+          "correct": false,
+          "rationale": "This swaps the terms. Filtering traffic between zones is segmentation, and removing every path is isolation.",
+          "misconception": "Reverses the two terms.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Isolation encrypts traffic between systems, whereas segmentation leaves that traffic in clear text",
+          "correct": false,
+          "rationale": "Neither technique encrypts anything. Both are about how far systems can reach each other.",
+          "misconception": "Confuses separation techniques with encryption.",
+          "concept": "encryption-in-transit"
+        },
+        {
+          "key": "C",
+          "text": "Isolation leaves a system with no path to others, whereas segmentation allows filtered traffic",
+          "correct": true,
+          "rationale": "An isolated system cannot communicate at all, while segmented zones still exchange the traffic that rules permit.",
+          "concept": "isolation"
+        },
+        {
+          "key": "D",
+          "text": "Isolation applies only to physical hosts, whereas segmentation applies only to virtual machines",
+          "correct": false,
+          "rationale": "Both can be applied to physical or virtual systems. The difference is whether any communication remains.",
+          "misconception": "Believes the two techniques depend on the type of platform.",
+          "concept": "virtualisation"
+        }
+      ],
+      "explanation": "Isolation removes a system's connectivity so that it can neither send nor receive traffic. Segmentation divides a network into zones and uses rules to allow only the traffic that each zone needs. A segmented system can still be reached through those rules, which is why isolation is the stronger and more disruptive choice.",
+      "teaching_point": "Isolation removes every communication path, whereas segmentation keeps filtered paths between zones.",
+      "reinforcement_example": "A dental group disconnects a workstation that is infected with malware from every network (isolation), but keeps its X-ray equipment on a separate VLAN (virtual local area network) that can reach only the image archive (segmentation).",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-048",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "segmentation",
+      "stem": "A hotel's guest Wi-Fi shares one flat network with the front-desk reservation terminals, and a guest's laptop can reach the terminals directly. The terminals must still reach the booking server. Which change BEST stops guest devices from reaching the terminals?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Put guest devices in a zone with no route to the terminals",
+          "correct": true,
+          "rationale": "A separate zone with no route to the terminals removes the guests' network path to them, while the terminals keep their own route to the booking server.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Install an application allow list on the reservation terminals",
+          "correct": false,
+          "rationale": "An allow list controls which programs run on a terminal. Guests could still reach and probe the terminals over the network.",
+          "misconception": "Treats a host control as a way to remove network reach.",
+          "concept": "application-allow-list"
+        },
+        {
+          "key": "C",
+          "text": "Stop broadcasting the guest network's name to nearby devices",
+          "correct": false,
+          "rationale": "Hiding a network name does not limit what an already connected device can reach.",
+          "misconception": "Believes that concealing a network restricts what connected devices can see.",
+          "concept": "security-through-obscurity"
+        },
+        {
+          "key": "D",
+          "text": "Ask guests to accept terms of use on a landing page before connecting",
+          "correct": false,
+          "rationale": "Terms of use are a directive control that tells guests what they must not do. They do not stop a laptop from reaching a terminal.",
+          "misconception": "Treats a written rule as a technical barrier.",
+          "concept": "directive-control"
+        }
+      ],
+      "explanation": "The deciding clue is that guest devices have a network path to the terminals. Segmentation puts the guests in a different zone and withholds the route, while the terminals keep the narrow path they need to the booking server. Allow listing, hiding the network name and terms of use leave that path in place.",
+      "teaching_point": "Segmentation limits which systems can reach each other by placing them in separate zones.",
+      "reinforcement_example": "A gym chain places its member-visible Wi-Fi in a zone that has no route to the till system, so a member's phone cannot scan the till even though both share the same access points.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-049",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "isolation",
+      "stem": "A hospital trust documents how four laboratory analysers are protected. Which analyser is protected by isolation rather than segmentation?\n\n```\nAnalyser  Protection in place\n1         Own VLAN (virtual local area network); firewall permits only its results port to the results server\n2         Own VLAN; firewall permits only the vendor's remote support address, and only on request\n3         Own switch; firewall permits only outbound updates from the vendor's update server\n4         Network port and wireless disabled in firmware; results copied out on a supervised USB (Universal Serial Bus) stick\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Analyser 1",
+          "correct": false,
+          "rationale": "It sits in its own zone but still sends results to the results server, so it is segmented.",
+          "misconception": "Treats a dedicated VLAN as a complete cut-off.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Analyser 2",
+          "correct": false,
+          "rationale": "Remote support can still reach it when enabled, so a communication path remains and it is segmented.",
+          "misconception": "Assumes a path that is rarely used does not count.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "C",
+          "text": "Analyser 3",
+          "correct": false,
+          "rationale": "It has its own switch but can still receive updates through the firewall, so it is segmented.",
+          "misconception": "Treats a separate switch as isolation.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Analyser 4",
+          "correct": true,
+          "rationale": "With its network connections disabled, it has no path to any other system. Data moves only by a supervised manual step, which is isolation.",
+          "concept": "isolation"
+        }
+      ],
+      "explanation": "Every analyser except the last still has a filtered communication path, however narrow. That is segmentation. Analyser 4 has no network connectivity at all, so data leaves it only through a supervised manual step. Removing every path is what makes it isolation.",
+      "teaching_point": "If any filtered path remains, the system is segmented. Isolation means no communication path at all.",
+      "reinforcement_example": "A chemicals manufacturer keeps a laser cutter's controller off every network and updates it only from a scanned, write-protected drive, which is isolation.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-050",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "acl-permissions",
+      "stem": "Which mechanism is attached to a resource and names each identity allowed to use it, together with what that identity may do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Application allow list",
+          "correct": false,
+          "rationale": "An allow list names the programs permitted to run on a host. It does not name identities or what they may do.",
+          "misconception": "Confuses a list of approved software with a list of permitted users.",
+          "concept": "application-allow-list"
+        },
+        {
+          "key": "B",
+          "text": "Access control list",
+          "correct": true,
+          "rationale": "An access control list is attached to a resource and records which identities may perform which actions on it.",
+          "concept": "acl-permissions"
+        },
+        {
+          "key": "C",
+          "text": "Certificate revocation list",
+          "correct": false,
+          "rationale": "A certificate revocation list names certificates that are no longer trusted. It does not govern use of a resource.",
+          "misconception": "Assumes any list with a security purpose controls access.",
+          "concept": "certificate-revocation"
+        },
+        {
+          "key": "D",
+          "text": "Password policy",
+          "correct": false,
+          "rationale": "A password policy sets rules for how passwords are created and changed. It does not list who may use a resource.",
+          "misconception": "Confuses credential rules with resource permissions.",
+          "concept": "password-policy"
+        }
+      ],
+      "explanation": "An access control list sits with a resource, such as a file, folder or router interface, and lists each identity with the permissions it holds. The other options are lists or rules for programs, certificates and passwords.",
+      "teaching_point": "An access control list records which identities may perform which actions on a resource.",
+      "reinforcement_example": "A university's research share lists the biology group as read-only and the lab manager as read and write on a single folder.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-051",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "application-allow-list",
+      "stem": "A bank's teller PCs use application allow listing with path rules that permit only programs stored in the Program Files folder, where standard users have no write access. A teller downloads a harmless portable utility to her Downloads folder, and it will not start. No security alert was logged on the PC. What is the reason?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The utility's file matches an entry in a known-malware signature database",
+          "correct": false,
+          "rationale": "The utility is harmless, and a signature match would normally raise an alert. Blocking known-bad files is anti-malware behaviour, not allow listing.",
+          "misconception": "Confuses blocking known-bad files with permitting only approved ones.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "B",
+          "text": "The host-based firewall denies outbound connections from unapproved programs",
+          "correct": false,
+          "rationale": "A host firewall filters network connections. It does not stop a program from starting.",
+          "misconception": "Treats connection filtering as program execution control.",
+          "concept": "host-based-firewall"
+        },
+        {
+          "key": "C",
+          "text": "The host-based intrusion prevention system blocked its behaviour as suspicious",
+          "correct": false,
+          "rationale": "Behavioural blocking would normally log an alert, and none was raised. The block came from where the file is stored.",
+          "misconception": "Assumes any blocked program was caught by behavioural detection.",
+          "concept": "hips"
+        },
+        {
+          "key": "D",
+          "text": "The file is outside the trusted location, so it is denied by default",
+          "correct": true,
+          "rationale": "A path rule permits only programs in the protected folder. Anything else, including a harmless file in Downloads, is denied by default.",
+          "concept": "application-allow-list"
+        }
+      ],
+      "explanation": "An allow list works by default deny: only what a rule permits can run. Here the rule trusts one protected folder, which standard users cannot write to. The utility is harmless and no alert was logged, which rules out malware signatures and behavioural blocking. The block comes from its location.",
+      "teaching_point": "An allow list denies by default, so a program that matches no rule will not run, even if it is harmless.",
+      "reinforcement_example": "A call centre permits only programs signed by its approved software vendors, so an agent's newly downloaded screen recorder is refused even though it carries no malware.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-052",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "least-privilege",
+      "stem": "A payroll clerk at a manufacturer moves to the purchasing team. She keeps her old payroll rights and also receives the purchasing system rights. Which action BEST applies least privilege?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Add an alert on the clerk's payroll and purchasing activity",
+          "correct": false,
+          "rationale": "An alert detects misuse after it happens. It does not remove the rights she no longer needs.",
+          "misconception": "Treats monitoring as a replacement for restricting rights.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "B",
+          "text": "Remove the payroll access that her new duties do not need",
+          "correct": true,
+          "rationale": "Least privilege gives a person only the access their current duties require, so access from the old role should be withdrawn.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "C",
+          "text": "Require the clerk to change her password every 30 days",
+          "correct": false,
+          "rationale": "Changing a password does not alter what the account can do.",
+          "misconception": "Treats credential rotation as a way to limit rights.",
+          "concept": "password-policy"
+        },
+        {
+          "key": "D",
+          "text": "Encrypt the payroll database with a new key",
+          "correct": false,
+          "rationale": "Encryption protects data from people without the key. The clerk's account can still open the data it is allowed to open.",
+          "misconception": "Expects encryption to fix excess rights held by an authorised user.",
+          "concept": "encryption-at-rest"
+        }
+      ],
+      "explanation": "Moving to a new role without removing the old rights leaves the account with more access than its duties justify. Least privilege means withdrawing the payroll access. Alerts, password changes and encryption leave the surplus rights in place.",
+      "teaching_point": "Give each account only the access its current role needs, and remove the rest when the role changes.",
+      "reinforcement_example": "A hospital's finance officer who becomes a ward administrator loses access to the supplier payment system on the day the move takes effect.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-053",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "acl-permissions",
+      "stem": "A council's finance share has the entries below. Every member of the payroll team is also a member of Finance-Staff, and payroll files are currently readable by all finance employees. Which change BEST fixes this?\n\n```\n\\\\FS01\\Finance             Finance-Staff   Modify\n\\\\FS01\\Finance\\Payroll     Inheritance enabled\n\\\\FS01\\Finance\\Payroll     Payroll-Team    Modify\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Break the Payroll folder's link to its parent and remove Finance-Staff",
+          "correct": true,
+          "rationale": "Breaking the link to the parent folder and removing Finance-Staff leaves only the payroll team with access. Their own entry still works.",
+          "concept": "acl-permissions"
+        },
+        {
+          "key": "B",
+          "text": "Add an explicit deny entry for Finance-Staff on the Payroll folder itself",
+          "correct": false,
+          "rationale": "A deny entry overrides allow entries, and the payroll team belong to Finance-Staff, so they would be locked out too.",
+          "misconception": "Forgets that a deny overrides an allow for users in both groups.",
+          "concept": "acl-permissions"
+        },
+        {
+          "key": "C",
+          "text": "Hide the Payroll folder from directory listings for ordinary users",
+          "correct": false,
+          "rationale": "Hiding the name does not remove the right to open it. Anyone who knows the path can still read the files.",
+          "misconception": "Believes that hiding an item removes the right to open it.",
+          "concept": "security-through-obscurity"
+        },
+        {
+          "key": "D",
+          "text": "Reduce Finance-Staff to Read on the parent Finance folder only",
+          "correct": false,
+          "rationale": "Read access still passes down to the Payroll folder, so all finance staff could still read the payroll files.",
+          "misconception": "Lowers the level of access instead of removing it where it is not needed.",
+          "concept": "least-privilege"
+        }
+      ],
+      "explanation": "The payroll folder takes the Finance-Staff entry from its parent, which is why every finance employee can read it. Breaking that inheritance and removing the group gives the payroll team exclusive access through their own entry. An explicit deny would also block them because they are members of the group.",
+      "teaching_point": "Remove unwanted access at the folder that needs restricting. A deny entry overrides allows for anyone in both groups.",
+      "reinforcement_example": "A school removes the inherited Teaching-Staff entry from its safeguarding folder rather than denying that group, because the safeguarding lead is also a member of it.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-054",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "patching",
+      "stem": "What is the main purpose of applying a vendor's security patch?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Correct a known flaw in the software it updates",
+          "correct": true,
+          "rationale": "A patch is a vendor update that fixes a vulnerability or defect in the software.",
+          "concept": "patching"
+        },
+        {
+          "key": "B",
+          "text": "Prevent data being read if a device is stolen",
+          "correct": false,
+          "rationale": "That describes encryption of data at rest, not patching.",
+          "misconception": "Mixes up patching with protecting stored data.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "C",
+          "text": "Restrict which programs users are able to run on a host",
+          "correct": false,
+          "rationale": "That describes an application allow list.",
+          "misconception": "Confuses software updates with execution control.",
+          "concept": "application-allow-list"
+        },
+        {
+          "key": "D",
+          "text": "Record which administrator changed which system settings",
+          "correct": false,
+          "rationale": "That describes logging and monitoring.",
+          "misconception": "Mixes up patching with auditing.",
+          "concept": "monitoring"
+        }
+      ],
+      "explanation": "Patching installs the vendor's corrections to software, closing known vulnerabilities before attackers use them. Protecting stolen devices, controlling execution and recording changes are separate mitigations.",
+      "teaching_point": "Patching removes known vulnerabilities by installing the vendor's update.",
+      "reinforcement_example": "A dental practice installs the supplier's fix for its practice-management software so that a published flaw can no longer be exploited.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-055",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "configuration-enforcement",
+      "stem": "An airline wants to apply configuration enforcement to its self-service kiosks. Which TWO actions are examples of enforcement rather than only assessment? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "A management agent resets a kiosk's disabled firewall setting to the approved value each time it contacts the management server",
+          "correct": true,
+          "rationale": "The agent corrects the setting back to the approved baseline without waiting for a person, which is enforcement.",
+          "concept": "configuration-enforcement"
+        },
+        {
+          "key": "B",
+          "text": "A weekly report emailed to the team lists kiosks whose settings differ from the baseline",
+          "correct": false,
+          "rationale": "A report only identifies drift. Nothing is corrected or blocked, so this is assessment and monitoring.",
+          "misconception": "Treats detecting a deviation as enforcing the baseline.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "C",
+          "text": "A compliance policy keeps a kiosk off the network until its settings match the baseline",
+          "correct": true,
+          "rationale": "Blocking a non-compliant device until it is corrected enforces the baseline.",
+          "concept": "configuration-enforcement"
+        },
+        {
+          "key": "D",
+          "text": "A technician installs the vendor's latest firmware on each kiosk",
+          "correct": false,
+          "rationale": "Installing updates is patching. It does not hold settings to an approved baseline.",
+          "misconception": "Confuses patching with enforcing settings.",
+          "concept": "patching"
+        },
+        {
+          "key": "E",
+          "text": "Staff are told in a briefing never to change kiosk settings",
+          "correct": false,
+          "rationale": "A briefing is a directive control. Nothing technical stops or reverses a change.",
+          "misconception": "Treats an instruction as a technical enforcement.",
+          "concept": "directive-control"
+        }
+      ],
+      "explanation": "Configuration enforcement actively keeps systems at the approved baseline, either by reapplying the setting or by blocking a non-compliant device until it is fixed. A report, a briefing and a firmware update do not hold a setting to the baseline.",
+      "teaching_point": "Configuration enforcement corrects or blocks drift from the baseline. Reporting drift alone is assessment.",
+      "reinforcement_example": "A brewery's endpoint manager restores a disabled screen lock on its office laptops at every check-in and flags the change to the helpdesk.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true,
+      "select": 2
+    },
+    {
+      "id": "2.5-056",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "patching",
+      "stem": "A travel company's booking engine runs a custom plug-in that has failed after two earlier vendor updates, and any outage would stop all sales. The vendor releases a critical patch, and no exploitation has been reported yet. What should the team do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Install the patch on every production server, then check that the plug-in works",
+          "correct": false,
+          "rationale": "The plug-in has already failed after updates, and an outage would stop all sales. The patch should be proven on a copy before production.",
+          "misconception": "Treats severity as a reason to skip testing.",
+          "concept": "patching"
+        },
+        {
+          "key": "B",
+          "text": "Accept the risk because no exploitation has been reported",
+          "correct": false,
+          "rationale": "A critical flaw with a vendor fix should not be left open indefinitely. Testing and scheduling is the proper response.",
+          "misconception": "Believes the absence of reports means there is no risk.",
+          "concept": "risk-acceptance"
+        },
+        {
+          "key": "C",
+          "text": "Block all external traffic to the booking engine until the patch is applied",
+          "correct": false,
+          "rationale": "That cuts off all sales, which the business cannot tolerate, and nothing has been tested yet.",
+          "misconception": "Reaches for isolation when a controlled test would do.",
+          "concept": "isolation"
+        },
+        {
+          "key": "D",
+          "text": "Test the patch on a staging copy of the booking engine and its plug-in",
+          "correct": true,
+          "rationale": "Testing on a copy shows whether the plug-in survives before production is touched, so the patch can then be deployed with confidence.",
+          "concept": "patch-testing"
+        }
+      ],
+      "explanation": "A good patching process tests before deployment. The plug-in has broken twice and an outage stops all sales, so the safe first step is to test the patch on a copy that includes the plug-in. Skipping the fix or cutting off traffic trades one problem for another.",
+      "teaching_point": "Test a patch on a representative copy before production, especially where earlier updates have broken a dependency.",
+      "reinforcement_example": "A bank's trading platform team applies an operating system update to a staging copy of its order system on the same day it is released, then schedules production for the weekend.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-057",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.patching-config"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "decommissioning",
+      "stem": "A council's retirement record for an on-premises server is shown below. Which decommissioning step remains outstanding?\n\n```\nRetirement record: server ARCH-DB-03\nPowered off and removed from the rack ......... done\nAsset inventory status ........................ Retired\nStorage drives ................................ overwritten, certificate on file\nService accounts .............................. disabled and deleted\nBackup jobs and monitoring entries ............ removed\nPerimeter and internal filtering for 10.8.2.15  not yet reviewed\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Updating the asset inventory to show that the server has been retired",
+          "correct": false,
+          "rationale": "The record already shows the inventory status as Retired.",
+          "misconception": "Overlooks a step that the record shows as complete.",
+          "concept": "asset-inventory"
+        },
+        {
+          "key": "B",
+          "text": "Sanitising the storage drives and keeping the certificate on file",
+          "correct": false,
+          "rationale": "The record shows the drives overwritten and a certificate on file.",
+          "misconception": "Overlooks a step that the record shows as complete.",
+          "concept": "data-sanitisation"
+        },
+        {
+          "key": "C",
+          "text": "Reviewing the traffic rules that permit connections to its address",
+          "correct": true,
+          "rationale": "Old rules left in place could allow a later device given that address to inherit access, so they need to be reviewed and removed.",
+          "concept": "decommissioning"
+        },
+        {
+          "key": "D",
+          "text": "Removing the server's backup jobs and monitoring entries",
+          "correct": false,
+          "rationale": "The record already shows these as removed.",
+          "misconception": "Overlooks a step that the record shows as complete.",
+          "concept": "monitoring"
+        }
+      ],
+      "explanation": "Decommissioning covers more than switching a server off. Data is sanitised, accounts removed, inventory updated and supporting entries cleared. The record shows every step complete except the filtering rules for the server's address, which could otherwise grant access to whatever device uses it next.",
+      "teaching_point": "Decommissioning includes removing the access and rules that referred to the retired system, not just the hardware and data.",
+      "reinforcement_example": "A retailer retires a warehouse scanner server and deletes the firewall rule that allowed its address to reach the stock database.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-058",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.encryption-monitoring"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "monitoring",
+      "stem": "A library service's controls fail to block a stolen credential. Which mitigation technique would tell the security team that someone is misusing the account, without blocking the activity itself?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Patching",
+          "correct": false,
+          "rationale": "Patching removes known software flaws. It does not report on how an account is used.",
+          "misconception": "Assumes updating software also reports on account use.",
+          "concept": "patching"
+        },
+        {
+          "key": "B",
+          "text": "Monitoring",
+          "correct": true,
+          "rationale": "Monitoring collects and analyses activity so that unusual use of the account is detected and raised for response.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "C",
+          "text": "Segmentation",
+          "correct": false,
+          "rationale": "Segmentation limits which systems can reach each other. It does not watch account activity.",
+          "misconception": "Treats separation of systems as a way to detect misuse.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Least privilege",
+          "correct": false,
+          "rationale": "Least privilege reduces what the account can do, but it does not detect misuse or alert anyone.",
+          "misconception": "Treats limiting rights as the same as detecting abuse.",
+          "concept": "least-privilege"
+        }
+      ],
+      "explanation": "Monitoring is a detective mitigation. It collects logs and activity and raises alerts, so a misused credential is noticed even where other controls did not stop it. The other options prevent or limit activity but do not observe it.",
+      "teaching_point": "Monitoring detects and reports misuse. It does not block it.",
+      "reinforcement_example": "A museum's security team receives an alert when a donor-database account is used from a new device at an odd hour.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-059",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.encryption-monitoring"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "encryption-in-transit",
+      "stem": "Engineers at an energy supplier reach a maintenance portal over hotel Wi-Fi, where other guests could intercept their communications. Which mitigation BEST protects the data?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Full disk encryption on every laptop used by the engineers",
+          "correct": false,
+          "rationale": "Disk encryption protects data stored on a lost or stolen device, not data crossing a shared network.",
+          "misconception": "Applies a data-at-rest control to a problem in transit.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "B",
+          "text": "An application allow list on every laptop used by the engineers",
+          "correct": false,
+          "rationale": "An allow list controls which programs run. It does nothing about interception on the network.",
+          "misconception": "Confuses execution control with protecting a connection.",
+          "concept": "application-allow-list"
+        },
+        {
+          "key": "C",
+          "text": "Use an encrypted VPN (virtual private network) tunnel",
+          "correct": true,
+          "rationale": "An encrypted tunnel makes intercepted communications unreadable, which addresses the exposure on the hotel network.",
+          "concept": "encryption-in-transit"
+        },
+        {
+          "key": "D",
+          "text": "Removal of unnecessary software from every laptop used by the engineers",
+          "correct": false,
+          "rationale": "Removing software reduces the attack surface of the laptop but does not protect data crossing the network.",
+          "misconception": "Treats hardening a host as protection for traffic.",
+          "concept": "unnecessary-software"
+        }
+      ],
+      "explanation": "The risk is interception on a shared network, so the data needs protecting in transit. An encrypted tunnel does that. Disk encryption covers stored data, and allow lists and software removal harden the laptop without protecting the connection.",
+      "teaching_point": "Match the control to the data state: encrypt the connection for data in transit and the storage for data at rest.",
+      "reinforcement_example": "A solicitor working on a train uses a VPN (virtual private network) so that case files opened from the firm's server cannot be read by other passengers on the Wi-Fi.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-060",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.encryption-monitoring"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "monitoring",
+      "stem": "A SIEM (security information and event management) system collects the events below from a council's domain. Which single alert rule would have fired on the EARLIEST event in this sequence?\n\n```\n03:12:08  logon success  account=svc-backup  type=interactive  host=HR-WS-14\n03:12:41  group change   account=svc-backup  added to Domain Admins by svc-backup\n03:13:20  file read      account=svc-backup  \\\\FS01\\HR\\Salaries.xlsx\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "A member is added to a privileged group",
+          "correct": false,
+          "rationale": "This rule would fire on the second event, not the first.",
+          "misconception": "Picks the most alarming event rather than the earliest.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "B",
+          "text": "A sensitive share is opened by an account outside its usual group",
+          "correct": false,
+          "rationale": "This rule would fire on the third event, after the logon and the group change.",
+          "misconception": "Picks the event closest to the data loss.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "C",
+          "text": "Failed interactive logons exceed a threshold within five minutes",
+          "correct": false,
+          "rationale": "The log shows a successful logon and no failures, so this rule would not fire at all.",
+          "misconception": "Assumes any suspicious logon follows failed attempts.",
+          "concept": "brute-force-detection"
+        },
+        {
+          "key": "D",
+          "text": "A service account is used for an interactive logon",
+          "correct": true,
+          "rationale": "The first event is a service account signing in interactively at a workstation, which is unusual for such an account.",
+          "concept": "monitoring"
+        }
+      ],
+      "explanation": "Each rule matches a different event. The earliest event is a service account signing in interactively at a workstation. The privileged group change and the share access come later, and nothing in the log shows failed logons. Monitoring rules written around account behaviour can catch an intrusion at its first step.",
+      "teaching_point": "Alert rules that match unusual account behaviour at the start of a sequence give the earliest warning.",
+      "reinforcement_example": "A supplier's monitoring flags an unattended robot account that suddenly signs in at a manager's desk, before any data is touched.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-061",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "host-based-firewall",
+      "stem": "Which hardening technique filters the connections that a single server or laptop accepts and makes, wherever the device is connected?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Host-based firewall",
+          "correct": true,
+          "rationale": "A host-based firewall runs on the device itself and filters its inbound and outbound connections, whatever network it joins.",
+          "concept": "host-based-firewall"
+        },
+        {
+          "key": "B",
+          "text": "Application allow list",
+          "correct": false,
+          "rationale": "An allow list controls which programs may run, not which connections a device accepts.",
+          "misconception": "Confuses program control with connection filtering.",
+          "concept": "application-allow-list"
+        },
+        {
+          "key": "C",
+          "text": "Segmentation",
+          "correct": false,
+          "rationale": "Segmentation filters traffic at the network between zones, not on the device itself.",
+          "misconception": "Treats a network control as one running on the host.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Full disk encryption",
+          "correct": false,
+          "rationale": "Disk encryption protects stored data. It does not filter connections.",
+          "misconception": "Mixes up data protection with connection control.",
+          "concept": "encryption-at-rest"
+        }
+      ],
+      "explanation": "A host-based firewall travels with the device and applies its rules wherever the device is connected, so a laptop on a public network is still protected. Network segmentation filters traffic at the network rather than on the host.",
+      "teaching_point": "A host-based firewall filters a single device's connections whatever network it is on.",
+      "reinforcement_example": "A consultancy turns on the firewall built into every laptop so that staff working in cafes do not accept unsolicited inbound connections.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-062",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "host-based-firewall",
+      "stem": "A clinic's perimeter firewall blocks all unsolicited inbound internet traffic. Malware on one reception PC still spreads by connecting to the file-sharing service on the other reception PCs in the same subnet. Which hardening technique would have limited which machines could connect to that service?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Installation of endpoint protection",
+          "correct": false,
+          "rationale": "Endpoint protection scans for and removes malware. It does not decide which machines may connect to a service.",
+          "misconception": "Treats malware scanning as connection control.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "B",
+          "text": "Host-based firewall rules on each PC",
+          "correct": true,
+          "rationale": "A rule on each PC can restrict which machines may connect to its file-sharing service, which stops the sideways spread inside the subnet.",
+          "concept": "host-based-firewall"
+        },
+        {
+          "key": "C",
+          "text": "Full disk encryption on each PC",
+          "correct": false,
+          "rationale": "Disk encryption protects stored data. It does not limit who can connect to a service.",
+          "misconception": "Applies a data-at-rest control to a connection problem.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "D",
+          "text": "Changing the perimeter firewall's default password",
+          "correct": false,
+          "rationale": "A stronger administrator password protects the firewall's management. The spread happens inside the subnet, behind it.",
+          "misconception": "Assumes the perimeter device controls traffic between internal hosts.",
+          "concept": "default-password-change"
+        }
+      ],
+      "explanation": "The perimeter firewall only sees traffic crossing the boundary, so connections between PCs in the same subnet pass it by. A host-based firewall on each PC can limit which machines may connect to its services, which blocks this lateral movement.",
+      "teaching_point": "A perimeter firewall cannot control traffic between hosts in the same subnet. A host-based firewall can.",
+      "reinforcement_example": "A solicitors' firm blocks inbound file-sharing connections on every desktop except those from its file server, so one infected PC cannot reach another.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-063",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "endpoint-protection",
+      "stem": "Staff at a solicitors' firm keep opening attachments that carry malware security vendors have catalogued for years. The laptops have a host-based firewall, full disk encryption and no unnecessary software, but nothing that scans files for known malware. Which hardening technique BEST fills this gap?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Installation of endpoint protection",
+          "correct": true,
+          "rationale": "Endpoint protection scans files and programs against known malware and removes or blocks what it finds, which is the capability missing here.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "B",
+          "text": "Host-based intrusion prevention system",
+          "correct": false,
+          "rationale": "A host-based intrusion prevention system blocks suspicious behaviour on the host. The described gap is the absence of scanning for known malware.",
+          "misconception": "Treats behavioural blocking as the same as scanning for known malware.",
+          "concept": "hips"
+        },
+        {
+          "key": "C",
+          "text": "Disabling of unused ports",
+          "correct": false,
+          "rationale": "Closing ports reduces what can be reached over the network. The malware arrives through email attachments, not an open port.",
+          "misconception": "Treats network exposure as the route for an attachment-borne threat.",
+          "concept": "disabling-ports-protocols"
+        },
+        {
+          "key": "D",
+          "text": "Default password changes",
+          "correct": false,
+          "rationale": "Changing default credentials removes a known weakness in accounts and devices, but it does not scan attachments.",
+          "misconception": "Reaches for an unrelated hardening step.",
+          "concept": "default-password-change"
+        }
+      ],
+      "explanation": "The stem lists the controls already in place and names the missing capability: scanning files for known malware. That is what endpoint protection does. A host-based intrusion prevention system focuses on behaviour, and closing ports or changing default passwords does not inspect attachments.",
+      "teaching_point": "Endpoint protection scans files and programs for known malware. It is a core part of a hardened endpoint build.",
+      "reinforcement_example": "A care home adds anti-malware software to its office laptops after a scan shows that no tool is checking downloaded documents.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-064",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "disabling-ports-protocols",
+      "stem": "A scan of a new web server at a college shows the services below. The server must publish the college website over HTTPS (Hypertext Transfer Protocol Secure), redirect HTTP (Hypertext Transfer Protocol) requests, and be managed by staff over SSH (Secure Shell). Its records database runs on the same host and nothing else queries it, and no tool polls the server for monitoring data. Which TWO listeners should be disabled? (Select TWO.)\n\n```\nPORT       STATE   SERVICE\n22/tcp     open    ssh\n80/tcp     open    http\n161/udp    open    snmp\n443/tcp    open    https\n3306/tcp   open    mysql\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "The remote administration listener",
+          "correct": false,
+          "rationale": "Staff manage the server over this service, so it is needed.",
+          "misconception": "Closes a service the server's administrators depend on.",
+          "concept": "remote-administration"
+        },
+        {
+          "key": "B",
+          "text": "The unencrypted web listener",
+          "correct": false,
+          "rationale": "The requirements say requests over HTTP (Hypertext Transfer Protocol) must be redirected, so something must accept them.",
+          "misconception": "Closes a listener that the redirect depends on.",
+          "concept": "redirect"
+        },
+        {
+          "key": "C",
+          "text": "The network management listener",
+          "correct": true,
+          "rationale": "No tool polls the server, so this listener has no purpose and only adds attack surface.",
+          "concept": "disabling-ports-protocols"
+        },
+        {
+          "key": "D",
+          "text": "The encrypted web listener",
+          "correct": false,
+          "rationale": "The college website is published over this service, so it is required.",
+          "misconception": "Closes the main service the server exists to provide.",
+          "concept": "web-service"
+        },
+        {
+          "key": "E",
+          "text": "The data store listener",
+          "correct": true,
+          "rationale": "The data store is used only on the same host, so a network listener is not needed.",
+          "concept": "disabling-ports-protocols"
+        }
+      ],
+      "explanation": "Disabling ports and protocols removes services that nothing needs. The website, the redirect and management over SSH (Secure Shell) are all required. The management polling service has no consumer, and the data store is only used locally, so neither needs to listen on the network.",
+      "teaching_point": "Close any listener that no stated requirement depends on, and keep those the server's job needs.",
+      "reinforcement_example": "A garden centre's new till server needs only a secure web listener and a management connection, so it turns off an unused file-transfer service and a remote desktop listener before going live.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true,
+      "select": 2
+    },
+    {
+      "id": "2.5-065",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.hardening"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "hardening-encryption",
+      "stem": "A university's shared computer-lab PCs keep exam scripts on local drives, in rooms that are sometimes left unlocked. Which hardening technique ensures the scripts cannot be read if a drive is removed and fitted to another machine?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Installation of endpoint protection",
+          "correct": false,
+          "rationale": "Anti-malware software does not protect a drive that is read in another machine.",
+          "misconception": "Assumes software on the PC still protects the drive once it is removed.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "B",
+          "text": "A host-based firewall",
+          "correct": false,
+          "rationale": "A host firewall filters network connections. It has no effect on a drive read elsewhere.",
+          "misconception": "Applies a network control to a physical theft problem.",
+          "concept": "host-based-firewall"
+        },
+        {
+          "key": "C",
+          "text": "Removal of unnecessary software",
+          "correct": false,
+          "rationale": "Removing software shrinks the attack surface but does not make stored data unreadable.",
+          "misconception": "Treats attack surface reduction as protection for stored data.",
+          "concept": "unnecessary-software"
+        },
+        {
+          "key": "D",
+          "text": "Full disk encryption",
+          "correct": true,
+          "rationale": "With the drive encrypted and its key tied to the original machine, the data is unreadable once the drive is moved.",
+          "concept": "hardening-encryption"
+        }
+      ],
+      "explanation": "The threat is someone removing a drive and reading it elsewhere. Full disk encryption makes the contents unreadable without the key, which is usually protected by the machine's own hardware. Endpoint protection, a firewall and software removal all rely on the original PC running.",
+      "teaching_point": "Encrypting the disk is a hardening technique that protects stored data if the drive leaves the machine.",
+      "reinforcement_example": "A surveying firm encrypts every field laptop's drive so that client plans stay unreadable if a laptop is stolen from a site office.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-pbq03",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "pbq_firewall",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "segmentation-rules",
+      "stem": "A dairy processing plant is separating its production network from the office network after a risk review. The operator station polls the machine controllers over Modbus on TCP (Transmission Control Protocol) port 502 and sends readings to the data historian over OPC UA (Open Platform Communications Unified Architecture) on TCP port 4840. Office staff read reports from the historian's web page on TCP port 443. The engineering laptop uses remote desktop on TCP port 3389 to maintain the operator station. The controllers start no connections of their own. Allow only what these needs require. Write the rules.",
+      "exhibit": "Return traffic is allowed automatically. Anything no rule matches is denied at the end.",
+      "networks": [
+        {
+          "name": "Office network",
+          "cidr": "10.90.100.0/24"
+        },
+        {
+          "name": "Data historian",
+          "cidr": "10.90.30.5/32"
+        },
+        {
+          "name": "Operator station",
+          "cidr": "10.90.20.10/32"
+        },
+        {
+          "name": "Controller network",
+          "cidr": "10.90.10.0/24"
+        },
+        {
+          "name": "Engineering laptop",
+          "cidr": "10.90.50.20/32"
+        }
+      ],
+      "protocols": [
+        "TCP",
+        "UDP",
+        "ICMP"
+      ],
+      "ports": [
+        "443",
+        "445",
+        "502",
+        "3389",
+        "4840"
+      ],
+      "rule_count": 5,
+      "model_rules": [
+        {
+          "source": "Operator station",
+          "destination": "Controller network",
+          "protocol": "TCP",
+          "port": "502",
+          "action": "Allow"
+        },
+        {
+          "source": "Operator station",
+          "destination": "Data historian",
+          "protocol": "TCP",
+          "port": "4840",
+          "action": "Allow"
+        },
+        {
+          "source": "Office network",
+          "destination": "Data historian",
+          "protocol": "TCP",
+          "port": "443",
+          "action": "Allow"
+        },
+        {
+          "source": "Engineering laptop",
+          "destination": "Operator station",
+          "protocol": "TCP",
+          "port": "3389",
+          "action": "Allow"
+        }
+      ],
+      "tests": [
+        {
+          "description": "The operator station polls a machine controller",
+          "source": "10.90.20.10",
+          "destination": "10.90.10.15",
+          "protocol": "TCP",
+          "port": 502,
+          "expect": "Allow",
+          "rationale": "Controllers are polled by the operator station."
+        },
+        {
+          "description": "The operator station sends readings to the historian",
+          "source": "10.90.20.10",
+          "destination": "10.90.30.5",
+          "protocol": "TCP",
+          "port": 4840,
+          "expect": "Allow",
+          "rationale": "The historian collects the readings."
+        },
+        {
+          "description": "An office user opens the historian's reports page",
+          "source": "10.90.100.31",
+          "destination": "10.90.30.5",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Allow",
+          "rationale": "Office staff read reports."
+        },
+        {
+          "description": "The engineering laptop opens remote desktop on the operator station",
+          "source": "10.90.50.20",
+          "destination": "10.90.20.10",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Allow",
+          "rationale": "This is the maintenance route."
+        },
+        {
+          "description": "An office user sends readings to the historian",
+          "source": "10.90.100.31",
+          "destination": "10.90.30.5",
+          "protocol": "TCP",
+          "port": 4840,
+          "expect": "Deny",
+          "rationale": "Only the operator station sends readings."
+        },
+        {
+          "description": "An office user tries to talk to a machine controller",
+          "source": "10.90.100.31",
+          "destination": "10.90.10.15",
+          "protocol": "TCP",
+          "port": 502,
+          "expect": "Deny",
+          "rationale": "Only the operator station talks to controllers."
+        },
+        {
+          "description": "An office user tries remote desktop on the operator station",
+          "source": "10.90.100.31",
+          "destination": "10.90.20.10",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "Only the engineering laptop maintains it."
+        },
+        {
+          "description": "The operator station opens the historian's reports page",
+          "source": "10.90.20.10",
+          "destination": "10.90.30.5",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "Only office staff use that page."
+        },
+        {
+          "description": "The operator station sends controller traffic to the office network",
+          "source": "10.90.20.10",
+          "destination": "10.90.100.31",
+          "protocol": "TCP",
+          "port": 502,
+          "expect": "Deny",
+          "rationale": "Controller traffic stays on the production side."
+        },
+        {
+          "description": "The operator station sends readings to the office network",
+          "source": "10.90.20.10",
+          "destination": "10.90.100.31",
+          "protocol": "TCP",
+          "port": 4840,
+          "expect": "Deny",
+          "rationale": "Readings go to the historian only."
+        },
+        {
+          "description": "An office user opens the reports page on the operator station",
+          "source": "10.90.100.31",
+          "destination": "10.90.20.10",
+          "protocol": "TCP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "Reports come from the historian only."
+        },
+        {
+          "description": "The engineering laptop tries remote desktop on a machine controller",
+          "source": "10.90.50.20",
+          "destination": "10.90.10.15",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "Maintenance goes through the operator station."
+        },
+        {
+          "description": "The engineering laptop tries file sharing on the operator station",
+          "source": "10.90.50.20",
+          "destination": "10.90.20.10",
+          "protocol": "TCP",
+          "port": 445,
+          "expect": "Deny",
+          "rationale": "Only remote desktop is needed."
+        },
+        {
+          "description": "An office user tries remote desktop on the historian",
+          "source": "10.90.100.31",
+          "destination": "10.90.30.5",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "Staff read reports and nothing more."
+        },
+        {
+          "description": "The operator station tries file sharing on the historian",
+          "source": "10.90.20.10",
+          "destination": "10.90.30.5",
+          "protocol": "TCP",
+          "port": 445,
+          "expect": "Deny",
+          "rationale": "Only readings on port 4840 are sent."
+        },
+        {
+          "description": "The operator station tries remote desktop on a machine controller",
+          "source": "10.90.20.10",
+          "destination": "10.90.10.15",
+          "protocol": "TCP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "Only polling on port 502 is needed."
+        },
+        {
+          "description": "The operator station sends UDP traffic to port 502 on a machine controller",
+          "source": "10.90.20.10",
+          "destination": "10.90.10.15",
+          "protocol": "UDP",
+          "port": 502,
+          "expect": "Deny",
+          "rationale": "Polling uses TCP."
+        },
+        {
+          "description": "The operator station sends UDP traffic to port 4840 on the historian",
+          "source": "10.90.20.10",
+          "destination": "10.90.30.5",
+          "protocol": "UDP",
+          "port": 4840,
+          "expect": "Deny",
+          "rationale": "Readings use TCP."
+        },
+        {
+          "description": "An office user sends UDP traffic to port 443 on the historian",
+          "source": "10.90.100.31",
+          "destination": "10.90.30.5",
+          "protocol": "UDP",
+          "port": 443,
+          "expect": "Deny",
+          "rationale": "The reports page uses TCP."
+        },
+        {
+          "description": "The engineering laptop sends UDP traffic to port 3389 on the operator station",
+          "source": "10.90.50.20",
+          "destination": "10.90.20.10",
+          "protocol": "UDP",
+          "port": 3389,
+          "expect": "Deny",
+          "rationale": "Remote desktop is allowed over TCP only."
+        },
+        {
+          "description": "A machine controller starts a connection to the office network",
+          "source": "10.90.10.15",
+          "destination": "10.90.100.31",
+          "protocol": "TCP",
+          "port": 445,
+          "expect": "Deny",
+          "rationale": "Controllers start no connections."
+        }
+      ],
+      "explanation": "Each flow becomes one narrow rule between two named zones, and only the stated protocol, port, source and destination are allowed. That keeps a compromise in the office network from reaching the controllers. The rules do not even let the operator station or the engineering laptop reach more than they must. Controllers need no rule because they start no connections and return traffic is automatic.",
+      "teaching_point": "Segmentation works when each allowed flow is written as a narrow rule between two zones, and everything else, including all traffic from the controllers, falls to the implicit deny.",
+      "reinforcement_example": "A water treatment company lets its control room poll the pump controllers, lets one historian collect data, and lets the office read reports from the historian only.",
+      "refs": [
+        "official:2.5"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "2.5-066",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "permission-levels",
+      "stem": "A contractor must open a shared report but never change it. Which permission follows least privilege?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Write",
+          "correct": false,
+          "rationale": "Write allows content to be added or changed, which goes beyond viewing.",
+          "misconception": "Mixes up the ability to open a file with the ability to alter it.",
+          "concept": "permission-write"
+        },
+        {
+          "key": "B",
+          "text": "Modify",
+          "correct": false,
+          "rationale": "Modify combines read, write and delete, far more than the task needs.",
+          "misconception": "Picks a middle level of access as a safe default.",
+          "concept": "permission-modify"
+        },
+        {
+          "key": "C",
+          "text": "Read",
+          "correct": true,
+          "rationale": "Read lets the contractor open and view the report and nothing more, which is the minimum the task needs.",
+          "concept": "permission-read"
+        },
+        {
+          "key": "D",
+          "text": "Full control",
+          "correct": false,
+          "rationale": "Full control also allows changing permissions and taking ownership.",
+          "misconception": "Assumes the highest level is needed so that access never fails.",
+          "concept": "permission-full-control"
+        }
+      ],
+      "explanation": "Least privilege means granting only the permissions a task requires. Viewing a file needs Read. Write adds the ability to change content, Modify adds delete as well, and Full control adds the ability to change permissions and take ownership. Choosing the lowest level that works limits what a compromised or careless account can damage.",
+      "teaching_point": "Grant the lowest permission level that lets the task be done, which for viewing a file is Read.",
+      "reinforcement_example": "A temporary auditor needs to read a folder of invoices for a week, so the finance team gives that account Read on the folder and removes it when the audit ends.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-067",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.encryption-monitoring",
+        "2.5.patching-config"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "monitoring-vs-enforcement",
+      "stem": "A tool alerts the security team when a laptop's host firewall is switched off but does not switch it back on. Which mitigation is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Monitoring",
+          "correct": true,
+          "rationale": "Monitoring detects and reports a change so that people can respond; it does not correct anything itself.",
+          "concept": "monitoring"
+        },
+        {
+          "key": "B",
+          "text": "Configuration enforcement",
+          "correct": false,
+          "rationale": "Enforcement would actively restore the approved setting; the tool here only reports the change.",
+          "misconception": "Treats detecting a deviation as the same as correcting it.",
+          "concept": "configuration-enforcement"
+        },
+        {
+          "key": "C",
+          "text": "Patching",
+          "correct": false,
+          "rationale": "Patching fixes software flaws with vendor updates; a disabled firewall setting is not a missing update.",
+          "misconception": "Assumes every endpoint security gap is closed by a patch.",
+          "concept": "patching"
+        },
+        {
+          "key": "D",
+          "text": "Isolation",
+          "correct": false,
+          "rationale": "Isolation cuts a system off from other systems; the tool does not change the laptop's connectivity.",
+          "misconception": "Assumes any response to a weakened laptop means disconnecting it.",
+          "concept": "isolation"
+        }
+      ],
+      "explanation": "Monitoring collects and reviews logs and events so that people can spot and respond to problems; it detects but does not fix. Configuration enforcement goes further by automatically restoring the approved setting, so a tool that only alerts is monitoring. The distinction matters when choosing between detective and corrective measures.",
+      "teaching_point": "Monitoring detects and reports a change, whereas configuration enforcement automatically puts the approved setting back.",
+      "reinforcement_example": "A change to a server's audit policy raises an alert for the administrators to review, but nothing reverts it, so the control in use is monitoring.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-068",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "segmentation-filtered-link",
+      "stem": "A plant network reaches the office network only through a firewall that permits one approved port. Which mitigation does this describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Isolation",
+          "correct": false,
+          "rationale": "Isolation leaves no path to other systems; here a controlled path exists through the firewall.",
+          "misconception": "Treats any firewall restriction as isolation.",
+          "concept": "isolation"
+        },
+        {
+          "key": "B",
+          "text": "Application allow list",
+          "correct": false,
+          "rationale": "An application allow list controls which programs may run on a host, not which network traffic crosses a boundary.",
+          "misconception": "Mixes up allow-listing programs with filtering network paths.",
+          "concept": "application-allow-list"
+        },
+        {
+          "key": "C",
+          "text": "Configuration enforcement",
+          "correct": false,
+          "rationale": "Configuration enforcement keeps settings at an approved baseline, which is not about separating networks.",
+          "misconception": "Assumes any rule-based control is configuration enforcement.",
+          "concept": "configuration-enforcement"
+        },
+        {
+          "key": "D",
+          "text": "Segmentation",
+          "correct": true,
+          "rationale": "Segmentation divides a network into zones and permits only the traffic that is needed between them, which is what one approved firewall rule does.",
+          "concept": "segmentation"
+        }
+      ],
+      "explanation": "Segmentation divides a network into zones and permits only the traffic that is needed between them. Isolation goes further and leaves no path at all. A plant network that reaches the office network through one approved firewall rule is segmented, not isolated, because a controlled connection still exists.",
+      "teaching_point": "Segmentation separates zones but allows filtered traffic between them, whereas isolation allows none.",
+      "reinforcement_example": "A hospital places its imaging devices on their own VLAN (virtual local area network) and lets only the records server reach them on a single port, which is segmentation rather than isolation.",
+      "refs": [
+        "official:2.5"
+      ]
     }
   ]
 }

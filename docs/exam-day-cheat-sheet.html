@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam day sheet, SY0-701</title>
+<style>
+  :root { --ink:#16202a; --muted:#52606d; --line:#c9d2db; --soft:#eef2f6; --accent:#0b5cad; --warn:#8a4b00; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:10.5pt/1.4 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 190mm; margin: 0 auto; padding: 12mm 10mm; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; }
+  h2 { font-size: 13pt; margin: 7mm 0 2mm; padding-bottom: 1mm; border-bottom: 2px solid var(--accent); color: var(--accent); }
+  h3 { font-size: 11pt; margin: 4mm 0 1mm; }
+  p { margin: 1.5mm 0; }
+  .lead { color: var(--muted); }
+  ul, ol { margin: 1mm 0 2mm 5mm; padding-left: 3mm; }
+  li { margin: 0.6mm 0; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 3mm; font-size: 9.6pt; }
+  th, td { border: 1px solid var(--line); padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
+  th { background: var(--soft); }
+  td:first-child { width: 31%; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; }
+  .box { border: 1px solid var(--line); border-radius: 3px; padding: 2mm 3mm; margin: 2mm 0; background: var(--soft); }
+  .warn { border-color: var(--warn); }
+  .small { font-size: 9pt; color: var(--muted); }
+  kbd, code { font: 9.4pt Consolas, monospace; background: var(--soft); padding: 0 1mm; border-radius: 2px; }
+  .nobreak { break-inside: avoid; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } td:first-child { width: 36%; } }
+  @media print { main { padding: 0; max-width: none; } h2 { break-after: avoid; } table, .box { break-inside: avoid; } @page { size: A4; margin: 12mm; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Exam day sheet, SY0-701</h1>
+<p class="lead">For the morning of the exam. It is for revising, not for taking in: notes are not allowed in the exam, so read it, say it back from memory, then put it away. It covers the pairs of ideas that learners most often confuse.</p>
+
+<h2>1. The morning, hour by hour</h2>
+<p>Written for about three hours before you need to leave. Shorten the middle blocks if you have less. The aim is recall and a calm head, not new knowledge.</p>
+<ol>
+  <li><strong>First, the basics.</strong> Eat something proper, drink water, get ready, and put what you need by the door: the booking confirmation, the identification it asks for, and anything it says you must bring. Work out the arrival time from the confirmation and leave early. Do not leave this for later.</li>
+  <li><strong>30 minutes: this sheet, from memory.</strong> Cover the right-hand column of section 2. Say the difference out loud for each pair, then check. Any you miss, read twice.</li>
+  <li><strong>30 minutes: a short, targeted drill.</strong> In the study app, open Weak areas and do 10 questions on your two lowest objectives, then one contrast drill on a pair from section 2 that you tend to confuse. Stop when the time is up, even mid-session. Do not start a full mock this morning: a bad score now helps nobody, and a full mock takes 90 minutes.</li>
+  <li><strong>20 minutes: two PBQs.</strong> One firewall and one ordering task. Say the method aloud as you go: rules run top-down, specific above general, implicit deny at the end; and write the standard sequence in your head before you look at the items.</li>
+  <li><strong>10 minutes: the keywords and the clock</strong> (section 4). Then stop.</li>
+  <li><strong>The last 60 to 90 minutes: no studying.</strong> Eat again if you need to, travel, arrive early, sit quietly. If a worry comes up, write it in one line and leave it.</li>
+</ol>
+<div class="box warn nobreak"><strong>Do not</strong> try to learn a new topic, re-read a whole lesson, or check a question you got wrong last week for a different answer. If a fact is unfamiliar this morning, skip it. One missed topic costs far less than a panicked morning.</div>
+
+<h2>2. Common mix-ups, and how to tell them apart</h2>
+<p class="small">Read the left column, say the difference, then check the right.</p>
+<table>
+  <tr><th>Mix-up</th><th>How to tell</th></tr>
+  <tr><td>Hashing, tokenisation, masking, encryption</td><td><strong>Hash:</strong> one-way, no key, same input gives the same output, proves nothing changed. <strong>Tokenisation:</strong> a stand-in value; the real one lives in a vault, so it is reversible only through the vault. <strong>Masking:</strong> hides characters (like ****1234), cannot be rebuilt from the output. <strong>Encryption:</strong> reversible with a key.</td></tr>
+  <tr><td>SAML, OAuth, OIDC, LDAP</td><td><strong>SAML:</strong> signed XML assertions for web single sign-on. <strong>OAuth 2.0:</strong> delegated authorisation to use something, not proof of who you are. <strong>OIDC:</strong> adds sign-in (authentication) on top of OAuth. <strong>LDAP:</strong> queries a directory. Clue: "let this app call my account" is OAuth; "log in once to many sites" is SAML.</td></tr>
+  <tr><td>Hashing vs public-key algorithms, Diffie-Hellman, key escrow</td><td>A hash has no key and cannot be reversed. RSA and ECC use a key pair (encryption, signatures). <strong>Diffie-Hellman</strong> agrees a shared secret over an open line; the ephemeral form gives <strong>forward secrecy</strong>, so recorded traffic stays safe if a key leaks later. <strong>Key escrow</strong> keeps a copy of a key for recovery, and does not protect past traffic.</td></tr>
+  <tr><td>Implicit deny vs logging</td><td><strong>Implicit deny</strong> is the unwritten last rule: anything not allowed is blocked. <strong>Logging</strong> only records. If the question says "block everything not explicitly permitted", it is implicit deny.</td></tr>
+  <tr><td>FIM, NAC posture, DLP, UBA</td><td><strong>FIM:</strong> alerts when critical files change. <strong>NAC:</strong> decides whether a device may connect, from identity and health (posture). <strong>DLP:</strong> detects and stops sensitive data leaving. <strong>UBA:</strong> spots odd behaviour by accounts that already have access.</td></tr>
+  <tr><td>Geolocation, geographic restrictions, data sovereignty</td><td><strong>Sovereignty:</strong> which country's laws apply to the data. <strong>Geolocation:</strong> working out where something is. <strong>Geographic restrictions:</strong> controls that allow or block by location.</td></tr>
+  <tr><td>Managerial vs operational (vs technical vs physical)</td><td><strong>Managerial:</strong> decides and documents (policies, risk assessments, planning). <strong>Operational:</strong> people carrying it out day to day (training, review, guards). <strong>Technical:</strong> done by technology (firewall, encryption). <strong>Physical:</strong> locks, fences, cameras.</td></tr>
+  <tr><td>Containers vs virtual machines</td><td><strong>Container:</strong> shares the host's kernel; light, weaker isolation, a kernel flaw reaches all of them. <strong>VM:</strong> own full operating system on a hypervisor; stronger isolation, with its own risk (VM escape).</td></tr>
+  <tr><td>Vendor due diligence, monitoring, right to audit</td><td><strong>Due diligence:</strong> checking a vendor before you sign. <strong>Monitoring:</strong> watching them after. <strong>Right to audit:</strong> a contract clause that lets you inspect; it is not the same as an independent assessment, where an outside party tests.</td></tr>
+  <tr><td>Acquisition, preservation, legal hold, chain of custody</td><td><strong>Legal hold:</strong> stop deleting relevant data. <strong>Acquisition:</strong> collecting the evidence in a sound way (write blocker, forensic image). <strong>Preservation:</strong> keeping it unchanged and secure afterwards. <strong>Chain of custody:</strong> the record of who held it and when.</td></tr>
+  <tr><td>Buffer overflow, SQL injection, XSS, CSRF, SSRF, memory injection</td><td><strong>Buffer overflow:</strong> input bigger than the space, overwrites memory. <strong>SQLi:</strong> SQL runs on the database (fix: parameterised queries). <strong>XSS:</strong> script runs in other users' browsers (fix: output encoding). <strong>CSRF:</strong> forges a request using the victim's logged-in session. <strong>SSRF:</strong> makes the server send a request. <strong>Memory injection:</strong> code pushed into another running process.</td></tr>
+  <tr><td>Policy, standard, procedure, guideline, playbook</td><td><strong>Policy:</strong> mandatory intent, high level. <strong>Standard:</strong> specific, measurable, mandatory requirements. <strong>Procedure:</strong> step by step. <strong>Guideline:</strong> optional advice. <strong>Playbook:</strong> the steps for one kind of incident.</td></tr>
+  <tr><td>CRL, OCSP, OCSP stapling</td><td><strong>CRL:</strong> a list clients download from time to time. <strong>OCSP:</strong> the client asks in real time whether a certificate is revoked. <strong>Stapling:</strong> the server fetches the OCSP answer and attaches it.</td></tr>
+  <tr><td>CA, CSR, public key, private key, trust anchor</td><td><strong>CA:</strong> signs and issues certificates. <strong>CSR:</strong> request sent to the CA, with your public key and identity. <strong>Private key:</strong> never leaves you. <strong>Trust anchor:</strong> the root a device already trusts. A "not trusted" error is a missing anchor; a "revoked" error is a revoked certificate.</td></tr>
+  <tr><td>Asset inventory vs enumeration</td><td><strong>Inventory:</strong> the record of what you believe you own. <strong>Enumeration:</strong> actively discovering what is really there.</td></tr>
+  <tr><td>Password age, history, expiration</td><td><strong>History:</strong> stops reuse of old passwords. <strong>Age:</strong> minimum or maximum life. <strong>Expiration:</strong> forces a change. Current NIST guidance favours <strong>length</strong>, passphrases, checking against breached lists, and no forced periodic change unless there is evidence of compromise.</td></tr>
+  <tr><td>RPO, RTO, MTTR, MTBF</td><td><strong>RPO:</strong> how much data you can lose (a point in time). <strong>RTO:</strong> how long until the service is back. <strong>MTTR:</strong> average time to recover or repair. <strong>MTBF:</strong> average time between failures.</td></tr>
+  <tr><td>EAP-TLS vs PEAP</td><td><strong>EAP-TLS:</strong> certificates on both the server and every client; strongest, heaviest. <strong>PEAP:</strong> certificate on the server only, with a password inside a TLS tunnel.</td></tr>
+  <tr><td>IPsec: AH, ESP, IKE</td><td><strong>AH:</strong> integrity and authentication, no encryption, and it does not work through NAT because NAT changes the header it protects. <strong>ESP:</strong> encryption plus integrity. <strong>IKE:</strong> sets up the keys and the security association.</td></tr>
+  <tr><td>Symmetric vs asymmetric</td><td><strong>Symmetric:</strong> one shared key, fast, for bulk data (AES). <strong>Asymmetric:</strong> a key pair, slower, for key exchange and signatures.</td></tr>
+  <tr><td>Continuous vs recurring</td><td><strong>Recurring:</strong> repeats at set intervals. <strong>Continuous:</strong> runs all the time, usually automated.</td></tr>
+  <tr><td>NetFlow, packet capture, SNMP traps</td><td><strong>Packet capture:</strong> full content. <strong>NetFlow:</strong> who talked to whom and how much, no content. <strong>SNMP traps:</strong> a device pushes an event or alert to a manager.</td></tr>
+  <tr><td>Data owner, custodian, controller, processor</td><td><strong>Owner:</strong> accountable, decides classification and access. <strong>Custodian:</strong> runs and protects it day to day. <strong>Controller:</strong> decides why and how personal data is processed. <strong>Processor:</strong> processes it on the controller's behalf.</td></tr>
+  <tr><td>Zero Trust parts</td><td><strong>Adaptive identity:</strong> trust is re-judged from context on each request. <strong>Threat scope reduction:</strong> shrink the blast radius (segment, least privilege). <strong>Policy engine</strong> decides, <strong>policy administrator</strong> opens or ends the session, <strong>enforcement point</strong> is the gate. An <strong>implicit trust zone</strong> is what Zero Trust tries to make as small as possible.</td></tr>
+  <tr><td>Technical debt vs supportability</td><td><strong>Technical debt:</strong> rework owed because of past shortcuts. <strong>Supportability:</strong> how well it can be kept running in future.</td></tr>
+</table>
+
+<h2>3. Quick facts to have ready</h2>
+<div class="grid">
+<div>
+<h3>Incident response, in order</h3>
+<p>Preparation, detection, analysis, <strong>containment</strong>, eradication, recovery, lessons learned. Contain before you clean up. Lessons learned is last.</p>
+
+<h3>Disaster recovery sites</h3>
+<table>
+<tr><th>Site</th><th>What it is</th></tr>
+<tr><td>Hot</td><td>Ready now, data kept current. Fastest and dearest.</td></tr>
+<tr><td>Warm</td><td>Equipment there, data must be restored. Hours to days.</td></tr>
+<tr><td>Cold</td><td>Space and power only. Days to weeks, cheapest.</td></tr>
+<tr><td>Mobile</td><td>A self-contained unit driven to where it is needed.</td></tr>
+<tr><td>Geographic dispersion</td><td>Spread over distant regions so one event cannot take everything.</td></tr>
+</table>
+
+<h3>Backups</h3>
+<p><strong>Full:</strong> everything. <strong>Incremental:</strong> changes since the last backup of any kind; quick to take, restore needs the full plus every increment. <strong>Differential:</strong> changes since the last full; restore needs the full plus the latest differential. <strong>Snapshot:</strong> a point-in-time image. <strong>Replication:</strong> a live copy elsewhere.</p>
+
+<h3>Risk</h3>
+<p><strong>SLE</strong> = asset value x exposure factor. <strong>ALE</strong> = SLE x ARO (how often a year). A control is worth it when it cuts ALE by more than it costs a year. Responses: avoid, mitigate, transfer (insurance moves the cost, not the risk), accept.</p>
+
+<h3>Controls</h3>
+<p><strong>Categories:</strong> technical, managerial, operational, physical. <strong>Types:</strong> preventive, deterrent, detective, corrective, compensating (a substitute when the real control cannot be used), directive.</p>
+</div>
+<div>
+<h3>Vulnerability scores (CVSS)</h3>
+<p>Low 0.1 to 3.9, Medium 4.0 to 6.9, High 7.0 to 8.9, Critical 9.0 to 10.0. Exploited now and reachable from the internet beats a higher score on something nobody can reach. Credentialed scans see more and give fewer false positives.</p>
+
+<h3>Penetration tests</h3>
+<p><strong>Environment:</strong> known (full information), partially known, unknown. <strong>Teams:</strong> offensive (red), defensive (blue), integrated (shared, sometimes called purple).</p>
+
+<h3>Email authentication</h3>
+<p><strong>SPF:</strong> which servers may send for the domain. <strong>DKIM:</strong> a signature on the message. <strong>DMARC:</strong> what receivers should do when those fail, plus reports.</p>
+
+<h3>Firewalls and IDS</h3>
+<p>Rules run top-down; specific above general; implicit deny at the end. <strong>IDS</strong> detects and alerts; <strong>IPS</strong> sits inline and blocks. A <strong>screened subnet</strong> holds public-facing servers. <strong>Fail-open</strong> lets traffic through when the device fails; <strong>fail-closed</strong> blocks it.</p>
+
+<h3>Third parties</h3>
+<p>SLA (service levels), MOA and MOU (agreement or intent between parties), MSA (master terms), SOW and work order (the specific job), NDA (confidentiality), BPA (partners sharing profit and loss).</p>
+
+<h3>Audits and assurance</h3>
+<p><strong>Internal:</strong> compliance, audit committee, self-assessment. <strong>External:</strong> regulatory, independent third-party audit, assessment. An <strong>attestation</strong> is a formal statement of how controls are designed and operate.</p>
+
+<h3>Commonly asked ports</h3>
+<table>
+<tr><td>20/21</td><td>FTP</td></tr><tr><td>22</td><td>SSH, SFTP</td></tr><tr><td>23</td><td>Telnet</td></tr><tr><td>25 / 587 / 465</td><td>SMTP / submission / SMTPS</td></tr>
+<tr><td>53</td><td>DNS</td></tr><tr><td>67/68</td><td>DHCP</td></tr><tr><td>69</td><td>TFTP</td></tr><tr><td>80 / 443</td><td>HTTP / HTTPS</td></tr>
+<tr><td>88</td><td>Kerberos</td></tr><tr><td>110 / 995</td><td>POP3 / POP3S</td></tr><tr><td>123</td><td>NTP</td></tr><tr><td>143 / 993</td><td>IMAP / IMAPS</td></tr>
+<tr><td>161 / 162</td><td>SNMP / SNMP traps</td></tr><tr><td>389 / 636</td><td>LDAP / LDAPS</td></tr><tr><td>445</td><td>SMB</td></tr><tr><td>514</td><td>Syslog (UDP)</td></tr>
+<tr><td>1812 / 1813</td><td>RADIUS authentication / accounting</td></tr><tr><td>49</td><td>TACACS+ (TCP)</td></tr><tr><td>3389</td><td>RDP</td></tr>
+</table>
+</div>
+</div>
+
+<h2>4. In the exam</h2>
+<ul>
+  <li><strong>The facts:</strong> up to 90 questions in 90 minutes, a mix of multiple choice and performance-based questions. The result is scaled from 100 to 900, and 750 passes. It is not a percentage, so you cannot count how many you may miss. Check CompTIA's current candidate page and your booking for anything that has changed.</li>
+  <li><strong>The clock:</strong> about a minute per multiple-choice question, with a reserve for the PBQs. Look at the time at the halfway point. Never leave a question blank.</li>
+  <li><strong>PBQs:</strong> if one looks long, flag it, do the multiple-choice questions, and come back with the time left. Know how the review screen works before you rely on this. Partial credit is possible, so fill in what you can.</li>
+  <li><strong>If you are given a whiteboard or notepad,</strong> the first thing to write is what you most fear forgetting: the IR order, SLE and ALE, RPO against RTO, and the AH, ESP and IKE line.</li>
+  <li><strong>Read the last sentence first,</strong> then the scenario for the constraints (legacy, cannot patch, must not disrupt, needs evidence). They usually remove two options.</li>
+</ul>
+<table>
+<tr><th>Word in capitals</th><th>What to do</th></tr>
+<tr><td>BEST</td><td>Several may work. Pick the one that fits the scenario most closely, and the root cause over the symptom.</td></tr>
+<tr><td>FIRST, NEXT</td><td>It is about order. Containment comes before eradication; you cannot rebuild what you have not contained.</td></tr>
+<tr><td>NOT, LEAST, EXCEPT</td><td>Find the odd one out. Reread the answer you chose against the question.</td></tr>
+</table>
+
+<div class="box nobreak"><strong>What to do next.</strong> Say each pair in section 2 aloud once more, then put the sheet away. You have done the work, and the last hour is for arriving calm.</div>
+<p class="small">This is revision, not a prediction of your result. A practice percentage is not a scaled score, and nothing here guarantees a pass.</p>
+
+</main>
+</body>
+</html>

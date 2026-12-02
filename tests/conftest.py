@@ -124,8 +124,12 @@ def build_content(dest: Path) -> None:
     (dest / "guide" / "pages.json").write_text(json.dumps({"source": {}, "pages": [
         {"page": 1, "printed_page": 1, "text": "Firewall rules and hashing basics."}]}), encoding="utf-8")
     (dest / "guide" / "sections.json").write_text(json.dumps({"sections": [], "accuracy_notes": []}), encoding="utf-8")
-    (dest / "acronyms.json").write_text(json.dumps({"acronyms": [{"acronym": "AES", "expansion": "Advanced Encryption Standard"}]}),
-                                        encoding="utf-8")
+    # The app reads the acronym list from data/official/ (built locally by tutor/official.py), so the fixture goes there.
+    (dest / "official").mkdir()
+    (dest / "official" / "acronyms.json").write_text(json.dumps({"acronyms": [
+        {"acronym": "AES", "expansion": "Advanced Encryption Standard"},
+        {"acronym": "MFA", "expansion": "Multifactor Authentication"},
+        {"acronym": "SIEM", "expansion": "Security Information and Event Management"}]}), encoding="utf-8")
     for d in objectives["domains"]:
         for o in d["objectives"]:
             oid = o["id"]

@@ -225,6 +225,56 @@ def test_mock_set_prefers_concepts_not_yet_answered():
     assert "4c3" in {by_id[p]["concept"] for p in picked}
 
 
+def _pbq_pool(extra_types=("pbq_order", "pbq_log", "pbq_firewall")):
+    """Twelve matching PBQs across five domains plus one of each other type, on different domains."""
+    pool = [{"id": f"{d}.1-pbq{i:02d}", "objective_id": f"{d}.1", "topics": [f"{d}.1.t"], "type": "pbq_match",
+             "difficulty": 2, "concept": f"m{d}{i}"} for d in "12345" for i in range(3)][:12]
+    for n, t in enumerate(extra_types):
+        d = "1234"[n]
+        pool.append({"id": f"{d}.1-pbq9{n}", "objective_id": f"{d}.1", "topics": [f"{d}.1.t"], "type": t,
+                     "difficulty": 2, "concept": f"x{n}"})
+    return pool
+
+
+def _mock_pbq_types(pool, seed, count):
+    picked = selector.mock_set(pool, {}, D0, random.Random(seed), total=10, pbq_count=count)
+    by_id = {q["id"]: q for q in pool}
+    return [by_id[p]["type"] for p in picked[:count]], [by_id[p]["objective_id"][0] for p in picked[:count]]
+
+
+def test_mock_set_mixes_pbq_types_and_keeps_to_one_matching_task():
+    pool = _pbq_pool()
+    for seed in range(20):
+        types, doms = _mock_pbq_types(pool, seed, 4)
+        assert len(set(types)) == 4 and types.count("pbq_match") <= 1
+
+
+def test_mock_set_short_mock_gets_two_different_pbq_types():
+    pool = _pbq_pool()
+    for seed in range(20):
+        types, _ = _mock_pbq_types(pool, seed, 2)
+        assert len(set(types)) == 2
+
+
+def test_mock_set_falls_back_when_only_matching_tasks_exist():
+    pool = _pbq_pool(extra_types=())
+    types, _ = _mock_pbq_types(pool, 1, 4)
+    assert types == ["pbq_match"] * 4
+
+
+def test_mock_set_limits_matching_when_few_other_types_exist():
+    pool = _pbq_pool(extra_types=("pbq_log",))
+    types, _ = _mock_pbq_types(pool, 3, 4)
+    assert types.count("pbq_log") == 1 and types.count("pbq_match") == 3
+
+
+def test_realism_warns_when_matching_tasks_dominate_the_pbqs():
+    from tutor import realism
+    heavy = [{"type": "pbq_match"}] * 3 + [{"type": "pbq_log"}]
+    balanced = [{"type": "pbq_match"}] * 2 + [{"type": "pbq_log"}] * 2
+    assert realism.pbq_mix(heavy) and not realism.pbq_mix(balanced) and not realism.pbq_mix([])
+
+
 def test_follow_up_is_a_different_question_on_same_principle():
     qs = _qs()
     q = qs[0]

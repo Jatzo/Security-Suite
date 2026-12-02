@@ -1462,6 +1462,1620 @@
       "refs": [
         "official:1.3"
       ]
+    },
+    {
+      "id": "1.3-028",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "dependencies",
+      "stem": "A utility company retires an old internal DNS (Domain Name System) server after the change record states that no systems use it, based on the owner's recollection. The next night, the billing job fails. Which activity during impact analysis would BEST have prevented this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rehearsing the full backout procedure in a test environment",
+          "correct": false,
+          "rationale": "A rehearsed backout restores service quickly, but it does nothing to find the hidden reliance before the change is made.",
+          "misconception": "Treats recovery planning as a way to discover what depends on a system.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "B",
+          "text": "Moving the retirement into a much longer weekend maintenance window",
+          "correct": false,
+          "rationale": "More time does not reveal who depends on the server; the same unknown would fail whenever the work was done.",
+          "misconception": "Thinks a longer window removes the need for investigation.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "C",
+          "text": "Reviewing query logs to find every client still relying on it",
+          "correct": true,
+          "rationale": "Evidence from logs and configurations finds real dependencies that memory misses, and the billing job would have appeared.",
+          "concept": "dependencies"
+        },
+        {
+          "key": "D",
+          "text": "Asking the server's original owner to approve the retirement again",
+          "correct": false,
+          "rationale": "A second approval from the same person repeats the same recollection and adds no new evidence.",
+          "misconception": "Believes sign-off by an owner is a substitute for evidence.",
+          "concept": "change-stakeholders"
+        }
+      ],
+      "explanation": "An impact analysis must find dependencies from evidence, not memory. Query logs and configuration files show which systems still call the server, including a billing job that runs only at night. A rehearsed backout plan limits the damage afterwards, a longer window gives more time but no more knowledge, and a second approval from the same owner repeats the same blind spot.",
+      "teaching_point": "Find dependencies from logs and configuration, not from someone's memory.",
+      "reinforcement_example": "Before decommissioning a file server, a university checks connection logs for a month and finds a research group's nightly script that still writes to it.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-029",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "dependencies",
+      "stem": "A hospital trust will move its patient-record database to a new server. Which TWO items must be identified as dependencies before the change is approved? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Clinical applications and interfaces that exchange data with it",
+          "correct": true,
+          "rationale": "These systems read from or write to the records and would fail or lose data if the move is not coordinated with them.",
+          "concept": "dependencies"
+        },
+        {
+          "key": "B",
+          "text": "The schedule of the next penetration test",
+          "correct": false,
+          "rationale": "A test calendar is not something the database move relies on, so it is not a dependency of this change.",
+          "misconception": "Treats any security calendar item as a change dependency.",
+          "concept": "unrelated-item"
+        },
+        {
+          "key": "C",
+          "text": "The licence renewal date of the antivirus product",
+          "correct": false,
+          "rationale": "The renewal date matters to licensing, not to the move, so it is not a dependency.",
+          "misconception": "Lists every nearby security item rather than what actually relies on the database.",
+          "concept": "unrelated-item"
+        },
+        {
+          "key": "D",
+          "text": "Scheduled reporting and backup jobs that use the current connection details",
+          "correct": true,
+          "rationale": "Jobs that point at the old server will fail silently unless their connection settings are updated as part of the change.",
+          "concept": "dependencies"
+        },
+        {
+          "key": "E",
+          "text": "The wording of the staff acceptable use policy",
+          "correct": false,
+          "rationale": "The policy governs behaviour and has no technical link to where the database runs.",
+          "misconception": "Confuses documentation that governs people with systems that rely on the database.",
+          "concept": "unrelated-item"
+        }
+      ],
+      "explanation": "A dependency is anything that relies on the thing being changed. Applications and interfaces connect to the database for records, and scheduled jobs often have the old server's address built in. Both must be updated or tested. A penetration test calendar, a licence renewal date and a behavioural policy do not rely on the database server and do not need to be coordinated with the move.",
+      "teaching_point": "A dependency is anything that relies on the system being changed, such as connected applications and scheduled jobs.",
+      "reinforcement_example": "A retailer replacing its price-list server lists the tills, the stock system and the nightly export as dependencies and tests each one before cutover.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-030",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "restricted-activities",
+      "stem": "A change record approves new firewall rules for a hospital's telehealth service and states that VPN (virtual private network) configuration is outside the approved activities. During the change, the engineer also adjusts VPN settings to fix a slow tunnel. The work stays inside the maintenance window, the tests pass and the diagrams are updated afterwards, but the engineer does not tell the change manager about the extra adjustment. What is the main problem?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A standard operating procedure should have been followed instead",
+          "correct": false,
+          "rationale": "A standard operating procedure covers routine repeatable tasks and would not allow extra work outside the approved scope either.",
+          "misconception": "Thinks a documented procedure authorises any related work.",
+          "concept": "standard-operating-procedure"
+        },
+        {
+          "key": "B",
+          "text": "He went beyond the authorised scope by changing an excluded system",
+          "correct": true,
+          "rationale": "The record placed VPN (virtual private network) work out of bounds. Doing it anyway was an unapproved activity with no impact analysis or backout plan.",
+          "concept": "restricted-activities"
+        },
+        {
+          "key": "C",
+          "text": "The telehealth service should have been taken offline during the change",
+          "correct": false,
+          "rationale": "Nothing in the scenario requires an outage, and taking a service offline would not make the extra work approved.",
+          "misconception": "Treats downtime as the answer to any scope question.",
+          "concept": "downtime"
+        },
+        {
+          "key": "D",
+          "text": "The maintenance window should have been longer",
+          "correct": false,
+          "rationale": "The work finished inside the window, so its length is not the problem.",
+          "misconception": "Assumes more time would have made the extra work acceptable.",
+          "concept": "maintenance-window"
+        }
+      ],
+      "explanation": "Change records define what may and may not be done. Anything outside the approved activities has not had an impact analysis, testing or a backout plan, however sensible it seems at the time. The engineer should have raised the slow tunnel as a separate change. The timing, diagrams and procedure were not the issue.",
+      "teaching_point": "Do only the activities the change record approves; raise anything else as a separate change.",
+      "reinforcement_example": "A database administrator approved to add an index also trims the transaction log, which was excluded, and a backup chain breaks.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-031",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "restricted-activities",
+      "stem": "A retailer's change policy bans routine production changes from mid-November to early January. In late November, monitoring shows attackers actively exploiting a flaw in the loyalty app that exposes customers' personal details, and the vendor has released a patch. What should the change manager do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Raise an emergency change with fast-track approval",
+          "correct": true,
+          "rationale": "The restriction exists for routine work. An actively exploited flaw justifies an emergency change, which still needs authorisation, a record and a way back.",
+          "concept": "restricted-activities"
+        },
+        {
+          "key": "B",
+          "text": "Wait until the freeze ends, then raise a standard change",
+          "correct": false,
+          "rationale": "Waiting would be right for routine work, but here the flaw is being exploited and delay leaves customers exposed.",
+          "misconception": "Applies the restriction rigidly without weighing the active threat.",
+          "concept": "change-freeze"
+        },
+        {
+          "key": "C",
+          "text": "Deploy it that night under the app's routine release procedure",
+          "correct": false,
+          "rationale": "The routine procedure is pre-approved for ordinary releases and the freeze bars routine changes, so it cannot be used.",
+          "misconception": "Believes a pre-approved procedure overrides a freeze.",
+          "concept": "standard-operating-procedure"
+        },
+        {
+          "key": "D",
+          "text": "Let the developers push it directly and log it after the freeze",
+          "correct": false,
+          "rationale": "Skipping authorisation removes the control that the freeze and change process exist to provide.",
+          "misconception": "Treats urgency as permission to bypass approval.",
+          "concept": "uncontrolled-change"
+        }
+      ],
+      "explanation": "Restrictions such as a change freeze limit routine activity during sensitive periods. They do not stop a genuine emergency, but an emergency still goes through a faster process: authorisation by the right people, a record, a backout plan and review afterwards. Routine release procedures cannot be used, and an unauthorised push is no better than the risk being fixed. Waiting is the right answer only if the change is not urgent.",
+      "teaching_point": "A freeze restricts routine change; a genuine emergency uses an expedited, authorised process and is never uncontrolled.",
+      "reinforcement_example": "A bank in its year-end freeze applies an emergency patch to a payment gateway after two directors authorise it and a rollback plan is on file.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-032",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.documentation"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "updating-diagrams",
+      "stem": "After a change adds a new site-to-site tunnel and subnet at a charity, which document should be updated so engineers and responders can see how the systems connect?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Business continuity plan",
+          "correct": false,
+          "rationale": "A continuity plan describes how the organisation keeps operating through disruption, not how systems are connected.",
+          "misconception": "Confuses a recovery document with a map of connections.",
+          "concept": "business-continuity"
+        },
+        {
+          "key": "B",
+          "text": "Acceptable use policy",
+          "correct": false,
+          "rationale": "This policy tells users what they may do with equipment; it does not show how it is connected.",
+          "misconception": "Thinks any security document records the layout.",
+          "concept": "acceptable-use-policy"
+        },
+        {
+          "key": "C",
+          "text": "Service-level agreement",
+          "correct": false,
+          "rationale": "An agreement sets service commitments between parties, not the technical layout.",
+          "misconception": "Mistakes a contract for technical documentation.",
+          "concept": "service-level-agreement"
+        },
+        {
+          "key": "D",
+          "text": "Network diagram",
+          "correct": true,
+          "rationale": "A diagram shows subnets, tunnels and connections, so it must change when they do.",
+          "concept": "updating-diagrams"
+        }
+      ],
+      "explanation": "Diagrams show how systems and networks connect. When a change adds a tunnel or a subnet, the diagram has to be updated or engineers and incident responders will be working from a false picture. Continuity plans, acceptable use policies and service agreements are different kinds of document.",
+      "teaching_point": "Update diagrams as part of each change so that they always match the live environment.",
+      "reinforcement_example": "A new cloud region is added to a company's estate and the architecture and data flow diagrams are redrawn before the change is closed.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-033",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.documentation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "updating-diagrams",
+      "stem": "At a manufacturer, responders isolated the wrong switch during an incident because the network diagram still showed the old layout. Engineers say they update diagrams 'when there is time', usually months after a change. Which fix BEST addresses the root cause?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Make revised diagrams a condition of closing the ticket",
+          "correct": true,
+          "rationale": "Tying the diagram to closing the change keeps the record accurate at the moment the environment changes, which is the cause of the drift.",
+          "concept": "updating-diagrams"
+        },
+        {
+          "key": "B",
+          "text": "Rebuild every diagram from scratch at the end of each quarter",
+          "correct": false,
+          "rationale": "A periodic rebuild helps audits, but the diagrams would still be wrong between rebuilds, which is when this incident happened.",
+          "misconception": "Fixes the symptom with a periodic clean-up rather than the process.",
+          "concept": "periodic-audit"
+        },
+        {
+          "key": "C",
+          "text": "Give responders read access to every switch configuration",
+          "correct": false,
+          "rationale": "Access may help in an emergency, but it leaves the documentation stale and responders still need a quick picture.",
+          "misconception": "Treats extra access as a replacement for accurate documents.",
+          "concept": "responder-access"
+        },
+        {
+          "key": "D",
+          "text": "Run vulnerability scans across the network more often",
+          "correct": false,
+          "rationale": "Scans find weaknesses in systems and do not keep a diagram accurate.",
+          "misconception": "Confuses finding flaws with documenting the layout.",
+          "concept": "vulnerability-scanning"
+        }
+      ],
+      "explanation": "The diagrams were wrong because updating them was optional and delayed. The root cause is the process, so the fix is to make the update a required step of the change: the change is not closed until the documents match the live network. Quarterly rebuilds, wider access and more scanning do not change that.",
+      "teaching_point": "Make documentation updates a condition of closing a change, so records never drift from reality.",
+      "reinforcement_example": "A hospital's change template includes a tick box for 'diagrams updated and checked', and the change manager will not close the ticket until it is signed.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-034",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "change-process-order",
+      "stem": "A bank's payment-gateway patch was deployed on Sunday morning and monitoring shows the service working normally. Approval, scheduling, implementation and testing have all been completed. What is the NEXT step in the change process?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Raise the change request with the board and the owner",
+          "correct": false,
+          "rationale": "The request is made at the start of the process, long before implementation.",
+          "misconception": "Mixes up the order of the steps.",
+          "concept": "change-process-order"
+        },
+        {
+          "key": "B",
+          "text": "Complete the impact analysis for the board and owners",
+          "correct": false,
+          "rationale": "Impact analysis is done before approval so that decision-makers know the effects.",
+          "misconception": "Believes analysis can be done after the work.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Seek a fresh sign-off from the approving board",
+          "correct": false,
+          "rationale": "Approval was given before the work, and a second sign-off adds nothing now.",
+          "misconception": "Treats approval as a post-change formality.",
+          "concept": "approval-process"
+        },
+        {
+          "key": "D",
+          "text": "Log the result, update documents and close the ticket",
+          "correct": true,
+          "rationale": "Once the change is verified, the record is completed, documents are updated and the change is closed.",
+          "concept": "change-process-order"
+        }
+      ],
+      "explanation": "A change follows an order: request, impact analysis and test, approval, scheduling, implementation, verification, then documentation and closure. With the patch deployed and working, what remains is recording the result, updating documents and closing the change. The request, analysis and approval come earlier.",
+      "teaching_point": "Once a change is verified, finish by documenting the outcome and closing the record.",
+      "reinforcement_example": "A manufacturer completes a firmware update, confirms the lines are running and then updates the asset list and diagrams before its change manager closes the request.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-035",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "maintenance-window",
+      "stem": "A bank's online portal has its lowest traffic from 02:00 to 05:00 on Sundays. End-of-quarter batch processing runs from 01:00 to 06:00 on the last Sunday of March. A change needing a three-hour outage is requested for that Sunday because it is the quietest time. The change manager checks the calendar and finds that no other Sunday in March has any restriction. Which schedule is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The last Sunday, 02:00 to 05:00, when portal traffic is lowest",
+          "correct": false,
+          "rationale": "Traffic is low, but the batch run uses the same hours, so the outage would disrupt a business-critical process.",
+          "misconception": "Chooses the window by traffic alone and ignores other scheduled work.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "B",
+          "text": "The previous Sunday, 02:00 to 05:00, clear of the batch run",
+          "correct": true,
+          "rationale": "This keeps the low-traffic hours and avoids the batch run, so neither customers nor the quarter-end process are affected.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "C",
+          "text": "The last Sunday, 13:00 to 16:00, when few customers log in",
+          "correct": false,
+          "rationale": "Traffic is not lower at that time, so more customers would be affected, and the batch run could still be disrupted.",
+          "misconception": "Moves the work without checking when usage is really lowest.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "D",
+          "text": "The last Sunday, during the batch run, since jobs can be restarted",
+          "correct": false,
+          "rationale": "Interrupting a critical batch risks failed or inconsistent results, and being able to restart it is no reason to plan for the disruption.",
+          "misconception": "Accepts planned disruption of a critical process because recovery is possible.",
+          "concept": "service-restart"
+        }
+      ],
+      "explanation": "A maintenance window should be agreed with the business, not simply picked from the traffic graph. It has to avoid periods of low traffic that coincide with other critical jobs. Moving the change a week earlier keeps the quiet hours and avoids the quarter-end batch run.",
+      "teaching_point": "Choose a maintenance window by checking both usage and other scheduled critical work.",
+      "reinforcement_example": "A payroll bureau avoids patching on the last working day of the month, even though traffic is low, because that is when salary runs are processed.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-036",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "change-stakeholders",
+      "stem": "A university plans a weekend upgrade of its library catalogue system. Which group is a stakeholder that should be told about the planned outage?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Prospective applicants who have not yet enrolled",
+          "correct": false,
+          "rationale": "Applicants do not use the catalogue and are not affected by the outage.",
+          "misconception": "Counts anyone connected to the university as a stakeholder.",
+          "concept": "unrelated-group"
+        },
+        {
+          "key": "B",
+          "text": "The building's cleaning contractor",
+          "correct": false,
+          "rationale": "The contractor is unaffected by the system's availability.",
+          "misconception": "Treats anyone on site as a stakeholder.",
+          "concept": "unrelated-group"
+        },
+        {
+          "key": "C",
+          "text": "Librarians and students who search it for books",
+          "correct": true,
+          "rationale": "These users depend on the catalogue and will notice the outage, so they have an interest in the change.",
+          "concept": "change-stakeholders"
+        },
+        {
+          "key": "D",
+          "text": "Staff who only use the finance system",
+          "correct": false,
+          "rationale": "They do not rely on the catalogue, so the outage does not affect them.",
+          "misconception": "Assumes all internal staff are stakeholders of every system.",
+          "concept": "unrelated-group"
+        }
+      ],
+      "explanation": "Stakeholders are the people and groups who are affected by a change or who have an interest in it, such as the users of a system, its owner and the teams that support it. They should be informed or consulted before the change. Groups with no link to the catalogue do not need to be involved.",
+      "teaching_point": "Stakeholders are those who depend on, support or are affected by the system being changed.",
+      "reinforcement_example": "Before moving a payments server, a retailer informs the finance team, the shop managers and the support desk, because each relies on it.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-037",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "impact-analysis",
+      "stem": "A logistics firm plans to replace the proxy that screens staff web access. Which item belongs in the impact analysis for this change?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The tests the replacement passed in staging",
+          "correct": false,
+          "rationale": "These are test results, which show whether the change works rather than what it will affect.",
+          "misconception": "Mixes up evidence that the change works with its effects.",
+          "concept": "test-results"
+        },
+        {
+          "key": "B",
+          "text": "The sign-off from the change advisory board",
+          "correct": false,
+          "rationale": "This is the approval step, which authorises the change but does not analyse what it will affect.",
+          "misconception": "Treats authorisation as part of the analysis.",
+          "concept": "change-approval"
+        },
+        {
+          "key": "C",
+          "text": "The manager who answers for the proxy and its risks",
+          "correct": false,
+          "rationale": "This is the system's owner, who is a separate element of the process.",
+          "misconception": "Confuses who is accountable with what will be affected.",
+          "concept": "change-stakeholders"
+        },
+        {
+          "key": "D",
+          "text": "The filtering and logging controls stopped during cutover",
+          "correct": true,
+          "rationale": "Impact analysis identifies the systems, users and security controls a change could affect.",
+          "concept": "impact-analysis"
+        }
+      ],
+      "explanation": "Impact analysis answers the question of what the change will affect, including security controls. A proxy replacement interrupts filtering and logging for a time, and that must be known before approval. Test results, the backout plan and ownership are separate parts of a change request.",
+      "teaching_point": "Impact analysis lists what a change could affect, including security controls that stop working during it.",
+      "reinforcement_example": "Before replacing a firewall, a charity records that logging, intrusion prevention and a site-to-site tunnel will all be affected during the cutover.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-038",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "service-restart",
+      "stem": "A booking platform's payment gateway applies a configuration change only after the service is stopped and started again. What should the change record anticipate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A forced rotation of every customer's access keys",
+          "correct": false,
+          "rationale": "Starting the service again does not rotate keys unless that is part of the change.",
+          "misconception": "Assumes any restart resets credentials.",
+          "concept": "credential-rotation"
+        },
+        {
+          "key": "B",
+          "text": "Active sessions ending and requests failing during the restart",
+          "correct": true,
+          "rationale": "When a service stops, the connections it holds end and requests fail until it is running again, so the change needs a window and warning.",
+          "concept": "service-restart"
+        },
+        {
+          "key": "C",
+          "text": "Permanent deletion of the gateway's activity logs and audit trail",
+          "correct": false,
+          "rationale": "A restart does not remove logs, which are stored separately from the running process.",
+          "misconception": "Believes restarting clears records.",
+          "concept": "log-retention"
+        },
+        {
+          "key": "D",
+          "text": "Permanent loss of the customer data held in storage",
+          "correct": false,
+          "rationale": "Stored data survives a restart, although unsaved in-memory work may be lost.",
+          "misconception": "Confuses a restart with data destruction.",
+          "concept": "data-loss"
+        }
+      ],
+      "explanation": "A service restart interrupts anything that is using the service: connections drop and requests fail until it is back. The change record should anticipate that downtime, schedule it in a suitable window and warn users. Restarting does not delete logs or stored data or rotate credentials.",
+      "teaching_point": "A service restart causes a short, predictable interruption that must be planned and communicated.",
+      "reinforcement_example": "A university restarts its single sign-on service overnight with a notice to staff, because anyone logged in at the time would be signed out.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-039",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "allow-deny-lists",
+      "stem": "A solicitors' firm wants only four specific encrypted USB (Universal Serial Bus) drives to work on office PCs, and every other kind of storage, including makes not yet seen, must be blocked. Which approach fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A deny list of makes already known to be risky",
+          "correct": false,
+          "rationale": "A deny list blocks only what it names, so a new or unlisted make would work.",
+          "misconception": "Believes a list of known bad items covers unknown ones.",
+          "concept": "deny-list"
+        },
+        {
+          "key": "B",
+          "text": "Daily antivirus scans of any attached storage",
+          "correct": false,
+          "rationale": "Scanning looks for malware after the drive is attached and does not restrict which drives may be used.",
+          "misconception": "Treats detection as the same as restriction.",
+          "concept": "antivirus-scanning"
+        },
+        {
+          "key": "C",
+          "text": "An allow list naming only the permitted models",
+          "correct": true,
+          "rationale": "An allow list permits only the named items and blocks everything else by default, including unseen makes.",
+          "concept": "allow-deny-lists"
+        },
+        {
+          "key": "D",
+          "text": "A log-only audit of every storage device that connects",
+          "correct": false,
+          "rationale": "Logging records use but does not prevent it.",
+          "misconception": "Mistakes monitoring for enforcement.",
+          "concept": "logging"
+        }
+      ],
+      "explanation": "An allow list works on a default-deny basis: only the listed items are permitted and everything else is blocked, including things nobody has seen. A deny list blocks only the named items. Scanning and logging do not control which drives can be used.",
+      "teaching_point": "An allow list permits only what is named and blocks everything else; a deny list blocks only what is named.",
+      "reinforcement_example": "A factory's control stations run only a short list of signed applications, so any new program is blocked until it is added to the list.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-040",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "legacy-applications",
+      "stem": "A water utility must disable TLS (Transport Layer Security) 1.0 on its internal web servers to meet a new standard. Impact analysis shows a meter-reading application from 2004 supports only TLS 1.0, and its vendor no longer exists. What should the change board decide?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Postpone the change on every server until the application is replaced",
+          "correct": false,
+          "rationale": "This leaves all servers on a weak protocol because of one application, when the risk can be contained for that application alone.",
+          "misconception": "Lets one legacy system hold back the whole estate.",
+          "concept": "legacy-applications"
+        },
+        {
+          "key": "B",
+          "text": "Proceed, isolating the application with a recorded exception",
+          "correct": true,
+          "rationale": "The standard is met everywhere else, the legacy application keeps working in a restricted segment and the exception is documented and reviewed.",
+          "concept": "legacy-applications"
+        },
+        {
+          "key": "C",
+          "text": "Proceed on schedule and replace the application if it fails afterwards",
+          "correct": false,
+          "rationale": "Knowingly breaking a working service ignores the impact analysis, and a replacement may take a long time.",
+          "misconception": "Accepts avoidable disruption instead of planning for it.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Keep the older protocol on all servers and note it in the policy",
+          "correct": false,
+          "rationale": "Writing a note does not reduce the risk or meet the standard.",
+          "misconception": "Believes documenting a weakness fixes it.",
+          "concept": "policy-documentation"
+        }
+      ],
+      "explanation": "Legacy applications often cannot support current protocols, and the vendor may no longer exist to fix them. The board should still apply the change where it can, and contain the legacy system with isolation, compensating controls and a formal, reviewed exception until it can be replaced. Postponing everything, breaking the application or just writing a note each fail to balance security and service.",
+      "teaching_point": "Contain a legacy system that cannot meet a standard with isolation and a documented exception, rather than blocking the change for everyone.",
+      "reinforcement_example": "A hospital keeps an old scanner workstation on a separate VLAN (virtual local area network) with strict firewall rules while the rest of its estate moves to the new standard.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-041",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.documentation"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "version-control",
+      "stem": "A SaaS (software as a service) company keeps its IaC (infrastructure as code) templates in a repository. An engineer pushed an unreviewed edit that opened a database port to the internet, and nobody can show whether it matched an agreed change. Which control BEST prevents unreviewed edits reaching production?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Require peer review and a signed-off ticket before merging",
+          "correct": true,
+          "rationale": "A mandatory review and a link to an authorised change stop unreviewed edits and give a record of who approved what.",
+          "concept": "version-control"
+        },
+        {
+          "key": "B",
+          "text": "Back up the repository every night and store the copies offsite",
+          "correct": false,
+          "rationale": "Backups help recovery but do not stop a bad edit being merged and applied.",
+          "misconception": "Treats recovery as prevention.",
+          "concept": "backups"
+        },
+        {
+          "key": "C",
+          "text": "Tag every release with a clear version number and date",
+          "correct": false,
+          "rationale": "Tags identify versions, but they do not stop an unreviewed edit being merged.",
+          "misconception": "Believes labelling versions controls who changes them.",
+          "concept": "version-tagging"
+        },
+        {
+          "key": "D",
+          "text": "Keep a copy of every template on a shared team drive",
+          "correct": false,
+          "rationale": "Extra copies add confusion over which is current and do not control changes.",
+          "misconception": "Mistakes copying for version control.",
+          "concept": "file-copies"
+        }
+      ],
+      "explanation": "Version control gives a history of every change, who made it and when, but the control that prevents unreviewed changes is the merge process: required peer review and a link to an authorised change. Backups, tags and extra copies help with recovery or identification, not prevention.",
+      "teaching_point": "Version control records changes; branch protection and mandatory review make it a preventive change control.",
+      "reinforcement_example": "A bank's firewall rule repository only accepts a merge once a second engineer has approved it and the pull request quotes a change number.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-042",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "approval-process",
+      "stem": "Which change management element makes sure the right people have formally authorised a change before work starts?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Approval process",
+          "correct": true,
+          "rationale": "The approval process is how the right people formally authorise a change, with a record, before it goes ahead.",
+          "concept": "approval-process"
+        },
+        {
+          "key": "B",
+          "text": "Impact analysis",
+          "correct": false,
+          "rationale": "Impact analysis assesses what a change will affect; it does not itself authorise anything.",
+          "misconception": "Assumes that assessing a change is the same as authorising it.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Backout plan",
+          "correct": false,
+          "rationale": "A backout plan describes how to undo a failed change; it does not authorise the change.",
+          "misconception": "Confuses a safety net with permission to proceed.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "D",
+          "text": "Maintenance window",
+          "correct": false,
+          "rationale": "A maintenance window is the agreed time for a change, not the authority for it.",
+          "misconception": "Assumes that agreeing a time also grants permission.",
+          "concept": "maintenance-window"
+        }
+      ],
+      "explanation": "Change management needs a record that the right people have authorised each change before it is made. That is the approval process. The impact analysis informs the decision, the backout plan limits the damage if it goes wrong and the maintenance window fixes the timing.",
+      "teaching_point": "The approval process records that the right people have authorised a change before it is made.",
+      "reinforcement_example": "A council's network team cannot patch its core router until the change advisory board has signed off the request. The sign-off is the approval process at work.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-043",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "downtime",
+      "stem": "A change requires the payroll system to be unavailable to users while the work is carried out. What is this planned unavailability called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Dependency",
+          "correct": false,
+          "rationale": "A dependency is something else that a system relies on, not a period of unavailability.",
+          "misconception": "Confuses what a system relies on with the time it is offline.",
+          "concept": "dependencies"
+        },
+        {
+          "key": "B",
+          "text": "Stakeholder",
+          "correct": false,
+          "rationale": "A stakeholder is a person or group affected by or interested in the change.",
+          "misconception": "Confuses a group of people with a period of time.",
+          "concept": "change-stakeholders"
+        },
+        {
+          "key": "C",
+          "text": "Downtime",
+          "correct": true,
+          "rationale": "Downtime is the period when a system is unavailable to users, and here it is planned because the change needs it.",
+          "concept": "downtime"
+        },
+        {
+          "key": "D",
+          "text": "Backout",
+          "correct": false,
+          "rationale": "A backout is the act of reversing a failed change.",
+          "misconception": "Assumes that taking a system offline is the same as undoing a change.",
+          "concept": "backout-plan"
+        }
+      ],
+      "explanation": "Downtime is the time a system is unavailable. Some changes need it, so it must be planned, agreed and communicated. A dependency is something relied on, a stakeholder is an affected party and a backout is the reversal of a failed change.",
+      "teaching_point": "Downtime is the period when a system is unavailable, and planned downtime has to be agreed in advance.",
+      "reinforcement_example": "A hospital trust takes its appointment booking system offline for two hours on a Sunday night to move the database. The two hours are planned downtime.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-044",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "change-stakeholders",
+      "stem": "A change request for a hospital's blood-bank system names the engineer who will carry it out, but no owner. Which task belongs to the owner?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Entering the new configuration on the production servers during the window",
+          "correct": false,
+          "rationale": "That is the implementer's task, not the owner's.",
+          "misconception": "Assumes the person who does the work answers for the outcome.",
+          "concept": "change-stakeholders"
+        },
+        {
+          "key": "B",
+          "text": "Deciding whether the change's benefit justifies its risk to the business",
+          "correct": true,
+          "rationale": "The owner is accountable for the system and the function it supports, so the owner weighs the benefit against the risk.",
+          "concept": "change-stakeholders"
+        },
+        {
+          "key": "C",
+          "text": "Reporting the system's availability figures to the wider business each quarter",
+          "correct": false,
+          "rationale": "That is a routine service-reporting task and is not specific to a change.",
+          "misconception": "Assumes any accountability task is the owner's role in a change.",
+          "concept": "change-stakeholders"
+        },
+        {
+          "key": "D",
+          "text": "Checking the finished change against the external audit standard for the year",
+          "correct": false,
+          "rationale": "Auditing is carried out independently of the owner.",
+          "misconception": "Confuses the owner with an independent assessor.",
+          "concept": "change-stakeholders"
+        }
+      ],
+      "explanation": "The owner of a system is the person accountable for it and for the business function it supports. In a change, the owner weighs the benefit against the risk and accepts that the change may proceed. The engineer carries out the work, and auditors check independently.",
+      "teaching_point": "The owner is accountable for the system and decides whether a change is worth its risk.",
+      "reinforcement_example": "A university's registrar owns the student records system. When a database upgrade is proposed, the registrar decides whether the benefit is worth the disruption, while an engineer does the work.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-045",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "test-results",
+      "stem": "A university asks for approval to roll out a new VPN (virtual private network) client to all staff. The only test was run on the developer's own laptop, on a clean installation of the newest operating system. Which action BEST addresses the weakness in the test results?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Approve now, because passing on the newest operating system proves it works everywhere",
+          "correct": false,
+          "rationale": "One clean pass on a developer's laptop does not show that the client works on the devices and builds staff actually use.",
+          "misconception": "Assumes one successful test proves compatibility everywhere.",
+          "concept": "test-results"
+        },
+        {
+          "key": "B",
+          "text": "Approve now and rely on the backout plan if staff report faults",
+          "correct": false,
+          "rationale": "A backout plan limits the damage of a failure but does not replace relevant evidence that the change will work.",
+          "misconception": "Treats a backout plan as a substitute for adequate testing.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "C",
+          "text": "Accept the vendor's written statement that the client is safe",
+          "correct": false,
+          "rationale": "A vendor's assurance is not test evidence from the university's own environment.",
+          "misconception": "Treats a supplier's claim as equivalent to testing.",
+          "concept": "test-results"
+        },
+        {
+          "key": "D",
+          "text": "Require testing on a representative sample of the devices and builds staff use",
+          "correct": true,
+          "rationale": "Test results are only reliable when the tests resemble production, so the board should ask for a representative sample.",
+          "concept": "test-results"
+        }
+      ],
+      "explanation": "Test results support approval only when the tests resemble the production environment. A single clean installation on a developer's laptop says little about the mix of devices and builds that staff use. Testing on a representative sample gives evidence the board can rely on, while a backout plan or a vendor claim cannot replace it.",
+      "teaching_point": "Test results are only useful for approval when the testing reflects the real production environment.",
+      "reinforcement_example": "A retailer tests a till update on one new till in the head-office lab, but its stores run three older models. The board asks for testing on each model before it approves the rollout.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-046",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.documentation"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "updating-policies-procedures",
+      "stem": "A solicitors' firm replaces a shared spreadsheet of staff passwords with an approved password manager. Staff will now keep and fetch credentials only through the manager, and access must be removable in one place when people move on. Which TWO documents must be updated as part of the change? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "The fire evacuation procedure for the main office",
+          "correct": false,
+          "rationale": "Evacuation does not depend on how staff credentials are stored.",
+          "misconception": "Assumes every procedure must be reviewed after any change.",
+          "concept": "updating-policies-procedures"
+        },
+        {
+          "key": "B",
+          "text": "The credential-handling procedure that says where logins are kept",
+          "correct": true,
+          "rationale": "The procedure still describes the spreadsheet, so it must be rewritten to describe the password manager.",
+          "concept": "updating-policies-procedures"
+        },
+        {
+          "key": "C",
+          "text": "The invoice approval procedure used by the finance team",
+          "correct": false,
+          "rationale": "Invoice approvals are unaffected by where staff credentials are stored.",
+          "misconception": "Assumes a change to one system affects every business procedure.",
+          "concept": "updating-policies-procedures"
+        },
+        {
+          "key": "D",
+          "text": "The guest Wi-Fi policy that sets how visitor credentials are issued",
+          "correct": false,
+          "rationale": "Visitor passwords are separate from the staff credentials that move into the manager.",
+          "misconception": "Assumes any document that mentions passwords is affected.",
+          "concept": "updating-policies-procedures"
+        },
+        {
+          "key": "E",
+          "text": "The leaver procedure that lists accounts to disable and credentials to rotate",
+          "correct": true,
+          "rationale": "The leaver steps must now say how access is removed and credentials rotated through the manager.",
+          "concept": "updating-policies-procedures"
+        }
+      ],
+      "explanation": "Policies and procedures must match how work is actually done after a change. The credential-handling procedure and the leaver procedure both describe how staff passwords are kept and removed, so both change when the spreadsheet is replaced. Evacuation, invoice approval and visitor Wi-Fi are not affected.",
+      "teaching_point": "After a change, update every policy and procedure that describes the thing that changed.",
+      "reinforcement_example": "A charity moves from paper visitor books to a tablet sign-in. Its reception procedure and its fire roll-call procedure both change, because both used the old book.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-047",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "allow-deny-lists",
+      "stem": "A cinema chain's antimalware blocks files only when their hash is on a maintained list. A new variant with a different hash runs freely. Which type of list is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Deny list",
+          "correct": true,
+          "rationale": "A deny list blocks only the entries it contains, so a new variant that is not listed is not blocked.",
+          "concept": "allow-deny-lists"
+        },
+        {
+          "key": "B",
+          "text": "Allow list",
+          "correct": false,
+          "rationale": "An allow list permits only listed items and blocks everything else, so the new variant would have been blocked.",
+          "misconception": "Assumes that blocking by a maintained list means only listed items are allowed.",
+          "concept": "allow-deny-lists"
+        },
+        {
+          "key": "C",
+          "text": "Certificate revocation list",
+          "correct": false,
+          "rationale": "A revocation list names certificates that should no longer be trusted, not files.",
+          "misconception": "Confuses a list of blocked software with a list of withdrawn certificates.",
+          "concept": "certificate-revocation-list"
+        },
+        {
+          "key": "D",
+          "text": "Access control list",
+          "correct": false,
+          "rationale": "An access control list sets who may do what with a resource and does not match file hashes.",
+          "misconception": "Confuses blocking known files with permissions attached to a resource.",
+          "concept": "access-control-list"
+        }
+      ],
+      "explanation": "The product blocks only what is already on its list and lets everything else run, which is how a deny list works. Its weakness is that anything new or altered gets through until it is added. An allow list works the opposite way, permitting only what is listed.",
+      "teaching_point": "A deny list blocks only known items; an allow list permits only known items.",
+      "reinforcement_example": "A school's web filter blocks a list of known gambling sites, but a newly registered gambling site loads until someone adds it. The filter relies on a deny list.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-048",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "impact-analysis",
+      "stem": "A charity's finance manager asks to switch off attachment scanning on its email gateway for an hour so that a large fundraising mailing is delivered faster. Which item belongs in the impact analysis for this change?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A comparison of the licence prices quoted by two scanning vendors",
+          "correct": false,
+          "rationale": "Prices are a purchasing matter and do not show what the change affects.",
+          "misconception": "Assumes any information about the gateway belongs in the analysis.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "B",
+          "text": "The name of the engineer who will switch scanning back on afterwards",
+          "correct": false,
+          "rationale": "Who does the work is part of planning, but it does not show the effect on systems, users or controls.",
+          "misconception": "Confuses the implementer with the effects of the change.",
+          "concept": "change-stakeholders"
+        },
+        {
+          "key": "C",
+          "text": "The controls that stop protecting mail for the hour and who is exposed",
+          "correct": true,
+          "rationale": "Impact analysis identifies the systems, users and security controls a change affects, here the lost scanning and the people at risk.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "D",
+          "text": "The date on which the gateway software was first installed in the data centre",
+          "correct": false,
+          "rationale": "Installation history is inventory data and does not show the effect of the change.",
+          "misconception": "Assumes asset history shows the impact of a change.",
+          "concept": "impact-analysis"
+        }
+      ],
+      "explanation": "An impact analysis describes what a change will affect, including the security controls that are weakened and the people or data exposed. Switching off attachment scanning removes a protective control for an hour, which is the central finding. Prices, the implementer's name and installation history do not describe that impact.",
+      "teaching_point": "Impact analysis identifies the systems, users and security controls that a change affects.",
+      "reinforcement_example": "A bank plans to disable a web filter for a day while migrating it. The impact analysis lists the staff who would browse unfiltered and the malware protection that would be lost.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-049",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "maintenance-window",
+      "stem": "A pharmacy chain schedules a payment-terminal software change for 03:00 on Sunday, when sales are lowest. Its monitoring provider only watches security alerts from 08:00 at weekends. Which statement about this plan is correct?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Choosing the quietest sales period removes the need for anyone to watch security alerts",
+          "correct": false,
+          "rationale": "Low demand reduces disruption, not the need for monitoring; a changed system is often at its least proven.",
+          "misconception": "Assumes that low customer demand lowers security risk during a change.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "B",
+          "text": "A window outside office hours does not need an approved backout plan",
+          "correct": false,
+          "rationale": "A backout plan is needed whenever a change might fail, whatever the time of day.",
+          "misconception": "Assumes that quiet periods remove the need for a way to reverse a change.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "C",
+          "text": "Payment systems may not be changed at weekends under any change policy",
+          "correct": false,
+          "rationale": "No universal rule of that kind exists; the weakness here is the gap in monitoring.",
+          "misconception": "Invents a blanket rule instead of reading the risk in the plan.",
+          "concept": "restricted-activities"
+        },
+        {
+          "key": "D",
+          "text": "No one would watch security alerts while the change is least proven",
+          "correct": true,
+          "rationale": "A maintenance window should be chosen with monitoring in mind, because a gap in alert coverage leaves faults or attacks unseen at a risky time.",
+          "concept": "maintenance-window"
+        }
+      ],
+      "explanation": "A maintenance window balances business disruption against support and security coverage. Sunday at 03:00 minimises customer impact, but no one would be watching security alerts until 08:00, just when the changed terminals are least proven. A backout plan is still needed and there is no blanket weekend ban.",
+      "teaching_point": "A maintenance window should be chosen with security monitoring and support in mind, not only for low demand.",
+      "reinforcement_example": "A hotel group plans a booking-system upgrade for 04:00 when its engineers and its alert provider are both off shift. It moves the change to 10:00 on a Sunday so both can respond.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-050",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "dependencies",
+      "stem": "A university replaces the TLS (Transport Layer Security) certificate on its web server with one from a different issuer. Two days later, the room-booking system stops working because it accepts only the old certificate. Which step before the change would BEST have prevented this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Replacing the certificate in a longer maintenance window than usual",
+          "correct": false,
+          "rationale": "A longer window gives more time but does not reveal that another system relies on the old certificate.",
+          "misconception": "Assumes more time prevents failures that come from missed dependencies.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "B",
+          "text": "Identifying every system that relies on the old certificate",
+          "correct": true,
+          "rationale": "Listing the systems that depend on a component lets the team update or test them before the change.",
+          "concept": "dependencies"
+        },
+        {
+          "key": "C",
+          "text": "Asking the room-booking supplier to patch its system afterwards",
+          "correct": false,
+          "rationale": "That reacts after the failure, whereas the question asks for a step before the change.",
+          "misconception": "Treats the failure as a supplier fault rather than a missed dependency.",
+          "concept": "dependencies"
+        },
+        {
+          "key": "D",
+          "text": "Having a second manager approve the change before it went ahead",
+          "correct": false,
+          "rationale": "Approval authorises the change but does not discover which systems rely on the certificate unless the dependencies were analysed.",
+          "misconception": "Assumes that approval finds technical dependencies.",
+          "concept": "approval-process"
+        }
+      ],
+      "explanation": "The failure happened because another system depended on the old certificate and nobody knew. Mapping every system that relies on a component before changing it finds such links so that they can be tested or updated first. More time, a later patch or an extra approval would not have exposed the dependency.",
+      "teaching_point": "Before changing a component, identify every system that depends on it.",
+      "reinforcement_example": "A bank plans to move a shared file server to a new address. Before the move, it lists every scheduled job, mapped drive and application that points to the old address.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-051",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "approval-process",
+      "stem": "The change record below was submitted for a payment-gateway firewall change.\n\n| Field | Entry |\n|---|---|\n| Requested by | R. Hall, network engineer |\n| Approved by | R. Hall, acting change manager (regular manager on leave) |\n| Implemented by | R. Hall |\n| Window | Sunday 02:00 to 04:00 |\n| Test results | Passed in staging |\n| Backout plan | Restore the previous rule set from version control |\n\nWhich feature of this record is the greatest weakness in the approval process?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The change is planned for the early hours of Sunday",
+          "correct": false,
+          "rationale": "A quiet early-hours window is a normal choice and does not weaken the approval.",
+          "misconception": "Assumes that an unsocial hour signals a poor approval process.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "B",
+          "text": "The testing was done in staging rather than on production",
+          "correct": false,
+          "rationale": "Testing in a staging environment first is standard practice.",
+          "misconception": "Assumes that only testing on production counts as evidence.",
+          "concept": "test-results"
+        },
+        {
+          "key": "C",
+          "text": "The requester signed off the change and will implement it",
+          "correct": true,
+          "rationale": "One person requesting, approving and implementing the change means there is no independent check on the decision.",
+          "concept": "approval-process"
+        },
+        {
+          "key": "D",
+          "text": "The backout plan depends on restoring from version control",
+          "correct": false,
+          "rationale": "Restoring a known earlier rule set from version control is a sound backout approach.",
+          "misconception": "Assumes that version control is an unreliable way to reverse a change.",
+          "concept": "backout-plan"
+        }
+      ],
+      "explanation": "An approval process exists so that someone other than the requester judges whether the change should go ahead. Here R. Hall requested, approved and will implement the change, so there is no independent challenge. Sunday early hours, staging tests and a version-control backout are all ordinary parts of a sound plan.",
+      "teaching_point": "Approval should come from someone independent of the person who requests and carries out the change.",
+      "reinforcement_example": "A finance team lets an analyst update a payments spreadsheet and then approve her own change. The company requires a different manager to approve every change for that reason.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-052",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "application-restart",
+      "stem": "An engineer carries out an approved change that needs the finance ledger application to restart. Users were warned in advance, and the log is shown.\n\n```\n02:05:12 CHG-2291 started: apply configuration update to ledger application\n02:05:40 Ledger application stopping: 14 user sessions closed\n02:06:03 Job nightly-reconcile terminated before completion (status KILLED)\n02:06:31 Ledger application started\n02:07:02 Configuration update loaded\n02:07:05 Job nightly-reconcile not due again until 02:00 tomorrow\n```\n\nWhich entry shows a dependency that the change plan overlooked?",
+      "options": [
+        {
+          "key": "A",
+          "text": "02:05:40, when 14 user sessions were closed by the restart",
+          "correct": false,
+          "rationale": "Users were warned, and closing sessions is the expected result of a restart.",
+          "misconception": "Treats an expected effect of a restart as an overlooked dependency.",
+          "concept": "application-restart"
+        },
+        {
+          "key": "B",
+          "text": "02:07:02, when the new configuration update was loaded",
+          "correct": false,
+          "rationale": "Loading the update is the purpose of the restart.",
+          "misconception": "Treats the intended outcome of the change as a problem.",
+          "concept": "application-restart"
+        },
+        {
+          "key": "C",
+          "text": "02:06:31, when the application started again after stopping",
+          "correct": false,
+          "rationale": "Starting again is the planned end of the restart.",
+          "misconception": "Treats the planned end of the restart as a fault.",
+          "concept": "application-restart"
+        },
+        {
+          "key": "D",
+          "text": "02:06:03, when a job was cut short part way through",
+          "correct": true,
+          "rationale": "The reconciliation job depends on the application running and nobody planned for it, so its work stays incomplete until tomorrow.",
+          "concept": "dependencies"
+        }
+      ],
+      "explanation": "An application restart interrupts everything that runs inside it or relies on it. Closing user sessions was expected and announced. The reconciliation job was killed part way through, which nobody planned for, so a dependency was missed and the day's reconciliation is incomplete.",
+      "teaching_point": "Before restarting an application, check for running jobs and processes that depend on it.",
+      "reinforcement_example": "A hospital restarts its pharmacy stock application during a window, not realising that an overnight order upload is running. The upload fails and orders are late.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-053",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "backout-plan",
+      "stem": "A bank's change board asks what a backout plan should state so that engineers know when to abandon a failing change. Which item is MOST useful?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The failure conditions that trigger reversal and who may order it",
+          "correct": true,
+          "rationale": "Engineers can only decide to reverse a change if the plan defines what counts as failure and who makes the call.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "B",
+          "text": "The names of every stakeholder who attended the earlier planning meeting",
+          "correct": false,
+          "rationale": "Attendance records do not tell engineers when to stop.",
+          "misconception": "Assumes a record of who was consulted helps decide on reversal.",
+          "concept": "change-stakeholders"
+        },
+        {
+          "key": "C",
+          "text": "The results of the earlier test in the staging environment",
+          "correct": false,
+          "rationale": "Test results support approval but do not say when to abandon the change.",
+          "misconception": "Assumes pre-change evidence guides decisions during the change.",
+          "concept": "test-results"
+        },
+        {
+          "key": "D",
+          "text": "The agreed start and finish times of the maintenance window for the change",
+          "correct": false,
+          "rationale": "The window says when work may happen; it does not say what counts as failure.",
+          "misconception": "Assumes that the time limit alone defines when to reverse.",
+          "concept": "maintenance-window"
+        }
+      ],
+      "explanation": "A backout plan is only usable if it says when to use it. That needs measurable failure conditions and a named person with authority to call the reversal. Attendance lists, earlier test results and window times are useful elsewhere but do not tell engineers when to stop.",
+      "teaching_point": "A backout plan must define the trigger for reversal and who may order it.",
+      "reinforcement_example": "A telecoms provider's plan says that if call quality drops below an agreed threshold after the upgrade, the duty manager must order the rollback within ten minutes.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-054",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.documentation"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "version-control",
+      "stem": "An engineering team keeps configuration files in version control, but engineers often edit the live servers directly and commit the files days later. A change goes wrong and the team restores the latest committed version. Which problem does this practice create?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The system will refuse to restore any files that are older than the live ones",
+          "correct": false,
+          "rationale": "Version control restores any stored version on request and does not compare it with the live system.",
+          "misconception": "Assumes version control blocks restores of earlier versions.",
+          "concept": "version-control"
+        },
+        {
+          "key": "B",
+          "text": "The restored files may differ from what was running, so the rollback may add faults",
+          "correct": true,
+          "rationale": "Version control only knows what was committed, so live edits that were never committed are lost and the restore returns a different state from the one that worked.",
+          "concept": "version-control"
+        },
+        {
+          "key": "C",
+          "text": "Every commit has to be approved by the change board before it is stored in the repository",
+          "correct": false,
+          "rationale": "Committing records a version and is not the same as approving a change.",
+          "misconception": "Assumes that committing a file is itself a change needing approval.",
+          "concept": "approval-process"
+        },
+        {
+          "key": "D",
+          "text": "Restoring from version control always forces the whole service offline for a long time",
+          "correct": false,
+          "rationale": "A restore is a file operation, and whether the service restarts depends on the change, not on version control.",
+          "misconception": "Assumes version control restores always cause downtime.",
+          "concept": "downtime"
+        }
+      ],
+      "explanation": "Version control is only a reliable record when it matches what is running. If engineers edit live servers and commit later, the repository lags behind reality, so restoring the latest commit can return an older state and add new faults. The practice defeats the purpose of version control as a source of truth.",
+      "teaching_point": "Version control is only a dependable backout record when every live change is committed.",
+      "reinforcement_example": "A web team edits a live configuration file during an incident and forgets to commit it. A later deployment from the repository overwrites the fix and the fault returns.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-pbq02",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes",
+        "1.3.technical-implications",
+        "1.3.documentation"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "change-process-order",
+      "stem": "A county council plans to upgrade the firmware on its edge firewalls. Place the change management steps in the correct order.",
+      "steps": [
+        {
+          "text": "The network team lead is named as change owner and submits a request stating the reason, scope and affected firewalls.",
+          "rationale": "Request: the change begins with an accountable owner and a written description."
+        },
+        {
+          "text": "Once the request is logged, the team analyses the impact on dependent services, stakeholders, security controls and the expected loss of service.",
+          "rationale": "Impact analysis: the risks and who is affected must be known before approval."
+        },
+        {
+          "text": "With the impact understood, the firmware is tested on a spare firewall, and a backout plan is written and proved to restore the old version.",
+          "rationale": "Test results and a working backout plan are the evidence the approvers need."
+        },
+        {
+          "text": "After testing, the change advisory board reviews the request, the impact analysis, the test results and the backout plan, and approves the change.",
+          "rationale": "Approval: authority to proceed comes only after the evidence is in front of the approvers."
+        },
+        {
+          "text": "Once the change is approved, a maintenance window is booked outside office hours and stakeholders are told the start time and the expected impact.",
+          "rationale": "Scheduling and communication: the people affected need warning of the time and impact."
+        },
+        {
+          "text": "The approved upgrade steps are carried out in the window, and nothing outside the approved scope is changed.",
+          "rationale": "Implementation stays inside what was approved."
+        },
+        {
+          "text": "The team checks that traffic flows and security rules still work, and uses the backout plan if the checks fail.",
+          "rationale": "Verification: confirm the result and have a way back if it fails."
+        },
+        {
+          "text": "Network diagrams, procedures and the version-controlled configuration are updated, and the request is closed.",
+          "rationale": "Documentation: records must match the new state before the change is closed."
+        }
+      ],
+      "explanation": "A change starts with an owner and a request, then the impact is analysed and the change is tested with a backout plan. Only then can the board approve it, and only after approval is it scheduled and carried out. Verification follows implementation, and the documentation is updated last so that diagrams and configuration match what is now in place.",
+      "teaching_point": "Change management runs request, impact analysis, testing with a backout plan, approval, scheduling, implementation, verification and documentation.",
+      "reinforcement_example": "A hospital trust wants to move its pharmacy database to a new storage array: it submits the request, tests the move on a copy, gets approval, books a quiet night and updates the records afterwards.",
+      "refs": [
+        "official:1.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.3-055",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "application-restart",
+      "stem": "After a configuration change, an engineer closes and relaunches a desktop accounting program while the server stays running. Which technical implication is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Service restart",
+          "correct": false,
+          "rationale": "A service restart stops and starts a background service, usually affecting everyone who uses it; here only one program on one machine is reopened.",
+          "misconception": "Treats any restart as a service restart.",
+          "concept": "service-restart"
+        },
+        {
+          "key": "B",
+          "text": "Dependencies",
+          "correct": false,
+          "rationale": "Dependencies are relationships in which one component relies on another; nothing in the scenario says another system relies on the program.",
+          "misconception": "Assumes every change is mainly a dependency problem.",
+          "concept": "dependencies"
+        },
+        {
+          "key": "C",
+          "text": "Legacy applications",
+          "correct": false,
+          "rationale": "Legacy applications are old or unsupported software; the scenario gives no sign of age or lost support.",
+          "misconception": "Reads any older-sounding business program as legacy.",
+          "concept": "legacy-applications"
+        },
+        {
+          "key": "D",
+          "text": "Application restart",
+          "correct": true,
+          "rationale": "Closing and reopening a single program so a change takes effect is an application restart.",
+          "concept": "application-restart"
+        }
+      ],
+      "explanation": "Some changes only take effect once the software is restarted. Restarting one program is an application restart. Restarting a background service is a service restart, which can disrupt every user of that service. The scenario involves a single desktop program, so it is an application restart.",
+      "teaching_point": "Restarting a single program for a change to apply is an application restart, distinct from restarting a shared service.",
+      "reinforcement_example": "After editing a spreadsheet add-in's settings, a clerk at a charity closes and reopens the spreadsheet program on her own laptop so the new settings load.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-056",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.technical-implications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "legacy-applications",
+      "stem": "A vendor stopped supporting a payroll package years ago. A planned operating system upgrade would stop it running. Which technical implication does this describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Documentation",
+          "correct": false,
+          "rationale": "Documentation means updating diagrams and procedures after a change; the scenario is about unsupported software.",
+          "misconception": "Treats any change effect as a documentation task.",
+          "concept": "change-documentation"
+        },
+        {
+          "key": "B",
+          "text": "Legacy applications",
+          "correct": true,
+          "rationale": "Software the vendor no longer supports may fail after an upgrade and cannot be patched or fixed, which is the legacy application problem.",
+          "concept": "legacy-applications"
+        },
+        {
+          "key": "C",
+          "text": "Restricted activities",
+          "correct": false,
+          "rationale": "Restricted activities are actions barred during a change; nothing in the scenario is barred.",
+          "misconception": "Confuses a technical limitation with a rule about what may be done.",
+          "concept": "restricted-activities"
+        },
+        {
+          "key": "D",
+          "text": "Service restart",
+          "correct": false,
+          "rationale": "A service restart is the stopping and starting of a background service; the scenario is about the package's loss of support.",
+          "misconception": "Assumes any change effect on running software is a restart issue.",
+          "concept": "service-restart"
+        }
+      ],
+      "explanation": "A legacy application is old software that the vendor no longer supports or that cannot be updated to match its surroundings. Changes such as operating system upgrades can break it, and no fix will arrive. The change plan needs a workaround, such as isolation, or a replacement.",
+      "teaching_point": "Legacy applications are old or unsupported software that a change can break with no vendor fix available.",
+      "reinforcement_example": "A laboratory's instrument controller runs only on an operating system the vendor retired years ago, so the lab cannot apply a planned security update to that machine.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.3-057",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "maintenance-window",
+      "stem": "Which change management term describes an agreed period during which planned work may interrupt service?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Backout plan",
+          "correct": false,
+          "rationale": "A backout plan sets out how to reverse a failed change; it does not set when work happens.",
+          "misconception": "Thinks a plan for when things go wrong also sets the timing.",
+          "concept": "backout-plan"
+        },
+        {
+          "key": "B",
+          "text": "Impact analysis",
+          "correct": false,
+          "rationale": "Impact analysis assesses what a change could affect; it does not schedule anything.",
+          "misconception": "Confuses assessing effects with agreeing a time slot.",
+          "concept": "impact-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Maintenance window",
+          "correct": true,
+          "rationale": "A maintenance window is the agreed time slot for planned work, chosen so that any interruption has the least effect.",
+          "concept": "maintenance-window"
+        },
+        {
+          "key": "D",
+          "text": "Approval process",
+          "correct": false,
+          "rationale": "The approval process records that the right people authorised the change; it does not define the time slot.",
+          "misconception": "Believes authorisation and scheduling are the same step.",
+          "concept": "approval-process"
+        }
+      ],
+      "explanation": "Planned changes that may interrupt service are scheduled into a maintenance window agreed with the people affected. The window limits disruption and tells staff when to expect it. The backout plan, impact analysis and approval process are separate parts of the same change process.",
+      "teaching_point": "A maintenance window is the agreed period in which planned changes may interrupt service.",
+      "reinforcement_example": "A bank agrees that its card-processing platform may be patched only between 02:00 and 04:00 on Sundays, when transaction volumes are lowest.",
+      "refs": [
+        "official:1.3"
+      ]
     }
   ]
 }

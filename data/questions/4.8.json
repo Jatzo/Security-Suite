@@ -1612,6 +1612,1835 @@
       "refs": [
         "official:4.8"
       ]
+    },
+    {
+      "id": "4.8-028",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "detection-vs-analysis",
+      "stem": "A water utility's platform raises an alert because a pump controller is sending data to an unknown external address. Which incident response step has just taken place?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Analysis",
+          "correct": false,
+          "rationale": "Analysis comes after detection: the handler checks whether the alert is a real incident and works out its scope and severity.",
+          "misconception": "Assumes that an alert alone confirms the incident and its scope.",
+          "concept": "analysis"
+        },
+        {
+          "key": "B",
+          "text": "Detection",
+          "correct": true,
+          "rationale": "Detection is the point at which a possible incident is first noticed, here through an automated alert.",
+          "concept": "detection"
+        },
+        {
+          "key": "C",
+          "text": "Containment",
+          "correct": false,
+          "rationale": "Nothing has yet been isolated or blocked; containment follows analysis.",
+          "misconception": "Expects every alert to trigger isolation straight away.",
+          "concept": "containment-first"
+        },
+        {
+          "key": "D",
+          "text": "Lessons learned",
+          "correct": false,
+          "rationale": "Lessons learned is the final step, held after recovery.",
+          "misconception": "Confuses noticing an event with reviewing a finished incident.",
+          "concept": "lessons-learned"
+        }
+      ],
+      "explanation": "Detection is the step in which an organisation first notices a possible incident, whether through an alert, a user report or a threat intelligence match. Analysis follows: confirming that the alert is real, establishing its scope and rating its severity. Containment, eradication and recovery come after that, and lessons learned closes the cycle.",
+      "teaching_point": "Detection is noticing a possible incident; analysis is confirming it and working out its scope.",
+      "reinforcement_example": "At a car dealership group, a customer phones to say a text message claiming to be from the finance team links to a fake payment page. The call is detection; checking whether other customers received it is analysis.",
+      "refs": [
+        "official:4.8",
+        "guide:p37"
+      ]
+    },
+    {
+      "id": "4.8-029",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "ir-process-order",
+      "stem": "An analyst at a regional airline has confirmed that a remote access trojan is running on a baggage-systems workstation, and that two further hosts show the same outbound beacon. The incident is rated high. Which action should happen NEXT?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rebuild the three hosts from known-good images and rotate their passwords",
+          "correct": false,
+          "rationale": "Rebuilding is eradication. It follows containment; rebuilding while the trojan can still reach other hosts invites reinfection and may destroy evidence the analysis still needs.",
+          "misconception": "Treats removing the malware as more urgent than stopping its spread.",
+          "concept": "eradication"
+        },
+        {
+          "key": "B",
+          "text": "Restore the baggage-system data from last night's backup onto the hosts",
+          "correct": false,
+          "rationale": "Recovery happens only after the threat has been contained and removed; restoring now puts data back onto hosts the attacker still controls.",
+          "misconception": "Jumps to restoring service before the threat is dealt with.",
+          "concept": "recovery"
+        },
+        {
+          "key": "C",
+          "text": "Block the attacker's address and disable the accounts used on the hosts",
+          "correct": true,
+          "rationale": "The scope is known and the threat is active, so the next step is containment: cut off the attacker's channel and the credentials in use.",
+          "concept": "containment-first"
+        },
+        {
+          "key": "D",
+          "text": "Review how well the playbook worked and update it for the next incident",
+          "correct": false,
+          "rationale": "Lessons learned is the last step, held once the incident is closed.",
+          "misconception": "Treats documentation as the urgent task during an active incident.",
+          "concept": "lessons-learned"
+        }
+      ],
+      "explanation": "After detection and analysis have confirmed the scope and severity, containment comes next: stop the attacker communicating and moving, here by blocking the destination and disabling the accounts in use. Eradication (rebuilding), recovery (restoring data) and the lessons-learned review follow in that order.",
+      "teaching_point": "After analysis confirms the scope, containment comes next, before eradication, recovery and lessons learned.",
+      "reinforcement_example": "At a building society, an analyst confirms that a stolen administrator account is being used to read file shares. The NEXT step is to disable the account and revoke its sessions, not to wipe the file server or hold a review.",
+      "refs": [
+        "official:4.8",
+        "guide:p37"
+      ]
+    },
+    {
+      "id": "4.8-030",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "eradication",
+      "stem": "A software-as-a-service start-up finds that an attacker used a stolen cloud access key to read customer records from a storage bucket. The responders revoke the key, block the attacker's source addresses and snapshot the bucket for later examination. They have not yet established how the key was stolen, and they have not searched for other accounts or backdoors the attacker may have created. Which step of the incident response process do these actions represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Containment",
+          "correct": true,
+          "rationale": "Revoking the credential, blocking the source and snapshotting the bucket limit the attacker's reach and preserve evidence without yet removing the cause.",
+          "concept": "containment-first"
+        },
+        {
+          "key": "B",
+          "text": "Eradication",
+          "correct": false,
+          "rationale": "Eradication removes the cause, such as persistence and the exploited weakness. The scenario says backdoors have not yet been searched for, so the cause has not been removed.",
+          "misconception": "Treats revoking one stolen credential as removing the whole intrusion.",
+          "concept": "eradication"
+        },
+        {
+          "key": "C",
+          "text": "Analysis",
+          "correct": false,
+          "rationale": "Analysis would establish how the key was stolen and the full scope; the scenario states that has not been done.",
+          "misconception": "Reads the snapshot as the analysis itself rather than as evidence preservation.",
+          "concept": "analysis"
+        },
+        {
+          "key": "D",
+          "text": "Recovery",
+          "correct": false,
+          "rationale": "Recovery returns systems to normal operation, which has not started.",
+          "misconception": "Treats cutting off the attacker's access as restoring normal service.",
+          "concept": "recovery"
+        }
+      ],
+      "explanation": "These actions stop the attacker using the credential and preserve evidence, which is containment. Eradication would also remove the cause: finding how the key leaked, deleting any backdoor accounts and closing the weakness. Because the scenario says that work has not happened, the team is still in containment.",
+      "teaching_point": "Containment limits the damage; eradication removes the cause and the attacker's foothold.",
+      "reinforcement_example": "At a county council, disabling a compromised mailbox and blocking the phishing sender is containment; deleting the attacker's inbox rules and finding how the password was captured is eradication.",
+      "refs": [
+        "official:4.8",
+        "guide:p37"
+      ]
+    },
+    {
+      "id": "4.8-031",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.rca-hunting",
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "rca-vs-lessons-learned",
+      "stem": "A law firm's review of a breach produces four findings. Which one is a lesson learned about the response itself, rather than a root cause of the intrusion?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A contractor's account stayed active after the project ended",
+          "correct": false,
+          "rationale": "An unused account that was still active is how the attacker got in, so it is a root cause.",
+          "misconception": "Treats every finding in the report as a lesson about the response.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Remote access was allowed without a second authentication factor",
+          "correct": false,
+          "rationale": "Missing authentication controls explain how the intruder gained access, which is root cause territory.",
+          "misconception": "Confuses a weakness that enabled the breach with a weakness in the response.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "C",
+          "text": "A file transfer service ran a version with a known flaw",
+          "correct": false,
+          "rationale": "An unpatched flaw describes how the intrusion became possible, so it is a root cause.",
+          "misconception": "Believes anything that needs fixing belongs in the lessons-learned review.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "D",
+          "text": "The on-call contact list was out of date, delaying containment",
+          "correct": true,
+          "rationale": "A stale contact list affected how quickly the team reacted, not how the attacker got in, so it belongs in the lessons-learned review as an improvement to the response plan.",
+          "concept": "lessons-learned"
+        }
+      ],
+      "explanation": "Root cause analysis asks how the intrusion became possible: the weakness or failure that let the attacker in. A lessons-learned review asks how well the team detected, contained and recovered, and what to change in the plan, tools or training. A delay caused by an outdated contact list is a weakness in the response.",
+      "teaching_point": "Root cause analysis finds why the incident happened; lessons learned reviews how well the response worked.",
+      "reinforcement_example": "At a regional bank, finding that the phishing filter let a lookalike domain through is a root cause; finding that the fraud team needed an hour to find the incident commander's number is a lesson about the response.",
+      "refs": [
+        "official:4.8",
+        "guide:p37"
+      ]
+    },
+    {
+      "id": "4.8-032",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.training-testing"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 1,
+      "concept": "tabletop-exercise",
+      "stem": "An incident response team talks through a scripted ransomware scenario around a table, guided by a facilitator and the written plan. What does this exercise BEST test?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Whether people know their roles and can make decisions",
+          "correct": true,
+          "rationale": "A discussion-based exercise tests understanding of roles, communication and decisions.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "Whether detection rules fire on live attack traffic",
+          "correct": false,
+          "rationale": "A discussion cannot show whether rules fire; that needs hands-on simulated attack activity.",
+          "misconception": "Expects a discussion-based exercise to test technical controls.",
+          "concept": "simulation-exercise"
+        },
+        {
+          "key": "C",
+          "text": "Whether backups restore within the agreed recovery time",
+          "correct": false,
+          "rationale": "Restore times are measured by running a restore on the backup system, not by talking about it.",
+          "misconception": "Mixes up discussing recovery with proving it works.",
+          "concept": "recovery"
+        },
+        {
+          "key": "D",
+          "text": "Whether staff report suspicious emails to the service desk",
+          "correct": false,
+          "rationale": "Reporting behaviour is measured with a simulated phishing campaign aimed at staff.",
+          "misconception": "Confuses a team discussion with user awareness testing.",
+          "concept": "simulation-exercise"
+        }
+      ],
+      "explanation": "A tabletop exercise is discussion based. Participants walk through a scenario, usually with prompts from a facilitator, to check that roles, communication and decisions in the plan make sense. It uses no live systems, so it cannot show whether technical controls such as detection rules or restores actually work.",
+      "teaching_point": "A tabletop exercise tests people, roles and decisions through discussion, not technical controls.",
+      "reinforcement_example": "A hotel group's managers read through a card-payment breach scenario and discover that nobody is authorised to tell the card processor. The gap is found without touching any system.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-033",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.training-testing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "tabletop-exercise",
+      "stem": "During a tabletop exercise at an energy supplier, the facilitator asks who may approve shutting down the billing platform. Nobody can say. What should the team do with this finding?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Run the exercise again with the same participants",
+          "correct": false,
+          "rationale": "Repeating the exercise without fixing the plan will expose the same gap again.",
+          "misconception": "Treats the exercise as a pass or fail test rather than a way to find gaps.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "Declare a live incident and shut the platform down",
+          "correct": false,
+          "rationale": "A tabletop is a discussion; shutting down production would cause an unplanned outage.",
+          "misconception": "Confuses an exercise with a live response.",
+          "concept": "tabletop-vs-simulation"
+        },
+        {
+          "key": "C",
+          "text": "Disregard it because the scenario was not a real event",
+          "correct": false,
+          "rationale": "Finding gaps is the purpose of the exercise; a fictional scenario does not make an undefined decision harmless.",
+          "misconception": "Dismisses findings because the event was only practice.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "D",
+          "text": "Record the gap and give that decision a named owner",
+          "correct": true,
+          "rationale": "Recording the finding and fixing the plan is how an exercise improves readiness; the change can be checked at the next exercise.",
+          "concept": "tabletop-exercise"
+        }
+      ],
+      "explanation": "The purpose of a tabletop exercise is to find weaknesses in the plan, and in people's understanding of it, before a real incident. A missing decision-maker is exactly that kind of finding. It should be recorded, assigned to someone to fix in the plan, and checked at a later exercise.",
+      "teaching_point": "Tabletop findings are recorded and fed back into the plan, so gaps are fixed before a real incident.",
+      "reinforcement_example": "A school trust's walkthrough of a data breach shows that nobody knows who contacts parents. The trust adds a named communications lead to its plan and tests the change at the next exercise.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-034",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.training-testing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "simulation-exercise",
+      "stem": "An online retailer wants evidence about how its response tooling really performs, not just opinions. Which result can ONLY be measured by a hands-on simulation, not by a discussion-based exercise?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Whether managers know who has authority to declare an incident",
+          "correct": false,
+          "rationale": "Authority and roles can be explored in a tabletop exercise without any live systems.",
+          "misconception": "Believes that technical measurements are needed to test who declares an incident.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "Whether the written plan names a spokesperson for the press",
+          "correct": false,
+          "rationale": "This is checked by reading or discussing the plan.",
+          "misconception": "Treats a documentation check as a hands-on test.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "C",
+          "text": "How long the on-call analyst took to act on a test alert",
+          "correct": true,
+          "rationale": "Timing a real person using real tools against realistic attack activity needs a simulation; talking it through cannot produce the figure.",
+          "concept": "simulation-exercise"
+        },
+        {
+          "key": "D",
+          "text": "Whether new staff find the written policy wording clear",
+          "correct": false,
+          "rationale": "Clarity of wording is judged by reading and feedback, not by simulated attacks.",
+          "misconception": "Confuses policy review with response testing.",
+          "concept": "training"
+        }
+      ],
+      "explanation": "A simulation uses realistic attack activity against real or test systems, so it can produce measurements such as time to act, alerts raised and whether playbook steps ran. A tabletop exercise explores people, roles and decisions through discussion but cannot time a tool or a person under realistic conditions.",
+      "teaching_point": "A simulation measures how real tools and people perform; a tabletop checks understanding through discussion.",
+      "reinforcement_example": "A hospital trust releases a harmless test malware sample on an isolated ward network and records how long the endpoint tool takes to quarantine it and the service desk takes to escalate.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-035",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.training-testing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "tabletop-vs-simulation",
+      "stem": "A manufacturer's board wants assurance that the script meant to cut its plant network off from the corporate network really does so within 60 seconds. A workshop last quarter walked through the script and found the steps sensible. The plant manager warns that testing on the live network could stop production. Which activity should the security manager commission next?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A second workshop with the same participants and facilitator",
+          "correct": false,
+          "rationale": "Another discussion would repeat the first and still could not show whether the script works or how long it takes.",
+          "misconception": "Believes more discussion produces evidence about technical timing.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "A simulation run on an isolated replica of the environment",
+          "correct": true,
+          "rationale": "A simulation measures the script's real behaviour and timing, and running it on a replica avoids the production risk the plant manager raised.",
+          "concept": "simulation-exercise"
+        },
+        {
+          "key": "C",
+          "text": "A lessons-learned meeting with the directors",
+          "correct": false,
+          "rationale": "Lessons-learned reviews follow a real incident; there has been none here.",
+          "misconception": "Treats a post-incident review as a way of testing a plan.",
+          "concept": "lessons-learned"
+        },
+        {
+          "key": "D",
+          "text": "An awareness briefing for the plant operators",
+          "correct": false,
+          "rationale": "Briefing staff may help, but it does not test the script.",
+          "misconception": "Confuses training people with testing a technical control.",
+          "concept": "training"
+        }
+      ],
+      "explanation": "The board needs a measurement of a technical action, which a discussion cannot give. A simulation exercises the script with realistic activity, and running it on an isolated copy avoids the production risk. The earlier workshop already showed the steps are sensible, so repeating it adds little.",
+      "teaching_point": "Use a simulation when you need to measure a technical response, ideally on a test copy; use a tabletop exercise to test decisions.",
+      "reinforcement_example": "A bank that wants to know whether its automated account lockout fires within a minute of simulated credential stuffing tests it in a staging environment instead of talking it through.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-036",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.rca-hunting"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "root-cause-analysis",
+      "stem": "After ransomware at a dental group is traced to a phishing email, the IT manager wants to close the incident because a user clicked a link. An analyst says that is the trigger, not the cause. Which question would BEST move the analysis towards the root cause?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Which missing controls let the message and payload through?",
+          "correct": true,
+          "rationale": "Root cause analysis looks past the trigger to the failed or missing controls that let the attack succeed.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Which employee should face disciplinary action for opening it?",
+          "correct": false,
+          "rationale": "Blaming a person addresses the trigger, may discourage reporting and leaves the weaknesses in place.",
+          "misconception": "Treats user error as the root cause.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "C",
+          "text": "How many files were encrypted before isolation?",
+          "correct": false,
+          "rationale": "Counting affected files measures impact and scope; it does not explain why the attack succeeded.",
+          "misconception": "Confuses assessing impact with finding the cause.",
+          "concept": "detection-vs-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Which backup set is the newest clean copy?",
+          "correct": false,
+          "rationale": "Choosing a backup is part of recovery, not of finding the cause.",
+          "misconception": "Mixes up recovery decisions with root cause analysis.",
+          "concept": "recovery"
+        }
+      ],
+      "explanation": "Root cause analysis asks why the incident was possible, not only what set it off. A user clicking a link is the trigger; the cause is the set of missing or failed controls, such as mail filtering that delivered the message or an endpoint that allowed the payload to run. Fixing those prevents the next trigger from working.",
+      "teaching_point": "Root cause analysis looks beyond the trigger to the failed or missing controls that let it succeed.",
+      "reinforcement_example": "After a card skimmer is found on a petrol station terminal, the useful question is not who was on shift but why tamper checks were not part of the daily routine.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-037",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.rca-hunting"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "threat-hunting",
+      "stem": "A security team at a water utility ran a two-week hunt for living-off-the-land activity after a government advisory. It found no intruder, but it did find that PowerShell activity records were switched off on every engineering workstation. Which outcome of the hunt is the MOST valuable?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A confirmed compromise that must be reported to the regulator",
+          "correct": false,
+          "rationale": "The hunt found no intruder, so there is nothing to report.",
+          "misconception": "Expects every hunt to end with a confirmed compromise.",
+          "concept": "threat-hunting"
+        },
+        {
+          "key": "B",
+          "text": "A visibility gap closed, so later misuse can be detected",
+          "correct": true,
+          "rationale": "Even without finding an intruder, the hunt exposed a blind spot, and fixing it improves every later detection.",
+          "concept": "threat-hunting"
+        },
+        {
+          "key": "C",
+          "text": "Proof that no intruder has ever been present",
+          "correct": false,
+          "rationale": "A clean hunt cannot prove absence, especially when the relevant records were switched off.",
+          "misconception": "Treats the lack of findings as proof of a clean network.",
+          "concept": "threat-hunting"
+        },
+        {
+          "key": "D",
+          "text": "A rebuild plan for every engineering workstation",
+          "correct": false,
+          "rationale": "No compromise was found, so a rebuild is not justified.",
+          "misconception": "Treats a visibility gap as evidence of compromise.",
+          "concept": "eradication"
+        }
+      ],
+      "explanation": "Threat hunting proactively looks for intruders that have raised no alert. Even when none is found, a hunt can show where detection is blind. Here, switched-off activity records meant the hunters could not have seen the behaviour they were looking for, so fixing the gap improves every later detection.",
+      "teaching_point": "A hunt that finds no intruder still has value if it exposes visibility gaps or produces new detections.",
+      "reinforcement_example": "A hospital trust's hunt for remote administration tools finds none, but notes that firewall logs are kept for only three days; extending retention lets later hunts look further back.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-038",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "legal-hold",
+      "stem": "Staff in a charity's IT team were told to preserve a former finance officer's mailbox and laptop for a dispute. The dispute has settled and IT wants to reclaim the storage, but counsel has not yet commented. When may the data be released for normal deletion?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Once counsel confirms in writing that the obligation has ended",
+          "correct": true,
+          "rationale": "A legal hold stays in force until the lawyers who imposed it release it, and the written confirmation protects IT.",
+          "concept": "legal-hold"
+        },
+        {
+          "key": "B",
+          "text": "When the normal retention period for mailboxes expires",
+          "correct": false,
+          "rationale": "Routine retention restarts only after the hold has been released; it does not override it.",
+          "misconception": "Believes the standard retention schedule outranks a hold.",
+          "concept": "legal-hold"
+        },
+        {
+          "key": "C",
+          "text": "As soon as both parties have signed the final settlement agreement",
+          "correct": false,
+          "rationale": "A settlement may not cover related claims or regulatory interest, so counsel must confirm the duty has ended.",
+          "misconception": "Assumes settlement automatically ends the duty to preserve.",
+          "concept": "legal-hold"
+        },
+        {
+          "key": "D",
+          "text": "When the laptop's image has been verified against its hash",
+          "correct": false,
+          "rationale": "Hash verification proves integrity, not that the duty to preserve has ended.",
+          "misconception": "Confuses proving evidence integrity with releasing a hold.",
+          "concept": "hashing-integrity"
+        }
+      ],
+      "explanation": "A legal hold overrides routine deletion until the lawyers who imposed it release it. Settlement, the passing of time and IT's storage needs do not end it automatically. Counsel should confirm in writing, and IT should keep that confirmation before deleting anything.",
+      "teaching_point": "Data under legal hold stays preserved until counsel formally lifts the hold.",
+      "reinforcement_example": "A local authority's regulator inquiry closes, but the council keeps the planning officers' email under hold until the solicitor confirms that no appeal or related claim is pending.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.8-039",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "chain-of-custody",
+      "stem": "A tribunal is shown this custody log for a seized laptop. Which problem BEST weakens the chain of custody?\n\n| Date and time | Held by | Note |\n|---|---|---|\n| 9 May 10:15 | J. Patel, seizing officer | Sealed in bag 7731 at desk 14 |\n| 9 May 11:40 | A. Okoro, evidence store | Bag 7731 received, seal intact |\n| 10 May 09:10 | Evidence store | Bag 7731 signed out, no name recorded |\n| 10 May 14:30 | R. Chen, examiner | Bag 7731 received, seal broken |",
+      "options": [
+        {
+          "key": "A",
+          "text": "The bag was passed on to the evidence store with its seal still intact",
+          "correct": false,
+          "rationale": "Transfers between named people are normal; each one is recorded here with a time and the bag's condition.",
+          "misconception": "Thinks any change of custodian breaks the chain.",
+          "concept": "chain-of-custody"
+        },
+        {
+          "key": "B",
+          "text": "The seal was applied at the desk where the laptop was seized",
+          "correct": false,
+          "rationale": "Sealing at the point of seizure is good practice and starts the chain.",
+          "misconception": "Believes sealing at the scene is a defect rather than a safeguard.",
+          "concept": "chain-of-custody"
+        },
+        {
+          "key": "C",
+          "text": "An unidentified holder of the bag, then a damaged seal on receipt",
+          "correct": true,
+          "rationale": "Nobody is recorded as holding the bag between sign-out and receipt, and the seal was broken, so it cannot be shown that the laptop was not accessed or altered.",
+          "concept": "chain-of-custody"
+        },
+        {
+          "key": "D",
+          "text": "The laptop was examined the day after it was seized",
+          "correct": false,
+          "rationale": "A delay is normal if the evidence is stored securely and each transfer is logged.",
+          "misconception": "Treats a gap in days as a break, rather than a gap in accountability.",
+          "concept": "chain-of-custody"
+        }
+      ],
+      "explanation": "A chain of custody records every person who held the evidence, with dates, times and the evidence's condition, from seizure to court. A transfer between named people is normal. A sign-out with no name, followed by a broken seal on receipt, leaves a period nobody can account for, which gives the other side grounds to challenge the evidence's integrity.",
+      "teaching_point": "Chain of custody needs every handover recorded, with a named person and the condition of the evidence.",
+      "reinforcement_example": "At a manufacturer, a USB (Universal Serial Bus) drive in an HR case is bagged, signed over to the security manager and stored in a locked cabinet; a missing signature at one transfer would let the employee's representative question the whole exhibit.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.8-040",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "hashing-integrity",
+      "stem": "An examiner captures memory from a running server, then calculates a hash of the image file straight away and again before the hearing. Both values match. What does this show?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The image file matched the live memory exactly at capture",
+          "correct": false,
+          "rationale": "Live memory changes while it is captured, so a hash of the copy cannot prove it matches the source.",
+          "misconception": "Assumes a hash of a copy proves it is identical to a live source.",
+          "concept": "hashing-integrity"
+        },
+        {
+          "key": "B",
+          "text": "The server was free of malware when it was imaged",
+          "correct": false,
+          "rationale": "A hash says nothing about whether malware was present.",
+          "misconception": "Reads matching hashes as a clean bill of health.",
+          "concept": "hashing-integrity"
+        },
+        {
+          "key": "C",
+          "text": "The capture did not alter the running system",
+          "correct": false,
+          "rationale": "Running a capture tool always changes a live system a little; a hash of the file cannot show otherwise.",
+          "misconception": "Confuses file integrity with a non-intrusive capture.",
+          "concept": "forensic-acquisition"
+        },
+        {
+          "key": "D",
+          "text": "The image file has not changed since it was captured",
+          "correct": true,
+          "rationale": "Matching hashes at two points in time show the file was not altered between them, which supports its integrity from capture onward.",
+          "concept": "hashing-integrity"
+        }
+      ],
+      "explanation": "A hash proves that a file has not changed since it was hashed. For a disk imaged through a write blocker the source does not change, so the image can also be compared with it. Live memory keeps changing during capture, so the hash can only show that the captured file stayed intact afterwards.",
+      "teaching_point": "A matching hash proves a file is unchanged since it was hashed, not that it matched a live source.",
+      "reinforcement_example": "A bank's investigator exports a month of authentication logs from a cloud service, records the file's hash and checks it again before the disciplinary hearing.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.8-041",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "forensic-acquisition",
+      "stem": "A start-up's cloud-hosted virtual machine is suspected of running a cryptominer, and the instance is still running. Which action BEST preserves the evidence before anything else is changed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Terminate the instance and launch a clean replacement",
+          "correct": false,
+          "rationale": "Terminating destroys memory and may delete the disk, taking the evidence with it.",
+          "misconception": "Puts stopping the activity ahead of preserving evidence.",
+          "concept": "eradication"
+        },
+        {
+          "key": "B",
+          "text": "Capture memory, then snapshot the attached disk volume",
+          "correct": true,
+          "rationale": "Memory is the most volatile evidence and is captured first; a snapshot then preserves the disk state without altering it.",
+          "concept": "order-of-volatility"
+        },
+        {
+          "key": "C",
+          "text": "Stop the instance so the disk can be copied cleanly",
+          "correct": false,
+          "rationale": "Stopping loses memory-resident evidence such as running processes and network connections.",
+          "misconception": "Believes a powered-off system gives the best copy.",
+          "concept": "order-of-volatility"
+        },
+        {
+          "key": "D",
+          "text": "Run an antivirus scan from the console to confirm the miner",
+          "correct": false,
+          "rationale": "A scan changes files and timestamps and may remove the attacker's tools.",
+          "misconception": "Thinks confirming the malware must come before collecting evidence.",
+          "concept": "forensic-acquisition"
+        }
+      ],
+      "explanation": "The order of volatility applies in the cloud too. Capture memory while the instance is running, then snapshot the attached volume, which preserves the disk state without changing it. Isolating the instance with a restrictive network rule can follow, so containment does not destroy evidence.",
+      "teaching_point": "Capture volatile memory first, then take a snapshot or image of storage, before stopping or changing the system.",
+      "reinforcement_example": "At a hospital trust, an on-premises virtual machine is handled the same way: a memory dump first, then a snapshot of the virtual disk, then isolation.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.8-042",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "forensic-concepts",
+      "stem": "An examiner is writing the report on a laptop investigation for an employment tribunal. Which TWO items belong in a forensic report that others will rely on? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "The examiner's view on whether the employee should be dismissed",
+          "correct": false,
+          "rationale": "An examiner reports facts and findings; employment decisions belong to the employer and the tribunal.",
+          "misconception": "Thinks the examiner should recommend the outcome.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "B",
+          "text": "The tools and versions used, with the hash values of the evidence",
+          "correct": true,
+          "rationale": "Readers need to know what was used and that the evidence was verified, so the work can be judged and repeated.",
+          "concept": "hashing-integrity"
+        },
+        {
+          "key": "C",
+          "text": "Only the findings that support the employer's side of the case",
+          "correct": false,
+          "rationale": "Selective reporting destroys credibility; a report must be impartial and include findings that do not help the instructing party.",
+          "misconception": "Believes the report should favour whoever commissioned it.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "D",
+          "text": "Copies of the employee's unrelated personal files found on the laptop",
+          "correct": false,
+          "rationale": "Unrelated personal data should not be reproduced in a report; it is excluded or handled under privacy rules.",
+          "misconception": "Confuses completeness with including everything that was seen.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "E",
+          "text": "A dated record of each step taken, so another examiner could repeat it",
+          "correct": true,
+          "rationale": "A report must let a reader follow and reproduce the work, which needs a time-stamped account of what was done.",
+          "concept": "forensic-concepts"
+        }
+      ],
+      "explanation": "A forensic report must let a reader judge and repeat the work. It states what was examined, the tools and versions used, how integrity was verified with hashes, what was done and when, and the findings, including those that do not suit the party that instructed the examiner. It sticks to facts and expert findings, leaves decisions to the employer and tribunal and avoids reproducing unrelated personal data.",
+      "teaching_point": "A forensic report is impartial, factual and repeatable: tools, hashes, dated steps and findings.",
+      "reinforcement_example": "A bank's investigator submits a report listing the imaging tool version, the hash of the image, each action with its time and every relevant finding, including the ones that help the employee.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.8-043",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "forensic-concepts",
+      "stem": "A law firm acting for a manufacturer must respond to a request to disclose electronic documents in a contract dispute. Which TWO activities are part of e-discovery? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Collecting relevant email and files from the staff involved, recording how",
+          "correct": true,
+          "rationale": "E-discovery includes collecting potentially relevant electronic information in a defensible, documented way.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "B",
+          "text": "Imaging every device the company owns, whatever data it holds",
+          "correct": false,
+          "rationale": "Indiscriminate collection is costly and exposes unrelated data; collection is targeted to what is relevant.",
+          "misconception": "Thinks collecting everything is safer than scoping the request.",
+          "concept": "forensic-acquisition"
+        },
+        {
+          "key": "C",
+          "text": "Deleting documents past their retention date as soon as the request arrives",
+          "correct": false,
+          "rationale": "Once disclosure is expected, routine deletion of potentially relevant data must stop under a legal hold.",
+          "misconception": "Applies normal retention despite a disclosure request.",
+          "concept": "legal-hold"
+        },
+        {
+          "key": "D",
+          "text": "Reviewing the collected material for relevance and privilege before production",
+          "correct": true,
+          "rationale": "Lawyers review what was collected for relevance and privilege, then produce the responsive set.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "E",
+          "text": "Scanning the repository holding the documents for software vulnerabilities",
+          "correct": false,
+          "rationale": "Vulnerability scanning is a security assessment, unrelated to disclosure of documents.",
+          "misconception": "Confuses a legal disclosure process with a technical security check.",
+          "concept": "forensic-concepts"
+        }
+      ],
+      "explanation": "E-discovery is the process of identifying, preserving, collecting, reviewing and producing electronically stored information for legal proceedings. Collection is targeted and documented, the material is reviewed for relevance and privilege, and the responsive set is produced. It does not mean collecting everything, deleting on schedule or testing systems for weaknesses.",
+      "teaching_point": "E-discovery identifies, collects, reviews and produces relevant electronic information for legal proceedings, in a defensible way.",
+      "reinforcement_example": "A bank facing a regulator's request searches mailboxes and chat for named deal staff within a date range, has lawyers review the results for privilege, then hands over the responsive set.",
+      "refs": [
+        "official:4.8",
+        "guide:p38"
+      ]
+    },
+    {
+      "id": "4.8-044",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "ir-process-order",
+      "stem": "Which step of the incident response process reviews what happened and feeds changes back into the plan, tools and training?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Recovery",
+          "correct": false,
+          "rationale": "Recovery returns affected systems to normal operation; it does not review how the response went.",
+          "misconception": "Treats returning to service as the end of the process.",
+          "concept": "recovery-step"
+        },
+        {
+          "key": "B",
+          "text": "Preparation",
+          "correct": false,
+          "rationale": "Preparation is where the plan, tools and training are built before an incident; the improvements are identified afterwards.",
+          "misconception": "Confuses where improvements are applied with where they are identified.",
+          "concept": "preparation-step"
+        },
+        {
+          "key": "C",
+          "text": "Lessons learned",
+          "correct": true,
+          "rationale": "Lessons learned is the post-incident review of what happened, what worked and what to change, and it feeds back into preparation.",
+          "concept": "lessons-learned"
+        },
+        {
+          "key": "D",
+          "text": "Analysis",
+          "correct": false,
+          "rationale": "Analysis establishes scope and severity while the incident is under way, not after it has been closed.",
+          "misconception": "Mistakes in-incident investigation for the post-incident review.",
+          "concept": "analysis-step"
+        }
+      ],
+      "explanation": "The seven steps are preparation, detection, analysis, containment, eradication, recovery and lessons learned. Lessons learned comes last and looks back over the whole response: what happened, what worked, what failed and what should change. Its outputs update the plan, tooling and training, which belong to the preparation step, so the process works as a loop.",
+      "teaching_point": "Lessons learned is the final step, and its findings feed back into preparation.",
+      "reinforcement_example": "After a phishing breach at a letting agency, the team meets a week later, agrees that reporting a suspicious email should be easier and that one mail rule is missing, and updates the plan.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-045",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "ir-process-order",
+      "stem": "A manufacturer's rebuilt production servers are back in service after a malware outbreak, and the attacker's access has been removed from every host. Which action BEST belongs to the recovery step before the incident is closed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Interviewing staff to document what went wrong and what to change",
+          "correct": false,
+          "rationale": "That is the lessons learned step, which follows recovery once service is stable.",
+          "misconception": "Runs the post-incident review before the systems are confirmed healthy.",
+          "concept": "lessons-learned"
+        },
+        {
+          "key": "B",
+          "text": "Confirming that the systems work and watching them for signs of reinfection",
+          "correct": true,
+          "rationale": "Recovery includes confirming that restored systems behave normally and monitoring them in case the threat returns.",
+          "concept": "recovery-step"
+        },
+        {
+          "key": "C",
+          "text": "Deleting the attacker's scheduled tasks and rogue accounts from each of the hosts",
+          "correct": false,
+          "rationale": "That is eradication, and the scenario says the attacker's access has already been removed.",
+          "misconception": "Repeats eradication work after it has been completed.",
+          "concept": "eradication"
+        },
+        {
+          "key": "D",
+          "text": "Isolating the affected network segment to stop the malware spreading",
+          "correct": false,
+          "rationale": "That is containment, which happens before eradication and recovery.",
+          "misconception": "Confuses containment with the later return to service.",
+          "concept": "containment"
+        }
+      ],
+      "explanation": "Recovery is the step that returns systems to normal operation. Once the cause has been removed and the machines rebuilt, the team confirms that services work, restores any missing data and then monitors closely, because a missed foothold or reused credential would show up as a repeat of the activity. Documenting lessons is a separate later step, and containment and eradication are already complete in this scenario.",
+      "teaching_point": "Recovery restores normal operation and confirms, by testing and monitoring, that the threat has not returned.",
+      "reinforcement_example": "A solicitors' practice brings its file server back after ransomware and spends the next two weeks checking logs and alerts for any sign of the same encryptor reappearing.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-046",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "containment-first",
+      "stem": "A handler at a payment-services firm records this timeline for a data theft from an application server. Each entry is a separate action by the team.\n\n```\n14:02  Network alert: 3 GB sent from APP2 to 198.51.100.77\n14:09  Analyst confirms an attacker is copying customer files from APP2\n14:12  Firewall rule added dropping all traffic to 198.51.100.77\n15:05  Web shell found on APP2 and deleted\n15:40  APP2 rebuilt from a known-good image and returned to service\n```\n\nWhich entry is the containment action?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Confirming that the incident is real and working out what has been taken",
+          "correct": false,
+          "rationale": "That is the 14:09 entry, which is analysis: confirming the incident and its scope.",
+          "misconception": "Treats confirming the incident as stopping it.",
+          "concept": "analysis-step"
+        },
+        {
+          "key": "B",
+          "text": "Returning the server to service from a clean image",
+          "correct": false,
+          "rationale": "That is the 15:40 entry, which is recovery and comes after the threat has been dealt with.",
+          "misconception": "Treats a rebuild as the first response rather than the last.",
+          "concept": "recovery-step"
+        },
+        {
+          "key": "C",
+          "text": "Removing the attacker's foothold from the compromised server",
+          "correct": false,
+          "rationale": "That is the 15:05 entry, which is eradication: it removes the cause rather than limiting the damage in progress.",
+          "misconception": "Confuses removing the foothold with limiting the spread of the incident.",
+          "concept": "eradication"
+        },
+        {
+          "key": "D",
+          "text": "Cutting the server's link to the attacker's address at the perimeter",
+          "correct": true,
+          "rationale": "The 14:12 entry stops the data leaving without yet removing anything from the server, which is what containment does.",
+          "concept": "containment"
+        }
+      ],
+      "explanation": "Containment limits the damage while the cause is still present. The 14:12 firewall rule stops further data leaving, but the web shell is still on the server. Analysis confirmed what was happening at 14:09, eradication removed the web shell at 15:05, and recovery returned the rebuilt server to service at 15:40.",
+      "teaching_point": "Containment stops the incident spreading or continuing without yet removing its cause.",
+      "reinforcement_example": "A hospital blocks a compromised nurse's account and cuts one ward's workstations off from the file server so ransomware cannot spread, and cleans the machines afterwards.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-047",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.training-testing"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 2,
+      "concept": "tabletop-exercise",
+      "stem": "A university runs a tabletop exercise on a data breach scenario. Which finding could it NOT provide reliable evidence about?",
+      "options": [
+        {
+          "key": "A",
+          "text": "How long an isolation script takes to cut off an infected host",
+          "correct": true,
+          "rationale": "A tabletop is a discussion with no live systems, so it cannot measure how real tooling performs.",
+          "concept": "simulation-exercise"
+        },
+        {
+          "key": "B",
+          "text": "Whether participants know who may approve a public statement",
+          "correct": false,
+          "rationale": "Talking through the scenario readily shows whether decision authority is understood.",
+          "misconception": "Believes a discussion cannot reveal who has decision authority.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "C",
+          "text": "Whether the escalation steps in the plan leave a gap",
+          "correct": false,
+          "rationale": "Walking the plan step by step is how a tabletop exposes missing or unclear steps.",
+          "misconception": "Thinks only technical tests find gaps in a plan.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "D",
+          "text": "Whether two teams each assume the other will inform the regulator",
+          "correct": false,
+          "rationale": "Overlapping or missing responsibilities appear quickly when participants describe what they would do.",
+          "misconception": "Thinks role overlaps only appear in live technical tests.",
+          "concept": "tabletop-exercise"
+        }
+      ],
+      "explanation": "A tabletop exercise is a facilitated discussion of a scripted scenario. It is good at exposing unclear roles, missing decisions and gaps in the plan, because people have to say what they would do. It does not run any tools, so it cannot prove how long a script takes or whether it works on real hosts. That needs a hands-on simulation or a technical test.",
+      "teaching_point": "A tabletop tests people, roles and plans by discussion, not the performance of real tools.",
+      "reinforcement_example": "A bank's board talks through a payment-fraud scenario and discovers nobody owns the decision to suspend card payments, but the talk cannot show whether the suspension switch works.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-048",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.training-testing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "simulation-exercise",
+      "stem": "An energy supplier tested its response by injecting fake alerts into a replica of its control network and running its real containment script. Which finding could ONLY have come from this kind of exercise?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The communications lead did not know who may approve a press statement",
+          "correct": false,
+          "rationale": "A discussion-based exercise would expose this equally well, so it does not need a hands-on test.",
+          "misconception": "Believes only hands-on testing reveals gaps in roles and authority.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "The plan names no deputy for the incident manager",
+          "correct": false,
+          "rationale": "A plan review or discussion would find this; no live tooling is required.",
+          "misconception": "Assumes any plan gap needs a technical exercise to find.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "C",
+          "text": "Two hosts on an old agent version ignored the isolation command",
+          "correct": true,
+          "rationale": "Only running the real script against realistic systems shows that some hosts do not respond to it.",
+          "concept": "simulation-exercise"
+        },
+        {
+          "key": "D",
+          "text": "Two teams each assumed the other would call the regulator",
+          "correct": false,
+          "rationale": "Overlapping responsibilities come out of any scenario discussion, so a hands-on test is not required.",
+          "misconception": "Thinks role confusion can only be found by technical testing.",
+          "concept": "tabletop-exercise"
+        }
+      ],
+      "explanation": "The exercise injected alerts into a replica and ran the real script, so it was a simulation. Simulations can show how tools, scripts and responders actually behave, such as hosts that do not respond to a command. Findings about roles, authority and plan gaps can be produced by a discussion-based tabletop exercise as well, so they are not unique to this kind of test.",
+      "teaching_point": "A simulation can reveal how real tools and systems behave, which a discussion alone cannot show.",
+      "reinforcement_example": "A water company replays recorded attack traffic against a lab copy of its pumping network and finds that one controller model drops the alert before the response tool can read it.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-049",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.rca-hunting"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "threat-hunting",
+      "stem": "A threat hunt at a logistics firm finds an administration tool being launched from a temporary folder by a compromised account. Which follow-up BEST ensures this activity is caught automatically in future?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Convert it into a SIEM (security information and event management) detection rule",
+          "correct": true,
+          "rationale": "Turning what a hunt finds into a detection means the SIEM (security information and event management) flags the activity without a person having to search for it.",
+          "concept": "detection-rule"
+        },
+        {
+          "key": "B",
+          "text": "Repeat the same hunt by hand, searching the same logs, at the end of every quarter",
+          "correct": false,
+          "rationale": "A repeated manual hunt is not automatic and leaves long gaps between checks.",
+          "misconception": "Treats scheduled manual searching as the same as automated detection.",
+          "concept": "threat-hunting"
+        },
+        {
+          "key": "C",
+          "text": "Place a legal hold on the compromised workstation that ran the administration tool",
+          "correct": false,
+          "rationale": "A legal hold preserves data for legal reasons and does nothing to detect future activity.",
+          "misconception": "Confuses preservation of evidence with improving detection.",
+          "concept": "legal-hold"
+        },
+        {
+          "key": "D",
+          "text": "Update the contact list and escalation chart in the incident response plan",
+          "correct": false,
+          "rationale": "Updating the plan may be a lessons learned outcome, but it does not detect anything.",
+          "misconception": "Treats a plan update as a detection improvement.",
+          "concept": "lessons-learned"
+        }
+      ],
+      "explanation": "Threat hunting searches proactively for intruders that have raised no alert. When a hunt finds a technique, the best way to keep the value is to convert it into a detection rule in the SIEM (security information and event management) system, so later occurrences raise an alert on their own. Repeating the manual hunt is slower and less reliable, and a legal hold or a plan update does not improve detection.",
+      "teaching_point": "A good hunt ends by turning what it found into an automated detection.",
+      "reinforcement_example": "After a hunt at a charity finds a remote access tool installed under a user profile, the team writes an alert for that tool and path so every endpoint is checked continuously.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-050",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.rca-hunting"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "root-cause-analysis",
+      "stem": "An analyst records this why-chain after customer records at a software company were readable by anyone on the internet.\n\n```\nProblem:    Customer records were publicly readable\nWhy 1:      The storage bucket allowed anonymous reads\nWhy 2:      A developer made the bucket public during testing and did not revert it\nWhy 3:      Any developer can change production permissions with no approval or automated policy check\nAlso noted: the records were not encrypted at rest\n```\n\nWhich finding is the root cause that the remediation should target?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The storage bucket's access setting allowed anyone to read the stored records",
+          "correct": false,
+          "rationale": "This is the immediate technical cause, a symptom of how the bucket was configured, and fixing it alone would let the same mistake recur elsewhere.",
+          "misconception": "Treats the first technical cause as the root cause.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Nothing in the process reviews or blocks risky access changes to production",
+          "correct": true,
+          "rationale": "The chain ends at the missing control that allowed the mistake to reach production at all; fixing it prevents the whole class of incident.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "C",
+          "text": "A developer left a testing setting in place on a production bucket",
+          "correct": false,
+          "rationale": "This is the proximate cause. Blaming the individual leaves the process gap that let one mistake cause an exposure.",
+          "misconception": "Blames the individual rather than the process gap.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "D",
+          "text": "The records were stored without encryption at rest",
+          "correct": false,
+          "rationale": "This is a separate weakness. Encryption at rest protects stolen storage media but would not stop reads that the service itself permits, so it did not cause the exposure.",
+          "misconception": "Confuses an aggravating factor with the cause of the exposure.",
+          "concept": "rca-vs-lessons-learned"
+        }
+      ],
+      "explanation": "Root cause analysis follows the chain of causes back to the earliest one that, if fixed, would stop the problem recurring. Here the anonymous reads and the developer's mistake are the first two links, but the deeper cause is that production permissions can be changed with no review or automated check. The missing encryption is noted but is unrelated to how the exposure happened.",
+      "teaching_point": "Root cause analysis asks why until it reaches the process or control gap, not the first technical symptom or the person.",
+      "reinforcement_example": "A retailer finds an unpatched server was breached, then traces it to patching being tracked in a spreadsheet nobody owns, so it fixes the tracking process instead of only patching that server.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-051",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "legal-hold",
+      "stem": "A pensions administrator is told that a regulator will investigate its transaction records for the last three years. Its document store automatically discards records after 90 days. What should the administrator do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Image the laptops of every employee in the finance department",
+          "correct": false,
+          "rationale": "Imaging captures devices but does nothing to stop the document store discarding records.",
+          "misconception": "Treats forensic imaging as the first step to preserve records.",
+          "concept": "forensic-acquisition"
+        },
+        {
+          "key": "B",
+          "text": "Begin reviewing the records and tagging each one that looks relevant to the inquiry",
+          "correct": false,
+          "rationale": "Review comes after preservation; while it takes place the automatic routine could be destroying relevant records.",
+          "misconception": "Starts the e-discovery review before the data is protected.",
+          "concept": "e-discovery"
+        },
+        {
+          "key": "C",
+          "text": "Record the handover of every seized device on a custody form",
+          "correct": false,
+          "rationale": "Custody forms track how evidence is handled; they do not stop records being discarded.",
+          "misconception": "Confuses documenting handling with preserving data.",
+          "concept": "chain-of-custody"
+        },
+        {
+          "key": "D",
+          "text": "Halt that routine for the relevant records and tell the staff who hold them",
+          "correct": true,
+          "rationale": "A legal hold suspends normal deletion and tells custodians to keep the relevant data, which is the first duty once an investigation is expected.",
+          "concept": "legal-hold"
+        }
+      ],
+      "explanation": "When an investigation or legal action is reasonably expected, the first duty is to stop relevant data being lost. A legal hold suspends automatic deletion for the relevant records and tells the people who hold them to keep them. Imaging, review and custody paperwork all matter later, but none of them stops the 90-day routine.",
+      "teaching_point": "Once an investigation is expected, a legal hold must stop routine deletion of relevant data before anything else.",
+      "reinforcement_example": "A manufacturer facing a patent claim tells engineers not to delete design files and pauses the backup rotation that overwrites old tapes, before anyone starts searching.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-052",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "chain-of-custody",
+      "stem": "An examiner moves a seized tablet to the laboratory. Which TWO entries must the custody record show each time the tablet changes hands? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "The suspect's account of how the tablet was normally used",
+          "correct": false,
+          "rationale": "A statement is part of the investigation but is not a custody entry.",
+          "misconception": "Mixes witness information with the record of handling.",
+          "concept": "chain-of-custody"
+        },
+        {
+          "key": "B",
+          "text": "The hash of the operating system installation media",
+          "correct": false,
+          "rationale": "That hash is unrelated to the item's handling; the custody record covers who held the item and when.",
+          "misconception": "Confuses integrity values for images with the handling log.",
+          "concept": "hashing-integrity"
+        },
+        {
+          "key": "C",
+          "text": "The names and signatures of the person releasing it and the person receiving it",
+          "correct": true,
+          "rationale": "A custody record identifies both parties to each handover so every holder is accountable.",
+          "concept": "chain-of-custody"
+        },
+        {
+          "key": "D",
+          "text": "The root cause of the incident under investigation",
+          "correct": false,
+          "rationale": "Root cause belongs in the analysis or report, not the custody record.",
+          "misconception": "Mixes analysis findings with the handling log.",
+          "concept": "root-cause-analysis"
+        },
+        {
+          "key": "E",
+          "text": "The date, time and reason for the movement",
+          "correct": true,
+          "rationale": "Dates, times and the purpose show an unbroken, explained timeline for the item.",
+          "concept": "chain-of-custody"
+        }
+      ],
+      "explanation": "Chain of custody documents who held an item, when, and why, from seizure to presentation, so there is no unexplained gap. Each handover therefore records the parties (with signatures) and the date, time and reason. Statements, hashes of unrelated media and root cause analysis belong to other parts of the investigation.",
+      "teaching_point": "A custody record shows who held the evidence, when and why, with no unexplained gap.",
+      "reinforcement_example": "A council's fraud team logs every transfer of a seized laptop between the safe, the examiner and the courier, each with two signatures and a time.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-053",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "forensic-acquisition",
+      "stem": "An employment tribunal case turns on emails in a former manager's cloud-hosted mailbox. The firm cannot seize the provider's servers, and the manager's own devices hold no copy. Which acquisition approach BEST supports admissible evidence?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Forward the relevant messages to an examiner's own mailbox for safekeeping",
+          "correct": false,
+          "rationale": "Forwarding creates new messages with altered headers and no verifiable link to the original, so it is not a forensic copy.",
+          "misconception": "Thinks any copy of the messages is equivalent to forensic acquisition.",
+          "concept": "forensic-acquisition"
+        },
+        {
+          "key": "B",
+          "text": "Export the mailbox with the provider's own export function and hash the output",
+          "correct": true,
+          "rationale": "A provider-supported export keeps the messages and metadata, and a hash recorded at once lets the examiner show later that the copy is unchanged.",
+          "concept": "forensic-acquisition"
+        },
+        {
+          "key": "C",
+          "text": "Ask the provider's engineers to ship the physical servers hosting the mailbox for imaging",
+          "correct": false,
+          "rationale": "Cloud servers are shared with other customers and providers will not release them, so this is neither practical nor necessary.",
+          "misconception": "Assumes forensic acquisition always means imaging physical media.",
+          "concept": "forensic-acquisition"
+        },
+        {
+          "key": "D",
+          "text": "Take screenshots of each message while logged in as the manager",
+          "correct": false,
+          "rationale": "Screenshots lose metadata and headers, and using the manager's credentials alters the account's activity records.",
+          "misconception": "Believes a screenshot preserves the evidential value of a message.",
+          "concept": "forensic-acquisition"
+        }
+      ],
+      "explanation": "When the data lives in a cloud service, the examiner cannot image a physical drive. The sound approach is to use the provider's supported export or legal-access tools, which keep the message content and metadata, and to hash the result immediately and record it. Forwarding, screenshots and impractical demands for hardware either alter the evidence or cannot be done.",
+      "teaching_point": "Cloud evidence is acquired through the provider's supported export, with a hash recorded straight away.",
+      "reinforcement_example": "An investigator collects a suspended employee's shared-drive files by exporting them through the cloud service's compliance tool and recording the hash of the exported archive.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-054",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "forensic-concepts",
+      "stem": "An examiner is writing a report on a seized server for a regulator. Which approach BEST makes the report defensible?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Include only the findings that support the examiner's client",
+          "correct": false,
+          "rationale": "Selective reporting makes the report biased and open to challenge.",
+          "misconception": "Thinks a report should argue for one side.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "B",
+          "text": "Replace the tool output and settings with a plain-language summary",
+          "correct": false,
+          "rationale": "Without the underlying output and settings, nobody else can repeat or check the work.",
+          "misconception": "Believes readability matters more than reproducibility.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "C",
+          "text": "Add the suspect's disciplinary history to give context",
+          "correct": false,
+          "rationale": "That information is irrelevant to the technical findings and introduces bias.",
+          "misconception": "Thinks background about the person strengthens the report.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "D",
+          "text": "Separate facts from opinions and describe each step taken",
+          "correct": true,
+          "rationale": "Clear separation of facts from conclusions, with the method described, lets others check and reproduce the work.",
+          "concept": "forensic-concepts"
+        }
+      ],
+      "explanation": "A forensic report must stand up to challenge. That means describing the method and tools so the work can be repeated, stating observed facts separately from the examiner's opinions, and including relevant material whether or not it helps either side. Leaving out the tool output, cherry-picking findings or adding irrelevant personal information weakens the report.",
+      "teaching_point": "A defensible forensic report separates facts from opinion and documents the method so others can reproduce it.",
+      "reinforcement_example": "An examiner at a council lists each file recovered with its path and hash in one section, and puts her view on what the activity suggests in a later, clearly labelled section.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-055",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "forensic-concepts",
+      "stem": "Which term describes identifying, collecting and producing electronically stored information in response to a legal request?",
+      "options": [
+        {
+          "key": "A",
+          "text": "E-discovery",
+          "correct": true,
+          "rationale": "E-discovery is the process of finding, collecting and producing electronic information for legal proceedings.",
+          "concept": "e-discovery"
+        },
+        {
+          "key": "B",
+          "text": "Chain of custody",
+          "correct": false,
+          "rationale": "Chain of custody records who handled evidence; it does not describe the search and production of information.",
+          "misconception": "Confuses tracking evidence handling with producing documents.",
+          "concept": "chain-of-custody"
+        },
+        {
+          "key": "C",
+          "text": "Legal hold",
+          "correct": false,
+          "rationale": "A legal hold preserves data from deletion; producing it is a later activity.",
+          "misconception": "Treats the instruction to preserve as the whole legal process.",
+          "concept": "legal-hold"
+        },
+        {
+          "key": "D",
+          "text": "Acquisition",
+          "correct": false,
+          "rationale": "Acquisition is the forensic copying of data from a device or system, not the legal production of information.",
+          "misconception": "Treats forensic copying as the same as legal disclosure.",
+          "concept": "forensic-acquisition"
+        }
+      ],
+      "explanation": "E-discovery covers identifying, preserving, collecting, reviewing and producing electronically stored information for a legal matter. A legal hold protects the data beforehand, acquisition is a technical way of copying it, and chain of custody documents the handling of evidence.",
+      "teaching_point": "E-discovery is the legal process of finding and producing electronic information for a case.",
+      "reinforcement_example": "A retailer is ordered to disclose supply contracts and the related emails of five managers, and its legal team collects and reviews them in a review platform before handing them over.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-056",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "hashing-integrity",
+      "stem": "Two examiners each image the same running server's disk, an hour apart, and hash each image with the same algorithm straight after capture. The hashes differ. Which explanation is MOST likely?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The first examiner's write blocker altered the original disk",
+          "correct": false,
+          "rationale": "A write blocker exists to prevent writes to the source, so it does not explain a difference.",
+          "misconception": "Believes write blockers modify the source drive.",
+          "concept": "forensic-acquisition"
+        },
+        {
+          "key": "B",
+          "text": "One image was tampered with while in storage",
+          "correct": false,
+          "rationale": "Both images were hashed straight after capture, before any storage, so tampering in storage cannot explain the difference.",
+          "misconception": "Assumes any mismatch means deliberate tampering.",
+          "concept": "hashing-integrity"
+        },
+        {
+          "key": "C",
+          "text": "The live disk changed between the two captures",
+          "correct": true,
+          "rationale": "A running system keeps writing to its disk, so images taken an hour apart legitimately differ and give different hashes.",
+          "concept": "hashing-integrity"
+        },
+        {
+          "key": "D",
+          "text": "The hash algorithm produced a collision on one image",
+          "correct": false,
+          "rationale": "Collisions with a modern algorithm are extraordinarily unlikely, and a collision would give matching hashes for different data, not different hashes.",
+          "misconception": "Believes collisions are a common cause of differing hashes.",
+          "concept": "hashing-integrity"
+        }
+      ],
+      "explanation": "A hash proves an image matches the data it was taken from at that moment. A running server keeps changing its disk through logs, temporary files and user activity, so two images taken an hour apart are different data and will hash differently. This is why live acquisitions are hashed at the time of capture and why the hash is compared with later copies of that image, not with another capture.",
+      "teaching_point": "Two captures of a live disk taken at different times will differ, so a hash proves only that a copy matches its own capture.",
+      "reinforcement_example": "A forensic contractor images a busy database server twice and records two different hashes, each tied to its own capture time, and verifies each later copy against the right one.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-057",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "forensic-concepts",
+      "stem": "An insurer expects to be sued and plans a forensic investigation of a former employee's workstation. Which sequence BEST follows the order in which these activities are normally carried out in practice?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Acquisition, legal hold, preservation, reporting",
+          "correct": false,
+          "rationale": "Copying data before any hold or protection is in place risks losing or altering evidence.",
+          "misconception": "Starts collecting before the duty to keep the data is in force.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "B",
+          "text": "Legal hold, preservation, acquisition, reporting",
+          "correct": true,
+          "rationale": "The hold triggers the duty to keep data, preservation protects the original, acquisition copies it and reporting comes last.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "C",
+          "text": "Preservation, reporting, acquisition, legal hold",
+          "correct": false,
+          "rationale": "A report cannot be written before the data has been acquired, and the hold would come far too late.",
+          "misconception": "Treats reporting as an early step.",
+          "concept": "forensic-concepts"
+        },
+        {
+          "key": "D",
+          "text": "Legal hold, acquisition, reporting, preservation",
+          "correct": false,
+          "rationale": "Preservation protects the original before it is copied, not after the report has been written.",
+          "misconception": "Treats preservation as a closing activity.",
+          "concept": "forensic-concepts"
+        }
+      ],
+      "explanation": "Once litigation is expected, a legal hold tells the organisation to stop deleting relevant data. Preservation then protects the evidence itself, for example by sealing the device and restricting access. Acquisition makes the forensic copy, and the report is written last from what the examination found. Any sequence that reports before acquiring, or acquires before protecting, is out of order.",
+      "teaching_point": "Forensic work runs from legal hold and preservation to acquisition and, last, reporting.",
+      "reinforcement_example": "A bank is told of a regulatory inquiry, freezes its mailbox deletion rules, seals the relevant laptops, images them and only then writes the findings.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-pbq05",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "ir-process-order",
+      "stem": "A veterinary group's finance mailboxes are compromised after a phishing email. Put the following activities in the order they occur in the SY0-701 incident response process.",
+      "steps": [
+        {
+          "text": "The group already has an incident response plan with named roles and a tested call tree, and mailbox auditing is switched on for all finance staff.",
+          "rationale": "Preparation: the plan, roles and logging exist before anything goes wrong."
+        },
+        {
+          "text": "At 07:45 the mail system alerts on a new inbox rule that forwards every message to an outside address, and the finance manager reports an odd sign-in warning.",
+          "rationale": "Detection: an alert and a report suggest something is wrong."
+        },
+        {
+          "text": "An analyst reviews the sign-in logs, confirms an attacker signed in with stolen credentials, finds the same rule on two more mailboxes and rates the incident as high priority.",
+          "rationale": "Analysis: confirming that the incident is real, then working out its scope and severity."
+        },
+        {
+          "text": "The three accounts are disabled, their active sessions are revoked and the outside forwarding address is blocked.",
+          "rationale": "Containment: stop the damage and the spread before cleaning up."
+        },
+        {
+          "text": "The malicious inbox rules are deleted, the passwords are reset and the phishing email is removed from every mailbox.",
+          "rationale": "Eradication: remove the attacker's foothold and the cause."
+        },
+        {
+          "text": "The accounts are re-enabled with phishing-resistant MFA (multi-factor authentication), and the team watches them closely for sign-ins from the attacker.",
+          "rationale": "Recovery: return to normal operation once the cause has gone, and watch for a repeat."
+        },
+        {
+          "text": "The team meets to review why the phishing page was not blocked, adds a mail filtering rule and updates the plan.",
+          "rationale": "Lessons learned: improve the controls and the plan, which feeds back into preparation."
+        }
+      ],
+      "explanation": "The seven steps run preparation, detection, analysis, containment, eradication, recovery and lessons learned. Analysis comes before containment, because the team needs to know the scope before it disables accounts. Containment comes before eradication, because deleting rules from an account the attacker still controls lets them recreate them. Recovery comes last before the review, because re-enabling accounts while the attacker's access remains would simply return them.",
+      "teaching_point": "Incident response runs preparation, detection, analysis, containment, eradication, recovery and lessons learned, and each step depends on the one before.",
+      "reinforcement_example": "A letting agency finds its shared drive encrypted: it isolates the affected laptops, removes the malware, restores files from a clean backup, and then rewrites its backup schedule.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-pbq06",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "forensic-evidence-handling",
+      "stem": "An insurance broker suspects a departing analyst copied client files before leaving. The analyst's laptop was shut down at the desk and has not been touched since. Put the forensic steps in the order a defensible investigation would follow.",
+      "steps": [
+        {
+          "text": "Legal counsel issues a legal hold notice so that the analyst's mailbox, files and laptop are not deleted, reused or recycled.",
+          "rationale": "Legal hold: the duty to preserve relevant data starts before anything is collected."
+        },
+        {
+          "text": "Once the hold is in place, the examiner photographs the powered-off laptop where it sits, records its serial number and starts a chain of custody form.",
+          "rationale": "Documenting and starting the chain of custody: record the state of the evidence at the moment it is taken."
+        },
+        {
+          "text": "The laptop's drive is connected to a write blocker and the examiner creates a bit-for-bit forensic image.",
+          "rationale": "Acquisition: copy the data without changing the original."
+        },
+        {
+          "text": "The examiner calculates a hash of the original drive and of the image and confirms that the two values match.",
+          "rationale": "Verification: matching hashes prove the image is an exact copy and give a baseline that proves integrity later."
+        },
+        {
+          "text": "The original drive is sealed in a tamper-evident bag, the transfer is logged and it goes into locked storage.",
+          "rationale": "Preservation: protect the original, with every hand-over recorded."
+        },
+        {
+          "text": "After the original is sealed away, all analysis is carried out on a copy of the image, never on the original drive.",
+          "rationale": "Analysis on a copy keeps the original and the first image untouched."
+        },
+        {
+          "text": "The examiner writes a report listing the findings, the tools used, the hash values and every custody transfer.",
+          "rationale": "Reporting: the findings must be reproducible and supported by a complete record."
+        }
+      ],
+      "explanation": "A legal hold comes first because it stops evidence being destroyed. The examiner then records the state of the laptop and starts the chain of custody before touching it. The image is made through a write blocker, and hashes are compared to prove the copy is exact. The original is sealed and stored before analysis starts on a copy, and the report comes last because it relies on every earlier record.",
+      "teaching_point": "Defensible forensics runs legal hold, document and start custody, acquire through a write blocker, verify with hashes, preserve the original, analyse a copy and report.",
+      "reinforcement_example": "A council's personnel team asks its technology team to preserve a manager's phone: it is photographed, bagged and logged, imaged by the examiner, hashed, and only the image is examined.",
+      "refs": [
+        "official:4.8"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.8-058",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "forensic-acquisition",
+      "stem": "Which forensic step creates a verified bit-for-bit copy of a suspect drive so that analysis never touches the original?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Preservation",
+          "correct": false,
+          "rationale": "Preservation protects evidence from alteration or loss, for example by sealing a device or suspending deletion; it is not the act of copying.",
+          "misconception": "Treats protecting the original as the same thing as imaging it.",
+          "concept": "evidence-preservation"
+        },
+        {
+          "key": "B",
+          "text": "Reporting",
+          "correct": false,
+          "rationale": "Reporting records the methods and findings after analysis has taken place.",
+          "misconception": "Places the write-up before the evidence has been collected.",
+          "concept": "forensic-reporting"
+        },
+        {
+          "key": "C",
+          "text": "E-discovery",
+          "correct": false,
+          "rationale": "E-discovery covers identifying, collecting and producing electronic information for legal cases, not imaging one drive for analysis.",
+          "misconception": "Assumes any collection of electronic data is e-discovery.",
+          "concept": "e-discovery"
+        },
+        {
+          "key": "D",
+          "text": "Acquisition",
+          "correct": true,
+          "rationale": "Acquisition is the step of copying evidence, ideally as a verified bit-for-bit image, so that analysis uses the copy.",
+          "concept": "forensic-acquisition"
+        }
+      ],
+      "explanation": "Acquisition is the forensic step of copying evidence, ideally as a verified bit-for-bit image taken through a write blocker, so that analysis uses the copy and the original stays untouched. Preservation protects evidence from alteration or loss, reporting documents the findings, and e-discovery identifies and produces electronic information for legal proceedings.",
+      "teaching_point": "Acquisition creates a verified copy of the evidence; preservation protects the original from change.",
+      "reinforcement_example": "At a manufacturer, an examiner images a seized laptop through a write blocker, hashes the image and works only on the copy.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-059",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "forensic-concepts",
+      "stem": "An examiner summarises the tools used, the hashes, the findings and the limitations of an investigation for a tribunal. Which forensic activity is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Acquisition",
+          "correct": false,
+          "rationale": "Acquisition collects and images the evidence; it happens before the analysis that the report describes.",
+          "misconception": "Confuses collecting evidence with presenting the results.",
+          "concept": "forensic-acquisition"
+        },
+        {
+          "key": "B",
+          "text": "Legal hold",
+          "correct": false,
+          "rationale": "A legal hold is an obligation to keep relevant data from being deleted; it is not a summary of findings.",
+          "misconception": "Treats an instruction to keep data as a record of what was found.",
+          "concept": "legal-hold"
+        },
+        {
+          "key": "C",
+          "text": "Reporting",
+          "correct": true,
+          "rationale": "Reporting presents what was done and found, including methods, tools, hashes, findings and limits, so a tribunal can rely on it.",
+          "concept": "forensic-reporting"
+        },
+        {
+          "key": "D",
+          "text": "Chain of custody",
+          "correct": false,
+          "rationale": "Chain of custody records who handled each item and when; it does not summarise the analysis.",
+          "misconception": "Assumes the handling log doubles as the investigation report.",
+          "concept": "chain-of-custody"
+        }
+      ],
+      "explanation": "Reporting presents what was done and found in a form that a court or regulator can rely on, including the methods, tools, hashes, findings and limits. Acquisition collects the evidence, a legal hold requires relevant data to be kept, and chain of custody records who handled each item.",
+      "teaching_point": "Forensic reporting documents methods, findings and limits so that others can test and rely on them.",
+      "reinforcement_example": "After imaging a seized phone, a council's examiner writes a report listing the tool versions, image hashes, what was found and what could not be recovered.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-060",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 3,
+      "concept": "order-of-volatility",
+      "stem": "A responder collects evidence from a running server. Which source is MOST volatile?",
+      "options": [
+        {
+          "key": "A",
+          "text": "CPU registers and cache",
+          "correct": true,
+          "rationale": "Registers and cache change constantly and vanish at once when power is lost, so they sit at the top of the order of volatility.",
+          "concept": "order-of-volatility"
+        },
+        {
+          "key": "B",
+          "text": "System memory",
+          "correct": false,
+          "rationale": "System memory is volatile and is lost at power-off, but it changes more slowly than registers and cache.",
+          "misconception": "Treats main memory as the fastest-changing source.",
+          "concept": "memory-evidence"
+        },
+        {
+          "key": "C",
+          "text": "Disk files",
+          "correct": false,
+          "rationale": "Files on disk survive power loss and change far more slowly than memory.",
+          "misconception": "Thinks active files change as quickly as memory contents.",
+          "concept": "disk-evidence"
+        },
+        {
+          "key": "D",
+          "text": "Archival backups",
+          "correct": false,
+          "rationale": "Archival media is the least volatile source because it changes rarely and survives power loss.",
+          "misconception": "Assumes the most recent copy of data is the most volatile one.",
+          "concept": "archival-evidence"
+        }
+      ],
+      "explanation": "The order of volatility in RFC 3227 puts CPU registers and cache at the top, because their contents change constantly and vanish at once when power is lost. System memory comes next, then temporary files and the disk, and archival media last.",
+      "teaching_point": "Collect the most volatile evidence first: registers and cache, then memory, then disk, then archives.",
+      "reinforcement_example": "Before powering down a compromised file server, a responder captures running memory and network connections, and only afterwards images the disks.",
+      "refs": [
+        "official:4.8"
+      ]
     }
   ]
 }

@@ -1939,7 +1939,7 @@
       "style": "scenario",
       "difficulty": 2,
       "concept": "vulnerability-prioritisation",
-      "stem": "A flaw, if exploited, would destroy about 40 per cent of a \u00a3500,000 system's value. What does the 40 per cent represent?",
+      "stem": "A flaw, if exploited, would destroy about 40 per cent of a £500,000 system's value. What does the 40 per cent represent?",
       "options": [
         {
           "key": "A",
@@ -1973,9 +1973,9 @@
           "concept": "exposure-factor"
         }
       ],
-      "explanation": "Exposure factor states the share of an asset's value that would be lost in an incident. Multiplied by the asset value it gives the single loss expectancy, here \u00a3200,000, which helps rank findings by potential loss.",
+      "explanation": "Exposure factor states the share of an asset's value that would be lost in an incident. Multiplied by the asset value it gives the single loss expectancy, here £200,000, which helps rank findings by potential loss.",
       "teaching_point": "Exposure factor is the percentage of an asset's value lost when a threat is realised.",
-      "reinforcement_example": "A server worth \u00a380,000 that would lose a quarter of its value in a flood has an exposure factor of 25 per cent.",
+      "reinforcement_example": "A server worth £80,000 that would lose a quarter of its value in a flood has an exposure factor of 25 per cent.",
       "refs": [
         "official:4.3"
       ]
@@ -2231,6 +2231,1510 @@
       "explanation": "A published base score describes the flaw in general. Environmental variables adjust it for a specific setting, and only the organisation using the product knows that context, so it makes the adjustment.",
       "teaching_point": "Environmental adjustment of a score is done by the organisation that owns the context.",
       "reinforcement_example": "A manufacturer with the same flaw in two plants rates the internet-connected plant higher than the isolated one.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-040",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "exception",
+      "stem": "A council cannot patch its parking kiosks until next year, so it logs a formal exception for the confirmed finding. Which TWO items should the record contain? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "A date when the decision lapses and must be reviewed again",
+          "correct": true,
+          "rationale": "A time limit stops the exception becoming permanent by default and forces a fresh look at the risk when the date arrives.",
+          "concept": "exception"
+        },
+        {
+          "key": "B",
+          "text": "Scan results showing that the finding has now been closed",
+          "correct": false,
+          "rationale": "A closed finding means the flaw has been fixed, so no exception would be needed. The exception exists because the finding stays open.",
+          "misconception": "Confuses evidence of remediation with the record of a decision to leave a flaw open.",
+          "concept": "rescanning"
+        },
+        {
+          "key": "C",
+          "text": "A statement that the scanner reported the finding in error",
+          "correct": false,
+          "rationale": "A finding reported in error is a false positive and is closed after confirmation. This finding is already confirmed as genuine.",
+          "misconception": "Treats an exception as a way to dismiss a scanner error.",
+          "concept": "false-positive"
+        },
+        {
+          "key": "D",
+          "text": "Sign-off from the risk owner who accepts the residual risk",
+          "correct": true,
+          "rationale": "Someone with authority must formally accept the residual risk, so that leaving the flaw open is a deliberate, accountable decision.",
+          "concept": "exception"
+        },
+        {
+          "key": "E",
+          "text": "Proof that the council has bought cover for losses from the kiosks",
+          "correct": false,
+          "rationale": "Insurance is a separate way of transferring some financial loss. An exception does not require it and it does not replace the owner's acceptance.",
+          "misconception": "Thinks an exception needs financial cover to be valid.",
+          "concept": "cyber-insurance"
+        }
+      ],
+      "explanation": "An exception is a formal, documented decision to leave a confirmed vulnerability open for a limited time. It needs a review or expiry date, so it cannot become permanent by default, and sign-off from the risk owner who accepts the residual risk. A statement of error would close the finding rather than excuse it, scan results showing closure mean the flaw is already fixed, and insurance is a separate risk response that an exception does not require.",
+      "teaching_point": "A vulnerability exception must be time-limited and approved by the risk owner who accepts the residual risk.",
+      "reinforcement_example": "A university cannot patch a laboratory instrument controller for a year, so the head of department signs an exception that expires in twelve months and is reviewed sooner if exploitation of the flaw is reported.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-041",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "credentialed-scan",
+      "stem": "An unauthenticated scan of a dental group's practice-management server reports 3 medium findings. A credentialed scan of the same server the next day, using the same plugin set, reports 41 findings that administrators confirm are genuine, including missing operating system patches and weak local password settings. Which statement BEST explains the difference?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The second scan actively exploited each weakness it found, which revealed the extra findings",
+          "correct": false,
+          "rationale": "Exploitation is penetration testing. A credentialed vulnerability scan does not exploit anything; it signs in and reads the host's state.",
+          "misconception": "Confuses a credentialed scan with a penetration test.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "B",
+          "text": "The second scan used a commercial threat feed that the first scan did not have access to",
+          "correct": false,
+          "rationale": "Both scans used the same plugin set, so they looked for the same weaknesses. A threat feed is not what changed.",
+          "misconception": "Attributes the difference to intelligence sources rather than to access.",
+          "concept": "threat-feed"
+        },
+        {
+          "key": "C",
+          "text": "The second scan could read software versions and configuration that the network hides",
+          "correct": true,
+          "rationale": "A credentialed scan signs in, so it can inspect patch levels, installed software and local configuration directly. An unauthenticated scan only sees what the network exposes.",
+          "concept": "credentialed-scan"
+        },
+        {
+          "key": "D",
+          "text": "The extra findings are false positives created by the greater access of the scan account",
+          "correct": false,
+          "rationale": "Administrators confirmed the findings are genuine. Credentialed scans usually reduce false positives because they read real values instead of guessing from banners.",
+          "misconception": "Assumes more access means less accurate results.",
+          "concept": "false-positive"
+        }
+      ],
+      "explanation": "A credentialed scan signs in to the host with an account, so it can read patch levels, installed software and local configuration directly. An unauthenticated scan sees only what the network exposes, such as banners and open services, and so misses most local weaknesses. Both scans used the same plugins, so the difference is access, not tooling. Exploitation belongs to penetration testing, and the extra findings were confirmed as genuine.",
+      "teaching_point": "Credentialed scans see local patch levels and configuration, so they find more, and more accurate, results than unauthenticated scans.",
+      "reinforcement_example": "A hospital moves its quarterly scan of ward servers from unauthenticated to credentialed using a protected service account, and the report grows from a handful of findings to several hundred genuine missing patches.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-042",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "penetration-test",
+      "stem": "A vulnerability scan lists medium findings on separate servers at a charity. Trustees want evidence that an attacker could combine several to reach sensitive records. Which deliverable BEST provides it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A list of every finding ranked by its base severity score and affected host",
+          "correct": false,
+          "rationale": "Ranking by severity orders findings individually. It does not show whether two or more of them can be chained into a route to the data.",
+          "misconception": "Assumes a ranked list shows how findings combine.",
+          "concept": "vulnerability-prioritisation"
+        },
+        {
+          "key": "B",
+          "text": "A tester's report of the route exploited from web server to finance data",
+          "correct": true,
+          "rationale": "A penetration test uses authorised exploitation to show a real path from a foothold to valuable data, and the report documents the steps that were chained.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "C",
+          "text": "A software bill of materials listing every library used by each application",
+          "correct": false,
+          "rationale": "A bill of materials shows which components are present, which helps find affected software quickly. It does not show whether weaknesses can be exploited together.",
+          "misconception": "Treats a component inventory as proof of exploitability.",
+          "concept": "package-monitoring"
+        },
+        {
+          "key": "D",
+          "text": "A rescan report confirming that every available patch is now installed",
+          "correct": false,
+          "rationale": "A rescan validates that fixes took effect. It cannot show whether flaws that remain unpatched, or configuration weaknesses, could be chained.",
+          "misconception": "Thinks confirming patches shows the absence of an attack path.",
+          "concept": "rescanning"
+        }
+      ],
+      "explanation": "A vulnerability scan lists weaknesses one by one and ranks them, but it does not show whether they can be chained. A penetration test uses authorised exploitation to demonstrate a real route from one foothold to valuable data, and its report documents that route. Severity rankings, a software bill of materials and rescan reports each answer different questions: what is most severe, what components are used, and whether fixes took effect.",
+      "teaching_point": "Only a penetration test report shows whether separate findings can be chained into a real attack path.",
+      "reinforcement_example": "A retailer's tester links a low-risk file-upload flaw to a weak internal service password and reaches the payment database, an outcome the scan had reported only as separate low and medium findings.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-043",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "agent-vs-agentless",
+      "stem": "Which vulnerability scanning approach installs a small piece of software on each device that checks it locally and reports to a central server?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Agentless scanning",
+          "correct": false,
+          "rationale": "Agentless scanning checks devices over the network from a scanner, with nothing installed on them.",
+          "misconception": "Assumes any scan that reports centrally relies on installed software.",
+          "concept": "agentless-scan"
+        },
+        {
+          "key": "B",
+          "text": "Agent-based scanning",
+          "correct": true,
+          "rationale": "An installed agent checks its own device locally and sends the results to the central server.",
+          "concept": "agent-scan"
+        },
+        {
+          "key": "C",
+          "text": "Non-credentialed scanning",
+          "correct": false,
+          "rationale": "Non-credentialed describes scanning without logon rights, not how the scan is delivered.",
+          "misconception": "Mixes up the level of access with the delivery method.",
+          "concept": "credentialed-scan"
+        },
+        {
+          "key": "D",
+          "text": "Passive network monitoring",
+          "correct": false,
+          "rationale": "Passive monitoring listens to network traffic and installs nothing on the devices.",
+          "misconception": "Treats traffic observation as a scan run from the device itself.",
+          "concept": "passive-monitoring"
+        }
+      ],
+      "explanation": "An agent is a small program installed on each device. It checks the device locally, even when the device is off the corporate network, and reports its findings to a central server. Agentless scanning instead connects to devices across the network from a scanner. Credentialed and non-credentialed describe the access level a scan uses, which is a separate choice from how the scan is delivered.",
+      "teaching_point": "Agent-based scans run from software on the device and report in; agentless scans reach out over the network.",
+      "reinforcement_example": "A haulage firm installs a scanning agent on its drivers' laptops so that missing patches are reported whenever a laptop next connects, wherever it has been.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-044",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "cve",
+      "stem": "A vendor advisory for a firewall lists 'CVE-2026-4411' and 'base score 9.8'. What does each value tell the analyst?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The identifier names the flaw, and the score rates its severity",
+          "correct": true,
+          "rationale": "The identifier is a unique name for one publicly known flaw, and the base score rates how severe that flaw is on a scale of 0 to 10.",
+          "concept": "cve"
+        },
+        {
+          "key": "B",
+          "text": "The identifier rates the severity, and the score names the flaw",
+          "correct": false,
+          "rationale": "The roles are reversed: the identifier is a name, and the score is the severity rating.",
+          "misconception": "Reverses the roles of the identifier and the score.",
+          "concept": "cvss"
+        },
+        {
+          "key": "C",
+          "text": "The identifier names the flaw, and the score gives the chance of attack",
+          "correct": false,
+          "rationale": "A base score rates the severity of the flaw itself, not how likely an attack is in the organisation's setting.",
+          "misconception": "Reads severity as likelihood.",
+          "concept": "cvss"
+        },
+        {
+          "key": "D",
+          "text": "The identifier and the score both rate how urgent the fix is",
+          "correct": false,
+          "rationale": "The identifier rates nothing; it only names the flaw, and urgency also depends on local factors.",
+          "misconception": "Believes both values are priority ratings.",
+          "concept": "vulnerability-prioritisation"
+        }
+      ],
+      "explanation": "A CVE (Common Vulnerability Enumeration) identifier is a unique name for one publicly known flaw, so that advisories, scanners and patch tickets can refer to the same thing. A CVSS (Common Vulnerability Scoring System) base score rates how severe the flaw is in itself, on a scale from 0 to 10. Neither value says how likely an attack is, or how serious the flaw is in the organisation's own setting, which environmental factors and threat intelligence add.",
+      "teaching_point": "A CVE (Common Vulnerability Enumeration) identifier names a flaw, and a CVSS (Common Vulnerability Scoring System) base score rates how severe it is.",
+      "reinforcement_example": "A scanner report for a hospital trust lists CVE-2026-1020 beside a score of 7.4: the first lets staff find the vendor patch for exactly that flaw, and the second helps rank it against other findings.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-045",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "false-positive",
+      "stem": "To cut noise, a hospital trust's security team switches off the scanner checks for three plug-in families that kept producing findings later shown to be wrong. A month later an attacker uses a flaw that those checks would have caught. What did switching off the checks make more likely?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A rise in false positives in later scans",
+          "correct": false,
+          "rationale": "Removing checks removes findings, so false alarms fall rather than rise.",
+          "misconception": "Believes removing checks adds noise.",
+          "concept": "false-positive"
+        },
+        {
+          "key": "B",
+          "text": "Higher CVSS (Common Vulnerability Scoring System) base scores on the flaws that remain",
+          "correct": false,
+          "rationale": "A base score is a property of the flaw and does not change with scanner settings.",
+          "misconception": "Thinks scanner configuration changes how severe a flaw is.",
+          "concept": "cvss"
+        },
+        {
+          "key": "C",
+          "text": "A rise in false negatives in later scans",
+          "correct": true,
+          "rationale": "Real flaws that those checks would detect now go unreported, which is what a false negative is.",
+          "concept": "false-positive"
+        },
+        {
+          "key": "D",
+          "text": "A lower exposure factor on the affected assets",
+          "correct": false,
+          "rationale": "Exposure factor is the share of an asset's value lost if a flaw is exploited, and scanner settings do not alter it.",
+          "misconception": "Confuses scanner coverage with the loss an asset would suffer.",
+          "concept": "vulnerability-prioritisation"
+        }
+      ],
+      "explanation": "A false negative is a real vulnerability that the scanner fails to report. Removing checks to reduce false positives also removes the ability to find the real flaws those checks cover, so false negatives rise and the team gains a false sense of safety. Tuning should be targeted, for example by fixing the specific checks that misfire and confirming findings manually, rather than switching off whole families. CVSS (Common Vulnerability Scoring System) base scores and exposure factor are properties of the flaw and the asset, not of scanner settings.",
+      "teaching_point": "Suppressing scanner checks to reduce false positives can create false negatives, which are real flaws that go unreported.",
+      "reinforcement_example": "A bank excludes a noisy database server from its monthly scan to save time and later learns that a critical flaw on it was never reported, a false negative caused by reduced coverage.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-046",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "vulnerability-prioritisation",
+      "stem": "A report lists two flaws on the same £300,000 database cluster at a mortgage lender. Flaw P has an exposure factor of 80 per cent and flaw Q has 20 per cent. Which conclusion do those figures alone justify?",
+      "options": [
+        {
+          "key": "A",
+          "text": "P is more likely to be exploited by attackers than Q is",
+          "correct": false,
+          "rationale": "Exposure factor measures the share of an asset's value that would be lost, not the likelihood of attack.",
+          "misconception": "Reads exposure factor as a probability.",
+          "concept": "exposure-factor"
+        },
+        {
+          "key": "B",
+          "text": "P has a higher CVSS (Common Vulnerability Scoring System) base score than Q because its exposure is greater",
+          "correct": false,
+          "rationale": "A CVSS (Common Vulnerability Scoring System) base score is a separate severity rating of the flaw, and exposure factor is not part of it.",
+          "misconception": "Treats the two scales as the same measure.",
+          "concept": "cvss"
+        },
+        {
+          "key": "C",
+          "text": "P would cost a larger share of the asset's value if exploited",
+          "correct": true,
+          "rationale": "An exposure factor of 80 per cent means a bigger share of the asset's value is lost than 20 per cent would.",
+          "concept": "exposure-factor"
+        },
+        {
+          "key": "D",
+          "text": "P is the higher overall risk, because exposure factor alone sets risk",
+          "correct": false,
+          "rationale": "Risk combines likelihood with impact, and exposure factor describes only part of the impact.",
+          "misconception": "Equates one input to risk with the whole of risk.",
+          "concept": "risk"
+        }
+      ],
+      "explanation": "Exposure factor is the percentage of an asset's value that would be lost if a particular flaw were exploited, so 80 per cent means a larger loss than 20 per cent on the same asset, about £240,000 against £60,000 here. It says nothing about how likely exploitation is, which depends on exploit availability and exposure, nor about the CVSS (Common Vulnerability Scoring System) base score. Risk combines likelihood with impact, so exposure factor feeds into risk but does not equal it.",
+      "teaching_point": "Exposure factor is the share of an asset's value lost if a flaw is exploited; it is one input to risk, not risk itself.",
+      "reinforcement_example": "A flaw that would corrupt half of a charity's donor database has an exposure factor of 50 per cent, but the charity still needs the likelihood of attack to judge the risk.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-047",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "agent-vs-agentless",
+      "stem": "A retailer's 300 store tablets connect to the head-office network for only a few minutes each day. Security needs reliable data on missing patches and insecure settings for each tablet. A previous agentless network scan returned 'host unreachable' for most of them. Which approach BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An installed agent that scans each tablet locally and reports in",
+          "correct": true,
+          "rationale": "The agent checks the tablet itself whenever it is on, and reports when it next connects, so reachability at a set time does not matter.",
+          "concept": "agent-scan"
+        },
+        {
+          "key": "B",
+          "text": "A credentialed agentless scan of each tablet run every night from head office",
+          "correct": false,
+          "rationale": "Credentialed scanning gives depth, but the tablets are rarely reachable when the scan runs, as the earlier results show.",
+          "misconception": "Assumes more logon rights fix a reachability problem.",
+          "concept": "credentialed-scan"
+        },
+        {
+          "key": "C",
+          "text": "A non-credentialed network scan of each tablet from head office every hour",
+          "correct": false,
+          "rationale": "More frequent outside scans still cannot reach tablets that are offline, and non-credentialed scans see little detail.",
+          "misconception": "Believes scanning more often overcomes devices being offline.",
+          "concept": "credentialed-scan"
+        },
+        {
+          "key": "D",
+          "text": "An annual penetration test covering a sample of the tablets",
+          "correct": false,
+          "rationale": "A penetration test is a periodic, sample-based exercise, not continuous data on every tablet.",
+          "misconception": "Treats a one-off test as a substitute for routine scanning.",
+          "concept": "penetration-test"
+        }
+      ],
+      "explanation": "Agent-based scanning places software on the device, which checks itself locally with full access and sends its results when it next connects. That suits laptops, tablets and remote workers that are rarely on the network when a scanner runs. A nightly or hourly network scan, credentialed or not, depends on the device being reachable at that moment, as the earlier 'host unreachable' results show. A penetration test samples devices rather than covering all of them.",
+      "teaching_point": "Where devices are rarely reachable, an installed agent gives dependable scan data that a network scanner cannot.",
+      "reinforcement_example": "An engineering consultancy's laptops spend most of the month on client sites, so it installs a scanning agent on each one and receives patch data whenever they connect to the internet.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-048",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "compensating-control",
+      "stem": "A manufacturer's change board reviews five proposed responses to a critical flaw in a press-line controller. Which TWO are compensating controls rather than remediation? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Applying the vendor's patch in the next maintenance window",
+          "correct": false,
+          "rationale": "Patching fixes the flaw itself, so it is remediation, not a compensating control.",
+          "misconception": "Treats every risk-reducing action as a compensating control.",
+          "concept": "patching"
+        },
+        {
+          "key": "B",
+          "text": "Limiting access to the controller's service to two engineering workstations through firewall rules",
+          "correct": true,
+          "rationale": "The flaw remains, but far fewer systems can reach it, which is a compensating control.",
+          "concept": "compensating-control"
+        },
+        {
+          "key": "C",
+          "text": "Upgrading the controller to the supported firmware release that fixes the flaw",
+          "correct": false,
+          "rationale": "Upgrading removes the flaw, so it is remediation.",
+          "misconception": "Thinks any change to the device is compensating.",
+          "concept": "patching"
+        },
+        {
+          "key": "D",
+          "text": "Enabling an intrusion prevention signature that blocks the known exploit traffic",
+          "correct": true,
+          "rationale": "The flaw remains, but attempts to exploit it are blocked in transit, which is a compensating control.",
+          "concept": "compensating-control"
+        },
+        {
+          "key": "E",
+          "text": "Rebuilding the in-house control software with the fixed library version",
+          "correct": false,
+          "rationale": "Replacing the vulnerable component removes the flaw, so it is remediation.",
+          "misconception": "Assumes changing code is only a mitigation.",
+          "concept": "patching"
+        }
+      ],
+      "explanation": "Remediation removes the vulnerability: applying the vendor's patch, moving to a fixed firmware release or rebuilding with a fixed library all do that. A compensating control leaves the flaw in place but reduces the chance or impact of exploitation, as restricting who can reach the service and blocking known exploit traffic do. Compensating controls are used when remediation cannot be done in time, and the finding stays open for rescanning and review.",
+      "teaching_point": "Remediation removes the flaw; a compensating control only makes it harder to reach or exploit while the flaw remains.",
+      "reinforcement_example": "A school cannot update an old reception kiosk, so it places the kiosk on an isolated network that can reach only the booking system, which reduces exposure but leaves the flaw in the kiosk.",
+      "refs": [
+        "official:4.3"
+      ],
+      "select": 2
+    },
+    {
+      "id": "4.3-049",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 2,
+      "concept": "vulnerability-scan-limits",
+      "stem": "A vulnerability scanner relies on a database of known flaws. Which weakness is it LEAST likely to report?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An unpatched operating system service on a production server",
+          "correct": false,
+          "rationale": "Missing patches match known vulnerabilities, which is what scanners detect best.",
+          "misconception": "Believes scanners cannot detect missing patches.",
+          "concept": "vulnerability-scan-limits"
+        },
+        {
+          "key": "B",
+          "text": "A web server running a software version that has a published flaw",
+          "correct": false,
+          "rationale": "Comparing versions with published flaws is a core scanner function.",
+          "misconception": "Believes version-based findings lie outside a scanner's scope.",
+          "concept": "vulnerability-scan-limits"
+        },
+        {
+          "key": "C",
+          "text": "A logic flaw in bespoke software that matches no published signature",
+          "correct": true,
+          "rationale": "A scanner compares what it finds with a database of known weaknesses. A logic flaw in custom code has no entry, so it is more likely to be found by code review or a penetration test.",
+          "concept": "vulnerability-scan-limits"
+        },
+        {
+          "key": "D",
+          "text": "A network device that still accepts its default administrator credentials",
+          "correct": false,
+          "rationale": "Many scanners test for default accounts and passwords.",
+          "misconception": "Believes default credentials are outside a scanner's checks.",
+          "concept": "vulnerability-scan-limits"
+        }
+      ],
+      "explanation": "Scanners work by matching what they find, such as versions, configurations, exposed services and default accounts, against a database of known weaknesses. They are good at missing patches and known misconfigurations but cannot see flaws that are not in the database, such as logic errors in an organisation's own code. Those are found by code review, dynamic testing or penetration testing.",
+      "teaching_point": "A vulnerability scan finds known weaknesses; it cannot find flaws that match no known signature.",
+      "reinforcement_example": "A bank's scanner reports every missing patch on its servers but misses a flaw in its own loan calculator that lets customers enter a negative payment, which only a manual test found.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-050",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "responsible-disclosure",
+      "stem": "How does a bug bounty programme differ from a responsible disclosure programme?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A bug bounty pays researchers for valid reports, whereas responsible disclosure need not offer payment",
+          "correct": true,
+          "rationale": "Responsible disclosure sets out how outsiders report a flaw privately. A bug bounty builds on that by rewarding valid reports.",
+          "concept": "responsible-disclosure"
+        },
+        {
+          "key": "B",
+          "text": "A bug bounty is open only to employees, whereas responsible disclosure is open to the wider public",
+          "correct": false,
+          "rationale": "Both programmes accept reports from outside researchers.",
+          "misconception": "Believes a bug bounty is an internal scheme.",
+          "concept": "responsible-disclosure"
+        },
+        {
+          "key": "C",
+          "text": "A bug bounty publishes flaws immediately, whereas responsible disclosure never publishes them",
+          "correct": false,
+          "rationale": "Neither publishes at once. Responsible disclosure gives the organisation time to fix a flaw before any publication.",
+          "misconception": "Believes a reward means the flaw is made public straight away.",
+          "concept": "responsible-disclosure"
+        },
+        {
+          "key": "D",
+          "text": "A bug bounty covers only network devices, whereas responsible disclosure covers only applications",
+          "correct": false,
+          "rationale": "Scope is set by each programme and is not tied to the programme type.",
+          "misconception": "Ties each programme type to a fixed technology scope.",
+          "concept": "responsible-disclosure"
+        }
+      ],
+      "explanation": "A responsible disclosure programme sets out how outsiders should report a flaw privately and what the organisation will do with the report, including time to fix it before any publication. A bug bounty builds on that by paying rewards for valid reports. Payment is therefore the distinguishing feature, and both accept reports from external researchers.",
+      "teaching_point": "Responsible disclosure defines how flaws are reported; a bug bounty adds a reward for valid reports.",
+      "reinforcement_example": "A regional bus operator publishes a reporting address and a 90-day fix commitment for researchers, while a payments app adds a cash scale for confirmed vulnerabilities.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-051",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "vulnerability-scan",
+      "stem": "Which activity uses automated tools to check systems for known weaknesses without attempting to exploit them?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Penetration testing",
+          "correct": false,
+          "rationale": "A penetration test goes further and attempts to exploit the weaknesses it finds.",
+          "misconception": "Treats any security testing as exploitation.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "B",
+          "text": "Bug bounty programme",
+          "correct": false,
+          "rationale": "A bug bounty relies on outside researchers reporting flaws for a reward, rather than on automated checks run by the organisation.",
+          "misconception": "Confuses an outside reporting scheme with an internal automated check.",
+          "concept": "responsible-disclosure"
+        },
+        {
+          "key": "C",
+          "text": "System/process audit",
+          "correct": false,
+          "rationale": "An audit reviews whether procedures and controls are followed. It does not run automated checks for known flaws.",
+          "misconception": "Treats a review of procedures as a technical weakness check.",
+          "concept": "remediation-audit"
+        },
+        {
+          "key": "D",
+          "text": "Vulnerability scan",
+          "correct": true,
+          "rationale": "A vulnerability scan compares systems with a database of known weaknesses and reports what it finds without exploiting anything.",
+          "concept": "vulnerability-scan"
+        }
+      ],
+      "explanation": "A vulnerability scan uses automated tools to compare systems with a database of known weaknesses and misconfigurations and reports what it finds, without exploiting them. A penetration test goes further by attempting exploitation, a bug bounty relies on outside researchers, and an audit checks whether processes and controls are followed.",
+      "teaching_point": "A vulnerability scan identifies known weaknesses automatically without exploiting them.",
+      "reinforcement_example": "A college runs an automated scan of its server estate every Sunday night and reviews the list of missing patches on Monday morning.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-052",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "threat-feed-sources",
+      "stem": "What BEST distinguishes an information-sharing organisation from a commercial threat feed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Its indicators are always unverified and freely available to anyone online",
+          "correct": false,
+          "rationale": "Sharing groups usually vet members and what they exchange. The unvetted public source is open-source intelligence.",
+          "misconception": "Confuses a members-only group with open-source intelligence.",
+          "concept": "threat-feed-sources"
+        },
+        {
+          "key": "B",
+          "text": "Members both supply and receive intelligence from peers under agreed rules",
+          "correct": true,
+          "rationale": "A sharing group is a community of peers, often in one sector, who exchange intelligence under agreed rules of confidentiality.",
+          "concept": "threat-feed-sources"
+        },
+        {
+          "key": "C",
+          "text": "It sells exclusive indicators gathered by watching criminal forums and marketplaces",
+          "correct": false,
+          "rationale": "That describes dark web monitoring, which a vendor usually sells as a service.",
+          "misconception": "Confuses a peer community with a paid dark web monitoring service.",
+          "concept": "threat-feed-sources"
+        },
+        {
+          "key": "D",
+          "text": "It supplies only automated signature updates for the organisation's vulnerability scanners",
+          "correct": false,
+          "rationale": "Scanner signatures come from the scanner's vendor. Sharing groups exchange threat intelligence among their members.",
+          "misconception": "Confuses threat intelligence with scanner plug-in updates.",
+          "concept": "threat-feed-sources"
+        }
+      ],
+      "explanation": "An information-sharing organisation is a community of peers, often within one sector, whose members exchange intelligence under agreed rules of confidentiality. A commercial feed is supplied one way by a vendor. Open-source intelligence is public and unvetted, and dark web monitoring is a different source again.",
+      "teaching_point": "Information-sharing organisations exchange intelligence among peers, whereas commercial feeds flow one way from a vendor.",
+      "reinforcement_example": "Several water companies swap early warnings about attacks on their control systems through a members-only forum, whereas a retailer buys a daily indicator file from a vendor.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-053",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "vulnerability-classification",
+      "stem": "A scanner report classifies findings by CVSS (Common Vulnerability Scoring System) base score using the bands below. Which band applies to a finding with a base score of 7.4?\n\n| Band | Base score |\n|---|---|\n| Low | 0.1 to 3.9 |\n| Medium | 4.0 to 6.9 |\n| High | 7.0 to 8.9 |\n| Critical | 9.0 to 10.0 |",
+      "options": [
+        {
+          "key": "A",
+          "text": "Low",
+          "correct": false,
+          "rationale": "A score of 7.4 is far above the Low range of 0.1 to 3.9.",
+          "misconception": "Misreads which end of the scale is more severe.",
+          "concept": "vulnerability-classification"
+        },
+        {
+          "key": "B",
+          "text": "Medium",
+          "correct": false,
+          "rationale": "The Medium range ends at 6.9, so 7.4 is above it.",
+          "misconception": "Reads the band boundary as 7.5 rather than 7.0.",
+          "concept": "vulnerability-classification"
+        },
+        {
+          "key": "C",
+          "text": "High",
+          "correct": true,
+          "rationale": "A score of 7.4 falls in the 7.0 to 8.9 range, which is High.",
+          "concept": "vulnerability-classification"
+        },
+        {
+          "key": "D",
+          "text": "Critical",
+          "correct": false,
+          "rationale": "Critical starts at 9.0, so 7.4 is below it.",
+          "misconception": "Assumes any score above 7 is critical.",
+          "concept": "vulnerability-classification"
+        }
+      ],
+      "explanation": "Classification groups findings into severity bands so that they can be triaged consistently. A base score of 7.4 falls in the 7.0 to 8.9 range, which is High. Classification by band is a starting point, and the priority is then adjusted for exposure, asset value and exploitability.",
+      "teaching_point": "Severity bands group CVSS (Common Vulnerability Scoring System) scores into Low, Medium, High and Critical to give a consistent starting point for prioritisation.",
+      "reinforcement_example": "A council's report puts a 9.3 finding on its payment kiosk in the Critical band and a 5.1 finding on a staff printer in the Medium band before anyone considers local context.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-054",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "false-positive",
+      "stem": "A weekly credentialed scan of a hospital's pharmacy servers reports no findings. A server in that segment is later compromised through an unpatched service. Investigation shows the firewall dropped the scanner's traffic to the segment, so no host was actually assessed. Which action BEST prevents a repeat?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Put a scanner or agent inside the segment and check each scan's coverage",
+          "correct": true,
+          "rationale": "The scan assessed nothing because it could not reach the hosts. Restoring reach and checking coverage reports exposes hosts that were never assessed.",
+          "concept": "false-positive"
+        },
+        {
+          "key": "B",
+          "text": "Lower the severity threshold the scanner uses to report findings for every server in that segment",
+          "correct": false,
+          "rationale": "The scanner reported nothing because it assessed nothing. Reporting thresholds do not change coverage.",
+          "misconception": "Believes a missing finding is a reporting threshold problem.",
+          "concept": "false-positive"
+        },
+        {
+          "key": "C",
+          "text": "Switch the scan from credentialed to unauthenticated",
+          "correct": false,
+          "rationale": "An unauthenticated scan sees less, and the scanner still could not reach the hosts in that segment.",
+          "misconception": "Believes the scan type, not reachability, caused the gap.",
+          "concept": "credentialed-scan"
+        },
+        {
+          "key": "D",
+          "text": "Suppress findings on the older servers in that segment",
+          "correct": false,
+          "rationale": "Suppressing findings would create more false negatives, not fewer.",
+          "misconception": "Treats suppression as a way to improve coverage.",
+          "concept": "false-positive"
+        }
+      ],
+      "explanation": "A scan that cannot reach its targets assesses nothing, so an empty report can hide a false negative caused by incomplete coverage. The fix is to give the scanner or an agent a route to the segment and to check coverage reports for hosts that were not assessed. Lowering thresholds, changing the scan type or suppressing findings does not restore coverage.",
+      "teaching_point": "An empty scan report proves nothing unless the coverage report shows that every host was actually assessed.",
+      "reinforcement_example": "A retailer's scans of its store tills show no findings for a month, until an engineer notices that the tills' subnet was missing from the scan target list.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-055",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "patch-deployment",
+      "stem": "A patch for a critical flaw needs a one-hour outage on a 24/7 ordering platform. What is the BEST way to install it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Apply it to production straight away and run all of the tests afterwards",
+          "correct": false,
+          "rationale": "Untested patches can break the platform, and an unplanned outage is worse than a planned one.",
+          "misconception": "Believes urgency removes the need to test first.",
+          "concept": "patch-deployment"
+        },
+        {
+          "key": "B",
+          "text": "Delay it until the next annual maintenance review of the platform",
+          "correct": false,
+          "rationale": "A critical flaw should not wait a year. The delay leaves it exploitable throughout.",
+          "misconception": "Gives availability absolute priority over remediation.",
+          "concept": "patch-deployment"
+        },
+        {
+          "key": "C",
+          "text": "Skip all testing so that the outage stays as short as possible",
+          "correct": false,
+          "rationale": "Skipping testing risks a failed change that causes a longer outage than the patch itself.",
+          "misconception": "Believes testing only adds delay.",
+          "concept": "patch-deployment"
+        },
+        {
+          "key": "D",
+          "text": "Roll it out in an agreed maintenance window with a rollback plan ready",
+          "correct": true,
+          "rationale": "A planned window under change control limits disruption, and a rollback plan covers a failed patch while the flaw is closed promptly.",
+          "concept": "patch-deployment"
+        }
+      ],
+      "explanation": "Patching a critical flaw needs both speed and control. Deploying in an agreed maintenance window, after testing and with a rollback plan ready, limits the risk of a failed change while closing the flaw promptly. Applying untested patches, skipping testing or deferring for a year each trades one risk for a worse one.",
+      "teaching_point": "Patch promptly but under change control: tested, scheduled and reversible.",
+      "reinforcement_example": "A hospital pharmacy system receives a critical patch on Tuesday, tests it on a copy that evening and applies it in the Thursday night window with the previous version ready to restore.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-056",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "cyber-insurance",
+      "stem": "A haulage firm cannot patch the firmware on its vehicle trackers because the manufacturer has gone out of business. Its directors propose buying cyber insurance as the only response. Which statement about this plan is MOST accurate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "It removes the vulnerability by moving responsibility to the insurer",
+          "correct": false,
+          "rationale": "Insurance transfers some financial loss. The flaw remains and can still be exploited.",
+          "misconception": "Believes transferring risk removes the weakness.",
+          "concept": "cyber-insurance"
+        },
+        {
+          "key": "B",
+          "text": "It transfers some of the financial loss but leaves the flaw exploitable",
+          "correct": true,
+          "rationale": "Insurance is risk transfer. It can pay some costs after an incident but does nothing to prevent exploitation or reduce the damage.",
+          "concept": "cyber-insurance"
+        },
+        {
+          "key": "C",
+          "text": "It acts as a compensating control that technically blocks exploitation of the flaw",
+          "correct": false,
+          "rationale": "A compensating control reduces the likelihood or impact technically, such as isolating a device. Insurance does not stop an attack.",
+          "misconception": "Confuses risk transfer with a technical safeguard.",
+          "concept": "compensating-control"
+        },
+        {
+          "key": "D",
+          "text": "It lowers the exposure factor of the affected trackers",
+          "correct": false,
+          "rationale": "Exposure factor is the proportion of an asset's value lost in an incident. Insurance pays for losses but does not change that proportion.",
+          "misconception": "Believes paying for losses changes how much of the asset is lost.",
+          "concept": "vulnerability-prioritisation"
+        }
+      ],
+      "explanation": "Insurance is a form of risk transfer. It can pay some of the cost if the flaw is exploited, but it does not remove the flaw, make an attack harder or reduce the damage the attacker can do. Alongside it the firm still needs a response that reduces the risk, such as isolating the trackers or adding compensating controls.",
+      "teaching_point": "Cyber insurance transfers some financial impact but does not remediate or mitigate the vulnerability.",
+      "reinforcement_example": "A bakery chain buys cyber insurance but also isolates its unsupported till software on a separate network, because the policy pays for losses and does not stop the intrusion.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-057",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "segmentation-isolation",
+      "stem": "A radiology department's workstation WS-14 runs an unsupported operating system that cannot be patched. It sits in a VLAN (virtual local area network) with the requirements below. The firewall evaluates rules in order, and traffic that matches no rule is denied.\n\n```\nDevice:          WS-14\nMust reach:      imaging archive 10.20.0.15 on TCP 104 only\nMust not reach:  any other internal host, or the internet\n```\n\nWhich rule set BEST isolates the workstation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Allow WS-14 to 10.20.0.15 on TCP 104",
+          "correct": true,
+          "rationale": "This permits exactly one destination and one port, and the implicit deny blocks everything else.",
+          "concept": "segmentation-isolation"
+        },
+        {
+          "key": "B",
+          "text": "Allow WS-14 to any internal host on TCP 104",
+          "correct": false,
+          "rationale": "This permits the port to every internal host, which is wider than the one archive the workstation needs.",
+          "misconception": "Restricts the port but not the destination.",
+          "concept": "segmentation-isolation"
+        },
+        {
+          "key": "C",
+          "text": "Allow WS-14 to 10.20.0.15 on any port",
+          "correct": false,
+          "rationale": "This permits every service on the archive, which is wider than the single port needed.",
+          "misconception": "Restricts the destination but not the service.",
+          "concept": "segmentation-isolation"
+        },
+        {
+          "key": "D",
+          "text": "Allow WS-14 to 10.20.0.15 on TCP 104 and to the internet on TCP 443",
+          "correct": false,
+          "rationale": "This adds internet access, which the requirements forbid for a machine that cannot be patched.",
+          "misconception": "Allows outbound access for updates although the machine cannot be updated.",
+          "concept": "segmentation-isolation"
+        }
+      ],
+      "explanation": "When a flaw cannot be patched, segmentation can contain the machine. The tightest rule set permits only the single destination and port the workstation needs and relies on the implicit deny for everything else. Allowing the whole internal network, every port or the internet each breaks least privilege.",
+      "teaching_point": "Segmentation for an unpatchable system should allow only the specific destinations and services it needs.",
+      "reinforcement_example": "A dental group isolates the surgery's unsupported X-ray controller so that it can reach one imaging server on one port and nothing else.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-058",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.validation-reporting"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "rescanning",
+      "stem": "A bank's operations team has deployed a patch for a critical flaw on 12 hosts and wants evidence that the remediation worked before closing the tickets. Select TWO activities that would verify it.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Close each ticket when the deployment tool reports success on its host",
+          "correct": false,
+          "rationale": "A deployment report shows that an installation was attempted, not that the vulnerability has gone.",
+          "misconception": "Treats a deployment report as proof of remediation.",
+          "concept": "rescanning"
+        },
+        {
+          "key": "B",
+          "text": "Record the finding on those hosts as an accepted risk",
+          "correct": false,
+          "rationale": "Accepting a risk is a decision. It is not evidence that the flaw was fixed.",
+          "misconception": "Confuses accepting a finding with verifying that it was fixed.",
+          "concept": "exception"
+        },
+        {
+          "key": "C",
+          "text": "Rescan the hosts with the same profile and confirm the finding no longer appears",
+          "correct": true,
+          "rationale": "A repeat scan with the same settings gives independent evidence that the flaw has gone.",
+          "concept": "rescanning"
+        },
+        {
+          "key": "D",
+          "text": "Ask the vendor to confirm that the patch has been released",
+          "correct": false,
+          "rationale": "The vendor can confirm that the patch exists, not that it works on these hosts.",
+          "misconception": "Treats a statement about the patch as evidence about the hosts.",
+          "concept": "rescanning"
+        },
+        {
+          "key": "E",
+          "text": "Check the installed software version on each host against the fixed version",
+          "correct": true,
+          "rationale": "Direct inspection of the host shows whether the fixed version is actually in place.",
+          "concept": "rescanning"
+        }
+      ],
+      "select": 2,
+      "explanation": "Verification means obtaining independent evidence that the vulnerability is no longer present. A rescan with the same profile and a direct check of the installed version both give that evidence. A deployment report, a risk acceptance and a vendor statement do not show that the hosts are now safe.",
+      "teaching_point": "Verify remediation with evidence from the system itself, not from a deployment report.",
+      "reinforcement_example": "After updating its web servers, a college rescans them with the same credentials and confirms that the old finding has gone before closing the change ticket.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-059",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.validation-reporting"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "vulnerability-reporting",
+      "stem": "A housing association's security manager reports on critical vulnerabilities. The target is to remediate each critical finding within 7 days.\n\n```\nMonth   Critical found   Fixed within 7 days   Mean days to fix   Open exceptions\nJan     12               9                     6.1                3\nFeb     15               8                     8.4                4\nMar     10               5                     11.3               6\n```\n\nWhich conclusion do these figures BEST support?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Performance against the target is steadily improving as the months pass",
+          "correct": false,
+          "rationale": "Both the share fixed within 7 days and the mean days to fix get worse each month.",
+          "misconception": "Reads a falling number of findings as improved performance.",
+          "concept": "vulnerability-reporting"
+        },
+        {
+          "key": "B",
+          "text": "The number of critical findings is rising in each of the three months shown",
+          "correct": false,
+          "rationale": "The count rose from 12 to 15 and then fell to 10, so there is no steady rise.",
+          "misconception": "Reads one increase as a steady trend.",
+          "concept": "vulnerability-reporting"
+        },
+        {
+          "key": "C",
+          "text": "Performance against the target is declining while accepted risk is growing",
+          "correct": true,
+          "rationale": "The share fixed in time falls from 75 to 50 per cent, the mean time to fix rises, and open exceptions double.",
+          "concept": "vulnerability-reporting"
+        },
+        {
+          "key": "D",
+          "text": "Every critical finding in January met the 7-day target",
+          "correct": false,
+          "rationale": "Only 9 of 12 findings were fixed within 7 days in January.",
+          "misconception": "Confuses a mean time under 7 days with every finding meeting the target.",
+          "concept": "vulnerability-reporting"
+        }
+      ],
+      "explanation": "Read across the rows. The proportion fixed within 7 days falls from 75 per cent to about 53 per cent and then 50 per cent, the mean time to fix rises from 6.1 to 11.3 days, and open exceptions double from 3 to 6. Performance against the target is therefore declining while accepted risk grows. The count of findings does not show a steady rise, and January did not meet the target for every finding.",
+      "teaching_point": "Good vulnerability reporting shows trends against targets and the growth of accepted risk, not just counts.",
+      "reinforcement_example": "A college's quarterly report shows its mean time to patch rising for three quarters while the exceptions register grows, which prompts the board to fund extra patching staff.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-060",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "risk-tolerance-deadlines",
+      "stem": "A university board's risk tolerance statement says that no finding rated high may stay open for more than 14 days, and that medium findings may wait 60 days. What does this statement translate into most directly?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A lower CVSS (Common Vulnerability Scoring System) base score for those findings",
+          "correct": false,
+          "rationale": "Tolerance does not change how severe a flaw is. The base score describes the flaw itself.",
+          "misconception": "Believes organisational policy changes the technical score.",
+          "concept": "cvss"
+        },
+        {
+          "key": "B",
+          "text": "Removal of those findings from scanner results",
+          "correct": false,
+          "rationale": "Findings stay in the results until they are remediated or formally excepted.",
+          "misconception": "Treats tolerance as a way to hide findings.",
+          "concept": "risk-tolerance-deadlines"
+        },
+        {
+          "key": "C",
+          "text": "A higher exposure factor for every asset",
+          "correct": false,
+          "rationale": "Exposure factor measures the share of an asset's value lost in an incident, not how much risk the organisation will accept.",
+          "misconception": "Confuses the amount of risk accepted with the loss from an incident.",
+          "concept": "vulnerability-prioritisation"
+        },
+        {
+          "key": "D",
+          "text": "Remediation deadlines by severity in the vulnerability management policy",
+          "correct": true,
+          "rationale": "Risk tolerance stated as time limits for each rating becomes the deadlines that remediation is measured against.",
+          "concept": "risk-tolerance-deadlines"
+        }
+      ],
+      "explanation": "Risk tolerance is how much risk an organisation is prepared to accept. Stated as time limits for each rating, it becomes remediation deadlines in the vulnerability management policy, against which performance is measured and exceptions are justified. It does not alter a flaw's score, hide findings or change exposure factors.",
+      "teaching_point": "Risk tolerance is turned into practice through remediation deadlines set by severity.",
+      "reinforcement_example": "A retailer that cannot accept card-data exposure sets a 7-day limit for critical findings on payment systems and a 90-day limit for low findings on internal tools.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-061",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "exposure-factor-calculation",
+      "stem": "A retailer has a database server worth £250,000. Flaw P would destroy 20 per cent of its value and is expected once every two years. Flaw Q would destroy 10 per cent of its value and is expected twice a year. Which flaw has the higher ALE (annualised loss expectancy), and what is it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Flaw P, at £50,000 a year",
+          "correct": false,
+          "rationale": "£50,000 is the SLE (single loss expectancy) for one occurrence of P, not a yearly figure. With an ARO (annualised rate of occurrence) of 0.5, P is £25,000 a year.",
+          "misconception": "Uses the single loss as if it were an annual figure.",
+          "concept": "exposure-factor-calculation"
+        },
+        {
+          "key": "B",
+          "text": "Flaw Q, at £50,000 a year",
+          "correct": true,
+          "rationale": "Q's loss from one occurrence is £25,000 (10 per cent of £250,000) and it occurs twice a year, so its annual figure is £50,000, double P's £25,000.",
+          "concept": "exposure-factor-calculation"
+        },
+        {
+          "key": "C",
+          "text": "Flaw P, at £25,000 a year",
+          "correct": false,
+          "rationale": "P's annual figure is correct, but Q's is higher at £50,000.",
+          "misconception": "Ignores how often each flaw is expected to occur when comparing them.",
+          "concept": "exposure-factor-calculation"
+        },
+        {
+          "key": "D",
+          "text": "Flaw Q, at £25,000 a year",
+          "correct": false,
+          "rationale": "£25,000 is Q's loss from one occurrence. It happens twice a year, so the annual figure is £50,000.",
+          "misconception": "Forgets to multiply by the annual rate of occurrence.",
+          "concept": "exposure-factor-calculation"
+        }
+      ],
+      "explanation": "Exposure factor is the share of an asset's value lost in one incident. Multiplying it by the asset value gives the SLE (single loss expectancy), and multiplying that by the ARO (annualised rate of occurrence) gives the ALE (annualised loss expectancy). For flaw P, £250,000 multiplied by 20 per cent is £50,000 per event, and multiplied by 0.5 it is £25,000 a year. For flaw Q, £250,000 multiplied by 10 per cent is £25,000 per event, and multiplied by 2 it is £50,000 a year. Q therefore carries the higher expected annual loss.",
+      "teaching_point": "Expected annual loss combines the exposure factor, the asset value and how often the flaw is expected to be exploited.",
+      "reinforcement_example": "A theatre compares two flaws on its £80,000 ticketing platform: one would cost 50 per cent of its value once in ten years, and the other 5 per cent four times a year. The second costs £16,000 a year against £4,000 a year for the first.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-062",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "exception",
+      "stem": "Who should approve a time-limited exception that leaves a critical flaw unpatched on a payroll application?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The risk owner who accepts the remaining risk",
+          "correct": true,
+          "rationale": "Because the organisation is accepting the risk, the person who owns it must make and sign that decision.",
+          "concept": "exception"
+        },
+        {
+          "key": "B",
+          "text": "The engineer who would have applied the patch",
+          "correct": false,
+          "rationale": "The engineer applies changes but does not own the business risk.",
+          "misconception": "Believes the person doing the technical work decides on the risk.",
+          "concept": "exception"
+        },
+        {
+          "key": "C",
+          "text": "The administrator of the vulnerability scanner",
+          "correct": false,
+          "rationale": "The scanner administrator reports findings but does not own the application or its risk.",
+          "misconception": "Believes the owner of the tool that finds a flaw decides what to do about it.",
+          "concept": "exception"
+        },
+        {
+          "key": "D",
+          "text": "The external auditor who reviews the register",
+          "correct": false,
+          "rationale": "An auditor reviews the decision independently afterwards. Approving it would remove that independence.",
+          "misconception": "Believes an auditor's sign-off replaces the risk owner's decision.",
+          "concept": "exception"
+        }
+      ],
+      "explanation": "An exception is a documented decision to leave a flaw unremediated for a limited time, with conditions. Because the organisation is accepting the risk, the person who owns that risk, usually the business owner of the system, must approve it. Engineers and scanner administrators supply information, and auditors check the process afterwards.",
+      "teaching_point": "Whoever owns the risk must approve an exception that accepts it.",
+      "reinforcement_example": "A museum's head of visitor services signs the exception for its unpatchable ticket kiosks after the security team sets out the risk and the compensating controls.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-pbq04",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification",
+        "4.3.analysis",
+        "4.3.response"
+      ],
+      "type": "pbq_log",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "dependency-scan-triage",
+      "stem": "An online pharmacy scans the dependencies of its internet-facing ordering portal. The column known-exploited=yes means the CVE (Common Vulnerability Enumeration) appears on a public list of vulnerabilities attackers are using now, and scope=test means the package is used only by the test suite and is not shipped. Click the lines that need remediation FIRST, then answer the questions.",
+      "log_source": "Software composition analysis report for the ordering-portal repository",
+      "log": [
+        "SCAN  repo=ordering-portal  deploy=internet-facing  packages=214  completed=2026-11-11 04:10",
+        "CRIT  log4j-core 2.14.1        CVE-2021-44228  CVSS 10.0  known-exploited=yes  scope=runtime  fixed-in=2.17.1",
+        "HIGH  jackson-databind 2.13.1  CVE-2020-36518  CVSS 7.5   known-exploited=no   scope=runtime  fixed-in=2.13.2.1",
+        "CRIT  snakeyaml 1.30           CVE-2022-1471   CVSS 9.8   known-exploited=no   scope=test     fixed-in=2.0",
+        "LOW   guava 30.1-jre           CVE-2020-8908   CVSS 3.3   known-exploited=no   scope=runtime  fixed-in=32.0.0",
+        "CRIT  spring-beans 5.3.17      CVE-2022-22965  CVSS 9.8   known-exploited=yes  scope=runtime  fixed-in=5.3.18",
+        "HIGH  commons-fileupload 1.4   CVE-2023-24998  CVSS 7.5   known-exploited=no   scope=runtime  fixed-in=1.5"
+      ],
+      "flag_lines": [
+        1,
+        5
+      ],
+      "optional_lines": [],
+      "fields": [
+        {
+          "prompt": "What do the flagged findings have in common that sets their priority?",
+          "options": [
+            "They are known to be exploited and sit in code that runs in the internet-facing service",
+            "They have the highest CVSS (Common Vulnerability Scoring System) scores in the report",
+            "They are the most recently published vulnerabilities",
+            "They are the only findings that have a fixed version",
+            "They are in the oldest packages"
+          ],
+          "answer": "They are known to be exploited and sit in code that runs in the internet-facing service",
+          "rationale": "Priority comes from real-world exploitation and exposure, not the score alone. Attackers are using both flaws now, and both packages run in a service anyone can reach.",
+          "misconceptions": {
+            "They have the highest CVSS (Common Vulnerability Scoring System) scores in the report": "The snakeyaml finding scores 9.8, the same as spring-beans, and it is not flagged. The score alone does not set the order.",
+            "They are the most recently published vulnerabilities": "Publication date does not appear in the report, and a newer flaw is not more urgent than one being exploited now.",
+            "They are the only findings that have a fixed version": "Every finding lists a fixed version, so availability of a fix does not separate them.",
+            "They are in the oldest packages": "Age is not shown and does not set priority. Exploitation and exposure do."
+          }
+        },
+        {
+          "prompt": "Which response BEST fits the flagged findings, given that fixed versions exist?",
+          "options": [
+            "Upgrade to the fixed versions through change management, then rescan to validate",
+            "Accept the risk and record it in the risk register",
+            "Add a web filtering rule and leave the packages as they are",
+            "Mark both findings as false positives",
+            "Defer both fixes to the next quarterly release"
+          ],
+          "answer": "Upgrade to the fixed versions through change management, then rescan to validate",
+          "rationale": "A fix exists, the flaws are being exploited and the service is exposed, so patching is the response. The rescan then confirms the vulnerable versions are gone.",
+          "misconceptions": {
+            "Accept the risk and record it in the risk register": "Acceptance suits low risks where fixing costs more than the harm. Known exploitation on an exposed service is not that.",
+            "Add a web filtering rule and leave the packages as they are": "A compensating control suits findings with no patch. Here a patch exists, and filters can be bypassed.",
+            "Mark both findings as false positives": "The versions listed are the vulnerable ones and the packages are present, so these are true findings.",
+            "Defer both fixes to the next quarterly release": "Waiting months leaves an exploited flaw open on an internet-facing service."
+          }
+        },
+        {
+          "prompt": "How should the snakeyaml finding be handled?",
+          "options": [
+            "Schedule the upgrade in normal maintenance, since it is not shipped and not known to be exploited",
+            "Treat it as the top priority because of its CVSS (Common Vulnerability Scoring System) score of 9.8",
+            "Mark it as a false positive and remove it from the report",
+            "Declare a security incident",
+            "Ignore it permanently"
+          ],
+          "answer": "Schedule the upgrade in normal maintenance, since it is not shipped and not known to be exploited",
+          "rationale": "It is a genuine finding but has low exposure: the package runs only in tests and no exploitation is known. It still deserves a fix, in the normal cycle.",
+          "misconceptions": {
+            "Treat it as the top priority because of its CVSS (Common Vulnerability Scoring System) score of 9.8": "The score measures severity in general. Environment and exploitation change the real risk, and here both are low.",
+            "Mark it as a false positive and remove it from the report": "A false positive is a finding that is wrong. The vulnerable package is really there, so the finding is correct but low risk.",
+            "Declare a security incident": "An incident means an event that harms or threatens confidentiality, integrity or availability. A test-only dependency with no known exploitation is not one.",
+            "Ignore it permanently": "Dependencies change, and a test package can later become shipped code. It should be fixed in normal maintenance, not ignored."
+          }
+        }
+      ],
+      "explanation": "Lines 2 and 6 combine the three things that set priority: known exploitation, runtime scope and exposure to the internet. Both have fixed versions, so patching, followed by a rescan, is the response. The snakeyaml line has a score of 9.8 but is test-only and not known to be exploited, so it goes into normal maintenance. The jackson, fileupload and guava findings are real but lower risk, and the header line is just the scan summary.",
+      "teaching_point": "Rank vulnerabilities by exploitation, exposure and asset value as well as score. A fixed version means patch, then rescan to validate.",
+      "reinforcement_example": "A bakery chain's scan lists forty findings. It fixes the one exploited flaw in its online ordering app first and leaves a high-scoring flaw in an internal admin script for the next maintenance window.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-pbq05",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification",
+        "4.3.analysis",
+        "4.3.response",
+        "4.3.validation-reporting"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "vulnerability-management-lifecycle",
+      "stem": "A regional airline runs its check-in website on four servers. Place the vulnerability management activities in the order they happen in one cycle.",
+      "steps": [
+        {
+          "text": "A scheduled credentialed scan of the four check-in servers lists 31 findings.",
+          "rationale": "Identification: the cycle starts by finding the vulnerabilities."
+        },
+        {
+          "text": "Analysts confirm which findings are real, discard two false positives, and rank the rest by severity score, exposure, exploitability and the value of the asset.",
+          "rationale": "Analysis: confirm and prioritise before spending effort on fixes."
+        },
+        {
+          "text": "The service owner decides to patch the internet-facing critical finding within 72 hours and to accept two low findings with a documented sign-off.",
+          "rationale": "Response decision: choose patching, a compensating control or acceptance for each finding."
+        },
+        {
+          "text": "The patch is applied to the production servers through change management, in an approved window.",
+          "rationale": "Remediation: the chosen response is carried out under control."
+        },
+        {
+          "text": "A rescan confirms that the critical finding no longer appears and that the check-in service still works.",
+          "rationale": "Validation: prove the fix worked rather than assuming it did."
+        },
+        {
+          "text": "The result goes into the monthly report, with the time taken to remediate and the findings that remain open.",
+          "rationale": "Reporting: record the outcome so progress and the accepted risks are visible."
+        }
+      ],
+      "explanation": "The cycle identifies, analyses, decides, remediates, validates and reports. Analysis must come before the response because a finding that is a false positive needs no fix, and its priority sets the response. Validation comes after remediation, because only then is there something to check, and reporting comes last as it records the verified result.",
+      "teaching_point": "Vulnerability management runs identify, analyse and prioritise, choose a response, remediate, validate with a rescan, and report.",
+      "reinforcement_example": "A bank scans its branch laptops on Monday, ranks the findings on Tuesday, patches the urgent ones on Thursday, rescans on Friday and reports the numbers at month end.",
+      "refs": [
+        "official:4.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.3-063",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "threat-feed-sources",
+      "stem": "A bank buys a subscription delivering a security vendor's own research on new flaws. Which type of threat intelligence source is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Open-source intelligence",
+          "correct": false,
+          "rationale": "Open-source intelligence comes from freely available public sources, not from a paid vendor subscription.",
+          "misconception": "Assumes any threat data from outside the organisation is open-source.",
+          "concept": "open-source-intelligence"
+        },
+        {
+          "key": "B",
+          "text": "Proprietary/third-party",
+          "correct": true,
+          "rationale": "A paid subscription that delivers a vendor's own research is a proprietary or third-party source, usually curated and supported under contract.",
+          "concept": "proprietary-threat-feed"
+        },
+        {
+          "key": "C",
+          "text": "Information-sharing organisation",
+          "correct": false,
+          "rationale": "An information-sharing organisation exchanges indicators between its members; it is not a vendor selling its own research.",
+          "misconception": "Treats a commercial subscription as membership of a sharing community.",
+          "concept": "information-sharing-organisation"
+        },
+        {
+          "key": "D",
+          "text": "Dark web monitoring",
+          "correct": false,
+          "rationale": "Dark web monitoring watches criminal forums and marketplaces; it describes where data is gathered, not who supplies a paid feed.",
+          "misconception": "Confuses where intelligence is gathered with who supplies it.",
+          "concept": "dark-web-monitoring"
+        }
+      ],
+      "explanation": "A paid subscription that delivers a security vendor's own research is a proprietary or third-party source. Open-source intelligence is free and publicly available, an information-sharing organisation exchanges indicators between its members, and dark web monitoring watches criminal marketplaces and forums.",
+      "teaching_point": "Proprietary or third-party feeds are bought from a vendor and are usually curated and supported, unlike open-source intelligence or member-shared information.",
+      "reinforcement_example": "A shipping firm renews a licence with a security vendor and receives the vendor's own research and indicators in its monitoring platform each morning.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-064",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "segmentation-isolation",
+      "stem": "Which risk response limits what can reach a vulnerable host instead of accepting, transferring or removing the risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Exception",
+          "correct": false,
+          "rationale": "An exception formally accepts the risk and leaves the host just as reachable as before.",
+          "misconception": "Treats a documented approval as a technical safeguard.",
+          "concept": "exception"
+        },
+        {
+          "key": "B",
+          "text": "Insurance",
+          "correct": false,
+          "rationale": "Insurance transfers part of the financial loss and does nothing to change what can reach the host.",
+          "misconception": "Believes buying cover reduces the chance of exploitation.",
+          "concept": "cyber-insurance"
+        },
+        {
+          "key": "C",
+          "text": "Segmentation",
+          "correct": true,
+          "rationale": "Segmentation limits which hosts and networks can reach the vulnerable system, so it reduces exposure while the flaw remains.",
+          "concept": "segmentation-isolation"
+        },
+        {
+          "key": "D",
+          "text": "Patching",
+          "correct": false,
+          "rationale": "Patching removes the flaw itself rather than limiting what can reach the host.",
+          "misconception": "Treats removing the flaw as the same thing as restricting access to it.",
+          "concept": "patch-deployment"
+        }
+      ],
+      "explanation": "Segmentation limits which hosts and networks can reach the vulnerable system, so it reduces exposure while the flaw remains. An exception accepts the risk, insurance transfers the financial loss, and patching removes the flaw itself.",
+      "teaching_point": "Segmentation mitigates a vulnerability by restricting reachability; it does not accept, transfer or remove the risk.",
+      "reinforcement_example": "A manufacturer puts a vendor-unsupported lab controller in its own network zone that only one engineering workstation can reach.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-065",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.identification"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 2,
+      "concept": "static-dynamic-analysis",
+      "stem": "Which activity is NOT part of static analysis of software?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Flagging unsafe functions",
+          "correct": false,
+          "rationale": "Static analysis does flag calls to functions known to be unsafe, such as unchecked string copies.",
+          "misconception": "Thinks static analysis only checks formatting and cannot find security flaws.",
+          "concept": "static-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Finding hard-coded secrets",
+          "correct": false,
+          "rationale": "Static analysis can find credentials written into source code without running anything.",
+          "misconception": "Believes secrets in code can only be found by executing the program.",
+          "concept": "static-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Tracing data flows",
+          "correct": false,
+          "rationale": "Static analysis can trace how untrusted input moves through the code to a dangerous call.",
+          "misconception": "Assumes data flow can only be observed while the program runs.",
+          "concept": "static-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Running the application",
+          "correct": true,
+          "rationale": "Running the application and watching how it behaves is dynamic analysis; static analysis inspects code without executing it.",
+          "concept": "dynamic-analysis"
+        }
+      ],
+      "explanation": "Static analysis examines source code, or compiled code, without running it, so it can flag unsafe functions, hard-coded secrets and risky data flows. Running the application and observing its behaviour is dynamic analysis.",
+      "teaching_point": "Static analysis inspects code without executing it; dynamic analysis tests the running application.",
+      "reinforcement_example": "A fintech start-up runs a source scanner on each commit to catch embedded keys, then tests the staging site with a dynamic tool before release.",
       "refs": [
         "official:4.3"
       ]

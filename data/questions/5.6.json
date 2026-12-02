@@ -1278,6 +1278,1830 @@
         "official:5.6"
       ],
       "mock_only": true
+    },
+    {
+      "id": "5.6-024",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "removable-media-and-cables",
+      "stem": "A sales director waiting at an airport gate needs to charge her phone. A public kiosk offers free USB (Universal Serial Bus) ports. Which action BEST reduces the risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Switch the phone to aeroplane mode and use the kiosk cable",
+          "correct": false,
+          "rationale": "Aeroplane mode switches off the radios, but a cable still gives the kiosk a wired data connection to the phone.",
+          "misconception": "Believes that disabling wireless features also blocks a wired data path.",
+          "concept": "wireless-controls"
+        },
+        {
+          "key": "B",
+          "text": "Use a mains socket with the adaptor and cable she packed",
+          "correct": true,
+          "rationale": "With no data path to an unknown port, nothing can be sent to or taken from the phone. A USB (Universal Serial Bus) data blocker achieves the same result.",
+          "concept": "removable-media-and-cables"
+        },
+        {
+          "key": "C",
+          "text": "Encrypt the phone's storage before connecting it to the kiosk",
+          "correct": false,
+          "rationale": "Encryption protects stored data if the phone is lost, but it does not stop a hostile port from trying to send commands or software to the phone.",
+          "misconception": "Treats encryption at rest as a defence against a malicious connection.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "D",
+          "text": "Look over the kiosk cable for damage before using it",
+          "correct": false,
+          "rationale": "A tampered cable or port looks the same as a genuine one, so a visual check proves nothing.",
+          "misconception": "Assumes a malicious cable or port can be spotted by eye.",
+          "concept": "visual-inspection"
+        }
+      ],
+      "explanation": "A public USB (Universal Serial Bus) port or an unfamiliar cable can carry data as well as power. A hostile charger can try to send commands to the phone or copy data from it, which is sometimes called juice jacking. The best control is to remove the data path altogether: use your own mains adaptor and cable, or put a USB data blocker between the phone and the port. Aeroplane mode, encryption and inspecting the cable all leave the wired connection in place.",
+      "teaching_point": "When charging away from the office, avoid any data path: use your own power adaptor or a data blocker, never a public port or an unknown cable.",
+      "reinforcement_example": "A journalist travelling abroad carries a small USB (Universal Serial Bus) data blocker and her own mains charger for use in hotels and cafes.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-025",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "removable-media-and-cables",
+      "stem": "A contractor at a water treatment works offers to install a firmware update on the plant's controllers from his own USB (Universal Serial Bus) drive. The control network is air-gapped from the corporate network and the internet, and the update must go ahead this week. He says it is the same package he installed at two other plants last month and that his drive has never given him trouble. Which control BEST stops the drive carrying malware across the air gap?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Disable autorun on the engineering workstation that reads it",
+          "correct": false,
+          "rationale": "Turning off autorun is sound hardening, but files can still be opened by hand or exploit the software that reads them. It does not check what the drive holds.",
+          "misconception": "Thinks that stopping automatic execution makes the contents safe.",
+          "concept": "usb-autorun"
+        },
+        {
+          "key": "B",
+          "text": "Ask the contractor to confirm in writing that the drive is clean",
+          "correct": false,
+          "rationale": "A written statement is not verification, and his own device may carry malware without his knowledge.",
+          "misconception": "Accepts a person's assurance in place of an independent check.",
+          "concept": "trust-in-people"
+        },
+        {
+          "key": "C",
+          "text": "Check the files on a standalone scanning station before use",
+          "correct": true,
+          "rationale": "An isolated station examines the contents without touching the control network, so the update can still be delivered while the air gap stays meaningful.",
+          "concept": "removable-media-and-cables"
+        },
+        {
+          "key": "D",
+          "text": "Mount the drive as read-only on the engineering workstation",
+          "correct": false,
+          "rationale": "Read-only mounting stops anything being written to the drive, but malicious files on it can still be read and run.",
+          "misconception": "Confuses protecting the drive from writes with protecting the network from its contents.",
+          "concept": "read-only-media"
+        }
+      ],
+      "explanation": "An air gap only holds while nothing carries data across it, and removable media is a well-known way to cross it. The contents must be checked before they reach the control network. A standalone scanning station, separate from both networks, lets the update through after inspection. Autorun settings, written assurances and read-only mounting each leave the files unchecked.",
+      "teaching_point": "Removable media entering a sensitive network should be examined on an isolated station first; neither trust in the person nor a software setting is a substitute.",
+      "reinforcement_example": "A hospital imaging department requires visitors' memory cards to be examined on a standalone kiosk before the scanner's workstation will read them.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-026",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "removable-media-and-cables",
+      "stem": "A receptionist at an estate agent finds a USB (Universal Serial Bus) stick marked 'Staff bonuses' in the lobby and plugs it into her PC out of curiosity. Which social engineering technique was used against her?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Baiting",
+          "correct": true,
+          "rationale": "Baiting leaves a tempting item, such as a labelled drive, where a victim will find and use it.",
+          "concept": "baiting"
+        },
+        {
+          "key": "B",
+          "text": "Pretexting",
+          "correct": false,
+          "rationale": "Pretexting relies on an invented story told to a person, not on an object left to be found.",
+          "misconception": "Confuses a lure left in a place with a made-up scenario.",
+          "concept": "pretexting"
+        },
+        {
+          "key": "C",
+          "text": "Tailgating",
+          "correct": false,
+          "rationale": "Tailgating is following an authorised person through a secured door.",
+          "misconception": "Associates any physical-location attack with tailgating.",
+          "concept": "tailgating"
+        },
+        {
+          "key": "D",
+          "text": "Vishing",
+          "correct": false,
+          "rationale": "Vishing is a voice call or voicemail that tries to deceive the target.",
+          "misconception": "Assumes any attack on a person at work is vishing.",
+          "concept": "vishing"
+        }
+      ],
+      "explanation": "The attacker left a tempting object, a drive labelled with something staff would want to see, and relied on curiosity. That is baiting. Pretexting uses a false story, tailgating uses physical following and vishing uses a voice call. A found drive should never be connected; it should be handed to the security team.",
+      "teaching_point": "Baiting uses a tempting object, such as a labelled drive, to get the victim to run the attacker's content.",
+      "reinforcement_example": "Discs labelled 'Executive salaries' are dropped in the car park of an accountancy firm, and the first employee to open one runs the attacker's code.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-027",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "recognising-phishing",
+      "stem": "A locum doctor at a private hospital receives a text message saying his rota has changed and asking him to confirm it through a link to a page that wants his staff login. Which term describes this attack?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vishing",
+          "correct": false,
+          "rationale": "Vishing uses a voice call or voicemail, not a written message.",
+          "misconception": "Treats every phishing variant that uses a phone as vishing.",
+          "concept": "vishing"
+        },
+        {
+          "key": "B",
+          "text": "Whaling",
+          "correct": false,
+          "rationale": "Whaling targets senior executives, and nothing here suggests the doctor was chosen for seniority.",
+          "misconception": "Thinks the term depends on the profession of the victim.",
+          "concept": "whaling"
+        },
+        {
+          "key": "C",
+          "text": "Pharming",
+          "correct": false,
+          "rationale": "Pharming redirects victims to a fake site by tampering with name resolution, without needing a message to prompt a click.",
+          "misconception": "Confuses a lure that asks the user to click with silent redirection.",
+          "concept": "pharming"
+        },
+        {
+          "key": "D",
+          "text": "Smishing",
+          "correct": true,
+          "rationale": "Smishing is phishing delivered by SMS (Short Message Service) or another text message, which fits the scenario.",
+          "concept": "recognising-phishing"
+        }
+      ],
+      "explanation": "Phishing has names that describe the delivery method or the target. A text message that pushes the victim to a fake login page is smishing. Vishing uses voice, whaling targets senior people and pharming redirects traffic without a prompt. The safe response is to ignore the link and check the rota through the hospital's own channel.",
+      "teaching_point": "Smishing is phishing delivered by text message; judge it by the sender and the request, as with email.",
+      "reinforcement_example": "A tenant receives a text claiming to be from a gas supplier about a missed payment, with a link to a page asking for card details.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-028",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "responding-to-reports",
+      "stem": "A school trust's help desk passes the ticket below to the SOC (security operations centre) analyst.\n\n```\nTicket 4471   Opened 10:20\nCaller:   Business manager, finance team\nReport:   Typed my email password into a sign-in page reached\n          from a payroll update email at about 10:00.\nStatus:   Hosting provider has taken the page down.\n          No other reports so far.\n```\n\nWhat should the analyst do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Block the fake site's domain on the web proxy",
+          "correct": false,
+          "rationale": "The page is already down, and blocking it does nothing about credentials the attacker has already captured.",
+          "misconception": "Treats stopping future visits as more urgent than the account that is already exposed.",
+          "concept": "domain-blocking"
+        },
+        {
+          "key": "B",
+          "text": "End all active sessions and reset the credentials",
+          "correct": true,
+          "rationale": "Because the credentials were submitted, the account must be treated as compromised. Cutting off sessions and changing the secret stops the attacker using it.",
+          "concept": "responding-to-reports"
+        },
+        {
+          "key": "C",
+          "text": "Search every mailbox for copies of the phishing message",
+          "correct": false,
+          "rationale": "Finding other recipients is needed, but the exposed account is the immediate risk and the attacker may be using it now.",
+          "misconception": "Starts with organisation-wide scoping while a known account is still open.",
+          "concept": "scoping"
+        },
+        {
+          "key": "D",
+          "text": "Send staff a reminder never to share a password",
+          "correct": false,
+          "rationale": "A reminder is worthwhile later, but it does not contain the exposed account.",
+          "misconception": "Believes awareness messaging is a containment step.",
+          "concept": "staff-reminders"
+        }
+      ],
+      "explanation": "The manager has told the analyst that credentials were submitted. That changes the first move from analysis to containment: revoke sessions and tokens, reset the credentials and check the mailbox for forwarding rules the attacker may have added. Scoping other recipients, blocking the domain and warning staff follow. Where a user reports a message but has not clicked or submitted anything, analysis comes first.",
+      "teaching_point": "If credentials were submitted, contain the account first by revoking sessions and resetting the secret, then scope and inform.",
+      "reinforcement_example": "A solicitor says she approved a push notification she did not start; the analyst ends her sessions and resets her sign-in before looking for other victims.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-029",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "phishing-campaigns",
+      "stem": "A regional bank's security team plans its first company-wide phishing simulation. Which preparation step is MOST important before any emails are sent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Announce the date and wording of the lure to every member of staff in advance",
+          "correct": false,
+          "rationale": "Warned staff behave differently from how they would on an ordinary day, so the results say little about real risk.",
+          "misconception": "Thinks transparency about the test improves its accuracy.",
+          "concept": "simulation-design"
+        },
+        {
+          "key": "B",
+          "text": "Exclude the finance department so that live payments are not put at risk",
+          "correct": false,
+          "rationale": "Finance is a common target for attackers, so leaving it out removes the group that most needs the exercise.",
+          "misconception": "Avoids the highest-risk audience instead of managing the risk of testing it.",
+          "concept": "audience-selection"
+        },
+        {
+          "key": "C",
+          "text": "Get sign-off and brief the SOC (security operations centre) and help desk",
+          "correct": true,
+          "rationale": "Authorisation protects the team, and a briefed help desk and SOC (security operations centre) will not mistake the exercise for a real attack or waste effort on it.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "D",
+          "text": "Send the lure from a lookalike of a real supplier's domain",
+          "correct": false,
+          "rationale": "Impersonating a real third party can cause confusion, legal exposure and harm to that supplier's reputation.",
+          "misconception": "Believes the most realistic lure is always the best lure.",
+          "concept": "lure-realism"
+        }
+      ],
+      "explanation": "A phishing simulation is a controlled exercise. Before it starts, someone with authority must approve it, and the teams that would otherwise respond to a real attack must know it is coming so that reports are handled properly. Staff should not be told the wording, high-risk groups should be included and real third parties should not be impersonated.",
+      "teaching_point": "Authorise a phishing simulation and brief the teams that handle reports before sending anything.",
+      "reinforcement_example": "A university tells its service desk and security team the date of a simulation, then uses the report button logs to measure how quickly staff raise the alarm.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-030",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "unexpected-behaviour",
+      "stem": "A security analyst at a retail bank reviews user activity. Which activity is the clearest example of UNEXPECTED behaviour, rather than risky or unintentional behaviour?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A cashier sends a spreadsheet to the wrong colleague through autocomplete",
+          "correct": false,
+          "rationale": "This is a slip with no intent, so it is unintentional behaviour.",
+          "misconception": "Treats any unusual event as unexpected, ignoring the cause.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "B",
+          "text": "A branch manager gives her password to a temporary worker to save time",
+          "correct": false,
+          "rationale": "She knows the rule and chooses a shortcut, which is risky behaviour.",
+          "misconception": "Confuses a known shortcut with activity that is out of character.",
+          "concept": "risky-behaviour"
+        },
+        {
+          "key": "C",
+          "text": "A mortgage adviser connects a personal USB (Universal Serial Bus) drive to a work PC",
+          "correct": false,
+          "rationale": "Using unapproved equipment is a risky choice rather than a departure from the user's normal pattern.",
+          "misconception": "Treats policy-breaking as the same thing as unusual activity.",
+          "concept": "risky-behaviour"
+        },
+        {
+          "key": "D",
+          "text": "A call-centre account bulk-exports customer records at 03:00 outside shift hours",
+          "correct": true,
+          "rationale": "The activity is far outside the account's normal pattern of work and hours, which is what makes it unexpected and worth investigating.",
+          "concept": "unexpected-behaviour"
+        }
+      ],
+      "explanation": "Unexpected behaviour is activity that departs from the normal baseline for that user or account: unusual volume, hours or resources. A bulk export outside shift hours is the clearest case. The misdirected spreadsheet is unintentional, and sharing a password or using a personal drive are risky because the user knowingly bends the rules.",
+      "teaching_point": "Unexpected behaviour is a departure from a user's normal pattern, whatever the cause turns out to be.",
+      "reinforcement_example": "A hospital pharmacist's account that normally opens a few dozen records a day suddenly opens hundreds overnight, which raises an alert for review.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-031",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "unintentional-behaviour",
+      "stem": "Three times this quarter, staff at a dental group have emailed patient letters to the wrong person after picking the wrong autocomplete entry. Investigation finds no malicious intent. Which response BEST addresses the cause?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Issue disciplinary warnings to each member of staff involved",
+          "correct": false,
+          "rationale": "The mistakes were honest slips, and punishment tends to discourage people from reporting errors.",
+          "misconception": "Treats an accident as misconduct.",
+          "concept": "disciplinary-response"
+        },
+        {
+          "key": "B",
+          "text": "Block external email for every member of clinical staff",
+          "correct": false,
+          "rationale": "This stops legitimate work and removes a business function to solve a problem that a simple prompt can reduce.",
+          "misconception": "Reaches for the heaviest control rather than one matched to the cause.",
+          "concept": "over-restriction"
+        },
+        {
+          "key": "C",
+          "text": "Add a recipient confirmation prompt and short refresher training",
+          "correct": true,
+          "rationale": "A prompt catches the slip at the moment it happens, and training raises care in the process.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "D",
+          "text": "Put the staff involved under extra monitoring as likely malicious insiders",
+          "correct": false,
+          "rationale": "Nothing suggests intent, and treating accidental errors as insider activity misreads the evidence.",
+          "misconception": "Assumes repeated errors point to a deliberate insider.",
+          "concept": "insider-threat"
+        }
+      ],
+      "explanation": "Unintentional behaviour comes from mistakes and habits, not intent, so the response should make the mistake harder to make and help people do better. A confirmation prompt when sending to external addresses, plus a short refresher, targets the cause. Discipline, blanket blocks and monitoring for insiders do not fit honest errors.",
+      "teaching_point": "Respond to unintentional errors by making them harder to repeat, without blame.",
+      "reinforcement_example": "A solicitor's email client shows a warning whenever an attachment is sent to a domain outside the firm, and misdirected documents fall sharply.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-032",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "risky-behaviour",
+      "stem": "A trainer shows four activities taken from a staff survey. Which one is an example of risky behaviour?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Writing a work password on a note stuck to the monitor",
+          "correct": true,
+          "rationale": "The user knows the rule and takes a shortcut that exposes the credential, which is risky behaviour.",
+          "concept": "risky-behaviour"
+        },
+        {
+          "key": "B",
+          "text": "A sign-in from a country that the user has never visited",
+          "correct": false,
+          "rationale": "This departs from the user's normal pattern, so it is unexpected behaviour.",
+          "misconception": "Treats any warning sign as risky behaviour by the user.",
+          "concept": "unexpected-behaviour"
+        },
+        {
+          "key": "C",
+          "text": "Pressing reply-all on an email meant for one person",
+          "correct": false,
+          "rationale": "An accidental slip with no intent is unintentional behaviour.",
+          "misconception": "Sees every mistake as a deliberate risk.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "D",
+          "text": "Reporting a suspicious email through the report button",
+          "correct": false,
+          "rationale": "Using the report button is the approved action and is not risky.",
+          "misconception": "Thinks engaging with suspicious content is risky even when procedure is followed.",
+          "concept": "good-practice"
+        }
+      ],
+      "explanation": "Risky behaviour is when a user knowingly bypasses or bends a control, for convenience or speed. A written-down password is a clear case. A sign-in from a new country is unexpected, a reply-all slip is unintentional and using the report button is correct practice.",
+      "teaching_point": "Risky behaviour is a known shortcut that weakens a control, taken for convenience.",
+      "reinforcement_example": "An accountant keeps client spreadsheets on a personal memory stick because the shared drive is slow, knowing the rule forbids it.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-033",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "risky-behaviour",
+      "stem": "A build engineer at a software house disables endpoint protection on his laptop every morning because it slows compilation, and has done so for months. Logs show nothing else unusual and he has not hidden it. His team lead knows and has said nothing, the product is managed centrally by the security team, and he has six years of service with no previous incident. Which response is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Suspend his account while a possible insider case is opened",
+          "correct": false,
+          "rationale": "There is no sign of malicious intent, so an insider investigation is out of proportion. It would be right if the logs showed data theft or concealment.",
+          "misconception": "Treats every policy breach as insider activity.",
+          "concept": "insider-threat"
+        },
+        {
+          "key": "B",
+          "text": "Take no action unless the protection later raises a malware alert",
+          "correct": false,
+          "rationale": "A known, repeated weakening of a control is itself a risk and should be fixed before an alert is raised.",
+          "misconception": "Waits for harm before acting on a visible risk.",
+          "concept": "inaction"
+        },
+        {
+          "key": "C",
+          "text": "Ask him to sign a statement that he accepts the risk",
+          "correct": false,
+          "rationale": "A user cannot accept risk on the organisation's behalf, and a signature does not restore the control.",
+          "misconception": "Believes personal sign-off removes the company's exposure.",
+          "concept": "risk-acceptance"
+        },
+        {
+          "key": "D",
+          "text": "Re-enable the tool, explain the risk and tune it for speed",
+          "correct": true,
+          "rationale": "This restores the control, addresses the reason for the shortcut and keeps the response proportionate to risky but open behaviour.",
+          "concept": "risky-behaviour"
+        }
+      ],
+      "explanation": "The engineer is knowingly bending a rule for convenience and is open about it, which is risky behaviour rather than malicious activity. The proportionate response puts the control back, explains the risk and removes the reason for the shortcut by tuning the product. Suspension fits only when there are signs of intent; doing nothing or accepting the risk leaves the control off.",
+      "teaching_point": "Treat open, convenient rule-bending as risky behaviour: restore the control and remove the reason for the shortcut.",
+      "reinforcement_example": "A designer keeps turning off a web filter to reach a stock-photo site, so the security team adds the site to the approved list and asks her to leave the filter on.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-034",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "hybrid-remote-work",
+      "stem": "A management consultancy's staff often work on trains and at home. Which TWO practices should its remote-working guidance include? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Fit a privacy filter and keep the screen away from onlookers",
+          "correct": true,
+          "rationale": "A filter and careful positioning stop people nearby reading confidential material over the user's shoulder.",
+          "concept": "hybrid-remote-work"
+        },
+        {
+          "key": "B",
+          "text": "Save files to a personal cloud folder so they open on any device",
+          "correct": false,
+          "rationale": "Personal storage puts company data outside the organisation's control, monitoring and backup.",
+          "misconception": "Prefers convenience over keeping data in approved places.",
+          "concept": "shadow-it"
+        },
+        {
+          "key": "C",
+          "text": "Leave the home router on its default settings because only family use it",
+          "correct": false,
+          "rationale": "Default administrator credentials and old firmware are well known, and a home network is part of the remote-working risk.",
+          "misconception": "Treats the home network as automatically trusted.",
+          "concept": "home-network-security"
+        },
+        {
+          "key": "D",
+          "text": "Keep company data on managed devices, not a shared family computer",
+          "correct": true,
+          "rationale": "Managed devices have the organisation's controls, and a shared computer exposes data to other users and software.",
+          "concept": "hybrid-remote-work"
+        },
+        {
+          "key": "E",
+          "text": "Turn off automatic updates while travelling to save mobile data",
+          "correct": false,
+          "rationale": "Updates fix known flaws, and switching them off leaves the device exposed in the environment where it is most at risk.",
+          "misconception": "Sees updates as optional when connectivity is limited.",
+          "concept": "patching"
+        }
+      ],
+      "explanation": "Remote guidance deals with the places and equipment outside the office: who can see the screen, where the data is kept and how the device and the home network are protected. A privacy filter and sensible positioning deal with onlookers, and keeping company data on managed devices keeps it under the organisation's controls. Personal cloud storage, default router settings and disabled updates all weaken protection.",
+      "teaching_point": "Remote-working guidance covers what others can see, where data is stored and how the device and the home network are kept safe.",
+      "reinforcement_example": "A recruitment agency tells staff to take calls in private rooms, keep company files only on their issued laptops and install updates as soon as they are offered.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-035",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "insider-threat",
+      "stem": "A logistics company wants its staff to help spot insider threats. Which guidance should the awareness training give them?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Challenge colleagues who look suspicious and ask them to explain",
+          "correct": false,
+          "rationale": "Confronting a colleague can tip off a malicious insider and put the employee at risk, and it may wrongly accuse someone innocent.",
+          "misconception": "Believes spotting an insider means personally investigating them.",
+          "concept": "confrontation"
+        },
+        {
+          "key": "B",
+          "text": "Report unusual data handling through the confidential route",
+          "correct": true,
+          "rationale": "A confidential channel lets trained people assess the concern fairly and protects both the reporter and the colleague.",
+          "concept": "insider-threat"
+        },
+        {
+          "key": "C",
+          "text": "Assume monitoring already covers everything, so no report is needed",
+          "correct": false,
+          "rationale": "Technical monitoring cannot see everything, and people often notice behaviour that tools miss.",
+          "misconception": "Relies entirely on tools and treats staff observation as unnecessary.",
+          "concept": "monitoring-only"
+        },
+        {
+          "key": "D",
+          "text": "Leave reports to line managers, as colleagues should not comment",
+          "correct": false,
+          "rationale": "Employees are often the first to notice a problem, and an approved channel should be open to everyone.",
+          "misconception": "Thinks reporting is only a management duty.",
+          "concept": "reporting-culture"
+        }
+      ],
+      "explanation": "Awareness training should tell staff what to look for and what to do: note unusual handling of data or access, and report it through the official confidential route without confronting anyone. That keeps the process fair and safe. Challenging colleagues, assuming tools see everything and leaving it all to managers each undermine the process.",
+      "teaching_point": "Insider-threat awareness means noticing unusual behaviour and reporting it through the proper channel, not investigating personally.",
+      "reinforcement_example": "A building contractor's staff know to ring an anonymous hotline if they see a colleague photographing tender documents, and the matter is then reviewed by the security team.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-036",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "insider-threat",
+      "stem": "A hospital trust's awareness course teaches staff the behavioural warning signs of a possible malicious insider. Which TWO examples should the trainer include? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "A porter takes a week of annual leave booked months ago",
+          "correct": false,
+          "rationale": "Booked leave has an obvious, approved reason and is not a warning sign.",
+          "misconception": "Treats absence from work as suspicious by itself.",
+          "concept": "normal-behaviour"
+        },
+        {
+          "key": "B",
+          "text": "A pharmacist repeatedly opens records of people she does not treat",
+          "correct": true,
+          "rationale": "Accessing information with no work reason is a recognised indicator, as the access is outside the need of the role.",
+          "concept": "insider-threat"
+        },
+        {
+          "key": "C",
+          "text": "A nurse asks the help desk to unlock her account after a long weekend",
+          "correct": false,
+          "rationale": "Forgotten or locked accounts are routine and not an indicator.",
+          "misconception": "Reads ordinary help-desk requests as signs of abuse.",
+          "concept": "normal-behaviour"
+        },
+        {
+          "key": "D",
+          "text": "A consultant works late to meet a published reporting deadline",
+          "correct": false,
+          "rationale": "Late hours with a clear business reason are normal. They matter only when there is no reason and sensitive data is involved.",
+          "misconception": "Takes unusual hours alone as proof of malicious intent.",
+          "concept": "normal-behaviour"
+        },
+        {
+          "key": "E",
+          "text": "A records clerk facing dismissal starts copying archive files to a personal drive",
+          "correct": true,
+          "rationale": "Grievance combined with copying data to a personal device is a classic warning sign of data theft.",
+          "concept": "insider-threat"
+        }
+      ],
+      "explanation": "Useful warning signs combine access or activity with no business reason, or with motive and opportunity: browsing records outside the role, or copying data to personal storage after bad news. Booked leave, routine help-desk requests and late work with an obvious reason are normal and would flood the reporting process with false alarms.",
+      "teaching_point": "Warning signs are behaviours with no business reason or with clear motive and opportunity, not ordinary working patterns.",
+      "reinforcement_example": "A bank trains staff to report a colleague who is leaving on poor terms and starts emailing client lists to a personal address.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-037",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "policy-handbooks",
+      "stem": "A building society updates its acceptable use policy and must show an auditor that every employee has seen the changes. Which approach provides the BEST evidence?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Email the revised policy to every staff mailbox",
+          "correct": false,
+          "rationale": "Delivery of an email does not show that it was opened or understood.",
+          "misconception": "Treats sending as proof of reading.",
+          "concept": "policy-distribution"
+        },
+        {
+          "key": "B",
+          "text": "Pin the revised policy to the intranet front page for a month",
+          "correct": false,
+          "rationale": "A page view cannot be tied to each employee, so there is no individual record.",
+          "misconception": "Thinks publication is the same as acknowledgement.",
+          "concept": "policy-distribution"
+        },
+        {
+          "key": "C",
+          "text": "Collect a dated acknowledgement from each employee",
+          "correct": true,
+          "rationale": "A recorded acknowledgement for each person is evidence that can be shown to an auditor.",
+          "concept": "policy-handbooks"
+        },
+        {
+          "key": "D",
+          "text": "Read out the main changes at the quarterly staff meeting",
+          "correct": false,
+          "rationale": "Attendance and attention are not recorded, and some staff will miss the meeting.",
+          "misconception": "Assumes a briefing reaches and binds everyone present.",
+          "concept": "policy-distribution"
+        }
+      ],
+      "explanation": "Policies and handbooks only work if people have seen and accepted them, and an auditor will want a record. A dated acknowledgement from each person, such as an electronic signature stored by HR, is evidence for every individual. Emails, intranet notices and spoken briefings are ways to communicate, but they leave no individual record.",
+      "teaching_point": "Keep an individual, dated acknowledgement as evidence that each employee has seen a policy.",
+      "reinforcement_example": "A care provider has each new carer sign the staff handbook on their first day and re-sign it whenever the handbook changes.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-038",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "operational-security",
+      "stem": "A pharmacy storeroom holds controlled drugs, and its door closes behind each person who badges in. Last month the door was found propped open twice. A porter the pharmacist recognises, with both hands full, asks her to hold the door because his badge is in his pocket. Staff are trained to challenge unbadged entry. What should she do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ask him to use his own card, and send him to reception if it fails",
+          "correct": true,
+          "rationale": "Everyone entering a controlled room must be authorised by the access system, which also records entry. Reception can resolve the problem properly.",
+          "concept": "operational-security"
+        },
+        {
+          "key": "B",
+          "text": "Hold the door because she knows him, and record his name afterwards",
+          "correct": false,
+          "rationale": "Recognising a person is not the same as the access system authorising them, and a later note does not undo the entry.",
+          "misconception": "Treats familiarity as authorisation.",
+          "concept": "tailgating"
+        },
+        {
+          "key": "C",
+          "text": "Let him in only if a colleague inside vouches for him",
+          "correct": false,
+          "rationale": "A spoken assurance is not a control, and the storeroom's rule is based on a valid badge.",
+          "misconception": "Replaces the access control with a colleague's say-so.",
+          "concept": "verbal-assurance"
+        },
+        {
+          "key": "D",
+          "text": "Hold the door but keep an eye on him until he leaves the room",
+          "correct": false,
+          "rationale": "Watching afterwards does not stop an unauthorised entry, and the rule has already been broken.",
+          "misconception": "Treats observation as a substitute for prevention.",
+          "concept": "detective-only"
+        }
+      ],
+      "explanation": "Situational awareness means noticing a departure from the expected process and acting on it politely but firmly. Here the process is that everyone badges in. Even a known colleague must use his own card, and reception is the proper route if it does not work. Vouching, recording the name later and watching him are all ways of letting the rule be bypassed.",
+      "teaching_point": "Challenge unbadged entry politely, even for people you know, and route them to the proper process.",
+      "reinforcement_example": "A nursery worker refuses to hold the staff door for a parent she recognises and directs her to the front desk instead.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-039",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "password-management",
+      "stem": "A nurse at a private clinic is told her work email address and password appeared in a leak from a gym booking website. She used the same password for her clinic account. What should she do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Change only the gym website password and keep the clinic one",
+          "correct": false,
+          "rationale": "The clinic account uses the leaked password too, so attackers can try it there straight away.",
+          "misconception": "Thinks only the breached site needs action.",
+          "concept": "password-reuse"
+        },
+        {
+          "key": "B",
+          "text": "Change the clinic password and report the exposure to IT",
+          "correct": true,
+          "rationale": "The reused password is already in attackers' hands, so changing it closes the risk, and reporting lets the clinic check for misuse and add MFA (multi-factor authentication).",
+          "concept": "password-management"
+        },
+        {
+          "key": "C",
+          "text": "Add a digit to the end of the old password on both accounts",
+          "correct": false,
+          "rationale": "A small variation of a leaked password is easy for an attacker to guess.",
+          "misconception": "Believes minor changes make a leaked password safe.",
+          "concept": "password-variation"
+        },
+        {
+          "key": "D",
+          "text": "Wait for a suspicious sign-in alert before changing any password",
+          "correct": false,
+          "rationale": "Waiting gives attackers time to use the known password before anyone notices.",
+          "misconception": "Waits for visible harm before acting.",
+          "concept": "inaction"
+        }
+      ],
+      "explanation": "Password reuse turns a breach at one site into a risk at every other site that shares the password. The right first step is to change the clinic password to a new, unique one, and report the exposure so that the organisation can check the account and strengthen it, for instance with MFA (multi-factor authentication) and a password manager. Changing only the gym password, making a small variation or waiting all leave the clinic account exposed.",
+      "teaching_point": "When a password is exposed, change it everywhere it was reused and report the exposure.",
+      "reinforcement_example": "A teacher learns that a forum she used was breached, so she changes her school login at once and asks the school to enable MFA (multi-factor authentication) on her account.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-040",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "initial-vs-recurring",
+      "stem": "A university runs a security induction for new staff and a short refresher course every year. Which statement BEST explains the purpose of the yearly refresher?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Repeating the course removes the need for technical controls",
+          "correct": false,
+          "rationale": "Training reduces risk but never replaces technical controls, which work in layers with people.",
+          "misconception": "Believes enough training makes controls unnecessary.",
+          "concept": "training-limits"
+        },
+        {
+          "key": "B",
+          "text": "Threats change, and knowledge fades unless it is reinforced",
+          "correct": true,
+          "rationale": "Recurring training updates people on new tactics and refreshes what they have forgotten.",
+          "concept": "initial-vs-recurring"
+        },
+        {
+          "key": "C",
+          "text": "Staff must re-sit the induction test until everyone scores full marks",
+          "correct": false,
+          "rationale": "Awareness programmes aim to change behaviour, not to chase perfect scores on a test.",
+          "misconception": "Equates a perfect test result with secure behaviour.",
+          "concept": "awareness-metrics"
+        },
+        {
+          "key": "D",
+          "text": "Refreshers are meant only for staff who failed the induction assessment",
+          "correct": false,
+          "rationale": "Everyone needs reinforcement, not just those who scored poorly at the start.",
+          "misconception": "Treats recurring training as remedial.",
+          "concept": "targeted-training"
+        }
+      ],
+      "explanation": "Initial training, such as an induction, gives new staff the basics. Recurring training repeats and updates it because attackers change their methods and people forget what they are not reminded of. It is for everyone, it does not replace technical controls and it is not about reaching perfect scores.",
+      "teaching_point": "Recurring training exists because threats change and memory fades.",
+      "reinforcement_example": "A hospital trust gives every clinician a five-minute annual update on new scam techniques, in addition to the course they took on joining.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-041",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "awareness-metrics",
+      "stem": "A retail group's board is told that 100% of staff completed the annual awareness module, yet the latest phishing simulation shows 30% of staff clicking the lure and only 4% reporting it. Which conclusion is BEST supported by this evidence?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The programme is effective, because completion is 100%",
+          "correct": false,
+          "rationale": "Completion measures delivery, not whether behaviour has changed, and the simulation shows behaviour has not.",
+          "misconception": "Treats completion as proof of effectiveness.",
+          "concept": "awareness-metrics"
+        },
+        {
+          "key": "B",
+          "text": "The simulation is unreliable, because it contradicts the completion figure",
+          "correct": false,
+          "rationale": "The two figures measure different things and do not contradict each other. The simulation is direct evidence of behaviour.",
+          "misconception": "Discards behavioural evidence that disagrees with a favourable figure.",
+          "concept": "simulation-validity"
+        },
+        {
+          "key": "C",
+          "text": "Completion records delivery only; behaviour needs separate measures",
+          "correct": true,
+          "rationale": "Completion records that training happened, while click and report rates show what people actually do when a lure arrives.",
+          "concept": "awareness-metrics"
+        },
+        {
+          "key": "D",
+          "text": "The module is too short and should be extended to a full day",
+          "correct": false,
+          "rationale": "Nothing in the evidence shows that length is the problem, and a longer course does not guarantee better behaviour.",
+          "misconception": "Jumps to a fix before diagnosing the cause.",
+          "concept": "programme-design"
+        }
+      ],
+      "explanation": "Completion rates show that the training was delivered. They do not show that behaviour has changed. The simulation results do: a high click rate and a low report rate show that people still fall for lures and are not raising the alarm. The sensible conclusion is that behavioural measures should drive the programme, and the content should be reviewed against them.",
+      "teaching_point": "Measure awareness by behaviour, such as click and report rates, not only by completion.",
+      "reinforcement_example": "A logistics firm finds that every driver passed the safety quiz but incident reports show the same unsafe habits, so it starts observing practice instead of only counting quiz passes.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-042",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "programme-development",
+      "stem": "A defence supplier's awareness programme has run for two years with 99% completion but a stalled click rate. The manager decides to improve it. Which activity belongs to DEVELOPMENT rather than execution or monitoring?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Chasing up staff who have not yet completed the annual module",
+          "correct": false,
+          "rationale": "Delivering and chasing training is part of running the programme, which is execution.",
+          "misconception": "Treats routine delivery as programme design.",
+          "concept": "programme-execution"
+        },
+        {
+          "key": "B",
+          "text": "Sending the next monthly simulation to the whole finance team",
+          "correct": false,
+          "rationale": "Running a scheduled simulation is execution of the existing plan.",
+          "misconception": "Sees any activity that involves the programme as development.",
+          "concept": "programme-execution"
+        },
+        {
+          "key": "C",
+          "text": "Recording which staff reported the last simulated phishing email",
+          "correct": false,
+          "rationale": "Capturing report data is reporting and monitoring, which feeds development but is not development itself.",
+          "misconception": "Confuses collecting data with using it to redesign the programme.",
+          "concept": "reporting-and-monitoring"
+        },
+        {
+          "key": "D",
+          "text": "Revising content to target the roles causing most incidents",
+          "correct": true,
+          "rationale": "Using results to redesign content and audiences is development.",
+          "concept": "programme-development"
+        }
+      ],
+      "explanation": "Development is the design and improvement of the programme: deciding audiences, objectives and content from the risks and the results. Execution is running the plan, such as delivering modules and simulations, and monitoring is collecting the data. Revising content to target the highest-risk roles uses the evidence to redesign the programme, so it is development.",
+      "teaching_point": "Development designs and improves the programme from evidence; execution delivers it and monitoring measures it.",
+      "reinforcement_example": "A council reads its incident reports, sees that most mistakes come from the housing team and rewrites that team's training to use their own case examples.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-043",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "social-engineering",
+      "stem": "A caller claiming to be from IT asks an employee to read out the six-digit code just sent to her phone. What should awareness training tell staff to do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Read the code out once the caller's name is found in the staff directory",
+          "correct": false,
+          "rationale": "A real name proves nothing, because attackers research names in advance and can use them on a call.",
+          "misconception": "Believes a genuine-looking name is proof of identity.",
+          "concept": "social-engineering"
+        },
+        {
+          "key": "B",
+          "text": "Read the code out only if the caller already knows her username",
+          "correct": false,
+          "rationale": "Usernames are easy to find or guess, so knowing one does not prove the caller is genuine.",
+          "misconception": "Treats knowledge of a username as proof of identity.",
+          "concept": "social-engineering"
+        },
+        {
+          "key": "C",
+          "text": "Refuse and end the call, because genuine IT staff never ask for a code",
+          "correct": true,
+          "rationale": "A one-time code is a secret that IT staff do not need. Asking for it is a classic sign of social engineering aimed at defeating multi-factor authentication.",
+          "concept": "social-engineering"
+        },
+        {
+          "key": "D",
+          "text": "Ask the caller to email the request, so that the code has a record",
+          "correct": false,
+          "rationale": "A written request does not prove who sent it, because email can be spoofed, and the code would still be disclosed.",
+          "misconception": "Thinks a written record makes disclosure safe.",
+          "concept": "recognising-phishing"
+        }
+      ],
+      "explanation": "One-time codes exist to prove that the account holder is present, so no genuine support worker needs them read out. A caller who asks for one, usually with some urgency, is trying to get past authentication. Training should give staff a simple rule: never share a code, end the call and report it.",
+      "teaching_point": "Staff should never disclose one-time codes, and a request for one is a sign of social engineering.",
+      "reinforcement_example": "A warehouse supervisor receives a text from someone posing as the delivery platform asking for the verification code just sent to her, and she ignores it and tells security.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-044",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "recognising-phishing",
+      "select": 2,
+      "stem": "Brightwell Estates' genuine payroll emails always come from the brightwell-estates.example domain and greet staff by name. An employee receives the message below.\n\n```\nFrom: Payroll Team <payroll@brightwell-benefits.example>\nSubject: Pension contribution error\nDear Priya,\nWe found an error in your pension contribution. Confirm your details\nwithin 12 hours or your pension payment will be suspended.\n[Confirm details]\n```\n\nWhich TWO features show that the message is likely to be phishing? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "The sender's address is a lookalike of the company's usual payroll address",
+          "correct": true,
+          "rationale": "The message comes from a lookalike domain, which is a strong sign that the sender is not who they claim to be.",
+          "concept": "recognising-phishing"
+        },
+        {
+          "key": "B",
+          "text": "It is addressed to the employee by her first name",
+          "correct": false,
+          "rationale": "The real payroll emails also use names, so this is consistent with genuine mail and is not a warning sign.",
+          "misconception": "Treats personalisation as a sign of an attack."
+        },
+        {
+          "key": "C",
+          "text": "It mentions pension contributions, a topic payroll normally covers",
+          "correct": false,
+          "rationale": "A relevant topic makes a message believable but does not show it is malicious.",
+          "misconception": "Treats a plausible subject as proof of authenticity or of an attack."
+        },
+        {
+          "key": "D",
+          "text": "A 12-hour deadline is backed by a threat of a penalty if she delays",
+          "correct": true,
+          "rationale": "Pressure to act quickly under threat is a classic phishing tactic that aims to stop recipients thinking.",
+          "concept": "recognising-phishing"
+        },
+        {
+          "key": "E",
+          "text": "It contains a clickable button instead of plain text",
+          "correct": false,
+          "rationale": "Genuine business email also uses buttons; a button is only suspicious if its destination does not match.",
+          "misconception": "Treats any link or button as proof of phishing."
+        },
+        {
+          "key": "F",
+          "text": "It arrived during normal working hours on a weekday",
+          "correct": false,
+          "rationale": "Attackers send at any time, so the time of arrival says nothing either way.",
+          "misconception": "Believes phishing arrives only outside office hours."
+        }
+      ],
+      "explanation": "Two things in the message can be checked from the message alone. The sender's domain is a lookalike, not the company's real payroll domain, and the 12-hour deadline with a threat to suspend payment is designed to rush the reader. Her name, a believable topic, a button and the time of arrival are all features that genuine messages share.",
+      "teaching_point": "Check the sender's real address and watch for urgency backed by a threat.",
+      "reinforcement_example": "A clinic's receptionist spots that an email supposedly from the practice's payroll provider comes from a different domain and threatens to stop her pay unless she confirms her bank details by the end of the day.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-045",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "phishing-campaigns",
+      "stem": "A school trust ran three phishing simulations this year. The click rate fell from 22% to 9%, but only 2% of staff used the report button each time. Which action would BEST improve the programme?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Teach staff how and why to raise suspicious emails, and set a target for how many do",
+          "correct": true,
+          "rationale": "A low report rate means real attacks may go unseen. Staff need to know how to report, and the report rate needs measuring alongside the click rate.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "B",
+          "text": "Stop the simulations, because a falling click rate shows that staff now spot every lure",
+          "correct": false,
+          "rationale": "A lower click rate is progress but not proof that every lure is spotted, and reports are how the security team learns of real attacks.",
+          "misconception": "Treats click rate alone as the measure of success.",
+          "concept": "awareness-metrics"
+        },
+        {
+          "key": "C",
+          "text": "Publish the names of staff who clicked, to raise accountability",
+          "correct": false,
+          "rationale": "Naming and shaming discourages people from reporting mistakes, which makes the low report rate worse.",
+          "misconception": "Thinks public blame improves behaviour.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "D",
+          "text": "Add a compulsory yearly quiz and treat completions as the main measure",
+          "correct": false,
+          "rationale": "Completion records show delivery, not behaviour, so they would not address the low report rate.",
+          "misconception": "Treats course completion as evidence of changed behaviour.",
+          "concept": "awareness-metrics"
+        }
+      ],
+      "explanation": "Click rate and report rate answer different questions. A falling click rate shows staff are being fooled less often, but a 2% report rate means most suspicious messages never reach the security team. Good simulations teach the reporting habit and measure it, without blaming individuals.",
+      "teaching_point": "Phishing campaigns should build the habit of reporting and measure report rate as well as click rate.",
+      "reinforcement_example": "A housing association adds a one-click report button to its email client and sets a target for the proportion of simulated phishing messages reported within an hour.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-046",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "responding-to-reports",
+      "stem": "A legal assistant at a law firm uses the report button on an email that the SOC (security operations centre) confirms was phishing. She did not click anything, and it has already been purged from every mailbox. What should the analysts do for her?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Add her name to a list of users who need extra training",
+          "correct": false,
+          "rationale": "She did the right thing. Treating a report as a failure would discourage her and others from reporting.",
+          "misconception": "Treats the person who reports as the one at fault.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "B",
+          "text": "Send no reply, so that attackers cannot learn the report was acted on",
+          "correct": false,
+          "rationale": "The attacker cannot see internal replies, and silence makes staff feel reporting is pointless.",
+          "misconception": "Believes feedback to reporters helps attackers.",
+          "concept": "responding-to-reports"
+        },
+        {
+          "key": "C",
+          "text": "Tell her it was malicious and thank her for helping",
+          "correct": true,
+          "rationale": "Prompt feedback confirms that her report mattered and encourages her to keep reporting.",
+          "concept": "responding-to-reports"
+        },
+        {
+          "key": "D",
+          "text": "Ask her to forward the email to colleagues as a warning",
+          "correct": false,
+          "rationale": "Forwarding a malicious message spreads it again and could lead to a click; warnings should come from the security team.",
+          "misconception": "Thinks sharing the original message is a safe way to warn others.",
+          "concept": "responding-to-reports"
+        }
+      ],
+      "explanation": "Responding to a reported message includes closing the loop with the reporter. The analysts have already contained the message, so the last step is to confirm the outcome and thank her. That feedback builds a reporting culture, which is the early warning system the security team depends on.",
+      "teaching_point": "Respond to every report with feedback, because a reporting culture depends on people seeing that reports matter.",
+      "reinforcement_example": "A bank's security team replies within the hour to each phishing report with a one-line outcome and a thank you, and its monthly report volume doubles.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-047",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "unexpected-behaviour",
+      "stem": "An analyst reviews the activity of an accounts payable clerk whose usual pattern is a London office laptop and her registered phone.\n\n```\nAccount: l.okafor (accounts payable)\n08:55  Sign-in, London office, managed laptop\n09:10  Opens the weekly supplier payment batch\n12:30  Sign-in, registered mobile phone, London\n13:05  Sign-in, unregistered device, Vietnam\n13:07  Exports supplier bank-detail list (4,200 records)\n13:20  Sign-out\n```\n\nWhich activity is the clearest sign of unexpected behaviour that should be escalated?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The 09:10 opening of the weekly supplier payment batch by the clerk",
+          "correct": false,
+          "rationale": "Opening the batch is her normal task and matches her usual pattern.",
+          "misconception": "Treats routine work as suspicious."
+        },
+        {
+          "key": "B",
+          "text": "The 12:30 sign-in from her registered mobile phone in London",
+          "correct": false,
+          "rationale": "The phone is registered and in London, so this fits her normal pattern.",
+          "misconception": "Treats any mobile sign-in as suspicious."
+        },
+        {
+          "key": "C",
+          "text": "The 08:55 sign-in from the managed laptop in the London office",
+          "correct": false,
+          "rationale": "This is exactly her usual device and location.",
+          "misconception": "Treats the first sign-in of the day as suspicious."
+        },
+        {
+          "key": "D",
+          "text": "The 13:05 sign-in from a new country and the export that followed",
+          "correct": true,
+          "rationale": "A new device in a distant country, followed within two minutes by a large export of bank details, departs sharply from her pattern and suggests a compromised account.",
+          "concept": "unexpected-behaviour"
+        }
+      ],
+      "explanation": "Anomalous behaviour is judged against the user's own baseline. Sign-ins from the office laptop and her registered phone fit that baseline. A sign-in from an unregistered device in Vietnam just after a London sign-in, followed by a bulk export of supplier bank details, is far outside it and should be escalated for investigation.",
+      "teaching_point": "Unexpected behaviour is activity that departs from the user's normal pattern, such as a new location or device followed by bulk data access.",
+      "reinforcement_example": "A school bursar who always works from one office signs in from another continent at night and downloads the payroll file, which triggers an alert.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-048",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "unintentional-behaviour",
+      "stem": "An office manager at a dental practice realises she attached the wrong patient list to an email sent to a supplier one minute ago, and tells IT. What should be done FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Start a disciplinary process to deter further mistakes",
+          "correct": false,
+          "rationale": "Discipline for an honest mistake discourages people from reporting. The priority is to limit the exposure.",
+          "misconception": "Thinks punishment is the first response to an unintentional error.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "B",
+          "text": "Recall the message and ask the supplier to delete it unread",
+          "correct": true,
+          "rationale": "Containing the exposure quickly gives the best chance of limiting harm; the incident can then be logged and reviewed.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "C",
+          "text": "Wait to see whether the supplier replies before taking any action",
+          "correct": false,
+          "rationale": "Waiting lets any exposure grow and gives up the chance that the email is still unread.",
+          "misconception": "Believes action is needed only once harm is confirmed.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "D",
+          "text": "Suspend her email account until she has been retrained",
+          "correct": false,
+          "rationale": "Suspension does not retrieve the data and treats an honest mistake as misconduct. Retraining can follow later.",
+          "misconception": "Applies a sanction instead of containing the incident.",
+          "concept": "unintentional-behaviour"
+        }
+      ],
+      "explanation": "She made a mistake and reported it quickly, which is exactly what the organisation wants. The first priority is to contain the exposure by recalling the message and asking the supplier to delete it unread. Logging the incident, assessing whether a data breach must be reported and refresher training come next.",
+      "teaching_point": "When a mistake is reported, contain the exposure first and deal with learning afterwards.",
+      "reinforcement_example": "A solicitor's clerk tells IT within minutes that a client bundle went to the wrong address, and IT recalls the message and rings the recipient before the file is opened.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-049",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "risky-behaviour",
+      "stem": "Which example is risky behaviour, where a user knowingly takes a shortcut that increases risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sharing a login with a colleague to meet a deadline",
+          "correct": true,
+          "rationale": "The user knows the rule and chooses to bypass it for convenience, which is risky behaviour.",
+          "concept": "risky-behaviour"
+        },
+        {
+          "key": "B",
+          "text": "Replying to a customer with the wrong template by mistake",
+          "correct": false,
+          "rationale": "This is an honest error and is unintentional, not a knowing shortcut.",
+          "misconception": "Treats any mistake as risky behaviour.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "C",
+          "text": "Signing in from a new country while on a business trip",
+          "correct": false,
+          "rationale": "This is unexpected compared with the user's usual pattern, but it is not a knowing shortcut.",
+          "misconception": "Treats unusual activity as risky behaviour.",
+          "concept": "unexpected-behaviour"
+        },
+        {
+          "key": "D",
+          "text": "Clicking a convincing phishing link that looked genuine",
+          "correct": false,
+          "rationale": "The user did not choose to take a risk; they were deceived, so this is unintentional.",
+          "misconception": "Treats a successful deception as a deliberate shortcut.",
+          "concept": "unintentional-behaviour"
+        }
+      ],
+      "explanation": "Risky behaviour is a knowing choice to bypass a control or rule for convenience, such as sharing a login or disabling protection. Unintentional behaviour is a mistake or being fooled, and unexpected behaviour is activity that departs from the user's normal pattern, whatever the reason.",
+      "teaching_point": "Risky behaviour is a knowing shortcut that raises risk, as opposed to a mistake or an unusual pattern.",
+      "reinforcement_example": "A warehouse supervisor writes the stock system password on the back of a clipboard so that the night shift can log in faster.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-050",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "policy-handbooks",
+      "stem": "A manufacturer's 40-page security policy sits in an intranet folder, and audits show staff routinely break its clear-desk and visitor rules. The policy is technically accurate. Which change would BEST improve compliance?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Lengthen the policy so that it covers every possible situation in much more detail",
+          "correct": false,
+          "rationale": "A longer document is even less likely to be read. The problem is accessibility, not missing detail.",
+          "misconception": "Believes more detail leads to better compliance.",
+          "concept": "policy-handbooks"
+        },
+        {
+          "key": "B",
+          "text": "Require annual acknowledgement of the policy without changing its content",
+          "correct": false,
+          "rationale": "Acknowledgement proves that staff were told, but it does not make a dense document easier to follow.",
+          "misconception": "Treats signed acknowledgement as a substitute for understanding.",
+          "concept": "policy-handbooks"
+        },
+        {
+          "key": "C",
+          "text": "Add sanctions on the last page and email the policy to all staff again",
+          "correct": false,
+          "rationale": "Repeating an unreadable document with threats will not make the rules clear or memorable.",
+          "misconception": "Believes the threat of sanctions is enough to drive compliance.",
+          "concept": "policy-handbooks"
+        },
+        {
+          "key": "D",
+          "text": "Publish a short handbook with plain guidance, examples and a reporting route",
+          "correct": true,
+          "rationale": "A concise handbook with examples makes the rules easy to find and apply, and it tells staff where to go with concerns.",
+          "concept": "policy-handbooks"
+        }
+      ],
+      "explanation": "Policies set out the rules, but staff follow what they can find, understand and apply. A short handbook with plain wording, realistic examples and a reporting route turns the policy into everyday guidance. Longer text, repeated acknowledgements and sanctions do not tackle the cause.",
+      "teaching_point": "Policies and handbooks work when they are short, clear and practical, not merely accurate.",
+      "reinforcement_example": "A council replaces a 60-page information security policy with a six-page staff guide of do and do not examples and sees fewer clear-desk breaches at its next audit.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-051",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "situational-awareness",
+      "stem": "During a visitor tour of a call centre, an agent notices a visitor reading customer names from her monitor. What action reflects good situational awareness?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Carry on working, because escorted visitors are trusted",
+          "correct": false,
+          "rationale": "An escort does not stop a visitor from reading a monitor, and trusting visitors lets sensitive data be exposed.",
+          "misconception": "Assumes visitors with an escort pose no risk.",
+          "concept": "situational-awareness"
+        },
+        {
+          "key": "B",
+          "text": "Ask the visitor to sign a confidentiality form on the spot before the tour continues",
+          "correct": false,
+          "rationale": "Paperwork on the spot does not stop the exposure and is not the agent's role.",
+          "misconception": "Thinks a signature removes the risk of a visitor seeing data.",
+          "concept": "policy-handbooks"
+        },
+        {
+          "key": "C",
+          "text": "Lock her screen at once and tell her supervisor what happened",
+          "correct": true,
+          "rationale": "Locking the screen stops the exposure immediately and telling the supervisor lets the tour route be changed.",
+          "concept": "situational-awareness"
+        },
+        {
+          "key": "D",
+          "text": "Restart her computer so that the session data is cleared",
+          "correct": false,
+          "rationale": "Restarting does not address the visitor who can already see the data, and it wastes time.",
+          "misconception": "Believes a restart removes the risk of someone seeing the data.",
+          "concept": "situational-awareness"
+        }
+      ],
+      "explanation": "Situational awareness means noticing what is happening around you, such as who can see your screen, and acting quickly. Locking the screen removes the exposure and telling the supervisor allows the tour to be rerouted. The other options do nothing about the visitor who is already reading.",
+      "teaching_point": "Situational awareness is noticing who and what is around you and acting on it.",
+      "reinforcement_example": "A bank cashier on a train turns her laptop away from a passenger reading over her shoulder and finishes the work on arrival at the office.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-052",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "password-management",
+      "stem": "A bank is revising its staff handbook in line with current NIST (National Institute of Standards and Technology) guidance on passwords. Which rule should it adopt?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Force a change every 30 days and require a symbol in every single password",
+          "correct": false,
+          "rationale": "Frequent forced changes and rigid composition rules are no longer recommended because they push users to predictable variations.",
+          "misconception": "Relies on older advice that regular rotation improves security.",
+          "concept": "password-management"
+        },
+        {
+          "key": "B",
+          "text": "Allow long passphrases and require a change only on suspected compromise",
+          "correct": true,
+          "rationale": "Current guidance favours length and does not call for periodic changes unless there is evidence of compromise.",
+          "concept": "password-management"
+        },
+        {
+          "key": "C",
+          "text": "Cap passwords at 12 characters so that staff can remember them",
+          "correct": false,
+          "rationale": "Low maximum lengths make passwords weaker; guidance asks systems to allow long passphrases.",
+          "misconception": "Believes shorter passwords reduce the burden without cost to security.",
+          "concept": "password-management"
+        },
+        {
+          "key": "D",
+          "text": "Allow one strong password to be reused across all work systems",
+          "correct": false,
+          "rationale": "Reuse means one breach exposes every system, so each account needs its own secret.",
+          "misconception": "Thinks reuse is safe when the password is strong.",
+          "concept": "password-management"
+        }
+      ],
+      "explanation": "Current NIST (National Institute of Standards and Technology) guidance favours long, memorable passphrases, blocking known-breached passwords and changing passwords only when compromise is suspected. Forced 30-day rotation and rigid composition rules lead users to weak, predictable patterns. Short length limits and password reuse both weaken security.",
+      "teaching_point": "Modern password guidance favours length and uniqueness over forced rotation and complexity rules.",
+      "reinforcement_example": "A charity drops its 90-day password expiry and symbol rule, asks for passphrases of at least 14 characters and forces a reset only after a breach alert.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-053",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.training"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "insider-threat",
+      "stem": "A consultancy's awareness course explains why the weeks after a resignation carry extra insider risk, because leavers keep legitimate access to client files. Which action BEST reflects that guidance?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Review and reduce the leaver's access promptly, while watching for unusual data transfers",
+          "correct": true,
+          "rationale": "Leavers still hold legitimate access, so trimming it to what the handover needs and monitoring for bulk copying reduces the risk.",
+          "concept": "insider-threat"
+        },
+        {
+          "key": "B",
+          "text": "Ask the leaver to confirm in writing that no data has been kept, and take no further steps",
+          "correct": false,
+          "rationale": "A declaration is only a claim. It does not stop or detect copying of data.",
+          "misconception": "Treats a signed declaration as sufficient control.",
+          "concept": "attestation"
+        },
+        {
+          "key": "C",
+          "text": "Give the leaver temporary administrator access to finish handover tasks",
+          "correct": false,
+          "rationale": "Extra rights increase what a leaver could take or damage.",
+          "misconception": "Believes smooth handovers justify wider access.",
+          "concept": "insider-threat"
+        },
+        {
+          "key": "D",
+          "text": "Wait until the leaver's last day before looking at their activity at all",
+          "correct": false,
+          "rationale": "The risk is highest during the notice period, so waiting until the last day misses the period in which data is most likely to be copied.",
+          "misconception": "Believes monitoring should start only at departure.",
+          "concept": "insider-threat"
+        }
+      ],
+      "explanation": "People who are leaving keep legitimate access and may feel little loyalty, so the notice period is a recognised high-risk time for data theft. Good practice is to limit access to what the handover needs and to monitor for unusual copying, then remove access when they go. Staff awareness material should explain why this is done.",
+      "teaching_point": "Leavers keep legitimate access, so reduce it promptly and watch for unusual data movement.",
+      "reinforcement_example": "A law firm moves a resigning associate to read-only access on her current cases and alerts on any large download from the document store during her notice period.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-054",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "programme-execution",
+      "stem": "A distribution centre employs 300 shift workers. They have no desk time, no company email access on the floor and little time away from the warehouse. Which delivery method would BEST suit its security awareness programme?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A single 60-minute online course to be completed at home outside the shift",
+          "correct": false,
+          "rationale": "This assumes access to a computer and a long block of time, neither of which these workers have.",
+          "misconception": "Assumes an online course suits every working pattern.",
+          "concept": "programme-execution"
+        },
+        {
+          "key": "B",
+          "text": "A detailed handbook placed on the intranet for self-study",
+          "correct": false,
+          "rationale": "Self-study needs desk time and a motivation that is unlikely on a warehouse floor, so few would read it.",
+          "misconception": "Treats publishing material as the same as delivering training.",
+          "concept": "policy-handbooks"
+        },
+        {
+          "key": "C",
+          "text": "Phishing simulations sent only to people who clicked in the past",
+          "correct": false,
+          "rationale": "Targeting only past clickers leaves most workers untrained and relies on email they rarely use.",
+          "misconception": "Believes simulations alone can deliver a whole programme.",
+          "concept": "phishing-campaigns"
+        },
+        {
+          "key": "D",
+          "text": "Short in-person briefings at the start of each shift, repeated often",
+          "correct": true,
+          "rationale": "Brief face-to-face sessions fit the working pattern, reach everyone and can be repeated to reinforce key messages.",
+          "concept": "programme-execution"
+        }
+      ],
+      "explanation": "Executing a programme means choosing delivery that fits the audience. Shift workers with little time away from the floor are best reached by short sessions at the start of a shift, repeated over the year. Online courses, intranet handbooks and targeted simulations assume desk time or reach only some workers.",
+      "teaching_point": "Deliver awareness in a way that fits how the audience actually works.",
+      "reinforcement_example": "A bus operator trains its drivers in ten-minute talks at the depot before the first duty of the day, because they never sit at a computer.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-055",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "awareness-monitoring",
+      "stem": "A retailer's phishing simulations show that about 6% of staff click in every run, and the same few people appear each time. What should programme monitoring prompt the security team to do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Offer targeted coaching to those individuals and review their roles' exposure",
+          "correct": true,
+          "rationale": "Repeat results point to people or roles that need extra support, so tailored help is more effective than repeating general training.",
+          "concept": "awareness-monitoring"
+        },
+        {
+          "key": "B",
+          "text": "Stop all simulations, because training is clearly ineffective",
+          "correct": false,
+          "rationale": "A stable minority does not show that training fails, since most staff improved; it shows where more help is needed.",
+          "misconception": "Reads a persistent minority as failure of the whole programme.",
+          "concept": "awareness-metrics"
+        },
+        {
+          "key": "C",
+          "text": "Dismiss the repeat clickers, because they are clearly a standing insider threat",
+          "correct": false,
+          "rationale": "Repeated clicks are unintentional errors, not malicious acts, so dismissal is disproportionate and wrongly treats them as insiders.",
+          "misconception": "Confuses unintentional risk with malicious insider activity.",
+          "concept": "insider-threat"
+        },
+        {
+          "key": "D",
+          "text": "Raise the pass mark of the yearly quiz for the whole company",
+          "correct": false,
+          "rationale": "A quiz measures knowledge, not the behaviour seen in simulations, and a company-wide change does not target these individuals.",
+          "misconception": "Assumes a harder quiz changes behaviour.",
+          "concept": "awareness-metrics"
+        }
+      ],
+      "explanation": "Monitoring is only useful if it drives action. A stable group of repeat clickers shows where extra, personalised support is needed, for example coaching, a review of why their roles are exposed, or technical safeguards for their mailboxes. Sanctions, abandoning the programme or a company-wide quiz do not address the cause.",
+      "teaching_point": "Use monitoring results to target support at the people and roles that need it.",
+      "reinforcement_example": "A hospital trust finds that most of its repeat clickers work in the booking office and offers that team short, role-specific sessions based on real lures aimed at it.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-056",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "initial-vs-recurring",
+      "stem": "A manufacturer is planning its recurring security awareness training. Which group should take part?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Only staff who failed a phishing simulation earlier this year",
+          "correct": false,
+          "rationale": "That group needs extra help, but recurring training is meant to refresh everyone because threats change and memory fades.",
+          "misconception": "Treats refresher training as remedial training for failures only.",
+          "concept": "initial-vs-recurring"
+        },
+        {
+          "key": "B",
+          "text": "Only new starters, during their first year with the company",
+          "correct": false,
+          "rationale": "New starters take initial training; recurring training is for the whole workforce after that.",
+          "misconception": "Mixes up initial and recurring training.",
+          "concept": "initial-vs-recurring"
+        },
+        {
+          "key": "C",
+          "text": "All staff, including executives and contractors",
+          "correct": true,
+          "rationale": "Recurring training keeps the whole workforce current, and anyone with access, whatever their seniority, can be targeted.",
+          "concept": "initial-vs-recurring"
+        },
+        {
+          "key": "D",
+          "text": "Only the staff who work in IT and information security roles",
+          "correct": false,
+          "rationale": "Attacks such as phishing target every employee, so limiting refreshers to technical staff leaves the largest group untrained.",
+          "misconception": "Assumes only technical staff need regular training.",
+          "concept": "initial-vs-recurring"
+        }
+      ],
+      "explanation": "Initial training is given when someone joins or takes on a new role. Recurring training is repeated at regular intervals for everyone with access, because threats change and knowledge fades. Executives and contractors are included, since attackers often aim at them.",
+      "teaching_point": "Recurring training refreshes the whole workforce, including executives and contractors, at regular intervals.",
+      "reinforcement_example": "A local authority puts every employee, councillor and agency worker through a short annual refresher, with new starters taking the longer induction first.",
+      "refs": [
+        "official:5.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.6-057",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.phishing"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "vishing",
+      "stem": "Which term describes phishing carried out through a voice call?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Smishing",
+          "correct": false,
+          "rationale": "Smishing is phishing by text message, not by voice.",
+          "misconception": "Mixes up the text channel with the voice channel.",
+          "concept": "smishing"
+        },
+        {
+          "key": "B",
+          "text": "Pretexting",
+          "correct": false,
+          "rationale": "Pretexting is the use of an invented scenario to gain trust. It can be used over any channel and is not defined by voice calls.",
+          "misconception": "Treats a technique as if it were a channel.",
+          "concept": "pretexting"
+        },
+        {
+          "key": "C",
+          "text": "Vishing",
+          "correct": true,
+          "rationale": "Vishing is voice phishing. The attacker phones the victim and persuades them to reveal information or take an action.",
+          "concept": "vishing"
+        },
+        {
+          "key": "D",
+          "text": "Typosquatting",
+          "correct": false,
+          "rationale": "Typosquatting is registering a lookalike domain name with a deliberate misspelling. It has nothing to do with calls.",
+          "misconception": "Assumes any deception that uses a false identity is vishing.",
+          "concept": "typosquatting"
+        }
+      ],
+      "explanation": "Phishing is named after the channel used. Email is phishing, text messages are smishing and voice calls are vishing. Pretexting describes the invented story, which can be delivered through any of them.",
+      "teaching_point": "Vishing is phishing by voice call; smishing is phishing by text message.",
+      "reinforcement_example": "A caller says he is from a bank's fraud team and asks a finance assistant to read out the code just sent to her phone. That call is vishing.",
+      "refs": [
+        "official:5.6"
+      ]
+    },
+    {
+      "id": "5.6-058",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.anomalous-behaviour"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "unintentional-behaviour",
+      "stem": "A nurse is fooled by a convincing fake invoice and opens its attachment. Which category of anomalous behaviour is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Risky",
+          "correct": false,
+          "rationale": "Risky behaviour is a knowing shortcut that raises the risk. The nurse did not knowingly take a risk.",
+          "misconception": "Treats every action that creates risk as risky behaviour.",
+          "concept": "risky-behaviour"
+        },
+        {
+          "key": "B",
+          "text": "Unintentional",
+          "correct": true,
+          "rationale": "The nurse was deceived and did not mean to cause harm or break a rule. Behaviour with no intent to put the organisation at risk is unintentional.",
+          "concept": "unintentional-behaviour"
+        },
+        {
+          "key": "C",
+          "text": "Unexpected",
+          "correct": false,
+          "rationale": "Unexpected behaviour departs from a user's normal pattern. Opening an invoice is part of a normal working day.",
+          "misconception": "Assumes an action that causes harm must also be out of character.",
+          "concept": "unexpected-behaviour"
+        },
+        {
+          "key": "D",
+          "text": "Malicious",
+          "correct": false,
+          "rationale": "Malicious behaviour is deliberate harm. The nurse was the victim of a deception and had no such intent.",
+          "misconception": "Confuses a harmful result with harmful intent.",
+          "concept": "malicious-behaviour"
+        }
+      ],
+      "explanation": "Three categories matter here. Risky behaviour is a deliberate shortcut, such as sharing a login. Unexpected behaviour is out of pattern, such as a night-time bulk export. Unintentional behaviour is a mistake or a deception, and this case is a deception. The useful response is training and technical controls rather than discipline.",
+      "teaching_point": "Unintentional behaviour is a mistake or a successful deception; risky behaviour is a knowing shortcut.",
+      "reinforcement_example": "A solicitor's clerk emails a client letter to the wrong person because the email program filled in the wrong name. It is a mistake, not a choice, so it is unintentional.",
+      "refs": [
+        "official:5.6"
+      ]
     }
   ]
 }

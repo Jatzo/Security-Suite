@@ -513,6 +513,10 @@ class ContentBundle:
     # Questions for practice, lessons, reviews, drills and the diagnostic: no retired and no mock-only
     # ones. Mock-only questions are kept back so every mock has questions the learner has never seen.
     practice_questions: list[dict] = field(default_factory=list)
+    # The challenge set (data/challenge/challenge.json): harder single and multi-select questions kept apart from
+    # everything else. They are not in `questions`, `questions_by_id` or `practice_questions`, so no mock,
+    # session, review, drill or score ever draws on them.
+    challenge_questions: list[dict] = field(default_factory=list)
 
 
 def load_lessons(data_dir: Path = DATA_DIR) -> list[tuple[Path, dict]]:
@@ -582,6 +586,33 @@ def load_all(data_dir: Path = DATA_DIR, strict: bool = False) -> ContentBundle:
                 seen_q.add(q["id"])
                 questions.append(q)
 
+    challenge: list[dict] = []
+    cpath = data_dir / "challenge" / "challenge.json"
+    if cpath.exists():
+        cdata = _read_json(cpath)
+        cqs = cdata.get("questions") if isinstance(cdata, dict) else None
+        if not isinstance(cqs, list):
+            raise ContentError(f"{cpath} must contain an object with a 'questions' list")
+        for i, q in enumerate(cqs):
+            before = len(report.errors)
+            where = f"challenge/challenge.json[{i}]"
+            if not isinstance(q, dict):
+                report.error(where, "question must be an object")
+                continue
+            try:
+                validate_question(q, top_idx, report, where)
+            except (AttributeError, TypeError, KeyError) as e:
+                report.error(where, f"malformed question structure: {e!r}")
+            if q.get("id") in seen_q:
+                report.error(where, f"duplicate question id {q.get('id')}")
+            if q.get("type") not in ("single", "multi"):
+                report.error(where, "challenge questions must be single or multi")
+            if q.get("retired") or q.get("mock_only"):
+                report.error(where, "challenge questions cannot be retired or mock_only")
+            if len(report.errors) == before:
+                seen_q.add(q["id"])
+                challenge.append(q)
+
     guide = _read_json(data_dir / "guide" / "pages.json") if (data_dir / "guide" / "pages.json").exists() else {"pages": []}
     sections = _read_json(data_dir / "guide" / "sections.json") if (data_dir / "guide" / "sections.json").exists() else {"sections": [], "accuracy_notes": []}
     for s in sections.get("sections", []):
@@ -614,6 +645,7 @@ def load_all(data_dir: Path = DATA_DIR, strict: bool = False) -> ContentBundle:
         glossary=glossary,
         report=report,
         practice_questions=practice_questions,
+        challenge_questions=challenge,
     )
 
 

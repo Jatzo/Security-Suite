@@ -116,6 +116,8 @@ def print_realism(bundle, qs: list[dict], item_by_item: bool) -> None:
         for w in realism.objective_summary(by_objective[oid]):
             print(f"REALISM  objective {oid}: {w}")
     if len(by_objective) > 1:
+        for w in realism.pbq_mix(qs):
+            print(f"REALISM  PBQ mix: {w}")
         reserve = realism.mock_reserve(bundle.questions)
         print("mock-only reserve (held / target):", ", ".join(
             f"{'Domain ' + d if d != 'pbq' else 'PBQs'} {h}/{t}" for d, (h, t) in reserve.items()))

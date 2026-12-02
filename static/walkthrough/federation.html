@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single sign-on and federation, step by step</title>
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="federation.css">
+</head>
+<body>
+<main class="deck" aria-label="Walkthrough of single sign-on and federation: SAML, OAuth and OpenID Connect">
+  <header class="bar"><span class="bar-title">Single sign-on and federation: SAML, OAuth and OpenID Connect</span><span id="count" class="muted"></span></header>
+
+  <section class="slide" data-id="title">
+    <h1>Single sign-on and federation</h1>
+    <p class="lead">SAML, OAuth and OpenID Connect, told through one payroll login.</p>
+    <p data-step="1">Objective 4.6. The running example: Sam, an employee, signs in to a payroll app run by another company, using the company's identity provider.</p>
+    <p data-step="2" class="muted">Press <strong>Next</strong> or the right arrow key to step through, or press <strong>Play</strong> to watch it run.</p>
+  </section>
+
+  <section class="slide" data-id="meaning">
+    <h2>What the two words mean</h2>
+    <div class="cols">
+      <div class="card fed-card" data-step="1">
+        <h3>Single sign-on (SSO)</h3>
+        <p>One login, many apps. Sam signs in once, and the other apps accept it without asking again.</p>
+      </div>
+      <div class="card fed-card" data-step="2">
+        <h3>Federation</h3>
+        <p>Trust between organisations. Sam's company vouches for Sam to an app that another company runs.</p>
+      </div>
+    </div>
+    <p data-step="3" class="note">SSO can work inside one organisation. Federation is what lets it reach across to someone else's apps. The payroll app is someone else's app, so this is SSO across a federation.</p>
+  </section>
+
+  <section class="slide" data-id="actors">
+    <h2>Three actors</h2>
+    <div id="fed-actors-diagram"></div>
+    <p id="fed-actors-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="saml">
+    <h2>SAML: the browser flow</h2>
+    <div id="fed-saml-diagram"></div>
+    <p id="fed-saml-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="assertion">
+    <h2>What the signed assertion protects</h2>
+    <div id="fed-assertion-diagram"></div>
+    <p id="fed-assertion-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="oauth">
+    <h2>OAuth 2.0: permission, not sign-in</h2>
+    <div id="fed-oauth-diagram"></div>
+    <p id="fed-oauth-verdict" class="testline"></p>
+    <p id="fed-oauth-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="oidc">
+    <h2>OpenID Connect: OAuth plus who</h2>
+    <div id="fed-oidc-diagram"></div>
+    <div id="fed-oidc-stack" class="fed-stack fed-hide" aria-label="OpenID Connect sits on top of OAuth 2.0">
+      <div class="fed-layer fed-top"><strong>OpenID Connect</strong><span>Who is this user? The ID token answers.</span></div>
+      <div class="fed-layer"><strong>OAuth 2.0</strong><span>What may the app do? The access token answers.</span></div>
+    </div>
+    <p id="fed-oidc-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="compare">
+    <h2>Which one is it?</h2>
+    <div class="tablewrap">
+      <table class="fed-table" aria-label="Comparison of SAML, OAuth, OpenID Connect, LDAP and Kerberos">
+        <thead><tr><th>Protocol</th><th>Answers</th><th>Carries</th><th>Exam clue words</th></tr></thead>
+        <tbody>
+          <tr data-step="1"><td>SAML</td><td>Who is this user? (sign-in, across organisations)</td><td>A signed XML assertion</td><td>&ldquo;Log in once to many sites&rdquo;, federation, XML</td></tr>
+          <tr data-step="2"><td>OAuth 2.0</td><td>What may this app do? (authorisation)</td><td>An access token with a limited scope</td><td>&ldquo;Let this app read my calendar&rdquo;, delegated access</td></tr>
+          <tr data-step="3"><td>OpenID Connect</td><td>Who is this user? (built on OAuth)</td><td>An ID token, which is a signed JSON Web Token</td><td>&ldquo;Prove who someone is on top of OAuth&rdquo;, &ldquo;sign in with another account&rdquo;</td></tr>
+          <tr data-step="4"><td>LDAP</td><td>What is in the directory?</td><td>Queries and answers about directory entries</td><td>&ldquo;Query the directory&rdquo;, users and groups</td></tr>
+          <tr data-step="5"><td>Kerberos</td><td>Who is this user, inside one network?</td><td>Tickets from a key distribution centre</td><td>Tickets, ticket-granting ticket, mutual authentication</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p data-step="6" class="note">SAML and OpenID Connect both give single sign-on. OAuth on its own signs nobody in.</p>
+  </section>
+
+  <section class="slide" data-id="traps">
+    <h2>Common traps</h2>
+    <ul class="points">
+      <li data-step="1"><strong>OAuth is not authentication.</strong> An access token is permission. It does not say who the user is. Signing in with another account uses OpenID Connect.</li>
+      <li data-step="2"><strong>XML points to SAML.</strong> An ID token or a JSON Web Token points to OpenID Connect.</li>
+      <li data-step="3"><strong>A signature is not encryption.</strong> It proves who sent the assertion and that it was not changed. It does not hide it.</li>
+      <li data-step="4"><strong>The app never sees the password.</strong> The user types it at the identity provider only.</li>
+      <li data-step="5"><strong>Federation is trust between organisations.</strong> Kerberos inside one domain is single sign-on with no federation.</li>
+      <li data-step="6"><strong>LDAP looks things up in a directory.</strong> It does not hand out assertions or tokens.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="check">
+    <h2>Before the exam</h2>
+    <ul class="checks">
+      <li data-step="1">Single sign-on is one login for many apps. Federation is trust between organisations.</li>
+      <li data-step="2">Three actors: the user, the service provider (relying party), the identity provider.</li>
+      <li data-step="3">SAML: a signed XML assertion, checked by the app.</li>
+      <li data-step="4">OAuth: an access token with a limited scope. Permission, not identity.</li>
+      <li data-step="5">OpenID Connect: OAuth plus an ID token, so it also says who.</li>
+      <li data-step="6">LDAP queries a directory. Kerberos uses tickets.</li>
+    </ul>
+  </section>
+
+  <footer class="controls">
+    <button id="prev" type="button">Back</button>
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <button id="next" type="button" class="primary">Next</button>
+    <div id="dots" class="dots" aria-hidden="true"></div>
+  </footer>
+  <p id="caption" class="sr-only" aria-live="polite"></p>
+</main>
+<script src="deck.js"></script>
+<script src="federation.js"></script>
+</body>
+</html>

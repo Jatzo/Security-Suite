@@ -120,6 +120,19 @@ def length_mix(qs: list[dict]) -> dict[str, float]:
     return {b: round(bands[b] / len(mcq), 2) for b in ("short", "medium", "long")}
 
 
+MAX_MATCH_SHARE = 0.5
+
+
+def pbq_mix(qs: list[dict]) -> list[str]:
+    """Warn when matching tasks make up more than half of all PBQs, which drills recognition over doing."""
+    pbqs = [q for q in qs if q["type"].startswith("pbq")]
+    matching = sum(q["type"] == "pbq_match" for q in pbqs)
+    if pbqs and matching / len(pbqs) > MAX_MATCH_SHARE:
+        return [f"{matching} of {len(pbqs)} PBQs are matching tasks ({matching / len(pbqs):.0%}); "
+                f"keep it to {MAX_MATCH_SHARE:.0%} or less"]
+    return []
+
+
 def mock_reserve(qs: list[dict]) -> dict[str, tuple[int, int]]:
     """Mock-only questions held per domain against the target, plus PBQs under key 'pbq'."""
     held = Counter(q["objective_id"][0] for q in qs if q.get("mock_only") and not q["type"].startswith("pbq"))

@@ -1996,6 +1996,1914 @@
       "refs": [
         "official:4.9"
       ]
+    },
+    {
+      "id": "4.9-pbq04",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data",
+        "4.9.data-sources"
+      ],
+      "type": "pbq_log",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "linux-auth-log-analysis",
+      "stem": "A web server's monitoring raised an alert for out-of-hours account changes. Review the authentication log extract. Click the lines that show the attacker's activity, then answer the questions.",
+      "log_source": "/var/log/auth.log on web-prod-02",
+      "log": [
+        "Oct 27 01:58:12 web-prod-02 sshd[2190]: Accepted publickey for deploy from 10.2.0.15 port 52114 ssh2",
+        "Oct 27 02:00:01 web-prod-02 CRON[2203]: pam_unix(cron:session): session opened for user root by (uid=0)",
+        "Oct 27 02:00:03 web-prod-02 CRON[2203]: pam_unix(cron:session): session closed for user root",
+        "Oct 27 02:11:04 web-prod-02 sshd[2241]: Failed password for deploy from 203.0.113.58 port 41022 ssh2",
+        "Oct 27 02:11:06 web-prod-02 sshd[2243]: Failed password for deploy from 203.0.113.58 port 41024 ssh2",
+        "Oct 27 02:11:07 web-prod-02 sshd[2245]: Failed password for deploy from 203.0.113.58 port 41027 ssh2",
+        "Oct 27 02:11:09 web-prod-02 sshd[2247]: Failed password for deploy from 203.0.113.58 port 41031 ssh2",
+        "Oct 27 02:11:10 web-prod-02 sshd[2249]: Failed password for deploy from 203.0.113.58 port 41033 ssh2",
+        "Oct 27 02:11:12 web-prod-02 sshd[2251]: Failed password for deploy from 203.0.113.58 port 41036 ssh2",
+        "Oct 27 02:12:30 web-prod-02 sshd[2262]: Accepted publickey for backup from 10.2.0.40 port 50871 ssh2",
+        "Oct 27 02:13:18 web-prod-02 sshd[2277]: Accepted password for deploy from 203.0.113.58 port 41052 ssh2",
+        "Oct 27 02:13:19 web-prod-02 systemd-logind[612]: New session 44 of user deploy.",
+        "Oct 27 02:14:02 web-prod-02 sudo: deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash svc-update",
+        "Oct 27 02:14:20 web-prod-02 sudo: deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/passwd svc-update",
+        "Oct 27 02:14:51 web-prod-02 sudo: deploy : TTY=pts/0 ; PWD=/home/svc-update ; USER=root ; COMMAND=/usr/bin/tee -a /home/svc-update/.ssh/authorized_keys",
+        "Oct 27 02:30:01 web-prod-02 CRON[2310]: pam_unix(cron:session): session opened for user root by (uid=0)",
+        "Oct 27 02:45:10 web-prod-02 sshd[2262]: Received disconnect from 10.2.0.40 port 50871:11: disconnected by user"
+      ],
+      "flag_lines": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        13,
+        14
+      ],
+      "optional_lines": [
+        11
+      ],
+      "fields": [
+        {
+          "prompt": "What do the flagged lines show?",
+          "options": [
+            "Password spraying across many accounts followed by data theft",
+            "Repeated password guesses against one account, a successful login, then a new account set up for return access",
+            "A denial of service against the SSH service",
+            "A scheduled backup that failed and was retried",
+            "An administrator forgetting their password and creating a spare account"
+          ],
+          "answer": "Repeated password guesses against one account, a successful login, then a new account set up for return access",
+          "rationale": "Six rapid failures against deploy from one address, then an accepted password, then useradd and an added authorized key: guessing, access and persistence.",
+          "misconceptions": {
+            "Password spraying across many accounts followed by data theft": "Spraying tries a few passwords across many accounts. Here many guesses hit one account, and no data transfer appears.",
+            "A denial of service against the SSH service": "A denial of service aims to exhaust the service. These attempts stop as soon as one succeeds.",
+            "A scheduled backup that failed and was retried": "The backup account uses a key from an internal address and works first time. The flagged traffic comes from an outside address.",
+            "An administrator forgetting their password and creating a spare account": "An administrator would not guess six times from an outside address and then add a key to a new account at 02:14."
+          }
+        },
+        {
+          "prompt": "Which account was compromised?",
+          "options": [
+            "root",
+            "backup",
+            "svc-update",
+            "deploy",
+            "cron"
+          ],
+          "answer": "deploy",
+          "rationale": "The accepted password at 02:13 is for the deploy account, which the attacker guessed after repeated failures.",
+          "misconceptions": {
+            "root": "root appears only in the cron lines, run by the system. It was never logged into.",
+            "backup": "backup logged in with a key from an internal address, which is normal activity.",
+            "svc-update": "svc-update was created by the attacker after the compromise. It was not the account guessed.",
+            "cron": "cron is a scheduler, not an account that signs in over SSH."
+          }
+        },
+        {
+          "prompt": "Which change would BEST stop this attack working again?",
+          "options": [
+            "Rename the deploy account",
+            "Disable SSH password authentication and require key pairs",
+            "Install antivirus on the server",
+            "Increase log retention to 90 days",
+            "Block all outbound traffic from the server"
+          ],
+          "answer": "Disable SSH password authentication and require key pairs",
+          "rationale": "With password logins switched off, guessing passwords cannot succeed, however many attempts are made.",
+          "misconceptions": {
+            "Rename the deploy account": "Account names are easy to discover, and a renamed account would still accept password guesses.",
+            "Install antivirus on the server": "Antivirus does not stop password guessing against a legitimate service.",
+            "Increase log retention to 90 days": "Longer retention helps investigation but does not prevent the compromise.",
+            "Block all outbound traffic from the server": "The attack was inbound. Blocking outbound traffic would also break the server's normal work."
+          }
+        }
+      ],
+      "explanation": "Lines 4 to 9 are six failed passwords for deploy in nine seconds from one outside address. Line 11 is the accepted password. Lines 13 to 15 are the attacker creating svc-update and adding a key for later access, and line 12 is the new session, which is not scored. The cron and backup lines are routine. Key-only SSH removes the guessing route entirely.",
+      "teaching_point": "Many failed passwords for one account from one address, then a success, is brute force that has worked. Look for the account changes that follow.",
+      "reinforcement_example": "A small hosting firm sees a burst of SSH failures for one user at night, then a new user and a new key. It disables password logins and removes the new account.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-pbq05",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data",
+        "4.9.data-sources"
+      ],
+      "type": "pbq_log",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "dns-log-analysis",
+      "stem": "The security team reviews the internal DNS resolver's query log after the monitoring tool flagged an unusually high number of DNS queries to one parent domain. Click the lines that show the suspicious activity, then answer the questions.",
+      "log_source": "Internal DNS resolver query log",
+      "log": [
+        "2026-10-27 09:00:01 client=10.8.2.14 qname=intranet.corp.example qtype=A rcode=NOERROR resp=64B",
+        "2026-10-27 09:00:03 client=10.8.4.31 qname=www.tradenews.example qtype=A rcode=NOERROR resp=72B",
+        "2026-10-27 09:00:07 client=10.8.2.14 qname=mail.cloudsuite.example qtype=A rcode=NOERROR resp=70B",
+        "2026-10-27 09:00:41 client=10.8.4.31 qname=wwww.tradenews.example qtype=A rcode=NXDOMAIN resp=44B",
+        "2026-10-27 09:01:10 client=10.8.6.12 qname=kz8s2v9qpx3m1d7ftr0ahe5w6c4n.u.cdn-metrics.example qtype=TXT rcode=NOERROR resp=398B",
+        "2026-10-27 09:01:11 client=10.8.6.12 qname=q4n7bw0xe5c2h8jyl1zrk9d3v6mt.u.cdn-metrics.example qtype=TXT rcode=NOERROR resp=402B",
+        "2026-10-27 09:01:12 client=10.8.2.14 qname=3e5a6b1c9d04.lookup.vendor-av.example qtype=TXT rcode=NOERROR resp=96B",
+        "2026-10-27 09:01:13 client=10.8.6.12 qname=m1v9dk3zt6g0sa8pw5eub2x7n4ql.u.cdn-metrics.example qtype=TXT rcode=NOERROR resp=391B",
+        "2026-10-27 09:01:14 client=10.8.6.12 qname=h7c2xr4ny0b6lq9fa3jsw8e1t5vk.u.cdn-metrics.example qtype=TXT rcode=NOERROR resp=405B",
+        "2026-10-27 09:01:15 client=10.8.4.31 qname=www.tradenews.example qtype=A rcode=NOERROR resp=72B",
+        "2026-10-27 09:01:16 client=10.8.6.12 qname=y0p5ew8ug2k7td1ocm4vr6h3z9bn.u.cdn-metrics.example qtype=TXT rcode=NOERROR resp=399B",
+        "2026-10-27 09:01:17 client=10.8.6.12 qname=a3z6jf1sv9h4nb7qx0ldc5m2w8ty.u.cdn-metrics.example qtype=TXT rcode=NOERROR resp=401B",
+        "2026-10-27 09:01:19 client=10.8.6.12 qname=w8t1ri5mc3y0ge6ux2okp4a7s1fz.u.cdn-metrics.example qtype=TXT rcode=NOERROR resp=396B",
+        "2026-10-27 09:01:25 client=10.8.2.14 qname=time.corp.example qtype=A rcode=NOERROR resp=60B"
+      ],
+      "flag_lines": [
+        4,
+        5,
+        7,
+        8,
+        10,
+        11,
+        12
+      ],
+      "optional_lines": [
+        6
+      ],
+      "fields": [
+        {
+          "prompt": "What activity do the flagged lines show?",
+          "options": [
+            "A DNS amplification flood",
+            "Cache poisoning of the resolver",
+            "DNS tunnelling to move data or commands through the resolver",
+            "A user mistyping website names",
+            "Normal content delivery lookups"
+          ],
+          "answer": "DNS tunnelling to move data or commands through the resolver",
+          "rationale": "One workstation sends rapid TXT queries for long random labels under a single parent domain, and each gets a large reply, which is how data is carried inside DNS.",
+          "misconceptions": {
+            "A DNS amplification flood": "Amplification uses spoofed requests to flood a victim with large replies. Here one internal host is sending the queries.",
+            "Cache poisoning of the resolver": "Poisoning inserts false answers into a cache. These are ordinary queries with ordinary responses.",
+            "A user mistyping website names": "Mistyped names produce NXDOMAIN answers for near-miss names, like the single wwww line, not long random labels with large answers.",
+            "Normal content delivery lookups": "Content delivery lookups use short, stable names, not a new random label on every query."
+          }
+        },
+        {
+          "prompt": "Which feature of the flagged queries is the BEST indicator?",
+          "options": [
+            "The NOERROR response code",
+            "The client being an internal address",
+            "Long, random-looking labels under one parent domain, sent quickly as TXT queries",
+            "The use of the A record type",
+            "The response size on its own"
+          ],
+          "answer": "Long, random-looking labels under one parent domain, sent quickly as TXT queries",
+          "rationale": "The combination of unique random labels, TXT type, one parent domain and a rapid rate is the pattern of encoded data in DNS.",
+          "misconceptions": {
+            "The NOERROR response code": "Normal lookups also return NOERROR, so it separates nothing.",
+            "The client being an internal address": "Every query comes from an internal client. The client alone says nothing about the content.",
+            "The use of the A record type": "The flagged queries use TXT, and ordinary lookups use A, so this would point the wrong way.",
+            "The response size on its own": "Some normal lookups return large answers. Size matters only together with the rate and the random labels."
+          }
+        },
+        {
+          "prompt": "Which control would BEST help detect or block this?",
+          "options": [
+            "Disabling IPv6 on the workstations",
+            "DNS filtering with analytics on query length and rate per domain",
+            "Full disk encryption",
+            "Attachment scanning on the mail gateway",
+            "Port security on the access switch"
+          ],
+          "answer": "DNS filtering with analytics on query length and rate per domain",
+          "rationale": "Filtering at the resolver can block the domain, and analytics on label length and query rate can spot tunnelling that signature lists miss.",
+          "misconceptions": {
+            "Disabling IPv6 on the workstations": "The queries travel over IPv4 name resolution, so IPv6 settings are irrelevant.",
+            "Full disk encryption": "This protects a lost device, not traffic leaving through DNS.",
+            "Attachment scanning on the mail gateway": "Email scanning does not see DNS traffic.",
+            "Port security on the access switch": "This limits which devices can connect to a switch port. It does not inspect DNS queries."
+          }
+        }
+      ],
+      "explanation": "Lines 5, 6, 8, 9, 11, 12 and 13 come from one workstation. Each asks for a different random-looking label under the same parent domain, as a TXT query, within a few seconds, and gets a large answer. That pattern carries encoded data or commands. The antivirus lookup is an arguable line, because security products also use TXT lookups with hash-like names, so it is not scored.",
+      "teaching_point": "Long, random, never-repeating labels under one domain, sent fast as TXT queries, point to DNS tunnelling. Detect it by label length and query rate.",
+      "reinforcement_example": "A retailer's analytics on its resolver flag one till system sending hundreds of long TXT queries an hour to a domain nobody recognises.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-034",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "application-logs",
+      "stem": "An analyst at a regional council reviews this extract from the payroll application's own log:\n\n```\n09:12:03 user=h.khan action=VIEW record=EMP-4471 result=OK\n09:12:04 user=h.khan action=VIEW record=EMP-4472 result=OK\n09:12:05 user=h.khan action=VIEW record=EMP-4473 result=OK\n09:12:06 user=h.khan action=VIEW record=EMP-4474 result=OK\n... (one record every second until 09:41:00)\n```\n\nThe account belongs to a payroll clerk who normally opens a handful of records an hour. What does the pattern MOST likely indicate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A person manually browsing records during a busy shift",
+          "correct": false,
+          "rationale": "A person cannot open records at an exact rate of one per second for half an hour, and the clerk's normal pattern is a handful an hour.",
+          "misconception": "Explains unusual machine-like activity as ordinary human work.",
+          "concept": "baseline-behaviour"
+        },
+        {
+          "key": "B",
+          "text": "A failed brute-force attempt against the application",
+          "correct": false,
+          "rationale": "Every entry shows result=OK, so these are successful actions, not failed guesses.",
+          "misconception": "Reads rapid repeated requests as a password attack.",
+          "concept": "auth-log-analysis"
+        },
+        {
+          "key": "C",
+          "text": "An automated script using valid sign-in details",
+          "correct": true,
+          "rationale": "Sequential record numbers at a steady one-per-second rate, using a legitimate account, point to a script harvesting data, probably with stolen credentials.",
+          "concept": "application-logs"
+        },
+        {
+          "key": "D",
+          "text": "A server fault replaying the same request",
+          "correct": false,
+          "rationale": "The record numbers increase each time. A replay would repeat the same request.",
+          "misconception": "Mistakes sequential requests for repeated ones.",
+          "concept": "log-fault-analysis"
+        }
+      ],
+      "explanation": "Application logs record what users did inside the application: which account, which action and which record. Here a valid account views sequential records at a perfectly regular rate, far above its normal use. That is characteristic of automated harvesting, and the account's credentials may be stolen or the clerk's computer compromised.",
+      "teaching_point": "Application logs show what an account did in the application, so unusual rates and sequences reveal automated misuse.",
+      "reinforcement_example": "A retailer's customer-service system logs show one account opening every order number in turn at two a second, which exposes a script scraping customer details.",
+      "objective_id": "4.9"
+    },
+    {
+      "id": "4.9-035",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "endpoint-logs",
+      "stem": "Endpoint logs from a design agency's laptop show PowerShell started and then contacted an unfamiliar address. Which detail would BEST show how PowerShell was launched?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The parent process named in the process-creation event",
+          "correct": true,
+          "rationale": "The parent process shows what started PowerShell, such as an office document or a script, which reveals the route in.",
+          "concept": "endpoint-logs"
+        },
+        {
+          "key": "B",
+          "text": "The destination port of the outbound network connection",
+          "correct": false,
+          "rationale": "The port shows where the connection went, not what started the process.",
+          "misconception": "Looks at the effect of the activity rather than its origin.",
+          "concept": "network-logs"
+        },
+        {
+          "key": "C",
+          "text": "The antivirus engine version installed on the laptop",
+          "correct": false,
+          "rationale": "It shows how current the protection was, not how the process began.",
+          "misconception": "Treats the security tool's state as evidence of the attack's origin.",
+          "concept": "endpoint-protection"
+        },
+        {
+          "key": "D",
+          "text": "The date the user last changed their password",
+          "correct": false,
+          "rationale": "It relates to authentication history and does not show process lineage.",
+          "misconception": "Assumes credentials are involved in every incident.",
+          "concept": "auth-log-analysis"
+        }
+      ],
+      "explanation": "Endpoint detection and response data and operating system process logs record process creation along with the parent process. The parent-child chain, for example a word processor starting PowerShell, is often the clearest evidence of how an attack began on a machine.",
+      "teaching_point": "Process-creation events on the endpoint show parent and child processes, which explain how malicious activity started.",
+      "reinforcement_example": "On a finance workstation, an endpoint log shows a spreadsheet starting a command shell, which points to a malicious macro as the way in.",
+      "objective_id": "4.9"
+    },
+    {
+      "id": "4.9-036",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "ids-log-analysis",
+      "stem": "An IDS (intrusion detection system) alert reports an exploit attempt against a web application framework on a server that runs only a Microsoft Windows file service and has no web software installed. What is the MOST likely explanation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A successful compromise that installed web software",
+          "correct": false,
+          "rationale": "Nothing in the alert shows success, and an IDS (intrusion detection system) only detects. It cannot confirm the attempt worked.",
+          "misconception": "Reads an alert as proof of compromise.",
+          "concept": "ids-log-analysis"
+        },
+        {
+          "key": "B",
+          "text": "A planned penetration test by the audit team",
+          "correct": false,
+          "rationale": "The scenario gives no sign of a test. Assuming one without evidence would hide a possible real attack.",
+          "misconception": "Invents a harmless explanation without evidence.",
+          "concept": "penetration-test"
+        },
+        {
+          "key": "C",
+          "text": "A denial of service attack against the file service",
+          "correct": false,
+          "rationale": "The signature concerns a web exploit, not resource exhaustion of a file service.",
+          "misconception": "Guesses a different attack class from the alert name.",
+          "concept": "denial-of-service"
+        },
+        {
+          "key": "D",
+          "text": "A false positive, because the targeted software is absent",
+          "correct": true,
+          "rationale": "An exploit for software the server does not run cannot succeed. The signature has matched traffic that is not an attack on this host.",
+          "concept": "ids-log-analysis"
+        }
+      ],
+      "explanation": "IDS (intrusion detection system) alerts are matches against signatures, so they must be checked against context. A web framework exploit aimed at a server that has no web software cannot work there, so this is most probably a false positive. An analyst would confirm using the asset's software inventory and the traffic itself.",
+      "teaching_point": "Check an IDS (intrusion detection system) alert against the target's actual software and exposure before treating it as an attack.",
+      "reinforcement_example": "A sensor flags a database exploit against a printer. Because the printer has no database, the analyst closes the alert as a false positive and tunes the rule.",
+      "objective_id": "4.9"
+    },
+    {
+      "id": "4.9-037",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "metadata",
+      "stem": "A forensic examiner reads a file on a seized USB (Universal Serial Bus) drive. The file-system metadata shows Created 12 October 14:02 and Last modified 30 September 09:15. What does this BEST suggest?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The file was edited on the drive after being copied there",
+          "correct": false,
+          "rationale": "Editing would update the modified time, so it would be later than the created time, not earlier.",
+          "misconception": "Reads the two dates in the wrong order.",
+          "concept": "metadata"
+        },
+        {
+          "key": "B",
+          "text": "The file was copied onto the drive after its latest edit",
+          "correct": true,
+          "rationale": "Copying typically gives the new copy a fresh created time while keeping the original modified time, so a created time later than the modified time suggests a copy.",
+          "concept": "metadata"
+        },
+        {
+          "key": "C",
+          "text": "The file was deleted from the drive and then restored",
+          "correct": false,
+          "rationale": "Deletion and restoration do not normally produce a created time later than the modified time.",
+          "misconception": "Assumes unusual dates always mean deletion.",
+          "concept": "file-recovery"
+        },
+        {
+          "key": "D",
+          "text": "The file was created on the drive and never modified",
+          "correct": false,
+          "rationale": "If it had been created there and never modified, the two times would match.",
+          "misconception": "Overlooks that the modified time is earlier than the created time.",
+          "concept": "timeline-analysis"
+        }
+      ],
+      "explanation": "File-system metadata holds timestamps such as created, modified and accessed. On common systems, a copy keeps the original's modified time but receives a new created time, so a created time later than the modified time is a classic sign the file was copied. Timestamps can be altered, so they support rather than prove conclusions.",
+      "teaching_point": "A created time later than the modified time suggests the file was copied from elsewhere.",
+      "reinforcement_example": "A solicitor's laptop shows a client file created on a memory stick at 23:10 but last modified three weeks earlier, which suggests it was copied from the firm's server.",
+      "objective_id": "4.9"
+    },
+    {
+      "id": "4.9-038",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "pcap-vs-netflow",
+      "stem": "Responders hold flow records and a full packet capture covering one hour of a workstation's web traffic, none of it encrypted. Which question can ONLY the packet capture answer?",
+      "options": [
+        {
+          "key": "A",
+          "text": "How many bytes were sent to the external address?",
+          "correct": false,
+          "rationale": "Flow records include byte counts, so they can answer this.",
+          "misconception": "Assumes only a capture holds volume information.",
+          "concept": "netflow"
+        },
+        {
+          "key": "B",
+          "text": "Which destination port did the workstation use?",
+          "correct": false,
+          "rationale": "Flow records list ports, so they can answer this too.",
+          "misconception": "Assumes flow data omits port numbers.",
+          "concept": "netflow"
+        },
+        {
+          "key": "C",
+          "text": "When did the connection start and finish?",
+          "correct": false,
+          "rationale": "Start and end times are standard flow fields.",
+          "misconception": "Overlooks that flow data includes timing.",
+          "concept": "netflow"
+        },
+        {
+          "key": "D",
+          "text": "What text did the user submit in the form?",
+          "correct": true,
+          "rationale": "Content, such as submitted text, exists only in the packet payload. Flow records do not store payloads.",
+          "concept": "pcap-vs-netflow"
+        }
+      ],
+      "explanation": "Flow records summarise conversations: addresses, ports, protocol, timings and byte counts. A packet capture also stores the packets themselves, so it can reveal content such as form submissions or file names when traffic is unencrypted. Captures are large and kept briefly, while flow records are small and kept longer.",
+      "teaching_point": "Only a packet capture holds payload content, while flow records hold a summary of who talked to whom.",
+      "reinforcement_example": "To see which file name was requested over an unencrypted internal transfer, a packet capture is needed, because flow records show only that the transfer took place.",
+      "objective_id": "4.9"
+    },
+    {
+      "id": "4.9-039",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "vulnerability-scans",
+      "stem": "While reviewing a breach, an analyst at an insurer finds that the latest vulnerability scan lists a host with remote desktop open that is missing from the asset register, and nobody can name its owner. What does this finding MOST support?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An unmanaged device to be traced and assessed",
+          "correct": true,
+          "rationale": "A scan finds what is on the network. A live host that is not in the register and has no owner is an unmanaged or unauthorised system that needs investigating.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "B",
+          "text": "An intrusion that has already been confirmed",
+          "correct": false,
+          "rationale": "A scan reports exposure. It does not prove that anyone has attacked the host.",
+          "misconception": "Reads a scan finding as evidence of compromise.",
+          "concept": "incident-confirmation"
+        },
+        {
+          "key": "C",
+          "text": "A scanner fault that invented the host",
+          "correct": false,
+          "rationale": "Scanners report responding hosts. Dismissing the result as a fault would leave a possible gap unexamined.",
+          "misconception": "Blames the tool rather than checking.",
+          "concept": "false-positive"
+        },
+        {
+          "key": "D",
+          "text": "A weakness that attackers have already used",
+          "correct": false,
+          "rationale": "A scan shows potential weaknesses. It cannot show whether they have been exploited.",
+          "misconception": "Equates a vulnerability with an exploited vulnerability.",
+          "concept": "vulnerability-vs-exploit"
+        }
+      ],
+      "explanation": "Vulnerability scans are discovery tools as well as weakness finders. A host that responds but is missing from the asset register points to an unmanaged system, possibly shadow IT or an attacker's foothold. The analyst should trace it, identify the owner and then assess and, if needed, isolate it.",
+      "teaching_point": "Scan results can expose unmanaged hosts and services, which then need to be traced and assessed.",
+      "reinforcement_example": "A scan at a logistics firm lists a device with an open management port that is not in the inventory. It turns out to be a contractor's access point, installed without approval.",
+      "objective_id": "4.9"
+    },
+    {
+      "id": "4.9-040",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "firewall-log-analysis",
+      "stem": "Which set of details does a typical firewall log entry record for each connection?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The sender's mailbox and the subject of each message",
+          "correct": false,
+          "rationale": "Those details belong to mail gateway logs.",
+          "misconception": "Mixes up logs from different security devices.",
+          "concept": "mail-logs"
+        },
+        {
+          "key": "B",
+          "text": "Addresses, ports, protocol and action taken",
+          "correct": true,
+          "rationale": "These are the core fields of a firewall log: who talked to whom, on which port and protocol, and whether the firewall allowed or denied it.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "C",
+          "text": "The complete payload of every packet that passed",
+          "correct": false,
+          "rationale": "Payloads are stored by packet captures. Firewall logs normally hold only connection details.",
+          "misconception": "Treats a firewall log as a packet capture.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "D",
+          "text": "The patch level and installed software of each host",
+          "correct": false,
+          "rationale": "That information comes from vulnerability scans or endpoint inventories.",
+          "misconception": "Assumes a firewall knows about the software on hosts.",
+          "concept": "vulnerability-scans"
+        }
+      ],
+      "explanation": "A firewall log lists each connection or decision with the time, source and destination addresses, ports, protocol and whether the traffic was allowed or blocked. It does not hold payloads, mail content or host software details, which come from other sources.",
+      "teaching_point": "Firewall logs record connection metadata and the action taken, not packet contents.",
+      "reinforcement_example": "Reading a perimeter log, an analyst sees a denied connection from an unfamiliar address to port 3389. It names the source, destination, port and the block, but not what the sender intended to send.",
+      "objective_id": "4.9"
+    },
+    {
+      "id": "4.9-041",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "multi",
+      "select": 2,
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "data-source-selection",
+      "stem": "A hospital trust's analyst suspects that ransomware, which began on one workstation, has spread sideways. Which TWO sources would BEST show which other computers it contacted and whether encryption ran on them? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Email gateway logs for the past month",
+          "correct": false,
+          "rationale": "These help show how the malware arrived, not where it went next.",
+          "misconception": "Looks at the entry route rather than the spread.",
+          "concept": "mail-logs"
+        },
+        {
+          "key": "B",
+          "text": "Public website access logs for the past month",
+          "correct": false,
+          "rationale": "These record visitors to the public site and contain nothing about internal movement.",
+          "misconception": "Picks a log source unrelated to internal traffic.",
+          "concept": "application-logs"
+        },
+        {
+          "key": "C",
+          "text": "Internal network flow records from the switches",
+          "correct": true,
+          "rationale": "Flow records show which internal hosts the first workstation talked to, and when.",
+          "concept": "pcap-vs-netflow"
+        },
+        {
+          "key": "D",
+          "text": "The latest quarterly vulnerability scan report for all sites",
+          "correct": false,
+          "rationale": "It shows weaknesses as of the scan date, not what happened during the incident.",
+          "misconception": "Uses a point-in-time exposure report as activity evidence.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "E",
+          "text": "Endpoint logs from the devices on the same network",
+          "correct": true,
+          "rationale": "Endpoint logs on the other devices show whether the encryption process ran and how it started.",
+          "concept": "endpoint-logs"
+        }
+      ],
+      "explanation": "To trace lateral movement, combine evidence of communication with evidence of activity on the targets. Internal flow records show which computers were contacted. Endpoint logs on those computers show whether the malicious process or encryption actually ran.",
+      "teaching_point": "Combine network records, to see who talked to whom, with endpoint logs, to see what ran on each target.",
+      "reinforcement_example": "Investigating a worm at a university, responders use flow records to list the hosts the infected laptop reached and endpoint logs from those hosts to see which were actually infected.",
+      "objective_id": "4.9"
+    },
+    {
+      "id": "4.9-042",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "os-security-logs",
+      "stem": "A Windows server writes one particular event ID to its Security log whenever someone clears that log. Which ID is it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Event 4625",
+          "correct": false,
+          "rationale": "Event 4625 records a failed logon, not the clearing of a log.",
+          "misconception": "Associates log tampering with failed logons.",
+          "concept": "os-security-logs"
+        },
+        {
+          "key": "B",
+          "text": "Event 4720",
+          "correct": false,
+          "rationale": "Event 4720 records that a user account was created.",
+          "misconception": "Treats the creation of an account as evidence of clearing logs.",
+          "concept": "os-security-logs"
+        },
+        {
+          "key": "C",
+          "text": "Event 4624",
+          "correct": false,
+          "rationale": "Event 4624 records a successful logon.",
+          "misconception": "Remembers the most familiar event ID rather than the one asked for.",
+          "concept": "os-security-logs"
+        },
+        {
+          "key": "D",
+          "text": "Event 1102",
+          "correct": true,
+          "rationale": "Event 1102 is written to the Security log when the audit log is cleared, which is a strong sign of someone hiding activity.",
+          "concept": "os-security-logs"
+        }
+      ],
+      "explanation": "Windows writes event 1102 to the Security log whenever that log is cleared, and an attacker who clears it usually leaves this one entry behind. Event 4624 records a successful logon, 4625 a failed logon and 4720 the creation of a user account. Forwarding events to a central collector keeps a copy outside the reach of someone who clears the local log.",
+      "teaching_point": "Event 1102 means the Windows Security log was cleared, which is a common sign of an attacker hiding their activity.",
+      "reinforcement_example": "On a Linux server, an analyst finds that the authentication log file has suddenly become empty, which raises the same suspicion of someone covering their tracks, so the central copies are checked.",
+      "refs": [
+        "official:4.9"
+      ],
+      "retired": true
+    },
+    {
+      "id": "4.9-043",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "multi",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "dashboards-vs-reports",
+      "stem": "A security manager at a council compares a SIEM (security information and event management) dashboard with an automated report. Which TWO statements describe an automated report rather than a dashboard? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "It is delivered on a schedule as a fixed snapshot",
+          "correct": true,
+          "rationale": "A scheduled report is a fixed snapshot produced and delivered at set times.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "B",
+          "text": "It refreshes continuously as new events arrive",
+          "correct": false,
+          "rationale": "A view that refreshes continuously is a dashboard.",
+          "misconception": "Believes all output from a SIEM (security information and event management) updates live.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "C",
+          "text": "It gives a dated, repeatable record that can be filed for review",
+          "correct": true,
+          "rationale": "Because it is dated and repeatable, it suits filing for audits and later reviews.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "D",
+          "text": "It lets the viewer drill into the live data behind each chart",
+          "correct": false,
+          "rationale": "Drilling into live detail is an interactive dashboard feature, which a static report cannot offer.",
+          "misconception": "Assumes every output from a SIEM (security information and event management) can be explored interactively.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "E",
+          "text": "It is designed to stay on a wall screen in the operations room",
+          "correct": false,
+          "rationale": "Constant display on a wall screen in a SOC (security operations centre) is the typical use of a dashboard.",
+          "misconception": "Thinks a report is meant for continuous display.",
+          "concept": "dashboards-vs-reports"
+        }
+      ],
+      "explanation": "A dashboard is a live, interactive view: it refreshes as events arrive, supports drill-down and suits continuous monitoring, such as a wall screen in a SOC (security operations centre). An automated report is produced on a schedule and delivered as a fixed snapshot, which gives a dated, repeatable record for audit, management or later investigation.",
+      "teaching_point": "Dashboards show live, explorable data; automated reports deliver fixed, dated snapshots on a schedule.",
+      "reinforcement_example": "A hospital's compliance lead receives a monthly emailed table of privileged-account changes to keep for auditors, while the on-call analyst watches a live screen of sign-in failures.",
+      "refs": [
+        "official:4.9"
+      ],
+      "select": 2
+    },
+    {
+      "id": "4.9-044",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "packet-captures",
+      "stem": "A university's security team has caught an unknown exploit against its honeypot web server. An engineer wants to write a signature that detects the exact bytes the attacker sent. Which data source BEST supports this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A full packet capture of the honeypot's traffic",
+          "correct": true,
+          "rationale": "A packet capture stores the packets themselves, so the payload bytes of the exploit can be examined and turned into a signature.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "B",
+          "text": "NetFlow records for the honeypot's traffic",
+          "correct": false,
+          "rationale": "NetFlow records addresses, ports, byte counts and timings, but not the payload.",
+          "misconception": "Assumes flow records include the content of each message.",
+          "concept": "pcap-vs-netflow"
+        },
+        {
+          "key": "C",
+          "text": "Firewall logs for the honeypot's traffic",
+          "correct": false,
+          "rationale": "Firewall logs list addresses, ports and the action taken, with no payload.",
+          "misconception": "Expects a log of connections to show what was said inside them.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "D",
+          "text": "The most recent vulnerability scan report for the honeypot",
+          "correct": false,
+          "rationale": "A scan describes weaknesses present on the server, not what an attacker actually sent.",
+          "misconception": "Treats a list of weaknesses as a record of the attack.",
+          "concept": "vulnerability-scans"
+        }
+      ],
+      "explanation": "A packet capture stores the packets themselves, so the payload bytes of the exploit can be examined and turned into a signature. NetFlow keeps only summary details of each conversation, such as addresses, ports, byte counts and timings. Firewall logs record the connection and the action taken, and a vulnerability scan describes weaknesses, not what an attacker sent.",
+      "teaching_point": "Only a packet capture holds the payload; flow records and firewall logs describe the conversation without its content.",
+      "reinforcement_example": "To understand what a malware sample sent to its controller over an unencrypted web connection, an analyst reads the captured packets, since proxy summaries show only the destination and size.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-045",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "firewall-log-analysis",
+      "stem": "A firewall between a company's staff network and its server network logs the following entries.\n\n```\n14:03:11 DENY TCP 10.20.4.17:51822 -> 10.20.9.5:445\n14:03:11 DENY TCP 10.20.4.17:51823 -> 10.20.9.6:445\n14:03:12 DENY TCP 10.20.4.17:51824 -> 10.20.9.7:445\n```\n\nWhich conclusion BEST fits these entries?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An outside attacker is scanning the company's internet-facing web servers",
+          "correct": false,
+          "rationale": "All the addresses are private internal ranges, and port 445 is used for file sharing, not web traffic.",
+          "misconception": "Treats every denied connection as scanning from the internet.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "B",
+          "text": "One staff PC is probing servers for file sharing and was blocked",
+          "correct": true,
+          "rationale": "A single source trying port 445 on consecutive servers within seconds looks like internal reconnaissance or lateral movement, which the rule denied; the PC should be investigated.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "C",
+          "text": "A server is rejecting routine software updates pushed from the staff network",
+          "correct": false,
+          "rationale": "Updates would not be sent by one PC to consecutive servers on the file-sharing port, and a denied entry shows the firewall, not the server, stopping the traffic.",
+          "misconception": "Assumes denied entries are routine administrative traffic.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Staff web browsing to external sites is being blocked by a policy rule",
+          "correct": false,
+          "rationale": "Web browsing uses ports 80 and 443 towards addresses outside the company network.",
+          "misconception": "Reads any blocked staff traffic as a web filtering event.",
+          "concept": "firewall-log-analysis"
+        }
+      ],
+      "explanation": "Each entry shows one internal source (10.20.4.17) trying TCP port 445, used for Windows file sharing, against three different internal servers within two seconds, and the firewall denied every attempt. One host sweeping a service across neighbouring servers is typical reconnaissance or an attempt at lateral movement, so the PC should be checked with its endpoint logs. Private addresses rule out an outside attacker, and port 445 is not web traffic.",
+      "teaching_point": "A single internal host trying the same port on many servers in quick succession suggests reconnaissance or lateral movement, even when the firewall blocks it.",
+      "reinforcement_example": "A manufacturer's firewall shows one engineering laptop trying remote desktop port 3389 on every server in turn; the pattern is the same sweep, and the laptop is isolated for checking.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-046",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "data-source-selection",
+      "stem": "An attacker gained administrator rights on a law firm's file server and wiped its local logs before the incident team arrived. The server forwarded nothing to a central collector, and no packet captures were kept. The team must establish which outside addresses the server contacted during the previous week. Which source can BEST still answer this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The server's own operating system security log",
+          "correct": false,
+          "rationale": "The attacker wiped it, and anything left after administrator-level tampering cannot be trusted.",
+          "misconception": "Assumes the host always holds the most complete record.",
+          "concept": "os-security-logs"
+        },
+        {
+          "key": "B",
+          "text": "The latest vulnerability scan report for the server",
+          "correct": false,
+          "rationale": "Scan reports describe weaknesses, not the connections the server made.",
+          "misconception": "Treats a list of weaknesses as a record of activity.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "C",
+          "text": "Connection records held by the edge firewall",
+          "correct": true,
+          "rationale": "The firewall is a separate device, so the attacker's rights on the server did not reach its logs, and it records the connections the server made.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Application logs from the server's database software",
+          "correct": false,
+          "rationale": "They are stored on the compromised host and may have been altered, and they record application events, not outside connections.",
+          "misconception": "Believes logs on the compromised host stay trustworthy.",
+          "concept": "application-logs"
+        }
+      ],
+      "explanation": "When an attacker controls a host, its local logs may be wiped or altered, so records held on a separate device are more reliable. The perimeter firewall sits outside the compromised server, logs every connection crossing the network edge, and so can show which outside addresses the server contacted. Scan reports describe weaknesses, and the operating system and application logs lived on the server the attacker controlled. Forwarding logs to a central collector in advance prevents this gap.",
+      "teaching_point": "Logs held off the compromised host, such as firewall records, survive an attacker who clears the host's own logs.",
+      "reinforcement_example": "After ransomware encrypts a school's office PC and its event logs, the team uses the web proxy's logs to see which sites the PC contacted before the encryption began.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-047",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "pcap-vs-netflow",
+      "stem": "A SOC (security operations centre) suspects a laptop at a design agency sent files to a file-sharing site over HTTPS (Hypertext Transfer Protocol Secure). NetFlow shows 4 GB leaving the laptop to one outside address in an hour. A packet capture of the same hour shows only encrypted payloads. Which conclusion do the two sources BEST support?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Which files were sent, read from the captured payloads of the transfer",
+          "correct": false,
+          "rationale": "Encryption means the captured payloads are unreadable ciphertext, so the content cannot be confirmed.",
+          "misconception": "Believes a packet capture always reveals content.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "B",
+          "text": "The volume and destination of the transfer, but not its contents",
+          "correct": true,
+          "rationale": "NetFlow gives byte counts and the destination, and encryption hides the payload even from a capture.",
+          "concept": "pcap-vs-netflow"
+        },
+        {
+          "key": "C",
+          "text": "Which user account sent the data, shown by the flow records for the laptop",
+          "correct": false,
+          "rationale": "Flow records hold addresses, ports and counts, not account names; identifying the user needs authentication or endpoint logs.",
+          "misconception": "Expects flow records to name the person.",
+          "concept": "pcap-vs-netflow"
+        },
+        {
+          "key": "D",
+          "text": "That the transfer was malicious, because of its large volume and destination",
+          "correct": false,
+          "rationale": "A large volume is a reason to investigate, but it proves nothing, since legitimate uploads and backups also move gigabytes.",
+          "misconception": "Equates a high data volume with malicious intent.",
+          "concept": "pcap-vs-netflow"
+        }
+      ],
+      "explanation": "NetFlow summarises each conversation: addresses, ports, protocol, timing and byte counts. It therefore shows that about 4 GB went to one outside address. A packet capture would normally let an analyst read payloads, but encryption means the captured payload is unreadable ciphertext, so the content cannot be confirmed. Neither source names the user, and volume alone does not prove malice. Endpoint logs or proxy logs would help identify the process and account.",
+      "teaching_point": "Flow records show how much moved and where; encryption stops even a packet capture from revealing what was inside.",
+      "reinforcement_example": "At a charity, flow records show a server sending 20 GB overnight to a cloud storage address; the encrypted capture cannot show the files, so the team checks the backup schedule and endpoint logs to decide whether it is normal.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-048",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "firewall-log-analysis",
+      "stem": "A firewall log extract is shown below. 10.0.4.15 is an internal file server that only staff on the 10.0.0.0/16 network should be able to use.\n\n```\n09:12:40 ALLOW TCP 203.0.113.9:40112 -> 10.0.4.15:3389\n09:12:41 ALLOW TCP 198.51.100.77:51200 -> 10.0.4.15:3389\n09:12:43 ALLOW TCP 192.0.2.140:44118 -> 10.0.4.15:3389\n09:12:44 DENY  TCP 203.0.113.9:40113 -> 10.0.4.20:3389\n```\n\nWhich conclusion is BEST supported?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Staff on the internal network are connecting to the server's remote desktop service",
+          "correct": false,
+          "rationale": "The source addresses are public addresses, not part of 10.0.0.0/16, so these are not internal staff.",
+          "misconception": "Overlooks the source addresses in the log.",
+          "concept": "internal-traffic"
+        },
+        {
+          "key": "B",
+          "text": "A single attacker is scanning many ports on the file server",
+          "correct": false,
+          "rationale": "All entries use one destination port from three different sources, which is not a scan of many ports from one source.",
+          "misconception": "Reads repeated connection attempts as a port scan.",
+          "concept": "port-scan"
+        },
+        {
+          "key": "C",
+          "text": "A rule lets Internet hosts reach the file server's remote desktop service",
+          "correct": true,
+          "rationale": "Three public addresses were allowed to the file server's remote desktop port, while the same address was denied to a neighbouring server. A rule specific to 10.0.4.15 is exposing it.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "D",
+          "text": "The final deny rule blocked every attempt against the server",
+          "correct": false,
+          "rationale": "Three of the four entries are ALLOW; only the attempt to the other server was denied.",
+          "misconception": "Assumes the default deny stopped all unwanted traffic.",
+          "concept": "implicit-deny"
+        }
+      ],
+      "explanation": "The log shows connections to the remote desktop port of an internal file server from three different public addresses, all allowed. A fourth attempt to a different server was denied, which suggests that an allow rule written specifically for 10.0.4.15 exposes it to the Internet. This should be investigated and the rule tightened.",
+      "teaching_point": "Allowed connections from public addresses to an internal-only service point to a firewall rule that is too broad.",
+      "reinforcement_example": "A bank reviews its firewall log and finds permitted connections from unknown overseas addresses to a database port that should be reachable only from the application tier.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-049",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "firewall-log-analysis",
+      "stem": "A firewall logs 40,000 SYN packets in a minute from thousands of external addresses to one web server's port 443, none completing a handshake, while the server's own logs show no unusual requests. What is the MOST likely cause?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A distributed denial-of-service attack",
+          "correct": true,
+          "rationale": "A very large number of half-open connection attempts from many sources to one service is a flood intended to exhaust the server.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "B",
+          "text": "A port scan by one attacker",
+          "correct": false,
+          "rationale": "A scan comes from one source and probes many ports; here many sources target one port.",
+          "misconception": "Reads high volume as scanning.",
+          "concept": "port-scan"
+        },
+        {
+          "key": "C",
+          "text": "A brute force attack against one account",
+          "correct": false,
+          "rationale": "Handshakes never complete, so no sign-in attempts reach the application.",
+          "misconception": "Assumes any repeated attempts are password guesses.",
+          "concept": "brute-force"
+        },
+        {
+          "key": "D",
+          "text": "Data exfiltration to an external host",
+          "correct": false,
+          "rationale": "The traffic is inbound towards the server and carries no completed sessions that could transfer data.",
+          "misconception": "Reads large volume as data leaving.",
+          "concept": "exfiltration"
+        }
+      ],
+      "explanation": "Many sources, one destination port, a very high volume and no completed handshakes together describe a flood meant to exhaust the server's connection capacity. A scan would come from one source across many ports, and brute force and exfiltration need completed sessions.",
+      "teaching_point": "Many sources sending a high volume of incomplete connections to one service indicate a distributed denial-of-service flood.",
+      "reinforcement_example": "A ticketing site sees thousands of unfinished connections per second from unrelated addresses just as tickets go on sale, which its firewall log marks as a flood.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-050",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "application-logs",
+      "stem": "A web application's error log shows repeated database syntax errors on the sign-in form. Each entry quotes the submitted username as: admin' OR '1'='1' --. What does this suggest?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A brute force attack that keeps guessing the admin username and password",
+          "correct": false,
+          "rationale": "Brute force submits many different guesses; here each entry carries database syntax, not a guessed name.",
+          "misconception": "Reads repeated failed sign-ins as password guessing.",
+          "concept": "brute-force"
+        },
+        {
+          "key": "B",
+          "text": "SQL (Structured Query Language) injection through the username field",
+          "correct": true,
+          "rationale": "The quote characters and boolean condition are crafted to alter the database query, which is why the database reports syntax errors.",
+          "concept": "application-logs"
+        },
+        {
+          "key": "C",
+          "text": "Cross-site scripting aimed at other users of the same site",
+          "correct": false,
+          "rationale": "Cross-site scripting uses script content to run in other users' browsers, not database query syntax.",
+          "misconception": "Confuses two injection-style attacks.",
+          "concept": "xss"
+        },
+        {
+          "key": "D",
+          "text": "A denial-of-service flood meant to overload the database server",
+          "correct": false,
+          "rationale": "A flood would show huge volumes of requests, not specific crafted input in one field.",
+          "misconception": "Treats repeated errors as a volume attack.",
+          "concept": "denial-of-service"
+        }
+      ],
+      "explanation": "Application logs show what the application received and how it responded. A quote followed by a true condition in a username, and a database that complains about syntax, is the classic sign of attempts to inject database commands through the form.",
+      "teaching_point": "Application error logs that quote crafted input reveal injection attempts against specific fields.",
+      "reinforcement_example": "A university's booking system logs show syntax errors from the search box, each containing a semicolon and a command to drop a table, pointing to an attacker testing for injection.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-051",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "endpoint-logs",
+      "stem": "Endpoint logs from a design agency's PC show a new scheduled task created at 03:12 by the user's own session, a few minutes after a macro-enabled document was opened. The task launches a script whenever that user signs in and runs under the same standard account. What is the attacker MOST likely doing?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Escalating from a standard user to an administrator",
+          "correct": false,
+          "rationale": "The task runs under the same standard account, so there is no gain in rights.",
+          "misconception": "Treats any new scheduled task as privilege escalation.",
+          "concept": "privilege-escalation"
+        },
+        {
+          "key": "B",
+          "text": "Moving sideways to a file server",
+          "correct": false,
+          "rationale": "The log shows only local activity on the PC, with no connection to another host.",
+          "misconception": "Assumes follow-on activity not shown in the log.",
+          "concept": "lateral-movement"
+        },
+        {
+          "key": "C",
+          "text": "Copying the user's files out of the network",
+          "correct": false,
+          "rationale": "Nothing in the log shows a transfer; the task only starts a script at sign-in.",
+          "misconception": "Assumes the end goal is already under way.",
+          "concept": "exfiltration"
+        },
+        {
+          "key": "D",
+          "text": "Making the foothold survive reboots",
+          "correct": true,
+          "rationale": "A task that relaunches a script at each sign-in keeps the attacker's access after the machine restarts or the user logs off.",
+          "concept": "endpoint-logs"
+        }
+      ],
+      "explanation": "The sequence is a document with a macro opened, then a new scheduled task that relaunches a script at every sign-in. The only thing that adds is that the malware will run again after a restart, which is persistence. There is no change in privileges, no connection to another host and no data transfer in the log.",
+      "teaching_point": "A newly created scheduled task that relaunches a script at sign-in is a sign of an attacker making access persistent.",
+      "reinforcement_example": "A solicitors' endpoint log shows a new startup entry added by an invoice attachment shortly after it was opened, so the analyst treats it as persistence.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-052",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "os-security-logs",
+      "stem": "An analyst investigates a password attack on a Windows file server, but the Security log holds no failed logon entries for the period, although other events from the server are present. What is the MOST likely reason?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Auditing of logon failures was not enabled in the audit policy",
+          "correct": true,
+          "rationale": "The Security log records only the events that the audit policy is set to capture; if failure auditing is off, failed logons are never written.",
+          "concept": "os-security-logs"
+        },
+        {
+          "key": "B",
+          "text": "The Application log stores all authentication events instead",
+          "correct": false,
+          "rationale": "Authentication audit events belong in the Security log; the Application log holds events from applications.",
+          "misconception": "Confuses the Windows log categories.",
+          "concept": "windows-log-types"
+        },
+        {
+          "key": "C",
+          "text": "Failed logons are recorded only in the firewall log",
+          "correct": false,
+          "rationale": "A firewall sees connections, not whether a Windows account logon failed; the server's Security log records that when auditing is on.",
+          "misconception": "Believes network devices record account logon results.",
+          "concept": "firewall-log-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Windows records failed logons only on workstations, never on servers",
+          "correct": false,
+          "rationale": "Servers record logon failures in the same way, provided auditing is enabled.",
+          "misconception": "Assumes server logging is weaker than workstation logging.",
+          "concept": "audit-scope"
+        }
+      ],
+      "explanation": "Operating system security logs depend on the audit policy. The Security log on Windows records logon successes and failures only if those audit categories are enabled. An empty log during an attack usually means the category was not enabled, though responders should also check whether the log was cleared.",
+      "teaching_point": "OS (operating system) security logs record only what the audit policy is configured to capture.",
+      "reinforcement_example": "A Linux server shows no record of sudo use because the auditing daemon was never configured to watch it, so responders cannot confirm which commands an intruder ran.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-053",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "os-security-logs",
+      "stem": "Which Windows log holds audit events for logons and the use of privileges?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Application log",
+          "correct": false,
+          "rationale": "The Application log holds events written by installed applications and services.",
+          "misconception": "Assumes all events are in one general log.",
+          "concept": "windows-log-types"
+        },
+        {
+          "key": "B",
+          "text": "System log",
+          "correct": false,
+          "rationale": "The System log records operating system component events such as driver and service failures.",
+          "misconception": "Mixes up system events with audit events.",
+          "concept": "windows-log-types"
+        },
+        {
+          "key": "C",
+          "text": "Security log",
+          "correct": true,
+          "rationale": "The Security log holds audit events, including logons and use of privileges, according to the audit policy.",
+          "concept": "os-security-logs"
+        },
+        {
+          "key": "D",
+          "text": "Setup log",
+          "correct": false,
+          "rationale": "The Setup log records installation and update activity.",
+          "misconception": "Treats installation events as security events.",
+          "concept": "windows-log-types"
+        }
+      ],
+      "explanation": "Windows keeps separate logs. The Security log holds audit events for sign-ins, privilege use and other audited actions; the Application, System and Setup logs record other kinds of events.",
+      "teaching_point": "On Windows, audit events for logons and privilege use are in the Security log.",
+      "reinforcement_example": "A finance team's analyst looks in the Security log, not the System log, to see who signed in to the payroll server at midnight.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-054",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "ids-log-analysis",
+      "stem": "An IDS (intrusion detection system) logs hundreds of alerts across many signatures, from 10.1.1.50 against every server, between 02:00 and 02:30 on Sunday. 10.1.1.50 is the company's authorised vulnerability scanner, which runs weekly at that time. What is the BEST conclusion?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An attacker has compromised every server and is now probing each one",
+          "correct": false,
+          "rationale": "The alerts come from the scanner's own address at its scheduled time, not from a different source.",
+          "misconception": "Treats alert volume as proof of compromise.",
+          "concept": "compromise"
+        },
+        {
+          "key": "B",
+          "text": "This is expected output of the planned scan, not an incident",
+          "correct": true,
+          "rationale": "The source, the targets and the timing all match the planned scan, so the alerts are benign and expected.",
+          "concept": "ids-log-analysis"
+        },
+        {
+          "key": "C",
+          "text": "The scanner itself has been compromised and should be isolated at once",
+          "correct": false,
+          "rationale": "Nothing in the log suggests the scanner behaves outside its schedule; its activity matches the planned scan.",
+          "misconception": "Assumes anything noisy is malicious.",
+          "concept": "compromised-host"
+        },
+        {
+          "key": "D",
+          "text": "A worm is spreading from the scanner to every server on the network",
+          "correct": false,
+          "rationale": "A worm would not follow the weekly schedule of the authorised scanner, and the alerts would not stop when the scan ends.",
+          "misconception": "Reads many targets from one source as worm spread.",
+          "concept": "worm"
+        }
+      ],
+      "explanation": "An IDS (intrusion detection system) alert has to be read with its context. The source address is the known scanner, the targets are the servers it is meant to scan and the time is its scheduled window. That makes these alerts expected scan results rather than an attack, and a reason to check that the scan was authorised.",
+      "teaching_point": "Interpret IDS (intrusion detection system) alerts against known sources and schedules before treating them as incidents.",
+      "reinforcement_example": "A bank's sensor lights up each Wednesday night when its penetration-testing partner scans, which analysts confirm against the change calendar.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-055",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "network-logs",
+      "stem": "An analyst needs to establish which access point a stolen tablet last associated with inside a hospital building. Which log source BEST provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Intranet web server access logs",
+          "correct": false,
+          "rationale": "These record requests to a web server, not which radio device a tablet connected to.",
+          "misconception": "Picks a log that records activity but not location.",
+          "concept": "application-logs"
+        },
+        {
+          "key": "B",
+          "text": "VPN (virtual private network) gateway logs",
+          "correct": false,
+          "rationale": "A VPN (virtual private network) gateway records remote sessions, not the access point used by a device inside the building.",
+          "misconception": "Confuses remote access with local wireless association.",
+          "concept": "network-logs"
+        },
+        {
+          "key": "C",
+          "text": "DNS (Domain Name System) server logs",
+          "correct": false,
+          "rationale": "DNS (Domain Name System) logs show names requested, not the access point the tablet was attached to.",
+          "misconception": "Assumes name lookups reveal location.",
+          "concept": "network-logs"
+        },
+        {
+          "key": "D",
+          "text": "Wireless controller logs",
+          "correct": true,
+          "rationale": "The wireless controller records each device association with an access point, with the time, so it shows where the tablet last connected.",
+          "concept": "network-logs"
+        }
+      ],
+      "explanation": "Network logs include those from infrastructure such as switches, routers and wireless controllers. A wireless controller records which access point each device associated with and when, which shows where the tablet last was in the building.",
+      "teaching_point": "Wireless controller logs show which access point a device associated with and when.",
+      "reinforcement_example": "An airport locates a missing handheld scanner by the last access point recorded for its hardware address in the controller's logs.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-056",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 1,
+      "concept": "metadata",
+      "stem": "A manufacturer's unreleased prototype appeared in a leaked photograph. An investigator wants to know when and where the picture was taken. Which source BEST provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The image file's embedded metadata",
+          "correct": true,
+          "rationale": "Photographs often carry metadata recording the time, the device and sometimes the location where the picture was taken.",
+          "concept": "metadata"
+        },
+        {
+          "key": "B",
+          "text": "A packet capture of the upload",
+          "correct": false,
+          "rationale": "A capture of the upload shows the transfer, not the properties stored inside the picture.",
+          "misconception": "Looks to network data for properties of the file itself.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "C",
+          "text": "Vulnerability scan results",
+          "correct": false,
+          "rationale": "A scan reports weaknesses in systems and says nothing about a photograph.",
+          "misconception": "Confuses assessment of systems with analysis of a file.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "D",
+          "text": "A SIEM (security information and event management) dashboard",
+          "correct": false,
+          "rationale": "A dashboard summarises security events; it does not hold the internal properties of a photograph.",
+          "misconception": "Assumes the monitoring screen holds all data.",
+          "concept": "dashboards-vs-reports"
+        }
+      ],
+      "explanation": "Metadata is data about data. A photograph can store when it was taken, the device used and sometimes the GPS (Global Positioning System) position. Reading the file's embedded metadata is the direct way to answer when and where.",
+      "teaching_point": "File metadata records details such as time, device and location about the file itself.",
+      "reinforcement_example": "A newspaper checks the embedded metadata of a supplied picture and finds it was taken two years earlier than claimed.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-057",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "vulnerability-scans",
+      "stem": "After attackers got into a housing association's public web server, an analyst opens its latest vulnerability scan. The server's authentication log shows 30,000 failed SSH (Secure Shell) logons for the root account from one address, then one success.\n\n```\nF1  CRITICAL  Remote code execution in report-engine service   (listens on 127.0.0.1 only)\nF2  HIGH      SSH password authentication enabled for root   (port 22 open to the Internet)\nF3  MEDIUM    TLS 1.0 supported on HTTPS service\nF4  LOW       ICMP timestamp response\n```\n\nWhich finding BEST explains how the attackers got in?",
+      "options": [
+        {
+          "key": "A",
+          "text": "F1",
+          "correct": false,
+          "rationale": "The critical flaw is in a service that listens only on the local interface, so an outside attacker could not reach it.",
+          "misconception": "Assumes the highest severity is always the entry point.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "B",
+          "text": "F2",
+          "correct": true,
+          "rationale": "Password logons for root were open to the Internet, and the log shows a password-guessing run ending in a success, which matches this finding.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "C",
+          "text": "F3",
+          "correct": false,
+          "rationale": "Old TLS (Transport Layer Security) versions weaken encryption of web sessions but do not give an attacker a way to sign in over SSH (Secure Shell).",
+          "misconception": "Links a weak encryption setting to an authentication attack.",
+          "concept": "tls-versions"
+        },
+        {
+          "key": "D",
+          "text": "F4",
+          "correct": false,
+          "rationale": "A timestamp response is a minor information leak and gives no access.",
+          "misconception": "Over-reads a low-severity finding.",
+          "concept": "low-severity-finding"
+        }
+      ],
+      "explanation": "Scan findings must be matched with the evidence. The log shows thousands of failed password logons for root, then a success, from one address, and the scan says that password logons for root were enabled and open to the Internet. The critical finding is real but unreachable from outside.",
+      "teaching_point": "Match scan findings with the attack evidence; the highest severity is not always the one that was used.",
+      "reinforcement_example": "After a breach, a retailer's scan history shows an exposed database port marked medium, which matches the log of the attacker's connection, while a critical finding on an internal-only host played no part.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-058",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "dashboard-data-quality",
+      "stem": "A SOC (security operations centre) dashboard shows failed sign-ins dropping to exactly zero on every domain controller in the same minute, after a day of steady activity. What should the analyst consider FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The attacker has stopped, so the incident can be closed and the alert cleared",
+          "correct": false,
+          "rationale": "A sudden drop to zero everywhere is unlikely to be real behaviour; closing the incident would be premature.",
+          "misconception": "Takes a good-looking number at face value.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "B",
+          "text": "Alert thresholds on the dashboard need adjusting to avoid false alarms",
+          "correct": false,
+          "rationale": "Thresholds change when alerts fire, not what the dashboard receives from the sources.",
+          "misconception": "Blames display settings for a data problem.",
+          "concept": "alert-thresholds"
+        },
+        {
+          "key": "C",
+          "text": "The domain controllers have been patched, so they no longer produce failures in the log",
+          "correct": false,
+          "rationale": "Patching does not make failures vanish on every controller in the same minute, and it would not remove failures caused by wrong passwords.",
+          "misconception": "Assumes a fix explains a sudden total drop.",
+          "concept": "patching"
+        },
+        {
+          "key": "D",
+          "text": "Log forwarding to the SIEM (security information and event management) may have stopped",
+          "correct": true,
+          "rationale": "A simultaneous drop to zero across every source suggests that data has stopped arriving, so the first check is whether collection is working.",
+          "concept": "dashboard-data-quality"
+        }
+      ],
+      "explanation": "A dashboard is only as reliable as the data feeding it. A change to exactly zero across every source at the same moment points to a collection problem, such as log forwarding failing, rather than to a real change in activity. Checking the pipeline comes first, because an attacker may also have disabled logging.",
+      "teaching_point": "Check that data is still arriving before trusting a sudden drop on a dashboard.",
+      "reinforcement_example": "A retailer's dashboard shows no endpoint alerts for an hour, and the team finds that the collector service had stopped.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-059",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "packet-captures",
+      "stem": "Responders capture traffic on the uplink between a hospital's core switch and its firewall to study a workstation infection. The capture shows nothing of the workstation copying files to a file server in the same VLAN (virtual local area network). Why?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Packet captures cannot record file transfers",
+          "correct": false,
+          "rationale": "A capture records every packet it sees, including transfers, so long as it sees them.",
+          "misconception": "Believes captures show only headers or metadata.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "B",
+          "text": "The file server used an encrypted protocol that capture tools cannot store",
+          "correct": false,
+          "rationale": "Encrypted traffic is still captured; its content is unreadable but the packets would be there.",
+          "misconception": "Assumes encryption prevents capture.",
+          "concept": "encryption"
+        },
+        {
+          "key": "C",
+          "text": "That traffic never crossed the point where the capture was taken",
+          "correct": true,
+          "rationale": "Traffic between two hosts in the same VLAN (virtual local area network) is switched locally and never reaches the uplink, so a capture there cannot show it.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "D",
+          "text": "The firewall dropped the traffic under its implicit deny",
+          "correct": false,
+          "rationale": "Traffic within a VLAN (virtual local area network) does not pass through the firewall at all, so no deny rule applies.",
+          "misconception": "Assumes every flow passes through the firewall.",
+          "concept": "implicit-deny"
+        }
+      ],
+      "explanation": "A packet capture contains only the traffic that crosses the point where it is taken. Two hosts in the same VLAN (virtual local area network) exchange traffic through the switch without it reaching the uplink to the firewall, so the capture at that point cannot show it. Responders would need a capture on the switch port or the host itself.",
+      "teaching_point": "A packet capture shows only the traffic that passes through its capture point.",
+      "reinforcement_example": "A manufacturer captures at its internet edge and finds nothing about the spread of malware between factory PCs, which happened inside one switch.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-060",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "multi",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "data-source-selection",
+      "stem": "A retailer suspects an attacker abused a web form to read customer records and send them out. Which TWO data sources BEST show the malicious input and the data leaving the network? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Web application logs holding the submitted strings",
+          "correct": true,
+          "rationale": "Application logs record what the form received, which would show the crafted input used to read records.",
+          "concept": "data-source-selection"
+        },
+        {
+          "key": "B",
+          "text": "Endpoint logs from the staff laptops",
+          "correct": false,
+          "rationale": "Staff laptops are not involved in a web form attack on the server.",
+          "misconception": "Chooses a source that is not on the path of the attack.",
+          "concept": "endpoint-logs"
+        },
+        {
+          "key": "C",
+          "text": "DHCP (Dynamic Host Configuration Protocol) lease logs for the office network",
+          "correct": false,
+          "rationale": "DHCP (Dynamic Host Configuration Protocol) logs map addresses to devices in the office; they show neither the input nor the outbound transfer.",
+          "misconception": "Confuses address attribution with attack evidence.",
+          "concept": "dhcp-logs"
+        },
+        {
+          "key": "D",
+          "text": "Historical vulnerability scan reports for the web server",
+          "correct": false,
+          "rationale": "A scan shows that a weakness may have existed, not that anything was submitted or sent.",
+          "misconception": "Treats a weakness report as evidence of exploitation.",
+          "concept": "vulnerability-scans"
+        },
+        {
+          "key": "E",
+          "text": "Flow data on a large outbound transfer from the web server",
+          "correct": true,
+          "rationale": "Flow records show the volume and destination of data leaving the server, which would reveal a bulk transfer to an external host.",
+          "concept": "data-source-selection"
+        }
+      ],
+      "explanation": "The question asks for evidence of two things: the malicious input and the data leaving. Web application logs show what the form received, and flow records show the size and destination of transfers from the server. Laptop logs, address leases and old scan reports are not on that path or do not show activity.",
+      "teaching_point": "Choose the data sources that sit on the path of the attack and show the specific activity in question.",
+      "reinforcement_example": "A travel company confirms a database leak by combining web server request logs, which show the injected query, with firewall flow records showing a large upload to an unknown host.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true,
+      "select": 2
+    },
+    {
+      "id": "4.9-061",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "dashboards-vs-reports",
+      "stem": "Which task is an automated report BEST suited to?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Watching a live attack unfold from second to second on a shared screen",
+          "correct": false,
+          "rationale": "Live, continuously updating views are what dashboards provide; a report is a snapshot.",
+          "misconception": "Confuses a scheduled report with a live dashboard.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "B",
+          "text": "Comparing one period with the previous one to spot changes",
+          "correct": true,
+          "rationale": "An automated report is produced on a schedule in a consistent format, which makes period-to-period changes easy to spot and to evidence.",
+          "concept": "dashboards-vs-reports"
+        },
+        {
+          "key": "C",
+          "text": "Reading the text of a suspicious file transfer captured on the wire",
+          "correct": false,
+          "rationale": "Reading transferred content requires a packet capture, not a summary report.",
+          "misconception": "Expects a report to contain raw content.",
+          "concept": "packet-captures"
+        },
+        {
+          "key": "D",
+          "text": "Finding missing patches and weak settings on one individual host",
+          "correct": false,
+          "rationale": "That is the job of a vulnerability scan of the host.",
+          "misconception": "Confuses reporting of existing data with scanning for weaknesses.",
+          "concept": "vulnerability-scans"
+        }
+      ],
+      "explanation": "Automated reports run on a schedule and give consistent output, so changes between periods stand out and can be kept as a record. Live views belong to dashboards, content to packet captures and host weaknesses to vulnerability scans.",
+      "teaching_point": "Automated reports give scheduled, consistent snapshots that suit comparisons between periods.",
+      "reinforcement_example": "A council's weekly report lists new accounts with administrator rights, and the manager compares each list with the previous week's to spot any that were not approved.",
+      "refs": [
+        "official:4.9"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.9-pbq06",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data",
+        "4.9.data-sources"
+      ],
+      "type": "pbq_log",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "web-access-log-analysis",
+      "stem": "A regional theatre's box office website raised an alert for an unusual number of server errors and one very large response. The web server access log extract is below. Click the lines that show the attack, then answer the questions.",
+      "log_source": "Web server access log (combined format) for the box office site",
+      "log": [
+        "198.51.100.14 - - [09/Nov/2026:19:02:11 +0000] \"GET /shows/spring-season HTTP/1.1\" 200 18422 \"-\" \"Mozilla/5.0\"",
+        "198.51.100.14 - - [09/Nov/2026:19:02:40 +0000] \"GET /event.php?id=41 HTTP/1.1\" 200 9310 \"https://boxoffice.example/shows/spring-season\" \"Mozilla/5.0\"",
+        "192.0.2.60 - - [09/Nov/2026:19:03:05 +0000] \"GET /search?q=O%27Brien+quartet HTTP/1.1\" 200 7204 \"-\" \"Mozilla/5.0\"",
+        "203.0.113.88 - - [09/Nov/2026:19:04:12 +0000] \"GET /event.php?id=41%27 HTTP/1.1\" 500 1204 \"-\" \"Mozilla/5.0\"",
+        "203.0.113.88 - - [09/Nov/2026:19:04:31 +0000] \"GET /event.php?id=41%20OR%201%3D1-- HTTP/1.1\" 200 88214 \"-\" \"Mozilla/5.0\"",
+        "192.0.2.60 - - [09/Nov/2026:19:05:51 +0000] \"POST /basket/add HTTP/1.1\" 302 0 \"https://boxoffice.example/event.php?id=41\" \"Mozilla/5.0\"",
+        "203.0.113.88 - - [09/Nov/2026:19:06:09 +0000] \"GET /event.php?id=-1%20UNION%20SELECT%20table_name,null,null%20FROM%20information_schema.tables-- HTTP/1.1\" 200 6118 \"-\" \"Mozilla/5.0\"",
+        "198.51.100.200 - - [09/Nov/2026:19:06:44 +0000] \"GET /robots.txt HTTP/1.1\" 200 66 \"-\" \"Googlebot/2.1\"",
+        "203.0.113.88 - - [09/Nov/2026:19:07:20 +0000] \"GET /event.php?id=-1%20UNION%20SELECT%20email,password_hash,null%20FROM%20customers-- HTTP/1.1\" 200 31877 \"-\" \"Mozilla/5.0\"",
+        "192.0.2.60 - - [09/Nov/2026:19:08:02 +0000] \"GET /event.php?id=42 HTTP/1.1\" 200 9544 \"-\" \"Mozilla/5.0\""
+      ],
+      "flag_lines": [
+        4,
+        6,
+        8
+      ],
+      "optional_lines": [
+        3
+      ],
+      "fields": [
+        {
+          "prompt": "Which attack do the flagged lines show?",
+          "options": [
+            "SQL (Structured Query Language) injection",
+            "XSS (cross-site scripting)",
+            "Directory traversal",
+            "Credential stuffing",
+            "Buffer overflow"
+          ],
+          "answer": "SQL (Structured Query Language) injection",
+          "rationale": "One visitor adds a quote, then boolean logic, then UNION SELECT statements to the id parameter. That is database query syntax typed into a page input to change what the database returns.",
+          "misconceptions": {
+            "XSS (cross-site scripting)": "Cross-site scripting puts script tags or event handlers into a page so that a victim's browser runs them. Nothing here contains script.",
+            "Directory traversal": "Directory traversal uses sequences such as ../ to reach files outside the web root. The requests here stay on one page and change its parameter.",
+            "Credential stuffing": "Credential stuffing replays stolen username and password pairs against a sign-in page. No sign-in is attempted.",
+            "Buffer overflow": "A buffer overflow sends an oversized input to overrun memory, usually with a very long string. These requests are short and contain query syntax."
+          }
+        },
+        {
+          "prompt": "What does the very large response to the request containing OR 1=1 show?",
+          "options": [
+            "The injected text changed the database query, so far more rows than one event came back",
+            "A cached copy of the page was served to a busy visitor",
+            "The server returned a large image file for the event",
+            "A flood of traffic filled the server's bandwidth",
+            "The visitor's browser asked for a compressed download"
+          ],
+          "answer": "The injected text changed the database query, so far more rows than one event came back",
+          "rationale": "A normal event page is about 9,000 bytes. The condition 1=1 is always true, so the query returned every event and the response grew to about 88,000 bytes. The earlier 500 error was the probe that showed the input reached the database.",
+          "misconceptions": {
+            "A cached copy of the page was served to a busy visitor": "A cached copy is the same size as the original page, and this response is about nine times larger.",
+            "The server returned a large image file for the event": "The request is for the event.php script, not an image, and image requests would not contain query syntax.",
+            "A flood of traffic filled the server's bandwidth": "A flood is many requests from many sources. This is one request, whose content is the clue.",
+            "The visitor's browser asked for a compressed download": "A browser does not change the size of a page by sending database syntax. The size came from the database result."
+          }
+        },
+        {
+          "prompt": "Which fix BEST addresses the root cause?",
+          "options": [
+            "Parameterised queries, so that input is always treated as data and never as query code",
+            "Blocking 203.0.113.88 at the firewall",
+            "Moving the site to TLS (Transport Layer Security) 1.3",
+            "A WAF (web application firewall) rule that blocks common SQL (Structured Query Language) keywords",
+            "Account lockout after five failed sign-ins"
+          ],
+          "answer": "Parameterised queries, so that input is always treated as data and never as query code",
+          "rationale": "The flaw is that the application builds a query by joining in the id value. Parameterised queries remove the flaw in the code, so no input can change the query.",
+          "misconceptions": {
+            "Blocking 203.0.113.88 at the firewall": "This treats one attacker address as the cause. The attacker can change address and the flaw is still there.",
+            "Moving the site to TLS (Transport Layer Security) 1.3": "TLS (Transport Layer Security) protects the request on its way to the server. The attack arrives inside the encrypted request and is carried out by the application.",
+            "A WAF (web application firewall) rule that blocks common SQL (Structured Query Language) keywords": "A filter is a useful stop-gap, but filters can be bypassed by encoding tricks and the flaw stays in the code.",
+            "Account lockout after five failed sign-ins": "No sign-in attempts appear in the extract, so lockout would never trigger."
+          }
+        }
+      ],
+      "explanation": "Lines 4, 5, 7 and 9 all come from 203.0.113.88 and all change the id parameter of event.php. The first adds a quote and gets a 500 error, which shows the input reaches the database. The second adds OR 1=1 and the response grows from about 9,000 to about 88,000 bytes. The last two use UNION SELECT to read the table list and then customer emails and password hashes. The search for O'Brien contains an encoded quote too, but it comes from a different visitor, returns a normal 200 response of normal size and sits in a search box where apostrophes are expected, so a single quote alone is not an attack. The crawler and the basket request are routine.",
+      "teaching_point": "In an access log, SQL (Structured Query Language) injection shows as query syntax in a parameter, usually after an error response, followed by responses of an unexpected size. Context separates it from innocent punctuation.",
+      "reinforcement_example": "A garden centre's shop log shows one address trying a quote on a product id, getting an error, then requesting rows with UNION SELECT. The developers rewrite the lookup as a prepared statement.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-062",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "metadata",
+      "stem": "Which email header lists each server that handled a message, with the most recent at the top?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Return-Path",
+          "correct": false,
+          "rationale": "Return-Path holds the envelope sender used for bounces; it does not record the servers on the route.",
+          "misconception": "Assumes the bounce address shows the delivery route.",
+          "concept": "email-return-path"
+        },
+        {
+          "key": "B",
+          "text": "Message-ID",
+          "correct": false,
+          "rationale": "Message-ID is a unique identifier given by the originating system, not a list of servers.",
+          "misconception": "Thinks a unique identifier records the hops a message took.",
+          "concept": "email-message-id"
+        },
+        {
+          "key": "C",
+          "text": "Reply-To",
+          "correct": false,
+          "rationale": "Reply-To says where replies should go and can be set to anything by the sender.",
+          "misconception": "Treats where replies go as a record of where the mail came from.",
+          "concept": "email-reply-to"
+        },
+        {
+          "key": "D",
+          "text": "Received",
+          "correct": true,
+          "rationale": "Each mail server that handles a message adds a Received header above the earlier ones, so together they record the route taken.",
+          "concept": "email-received-header"
+        }
+      ],
+      "explanation": "Each mail server that handles a message adds a Received header above the earlier ones, so reading them from the bottom up traces the route taken. Return-Path shows the envelope sender used for bounces, Message-ID uniquely identifies the message, and Reply-To says where replies are sent.",
+      "teaching_point": "Received headers record each hop a message took, with the newest at the top.",
+      "reinforcement_example": "An analyst at a council reads the Received lines of a refund scam email from the bottom upwards and finds that it started at a hosting provider's server, not the bank's.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "4.9-063",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 3,
+      "concept": "os-security-logs",
+      "stem": "On a Red Hat family Linux server, which file records authentication events such as remote logins and sudo use?",
+      "options": [
+        {
+          "key": "A",
+          "text": "/var/log/auth.log",
+          "correct": false,
+          "rationale": "This is the equivalent file on Debian family systems, not on Red Hat family systems.",
+          "misconception": "Applies one distribution family's file name to every Linux server.",
+          "concept": "linux-auth-log"
+        },
+        {
+          "key": "B",
+          "text": "/var/log/messages",
+          "correct": false,
+          "rationale": "This file holds general system messages and is not the main authentication log.",
+          "misconception": "Assumes the general system log holds all security events.",
+          "concept": "linux-messages-log"
+        },
+        {
+          "key": "C",
+          "text": "/var/log/secure",
+          "correct": true,
+          "rationale": "On Red Hat family systems, authentication events such as SSH (Secure Shell) logins and sudo use are written to /var/log/secure.",
+          "concept": "linux-secure-log"
+        },
+        {
+          "key": "D",
+          "text": "/var/log/dmesg",
+          "correct": false,
+          "rationale": "This file holds kernel messages from boot, not logins or sudo activity.",
+          "misconception": "Treats kernel messages as security audit records.",
+          "concept": "linux-kernel-log"
+        }
+      ],
+      "explanation": "On Red Hat family systems, authentication events such as SSH (Secure Shell) logins and sudo use are written to /var/log/secure. Debian family systems use /var/log/auth.log for the same events. The messages file holds general system messages and dmesg holds kernel messages.",
+      "teaching_point": "Red Hat family systems log authentication events to /var/log/secure; Debian family systems use /var/log/auth.log.",
+      "reinforcement_example": "An analyst at a hosting company checking a Red Hat family server for brute-force logins reads /var/log/secure, while on an Ubuntu server she would read /var/log/auth.log.",
+      "refs": [
+        "official:4.9"
+      ],
+      "retired": true
+    },
+    {
+      "id": "4.9-064",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.log-data"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "network-logs",
+      "stem": "An analyst needs the public address from which a remote worker joined the corporate network yesterday. Which log source shows it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Web proxy logs",
+          "correct": false,
+          "rationale": "Web proxy logs show web requests made by internal clients, not how a remote worker joined the network.",
+          "misconception": "Assumes any gateway-type log records remote connections.",
+          "concept": "proxy-logs"
+        },
+        {
+          "key": "B",
+          "text": "VPN (Virtual Private Network) gateway logs",
+          "correct": true,
+          "rationale": "A VPN (Virtual Private Network) gateway records each remote connection with the user, the time and the public address it came from.",
+          "concept": "vpn-gateway-logs"
+        },
+        {
+          "key": "C",
+          "text": "Wireless controller logs",
+          "correct": false,
+          "rationale": "Wireless controller logs show devices joining the corporate Wi-Fi, not remote connections from the internet.",
+          "misconception": "Confuses on-site wireless joins with remote access.",
+          "concept": "wireless-controller-logs"
+        },
+        {
+          "key": "D",
+          "text": "Email gateway logs",
+          "correct": false,
+          "rationale": "Email gateway logs show mail flow and have nothing to say about network sign-ins.",
+          "misconception": "Treats the gateway that faces the internet for mail as the one for all remote access.",
+          "concept": "email-gateway-logs"
+        }
+      ],
+      "explanation": "A VPN (Virtual Private Network) gateway logs each remote connection with the user, the time and the public address it came from. Web proxy logs show web requests from inside, wireless controller logs show devices on the corporate Wi-Fi, and email gateway logs show mail flow.",
+      "teaching_point": "VPN (Virtual Private Network) gateway logs show who joined remotely, when, and from which public address.",
+      "reinforcement_example": "A retailer investigating a stolen contractor password finds, in its VPN (Virtual Private Network) gateway logs, a login from a country the contractor has never visited.",
+      "refs": [
+        "official:4.9"
+      ]
     }
   ]
 }

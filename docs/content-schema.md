@@ -13,6 +13,8 @@ Invalid items are excluded from the app, so a failed validation means missing co
 5. **No authorship notes or tool credits, no branding, no fictional authors** in student-facing text.
 6. **The supplied guide is unofficial.** It is not included in this repository. Cite its page numbers where it helps (the mapping is in `data/guide/sections.json`), and correct it where `sections.json` lists an accuracy note. The official objectives are the source of truth for scope and terminology: `data/objectives.json` holds the outline, and the official item lists are built locally from CompTIA's PDF by `python scripts/fetch_official.py`.
 
+7. **Acronyms carry their expansion.** In question text, every acronym is followed straight away by its expansion in brackets, such as "RTO (recovery time objective)", taken from the official acronym list (`data/official/acronyms.json`, built on first run from CompTIA's PDF and not shipped with the repository) with British spelling, at its first use in each field (stem, each option, each rationale, explanation, teaching point, reinforcement example). If the expansion would echo the answer, reword the question. Older questions are not all converted yet.
+
 ## 2. Markdown subset (for any field documented as markdown)
 
 The app renders a small, safe subset. Raw HTML is escaped and will show as text.
@@ -257,6 +259,10 @@ The learner clicks the lines that show the attack and answers one to four dropdo
 ### Exhibits
 
 Any PBQ may carry an `exhibit` (Markdown, such as a short network description or policy extract) shown above the task.
+
+### The challenge set: `data/challenge/challenge.json`
+
+`{"questions": [...]}` in the same schema as section 4, single and multi only, with ids such as `5.2-901` (the number is 901 or above, so it cannot clash with the normal files). The loader validates them like any question and reports problems with the prefix `challenge/challenge.json`. They are kept out of every pool: no mock, practice, review, drill or score uses them, and they cannot be `mock_only` or `retired`. They are shown on the Challenge set page, which marks answers statelessly. Write them harder than the normal bank: two defensible options with one stated constraint deciding, stems of 40 to 90 words, and risk, continuity and governance topics.
 
 ## 5. Question quality rules
 

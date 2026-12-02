@@ -1721,6 +1721,1242 @@
       "refs": [
         "official:4.7"
       ]
+    },
+    {
+      "id": "4.7-033",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "user-provisioning",
+      "stem": "A university's lecturers who move between departments keep their old systems access, and auditors have flagged the privileges building up. Which automated approach BEST fixes this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Run one manual access review each year",
+          "correct": false,
+          "rationale": "Reviews are slow and periodic, so excess access builds up between them. They do not stop the problem at the point of the move.",
+          "misconception": "Believes a periodic manual check is equivalent to automation.",
+          "concept": "access-review"
+        },
+        {
+          "key": "B",
+          "text": "Give every lecturer the broadest role available in the system",
+          "correct": false,
+          "rationale": "Broad roles remove the need for changes but breach least privilege and make the problem worse.",
+          "misconception": "Solves administrative effort by granting excess access.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "C",
+          "text": "Let HR record changes trigger access updates automatically",
+          "correct": true,
+          "rationale": "Automated provisioning ties entitlements to the HR record, so access is removed and added the moment a person changes role or leaves.",
+          "concept": "user-provisioning"
+        },
+        {
+          "key": "D",
+          "text": "Lengthen password lifetimes to reduce help-desk calls",
+          "correct": false,
+          "rationale": "Password lifetime has no bearing on which systems a person can reach.",
+          "misconception": "Confuses authentication settings with entitlement management.",
+          "concept": "password-policy"
+        }
+      ],
+      "explanation": "User provisioning automation links accounts and permissions to authoritative records, such as the HR system. When a person joins, moves or leaves, the right access is granted, changed or removed without waiting for a ticket, which prevents privilege creep and cuts delay.",
+      "teaching_point": "Automating provisioning from the HR record keeps access aligned with a person's current role through joiners, movers and leavers.",
+      "reinforcement_example": "A bank links its HR system to its directory, so when a branch clerk is promoted to team leader the clerk's old permissions are replaced by the new role's set on the same day.",
+      "objective_id": "4.7"
+    },
+    {
+      "id": "4.7-034",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "security-groups",
+      "stem": "A retailer's cloud team runs a script every minute that finds a security group allowing remote desktop connections from any address on a test server. Which automated action BEST closes the exposure without waiting for a person?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rewrite the allowed source to the administrators' VPN (virtual private network) range",
+          "correct": true,
+          "rationale": "Changing the rule keeps the server usable for administrators and removes the exposure within a minute of detection.",
+          "concept": "security-groups"
+        },
+        {
+          "key": "B",
+          "text": "Open a low-priority ticket for the owner of the server to review",
+          "correct": false,
+          "rationale": "A ticket leaves the exposure in place until someone acts, which is the delay the team wants to avoid.",
+          "misconception": "Treats ticket creation as a remedy rather than a notification.",
+          "concept": "ticket-creation"
+        },
+        {
+          "key": "C",
+          "text": "Terminate the test server and delete all of its data straight away",
+          "correct": false,
+          "rationale": "Deleting the server removes the exposure but is disproportionate and destroys work and evidence.",
+          "misconception": "Picks the most drastic response instead of a proportionate one.",
+          "concept": "overreaction"
+        },
+        {
+          "key": "D",
+          "text": "Send an email reminder to the developer who created the rule",
+          "correct": false,
+          "rationale": "A reminder relies on the developer reading and acting on it, so the rule stays open in the meantime.",
+          "misconception": "Assumes advice is as effective as automated enforcement.",
+          "concept": "manual-notification"
+        }
+      ],
+      "explanation": "Security groups are virtual firewall rules attached to cloud resources. Because they are code-defined, a script can read them, spot an overly open rule and replace it with a restricted one. This automated remediation shortens the time a risky rule stays in place.",
+      "teaching_point": "Cloud security groups can be inspected and corrected by script, which turns a risky rule into a fixed one within seconds.",
+      "reinforcement_example": "A university's function watches for any database security group open to the internet and swaps the source for the campus address range as soon as it appears.",
+      "objective_id": "4.7"
+    },
+    {
+      "id": "4.7-035",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "ticket-creation-escalation",
+      "stem": "A SOC (Security Operations Centre) lead lists events that automation should only log as tickets. For which event would a ticket alone be the LEAST appropriate response?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A medium-severity flaw found on a non-production test server",
+          "correct": false,
+          "rationale": "A ticket with an owner and due date suits non-urgent findings that can be fixed in routine work.",
+          "misconception": "Assumes every finding needs urgent action.",
+          "concept": "ticket-creation"
+        },
+        {
+          "key": "B",
+          "text": "An expired certificate on an internal wiki",
+          "correct": false,
+          "rationale": "The impact is low and the fix is routine, so a ticket is the right route.",
+          "misconception": "Treats every fault as an incident.",
+          "concept": "ticket-creation"
+        },
+        {
+          "key": "C",
+          "text": "A request to review a firewall rule next quarter",
+          "correct": false,
+          "rationale": "Planned, non-urgent work is exactly what tickets are for.",
+          "misconception": "Confuses planned changes with incidents.",
+          "concept": "change-management"
+        },
+        {
+          "key": "D",
+          "text": "Ransomware encrypting files on a live file server",
+          "correct": true,
+          "rationale": "Active encryption needs immediate containment, such as isolating the host. A ticket alone would let the damage spread while it waits in a queue.",
+          "concept": "ticket-creation-escalation"
+        }
+      ],
+      "explanation": "Automatic ticket creation records and routes work, but a ticket waits for a person. Urgent, spreading events need an automated containment action and escalation to responders, with a ticket as the record. Low-urgency findings and planned requests suit a ticket on its own.",
+      "teaching_point": "A ticket alone suits routine work, whereas an active attack needs automated containment and escalation as well.",
+      "reinforcement_example": "A hospital's system opens a ticket for a printer's expired certificate, but for malware spreading between wards it isolates the machines and pages the on-call responder.",
+      "objective_id": "4.7"
+    },
+    {
+      "id": "4.7-036",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "continuous-integration-testing",
+      "stem": "A bank's mobile app pipeline runs automated security tests on every commit. Last week a developer disabled certificate checking in a library call. The security test failed, but the failure was marked as a warning, so the build still shipped to customers before anyone read the report. The bank wants releases to stay as quick as before for builds that pass. Which change would BEST prevent a repeat?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Run the same tests once a quarter instead of on every commit",
+          "correct": false,
+          "rationale": "Less frequent testing finds problems later and does nothing to stop a failed result from shipping.",
+          "misconception": "Believes testing less often reduces noise safely.",
+          "concept": "ci-test-frequency"
+        },
+        {
+          "key": "B",
+          "text": "Turn that stage into a mandatory gate that cancels publication",
+          "correct": true,
+          "rationale": "Making the failed security test a blocking gate means a build with a known security failure cannot be released.",
+          "concept": "continuous-integration-testing"
+        },
+        {
+          "key": "C",
+          "text": "Ask the developer to disable the test until the library is replaced",
+          "correct": false,
+          "rationale": "Switching off the test removes the safety net and hides the fault.",
+          "misconception": "Treats the test as the cause of the problem.",
+          "concept": "disabling-tests"
+        },
+        {
+          "key": "D",
+          "text": "Review the pipeline logs manually each week after releases",
+          "correct": false,
+          "rationale": "A weekly review is slow and happens after the vulnerable build has reached customers.",
+          "misconception": "Substitutes after-the-event review for automated prevention.",
+          "concept": "manual-review"
+        }
+      ],
+      "explanation": "Continuous integration runs tests automatically on each change. Their value depends on the pipeline acting on the results. A security test that only warns can be ignored, so critical checks should be enforced as gates that stop the build or release when they fail.",
+      "teaching_point": "Automated security tests protect a release only when a failing result blocks it from shipping.",
+      "reinforcement_example": "A SaaS (Software as a Service) firm's pipeline now fails any build in which the dependency scan finds a critical flaw, so developers fix the dependency before the release can continue.",
+      "objective_id": "4.7"
+    },
+    {
+      "id": "4.7-037",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "enabling-disabling-access",
+      "stem": "A SaaS (Software as a Service) script switches on logging and encryption for any storage bucket whose creator forgot. Which action does it BEST represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Escalating an unacknowledged alert to a senior analyst on call",
+          "correct": false,
+          "rationale": "Escalation routes an alert to higher authority. The script is changing a setting, not routing a person's attention.",
+          "misconception": "Mixes up automated routing with automated configuration.",
+          "concept": "escalation"
+        },
+        {
+          "key": "B",
+          "text": "Enabling a missing security feature on a fresh resource",
+          "correct": true,
+          "rationale": "The script turns on a service or setting automatically at the moment it is needed, instead of waiting for a person to notice.",
+          "concept": "enabling-disabling-access"
+        },
+        {
+          "key": "C",
+          "text": "Provisioning an account for a new member of staff",
+          "correct": false,
+          "rationale": "User provisioning creates identities and permissions. Nothing in the scenario concerns a person's account.",
+          "misconception": "Treats any automatic creation event as user provisioning.",
+          "concept": "user-provisioning"
+        },
+        {
+          "key": "D",
+          "text": "Opening a ticket so the bucket owner can fix it",
+          "correct": false,
+          "rationale": "A ticket asks someone else to act. The script itself makes the change.",
+          "misconception": "Assumes automation can only notify, not change.",
+          "concept": "ticket-creation"
+        }
+      ],
+      "explanation": "Automation can enable or disable services, features and access in response to events. Here the trigger is the creation of a resource and the action is switching on missing protections. The same pattern disables unneeded services or suspends access when a risk appears.",
+      "teaching_point": "Automated scripts can switch services and protections on or off in response to an event, with no manual step.",
+      "reinforcement_example": "A manufacturer's tooling disables the remote desktop service on any server that drifts from its baseline and switches it back on only when an approved change request exists.",
+      "objective_id": "4.7"
+    },
+    {
+      "id": "4.7-038",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "automation-vs-orchestration",
+      "stem": "A council's script rotates one service account password every 30 days. It does that single task on a timer and calls no other tool. Which term BEST describes this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Orchestration",
+          "correct": false,
+          "rationale": "Orchestration coordinates several automated tasks across multiple tools. This is a single task.",
+          "misconception": "Treats any scripted task as orchestration.",
+          "concept": "orchestration"
+        },
+        {
+          "key": "B",
+          "text": "Escalation",
+          "correct": false,
+          "rationale": "Escalation moves an issue to a higher level of authority or priority, which is not happening here.",
+          "misconception": "Confuses scheduled maintenance with raising an alert.",
+          "concept": "escalation"
+        },
+        {
+          "key": "C",
+          "text": "Automation",
+          "correct": true,
+          "rationale": "A single task carried out by a script without a person is automation.",
+          "concept": "automation-vs-orchestration"
+        },
+        {
+          "key": "D",
+          "text": "Integration",
+          "correct": false,
+          "rationale": "Integration connects separate products so they exchange data. The script uses no other product.",
+          "misconception": "Assumes any scripted task joins systems together.",
+          "concept": "api-integration"
+        }
+      ],
+      "explanation": "Automation is a machine performing a task or a small set of tasks without a person. Orchestration arranges many automated tasks, often across several tools, into one workflow. Because this script performs one task alone, it is automation.",
+      "teaching_point": "One task performed by a script is automation, whereas orchestration coordinates many automated tasks across tools.",
+      "reinforcement_example": "A hospital's scheduled job disables accounts that have been idle for 90 days. It is automation. A playbook that disables the account, notifies the manager and updates the ticket is orchestration.",
+      "objective_id": "4.7"
+    },
+    {
+      "id": "4.7-039",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "automation-benefits-considerations",
+      "stem": "Each branch of a building society used to set up its own routers by hand, and no two matched. The society now builds every new router from one approved template, and troubleshooting and audits have become simpler. Which benefit of automation does this show?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Reaction time to detected threats",
+          "correct": false,
+          "rationale": "Reaction time concerns how quickly the organisation responds to events. The scenario is about consistency of set-up.",
+          "misconception": "Picks speed as the benefit whenever automation appears.",
+          "concept": "reaction-time"
+        },
+        {
+          "key": "B",
+          "text": "Employee retention in the security team",
+          "correct": false,
+          "rationale": "Retention concerns staff satisfaction and turnover, which the scenario does not mention.",
+          "misconception": "Assumes any benefit of automation is about staff.",
+          "concept": "employee-retention"
+        },
+        {
+          "key": "C",
+          "text": "Enforcing baselines across all devices",
+          "correct": false,
+          "rationale": "Baseline enforcement means detecting and correcting drift from a standard. Here the gain is that every router is built the same way from the start.",
+          "misconception": "Mistakes consistent building for drift correction.",
+          "concept": "enforcing-baselines"
+        },
+        {
+          "key": "D",
+          "text": "Standard infrastructure configurations",
+          "correct": true,
+          "rationale": "A single approved template means every router is configured the same way, which simplifies troubleshooting and audits.",
+          "concept": "automation-benefits-considerations"
+        }
+      ],
+      "explanation": "Automating builds from one approved template gives standard infrastructure configurations: identical devices that behave predictably, are easier to support and are easier to audit. Enforcing baselines is related, but it describes continually correcting drift rather than creating uniform builds.",
+      "teaching_point": "Building from a single automated template gives standard configurations that are easier to support and audit.",
+      "reinforcement_example": "A retailer's cloud team launches every web server from one approved image, so each store's servers behave the same way and the same fix works everywhere.",
+      "objective_id": "4.7"
+    },
+    {
+      "id": "4.7-040",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "multi",
+      "select": 2,
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "automation-benefits-considerations",
+      "stem": "A hospital trust's board considers one orchestration platform to automate patching, account disablement and alert handling for all sites. Which TWO points should the board weigh AGAINST the proposal? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Faster reaction time to confirmed alerts across every site",
+          "correct": false,
+          "rationale": "Faster reaction is a benefit of automation, so it counts in the proposal's favour.",
+          "misconception": "Lists a benefit as a drawback.",
+          "concept": "reaction-time"
+        },
+        {
+          "key": "B",
+          "text": "The licences, integration work and specialist training this tooling needs",
+          "correct": true,
+          "rationale": "Cost is a genuine consideration: licences, integration effort and skills all add to the price of automation.",
+          "concept": "automation-cost"
+        },
+        {
+          "key": "C",
+          "text": "Fewer analysts resigning over repetitive manual work every year",
+          "correct": false,
+          "rationale": "Better retention is a benefit of removing dull manual tasks.",
+          "misconception": "Lists a benefit as a drawback.",
+          "concept": "employee-retention"
+        },
+        {
+          "key": "D",
+          "text": "The effort of testing and maintaining many connected workflows",
+          "correct": true,
+          "rationale": "Complexity is a consideration: each workflow touches several systems, and a change in one can break another.",
+          "concept": "automation-complexity"
+        },
+        {
+          "key": "E",
+          "text": "Identical configurations on every new server that is built",
+          "correct": false,
+          "rationale": "Standard configurations are a benefit of automated builds.",
+          "misconception": "Lists a benefit as a drawback.",
+          "concept": "standard-configurations"
+        }
+      ],
+      "explanation": "Benefits of automation include speed, consistency, scaling and staff retention. Considerations include cost, complexity, a possible single point of failure, technical debt and the ongoing effort of keeping automation supported. A board should weigh both sides, and here the two drawbacks are cost and complexity.",
+      "teaching_point": "Automation brings cost and complexity as well as benefits, and both must be weighed before approval.",
+      "reinforcement_example": "A council saves analyst hours with its new orchestration tool, but needs a contractor to maintain connectors every time a supplier changes an interface.",
+      "objective_id": "4.7"
+    },
+    {
+      "id": "4.7-041",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "guard-rails",
+      "stem": "After an administrator switched off audit logging during an incident, a SaaS (Software as a Service) firm wants a control that stops anyone, including administrators, from switching off logging anywhere in its cloud estate. Which control BEST meets this need?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A root policy that denies the action to every identity",
+          "correct": true,
+          "rationale": "A guard rail enforced above individual administrators prevents the action outright, whoever attempts it.",
+          "concept": "guard-rails"
+        },
+        {
+          "key": "B",
+          "text": "An alert that notifies the team when logging stops",
+          "correct": false,
+          "rationale": "An alert is detective. Logging would already be off before anyone responded, which is the problem to prevent.",
+          "misconception": "Confuses detecting a bad change with preventing it.",
+          "concept": "alerting"
+        },
+        {
+          "key": "C",
+          "text": "A monthly review of who holds administrator rights",
+          "correct": false,
+          "rationale": "Reviews reduce who can act but do not prevent anyone who keeps the rights from switching logging off.",
+          "misconception": "Assumes limiting the number of administrators stops misuse.",
+          "concept": "access-review"
+        },
+        {
+          "key": "D",
+          "text": "Training for administrators on the logging standard",
+          "correct": false,
+          "rationale": "Training changes behaviour but cannot technically stop a mistake or deliberate act.",
+          "misconception": "Relies on awareness in place of enforcement.",
+          "concept": "security-training"
+        }
+      ],
+      "explanation": "Guard rails are automated limits that keep actions inside safe boundaries, such as an organisation-wide policy that denies certain actions to every account. Unlike alerts, reviews and training, a guard rail prevents the unsafe action from taking place at all.",
+      "teaching_point": "Guard rails are preventive automated limits that apply regardless of who attempts the action.",
+      "reinforcement_example": "A software firm's cloud policy blocks anyone from creating a database without encryption, so even a senior engineer in a hurry cannot deploy an unprotected one.",
+      "objective_id": "4.7"
+    },
+    {
+      "id": "4.7-042",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "automation-vs-orchestration",
+      "stem": "Which type of platform runs playbooks that carry out actions across a firewall, an email gateway and a ticketing system from one workflow?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SIEM (Security Information and Event Management)",
+          "correct": false,
+          "rationale": "A SIEM (Security Information and Event Management) collects and correlates events and raises alerts; it does not normally run actions across other tools.",
+          "misconception": "Confuses detection with coordinated response.",
+          "concept": "siem"
+        },
+        {
+          "key": "B",
+          "text": "SOAR (Security Orchestration, Automation, Response)",
+          "correct": true,
+          "rationale": "A SOAR (Security Orchestration, Automation, Response) platform runs playbooks that coordinate actions across several tools, usually through their API (Application Programming Interface) integrations.",
+          "concept": "automation-vs-orchestration"
+        },
+        {
+          "key": "C",
+          "text": "DLP (Data Loss Prevention)",
+          "correct": false,
+          "rationale": "DLP (Data Loss Prevention) inspects data to stop it leaking; it does not run response workflows across other tools.",
+          "misconception": "Associates every security product with response workflows.",
+          "concept": "dlp"
+        },
+        {
+          "key": "D",
+          "text": "NAC (Network Access Control)",
+          "correct": false,
+          "rationale": "NAC (Network Access Control) decides which devices may join the network; it is not a workflow platform.",
+          "misconception": "Mistakes network admission control for workflow coordination.",
+          "concept": "network-access-control"
+        }
+      ],
+      "explanation": "SOAR (Security Orchestration, Automation, Response) platforms link security tools through integrations and run playbooks that carry out ordered steps, such as blocking an address, removing an email and opening a ticket. A SIEM (Security Information and Event Management) detects and correlates, DLP (Data Loss Prevention) protects data, and NAC (Network Access Control) controls network admission.",
+      "teaching_point": "SOAR (Security Orchestration, Automation, Response) runs playbooks that coordinate actions across several security tools.",
+      "reinforcement_example": "A building society's SOAR (Security Orchestration, Automation, Response) playbook disables a phished user's account, removes the email from every mailbox and opens a ticket without an analyst touching three consoles.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-043",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "enabling-disabling-access",
+      "stem": "An automated response must stop a compromised account from signing in at all, while keeping its mailbox and files intact for the investigation. Which action does this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Deleting the account",
+          "correct": false,
+          "rationale": "Deleting removes the account and may destroy the evidence the investigation needs.",
+          "misconception": "Treats removal as the strongest and so the best containment.",
+          "concept": "account-deletion"
+        },
+        {
+          "key": "B",
+          "text": "Enforcing a password expiry",
+          "correct": false,
+          "rationale": "Expiry only forces a new password at the next sign-in, so the account can still be used.",
+          "misconception": "Thinks forcing a password change blocks sign-in.",
+          "concept": "password-policy"
+        },
+        {
+          "key": "C",
+          "text": "Revoking the account's group memberships",
+          "correct": false,
+          "rationale": "Removing groups cuts access to resources, but the account can still sign in.",
+          "misconception": "Confuses limiting access with preventing sign-in.",
+          "concept": "access-revocation"
+        },
+        {
+          "key": "D",
+          "text": "Disabling the account",
+          "correct": true,
+          "rationale": "Disabling blocks sign-in at once while leaving the account, mailbox and files in place for the investigation.",
+          "concept": "enabling-disabling-access"
+        }
+      ],
+      "explanation": "Disabling an account is the standard containment step for a compromised identity: it blocks authentication immediately and is reversible, with all data kept for investigation. Deleting destroys evidence, password expiry still permits sign-in after a change, and removing groups leaves the account able to authenticate.",
+      "teaching_point": "Disabling an account blocks sign-in at once while preserving its data and being reversible.",
+      "reinforcement_example": "A university's identity workflow disables a student account after a phishing report and re-enables it once the password has been reset and the device cleaned.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-044",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "user-provisioning",
+      "stem": "A hospital porter's new account was created by copying a long-serving colleague's account, which carried access to pharmacy records the porter does not need. Which automation approach BEST prevents this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Provisioning access from a role template approved for the job",
+          "correct": true,
+          "rationale": "A role template grants exactly the access approved for the job, so each new account starts with least privilege instead of a colleague's accumulated rights.",
+          "concept": "user-provisioning"
+        },
+        {
+          "key": "B",
+          "text": "Disabling every account that has not signed in for 90 days",
+          "correct": false,
+          "rationale": "Dormant-account clean-up deals with unused accounts; this new account is active and was over-privileged from the start.",
+          "misconception": "Applies a clean-up control to a provisioning problem.",
+          "concept": "enabling-disabling-access"
+        },
+        {
+          "key": "C",
+          "text": "Running a nightly script that lists accounts with excess access",
+          "correct": false,
+          "rationale": "A nightly report detects excess access after it has been granted; it does not prevent it.",
+          "misconception": "Confuses a detective control with a preventive one.",
+          "concept": "access-review"
+        },
+        {
+          "key": "D",
+          "text": "Sending a ticket to the manager after the account is created",
+          "correct": false,
+          "rationale": "A notification after creation relies on someone noticing; the excess access has already been granted.",
+          "misconception": "Believes a prompt to a person is as strong as an automated restriction.",
+          "concept": "ticket-creation-escalation"
+        }
+      ],
+      "explanation": "Copying an existing account carries across every permission the colleague has built up. Provisioning from a role template, applied automatically when a joiner is recorded, grants only what the job needs and gives the same result every time. Dormant-account clean-up, nightly reports and notifications after creation do not stop the excess access being granted.",
+      "teaching_point": "Provision from approved role templates, not by copying another user's account.",
+      "reinforcement_example": "A council's identity system gives every new social worker the case worker role and nothing else, instead of copying a team-mate's permissions.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-045",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "ticket-creation-escalation",
+      "stem": "A managed service provider's SOAR (Security Orchestration, Automation, Response) playbook opens a ticket for every critical alert. Last month one critical ticket sat unacknowledged overnight. What should the playbook do if nobody acknowledges a critical ticket within 20 minutes?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Close the ticket and open a replacement with the same priority",
+          "correct": false,
+          "rationale": "A replacement resets the clock and still leaves nobody aware; it does not involve anyone new.",
+          "misconception": "Thinks recreating a ticket draws attention to it.",
+          "concept": "ticket-creation-escalation"
+        },
+        {
+          "key": "B",
+          "text": "Disable the rule that created the ticket until morning",
+          "correct": false,
+          "rationale": "Disabling the rule would stop critical alerts creating tickets at all.",
+          "misconception": "Treats silencing the source as handling the problem.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "C",
+          "text": "Page the on-call team lead and raise the ticket's priority",
+          "correct": true,
+          "rationale": "Escalation passes an unacknowledged critical item to someone with more authority after a time limit, so it is seen.",
+          "concept": "ticket-creation-escalation"
+        },
+        {
+          "key": "D",
+          "text": "Reassign the ticket to the same analyst with a longer deadline",
+          "correct": false,
+          "rationale": "Extending the deadline and keeping the same analyst repeats the failure.",
+          "misconception": "Believes more time will make an absent person respond.",
+          "concept": "ticket-creation-escalation"
+        }
+      ],
+      "explanation": "Escalation moves an unresolved or unacknowledged item to someone with more authority or a different route, usually after a time limit. A time-based rule that pages the on-call lead and raises priority ensures critical items are seen, whereas recreating, suppressing or deferring the ticket leaves it where it was.",
+      "teaching_point": "Escalation rules pass unacknowledged critical tickets to a more senior or on-call person after a time limit.",
+      "reinforcement_example": "A retailer's service desk automation emails the duty manager if a major incident ticket has no owner after ten minutes.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-046",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "continuous-integration-testing",
+      "stem": "A fintech start-up's pipeline builds cloud environments from templates. Last month a change opened a database port to the internet, and nobody noticed for a week. Which automated pipeline stage BEST catches this kind of mistake?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Reviewing every template manually at the end of each quarter",
+          "correct": false,
+          "rationale": "A quarterly manual review is too infrequent and is not an automated pipeline stage.",
+          "misconception": "Treats an occasional human review as equal to automated checks on every change.",
+          "concept": "manual-review"
+        },
+        {
+          "key": "B",
+          "text": "Scanning each template for insecure settings before deploying",
+          "correct": true,
+          "rationale": "Templates are code, so a static scan on every change can spot an open port and fail the pipeline before anything is built.",
+          "concept": "continuous-integration-testing"
+        },
+        {
+          "key": "C",
+          "text": "Load testing the database created from each template in staging",
+          "correct": false,
+          "rationale": "Load testing measures performance, not whether ports are exposed.",
+          "misconception": "Confuses performance testing with security testing.",
+          "concept": "load-testing"
+        },
+        {
+          "key": "D",
+          "text": "Auditing who is allowed to edit the templates every month",
+          "correct": false,
+          "rationale": "Auditing editors supports access control but does not examine what the templates contain.",
+          "misconception": "Mixes up who may change a template with what it says.",
+          "concept": "access-review"
+        }
+      ],
+      "explanation": "Infrastructure templates are code, so a pipeline can test them automatically on every change. A static scan can detect an open database port or an unencrypted store before anything is built, and stop the pipeline. Quarterly reviews, load tests and editor audits either come too late or test something else.",
+      "teaching_point": "Scan infrastructure templates automatically in the pipeline so insecure settings fail the build before deployment.",
+      "reinforcement_example": "A media company's pipeline rejects any template that makes a storage bucket public, and the developer sees the failure within minutes of committing.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-047",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "technical-debt",
+      "stem": "A security team has 40 automation scripts written as quick fixes over three years. Most have no guidance notes or automated checks, and two of the engineers who wrote them have left. Which action BEST reduces the technical debt?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Buy a second orchestration platform to run the same scripts",
+          "correct": false,
+          "rationale": "A second platform copies the same undocumented scripts and adds cost and complexity; the debt is in the scripts.",
+          "misconception": "Thinks new tooling removes the problems in old code.",
+          "concept": "automation-cost"
+        },
+        {
+          "key": "B",
+          "text": "Add more scripts so that every task has a backup script ready",
+          "correct": false,
+          "rationale": "More scripts add more undocumented code to maintain, which increases the debt.",
+          "misconception": "Believes duplication is the same as resilience.",
+          "concept": "single-point-of-failure"
+        },
+        {
+          "key": "C",
+          "text": "Rewrite a script only when it has already failed in production",
+          "correct": false,
+          "rationale": "Waiting for failure means the work is done under pressure during an outage, which is how debt grows.",
+          "misconception": "Treats reactive repair as a plan.",
+          "concept": "technical-debt"
+        },
+        {
+          "key": "D",
+          "text": "Plan time to document, test and refactor the key scripts",
+          "correct": true,
+          "rationale": "Planned documentation, testing and refactoring pays the debt down, starting with the scripts the team relies on most.",
+          "concept": "technical-debt"
+        }
+      ],
+      "explanation": "Technical debt is the future cost of shortcuts taken now. Scripts without documentation or tests become harder and riskier to change, especially when their authors leave. The remedy is deliberate work to document, test and tidy them, starting with the ones the team relies on most, rather than adding more code or tooling.",
+      "teaching_point": "Technical debt is repaid by planned refactoring, documentation and testing, not by adding more quick fixes.",
+      "reinforcement_example": "A bank sets aside one sprint a quarter to add tests and comments to the firewall-change scripts it wrote in a hurry during a migration.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-048",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "resource-provisioning",
+      "stem": "A hospital trust's pipeline launches new virtual machines from a gold copy created 14 months ago. Every new machine starts with dozens of missing patches. Which change BEST fixes this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rebuild the approved template monthly and deploy only the newest",
+          "correct": true,
+          "rationale": "Keeping the approved template current means every new machine starts patched, and the pipeline keeps the standard configuration.",
+          "concept": "resource-provisioning"
+        },
+        {
+          "key": "B",
+          "text": "Patch each new machine by hand once it has finished starting up",
+          "correct": false,
+          "rationale": "Manual patching leaves each machine exposed until someone does it and gives up the benefit of automated provisioning.",
+          "misconception": "Falls back on manual work instead of fixing the source.",
+          "concept": "patch-management"
+        },
+        {
+          "key": "C",
+          "text": "Isolate every new machine on its own network until a person approves it",
+          "correct": false,
+          "rationale": "Isolation delays use and relies on a person; the machine still carries the missing patches.",
+          "misconception": "Treats isolation as a fix for missing patches.",
+          "concept": "network-segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Let each team build its own machines from scratch each time",
+          "correct": false,
+          "rationale": "Separate builds lose the standard configuration, and each team would have to patch independently.",
+          "misconception": "Believes custom builds are safer than a shared template.",
+          "concept": "standard-infrastructure-configurations"
+        }
+      ],
+      "explanation": "Automated provisioning copies whatever the source contains, so an out-of-date source produces out-of-date machines every time. Rebuilding the approved template on a schedule, and deploying only from the newest version, means every new machine starts patched and in the standard configuration. Manual patching, isolation and one-off builds all work around the problem.",
+      "teaching_point": "Keep the template that provisioning uses patched and current, so every new resource starts secure.",
+      "reinforcement_example": "A university rebuilds its lecture-room desktop image every month, and its deployment tool refuses to use any image older than that.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-049",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "automation-benefits-considerations",
+      "stem": "A charity's trustees ask about the drawbacks of adopting a SOAR (Security Orchestration, Automation, Response) platform. Which TWO are considerations rather than benefits? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Faster reaction to confirmed threats",
+          "correct": false,
+          "rationale": "Quicker reaction is a benefit of automation, not a drawback.",
+          "misconception": "Treats a benefit as a drawback.",
+          "concept": "reaction-time"
+        },
+        {
+          "key": "B",
+          "text": "Staff time freed from repetitive checks",
+          "correct": false,
+          "rationale": "Saving time on repetitive work is a benefit, often described as a workforce multiplier.",
+          "misconception": "Treats a benefit as a drawback.",
+          "concept": "workforce-multiplier"
+        },
+        {
+          "key": "C",
+          "text": "Licence, integration and training costs",
+          "correct": true,
+          "rationale": "Licences, integration work and training are the cost to weigh against the benefits.",
+          "concept": "automation-cost"
+        },
+        {
+          "key": "D",
+          "text": "Consistent response to every alert of the same type",
+          "correct": false,
+          "rationale": "Consistency is a benefit, since the same standard is applied each time.",
+          "misconception": "Treats a benefit as a drawback.",
+          "concept": "enforcing-baselines"
+        },
+        {
+          "key": "E",
+          "text": "Workflows with many dependencies that few staff understand",
+          "correct": true,
+          "rationale": "Many interlocking workflows that few people understand are the complexity that automation can add.",
+          "concept": "automation-complexity"
+        }
+      ],
+      "explanation": "Automation brings benefits such as faster reaction, time saved and consistent responses. The considerations to weigh against them include cost (licences, integration and training) and complexity (many dependent workflows that few people understand), together with single points of failure, technical debt and ongoing supportability.",
+      "teaching_point": "Weigh cost and complexity, among other considerations, against the benefits of automation.",
+      "reinforcement_example": "A small council compares a SOAR (Security Orchestration, Automation, Response) quote with its 30 weekly alerts and decides the licence and integration costs outweigh the time saved.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-050",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "guard-rails",
+      "stem": "A cloud team lists the controls in its deployment pipeline. Which of these is NOT a guard rail?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A policy that rejects storage created without encryption",
+          "correct": false,
+          "rationale": "This prevents a non-compliant action from happening, which is what a guard rail does.",
+          "misconception": "Does not see that blocking the action makes it a guard rail.",
+          "concept": "guard-rails"
+        },
+        {
+          "key": "B",
+          "text": "An approved-region list that rejects resources created elsewhere",
+          "correct": false,
+          "rationale": "This blocks creation in unapproved regions before the resource exists, so it is a guard rail.",
+          "misconception": "Thinks a list of approved options is only advice.",
+          "concept": "guard-rails"
+        },
+        {
+          "key": "C",
+          "text": "A weekly email listing storage that is publicly readable",
+          "correct": true,
+          "rationale": "A report tells people about a problem after it exists and does not stop the action, so it is detective and not a guard rail.",
+          "concept": "guard-rails"
+        },
+        {
+          "key": "D",
+          "text": "A required-tag rule that rejects untagged resources",
+          "correct": false,
+          "rationale": "The rule stops the resource being created without tags, so it is a preventive guard rail.",
+          "misconception": "Treats governance rules as optional extras.",
+          "concept": "guard-rails"
+        }
+      ],
+      "explanation": "Guard rails are preventive limits built into the platform or pipeline that stop non-compliant actions from happening, such as policies that reject unencrypted storage, unapproved regions or untagged resources. A periodic report of exposed storage is detective: it tells people after the problem exists.",
+      "teaching_point": "Guard rails prevent a non-compliant action; reports that list problems afterwards are detective.",
+      "reinforcement_example": "A retailer's cloud policy refuses to create any virtual network that allows unrestricted remote administration, instead of reporting such networks each Monday.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-051",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "security-groups",
+      "stem": "A retailer's cloud account has the inbound security group rules below. A group name used as a source means any instance that belongs to that group.\n\n| Group | Allowed protocol and port | Source |\n|---|---|---|\n| web-sg | TCP 443 | 0.0.0.0/0 |\n| app-sg | TCP 8443 | web-sg |\n| db-sg | TCP 5432 | 10.0.0.0/8 |\n\nOnly the application tier should be able to reach the database. Which single change BEST achieves this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Replace the source on the web-sg rule with app-sg",
+          "correct": false,
+          "rationale": "This would stop the internet reaching the web tier and leave the database rule untouched.",
+          "misconception": "Edits the wrong group's rule.",
+          "concept": "security-groups"
+        },
+        {
+          "key": "B",
+          "text": "Replace the source on the db-sg rule with app-sg",
+          "correct": true,
+          "rationale": "Naming app-sg as the only source on the database rule means only instances in the application tier can connect to it, whatever their addresses are.",
+          "concept": "security-groups"
+        },
+        {
+          "key": "C",
+          "text": "Replace the source on the app-sg rule with db-sg",
+          "correct": false,
+          "rationale": "This would let the database tier connect to the application tier and leaves the database rule open to the whole private range.",
+          "misconception": "Reverses the direction of the dependency.",
+          "concept": "security-groups"
+        },
+        {
+          "key": "D",
+          "text": "Add web-sg as an extra source on the db-sg rule",
+          "correct": false,
+          "rationale": "Adding web-sg would let the web tier reach the database as well, and the broad private range would remain.",
+          "misconception": "Widens access when the aim is to narrow it.",
+          "concept": "security-groups"
+        }
+      ],
+      "explanation": "A security group is a virtual firewall around instances, made up of allow rules. Using another group as a source ties access to membership of that group, not to addresses, so the database rule should name only the application tier's group. The other changes edit the wrong rule, reverse the direction or widen access while leaving the broad address range in place.",
+      "teaching_point": "Reference a tier's security group as the source so that only that tier can reach the next one.",
+      "reinforcement_example": "A start-up lets its message queue accept connections only from the worker group, so a new worker is allowed automatically and anything else is refused.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-052",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "api-integration",
+      "stem": "A SOAR (Security Orchestration, Automation, Response) playbook blocks malicious addresses by calling a firewall's management interface. Its run log from this morning is below.\n\n| Time | Step | Result |\n|---|---|---|\n| 02:14:07 | Authenticate as n.admin | Failed: account disabled |\n| 02:14:37 | Authenticate as n.admin | Failed: account disabled |\n| 02:15:07 | Block address 203.0.113.50 | Not run |\n\nThe network administrator whose personal login the playbook uses left the company last week. Which change BEST prevents a repeat?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Set the departed administrator's account to never expire",
+          "correct": false,
+          "rationale": "Keeping a leaver's account active breaks the leaver process and leaves a personal account in use by a machine.",
+          "misconception": "Treats keeping the leaver's access as a fix for automation.",
+          "concept": "leaver-process"
+        },
+        {
+          "key": "B",
+          "text": "Give the playbook the login of the replacement administrator",
+          "correct": false,
+          "rationale": "This repeats the same fault: the playbook would fail again when that person leaves, and it still uses a personal login.",
+          "misconception": "Swaps one person for another without changing the design.",
+          "concept": "api-integration"
+        },
+        {
+          "key": "C",
+          "text": "Give the playbook the firewall's built-in administrator login",
+          "correct": false,
+          "rationale": "A shared built-in login gives the playbook far more power than it needs and cannot be traced to this playbook.",
+          "misconception": "Believes the highest privilege is the safest way to avoid failures.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "D",
+          "text": "Use a dedicated service account with a narrowly scoped token",
+          "correct": true,
+          "rationale": "A service account owned by the team, with a token limited to the actions the playbook needs, survives staff changes and follows least privilege.",
+          "concept": "api-integration"
+        }
+      ],
+      "explanation": "Automation that calls another tool's interface should authenticate as a service identity, not as a person. A dedicated service account with a token scoped to the few actions needed survives staff changes, can be rotated and audited, and limits the damage if it is stolen. Personal or shared administrator logins fail when people leave and give the playbook excess power.",
+      "teaching_point": "Integrations should use dedicated, least-privilege service credentials, not a person's login.",
+      "reinforcement_example": "A retailer's ticketing integration uses a service account that can only create and update tickets, so it kept working when the engineer who built it moved teams.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-053",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "single-point-of-failure",
+      "stem": "A bank routes all firewall changes and account disablements through one central orchestration server. During a ransomware incident last month it failed, and the team could not isolate infected hosts for two hours. Which measure BEST reduces this risk without giving up automation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Add a standby node and a documented manual fallback",
+          "correct": true,
+          "rationale": "A standby node keeps automated containment available if the first fails, and a practised manual fallback covers a total outage.",
+          "concept": "single-point-of-failure"
+        },
+        {
+          "key": "B",
+          "text": "Remove automation from containment and use tickets instead",
+          "correct": false,
+          "rationale": "This gives up the automation the bank wants to keep, and makes containment slower and dependent on people.",
+          "misconception": "Treats removing automation as the only way to remove the dependency.",
+          "concept": "automation-benefits-considerations"
+        },
+        {
+          "key": "C",
+          "text": "Give the server more memory and processor capacity",
+          "correct": false,
+          "rationale": "More capacity helps performance, not availability, when the server or its service fails.",
+          "misconception": "Confuses capacity with redundancy.",
+          "concept": "capacity-planning"
+        },
+        {
+          "key": "D",
+          "text": "Log every action the server takes to a second system",
+          "correct": false,
+          "rationale": "Logging helps investigation afterwards but does not keep actions available when the server is down.",
+          "misconception": "Believes recording actions makes them recoverable.",
+          "concept": "log-aggregation"
+        }
+      ],
+      "explanation": "A single orchestration server is a single point of failure: when it is down, every automated action stops. Redundancy, such as a standby node, plus a documented and practised manual fallback, keeps containment possible. Removing automation loses its benefits, extra capacity does not help availability, and logging does not restore function.",
+      "teaching_point": "Remove single points of failure in automation with redundancy and a practised manual fallback.",
+      "reinforcement_example": "A hospital trust runs two orchestration nodes in different data centres and keeps a printed runbook for isolating hosts by hand.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-054",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "automation-benefits-considerations",
+      "stem": "A hospital trust's patching automation has run for two years. Its author has moved teams, the vendor changes its interface each quarter, and the scripts sit on a shared drive. Which practice BEST keeps it supportable?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Running every script from its author's own laptop or workstation",
+          "correct": false,
+          "rationale": "This ties the automation to one person and one machine, which fails when either changes.",
+          "misconception": "Thinks the author's familiarity is enough for support.",
+          "concept": "single-point-of-failure"
+        },
+        {
+          "key": "B",
+          "text": "Hard-coding each tool's address so scripts never need editing",
+          "correct": false,
+          "rationale": "Hard-coded values break whenever the environment changes and are a source of technical debt.",
+          "misconception": "Believes avoiding edits makes scripts more stable.",
+          "concept": "technical-debt"
+        },
+        {
+          "key": "C",
+          "text": "Storing scripts in version control with an owner and reviews",
+          "correct": true,
+          "rationale": "Version control with an accountable owner and reviews keeps changes traceable, checks scripts against interface changes and hands work over cleanly when staff move on.",
+          "concept": "automation-benefits-considerations"
+        },
+        {
+          "key": "D",
+          "text": "Allowing any engineer to edit the live scripts without review",
+          "correct": false,
+          "rationale": "Unreviewed edits to live scripts bypass change control and produce untested changes.",
+          "misconception": "Treats open editing as a way to share the maintenance load.",
+          "concept": "change-control"
+        }
+      ],
+      "explanation": "Ongoing supportability depends on people and process as much as on code. Version control, a named owner and scheduled reviews mean changes are tracked, someone is accountable when a vendor changes an interface, and the work survives staff turnover. Personal workstations, hard-coded values and unreviewed live edits all create fragility.",
+      "teaching_point": "Keep automation supportable with version control, an accountable owner and scheduled reviews.",
+      "reinforcement_example": "A university stores its onboarding scripts in a shared repository, assigns each to a named team and reviews them every term against the vendors' release notes.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-055",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "enabling-disabling-access",
+      "stem": "A scheduled script disables any account with no sign-in for 90 days. The identity team learns that two emergency administrator accounts are kept sealed in a safe and are never used day to day. How should the script treat them?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Disable them like any other, then re-enable them in an emergency",
+          "correct": false,
+          "rationale": "Re-enabling needs a working administrator account, which defeats the purpose of emergency accounts and delays recovery.",
+          "misconception": "Treats emergency accounts like ordinary dormant accounts.",
+          "concept": "enabling-disabling-access"
+        },
+        {
+          "key": "B",
+          "text": "Exempt them, and alert whenever either is used",
+          "correct": true,
+          "rationale": "Emergency accounts are meant to stay dormant but available, so exempting them keeps them usable and alerting on any use makes sure it is investigated.",
+          "concept": "enabling-disabling-access"
+        },
+        {
+          "key": "C",
+          "text": "Delete them and create new ones when a crisis arises",
+          "correct": false,
+          "rationale": "Deleting means the accounts do not exist when needed, and new ones would not have been checked in advance.",
+          "misconception": "Believes unused accounts are always safer deleted.",
+          "concept": "account-deletion"
+        },
+        {
+          "key": "D",
+          "text": "Shorten their inactivity limit to 30 days",
+          "correct": false,
+          "rationale": "A shorter limit would disable them sooner, which makes the problem worse.",
+          "misconception": "Thinks tighter timeouts suit every account.",
+          "concept": "enabling-disabling-access"
+        }
+      ],
+      "explanation": "Automation that disables dormant accounts should not touch documented emergency accounts, whose purpose is to be available when normal access fails. Exempt them explicitly, protect them with strong controls, and alert on every use so that any sign-in is investigated.",
+      "teaching_point": "Exclude documented break-glass accounts from dormant-account automation, and alert on any use.",
+      "reinforcement_example": "A bank's clean-up script skips two named emergency accounts, and its monitoring pages the security team the moment either is used.",
+      "mock_only": true
+    },
+    {
+      "id": "4.7-056",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.use-cases"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "ticket-creation-escalation",
+      "stem": "A scanner finds a critical flaw. A script then logs a case in the helpdesk with the evidence attached. Which automation use case is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Escalation",
+          "correct": false,
+          "rationale": "Escalation moves an existing item to a more senior person or on-call team, which the script does not do here.",
+          "misconception": "Treats routing a new item to a team as raising it to senior staff.",
+          "concept": "escalation"
+        },
+        {
+          "key": "B",
+          "text": "Resource provisioning",
+          "correct": false,
+          "rationale": "Resource provisioning builds or changes infrastructure, and nothing is built here.",
+          "misconception": "Confuses recording work with creating the systems the work concerns.",
+          "concept": "resource-provisioning"
+        },
+        {
+          "key": "C",
+          "text": "Ticket creation",
+          "correct": true,
+          "rationale": "Logging a case with the details and the right team attached is ticket creation.",
+          "concept": "ticket-creation"
+        },
+        {
+          "key": "D",
+          "text": "Guard rails",
+          "correct": false,
+          "rationale": "Guard rails are automated limits that stop unsafe actions before they happen, and nothing is blocked here.",
+          "misconception": "Assumes any automated security step is a guard rail.",
+          "concept": "guard-rails"
+        }
+      ],
+      "explanation": "Creating a case in the helpdesk system with the details and the right team attached is ticket creation. Escalation would raise an existing item to a more senior person or team, resource provisioning builds infrastructure, and guard rails prevent unsafe actions before they happen.",
+      "teaching_point": "Ticket creation automatically logs a case with the details and owner attached, saving manual re-keying.",
+      "reinforcement_example": "When a cloud monitoring alert fires at a retailer, a workflow opens a case for the platform team with the affected account and timestamp already filled in.",
+      "refs": [
+        "official:4.7"
+      ]
+    },
+    {
+      "id": "4.7-057",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "automation-benefits-considerations",
+      "stem": "A SOAR (Security Orchestration, Automation, Response) estate has 300 interlinked playbooks, and changing one keeps breaking others. Which drawback is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Complexity",
+          "correct": true,
+          "rationale": "Many interlinked workflows have dependencies, so a change in one has side effects elsewhere and the estate becomes hard to understand and test.",
+          "concept": "automation-complexity"
+        },
+        {
+          "key": "B",
+          "text": "Technical debt",
+          "correct": false,
+          "rationale": "Technical debt comes from quick fixes and missing documentation; the problem here is dependencies between playbooks.",
+          "misconception": "Blames shortcuts for what is really interdependence.",
+          "concept": "technical-debt"
+        },
+        {
+          "key": "C",
+          "text": "Single point of failure",
+          "correct": false,
+          "rationale": "A single point of failure is one component whose loss stops everything; here nothing central has failed.",
+          "misconception": "Treats cascading side effects as the loss of one central component.",
+          "concept": "single-point-of-failure"
+        },
+        {
+          "key": "D",
+          "text": "Cost",
+          "correct": false,
+          "rationale": "Cost is the money spent building and running the automation; the problem described is interlinked workflows breaking one another.",
+          "misconception": "Confuses a financial drawback with a design drawback.",
+          "concept": "automation-cost"
+        }
+      ],
+      "explanation": "Complexity is a drawback of automation: many interlinked workflows have dependencies, so a change in one can have side effects elsewhere and the whole estate becomes hard to understand and test. Technical debt comes from shortcuts, a single point of failure is one component whose loss stops everything, and supportability is the ability to keep the automation maintained over time.",
+      "teaching_point": "Complexity means interdependent automations whose side effects are hard to predict, so changes need careful testing.",
+      "reinforcement_example": "A bank's 200 firewall-change scripts call each other, so renaming one network object has stopped three unrelated jobs.",
+      "refs": [
+        "official:4.7"
+      ]
     }
   ]
 }

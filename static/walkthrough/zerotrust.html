@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero Trust, step by step</title>
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="zerotrust.css">
+</head>
+<body>
+<main class="deck" aria-label="Walkthrough of Zero Trust: control plane, data plane and one access request">
+  <header class="bar"><span class="bar-title">Zero Trust: never trust, always verify</span><span id="count" class="muted"></span></header>
+
+  <section class="slide" data-id="title">
+    <h1>Zero Trust</h1>
+    <p class="lead">Never trust, always verify, followed through one loan application.</p>
+    <p data-step="1">Objective 1.2. The running example: Dana, a contractor at a partner firm, asks a bank for the loan application.</p>
+    <p data-step="2" class="muted">Press <strong>Next</strong> or the right arrow key to step through, or press <strong>Play</strong> to watch it run.</p>
+  </section>
+
+  <section class="slide" data-id="perimeter">
+    <h2>From the perimeter to Zero Trust</h2>
+    <div class="cols">
+      <div class="card zt-card" data-step="1">
+        <h3>Perimeter trust</h3>
+        <p>A strong wall, with trust inside it. Once a user is past the firewall or the VPN, they can reach a great deal.</p>
+        <p class="zt-clue">Weakness: one stolen login opens the whole inside.</p>
+      </div>
+      <div class="card zt-card" data-step="2">
+        <h3>Zero Trust</h3>
+        <p>Where you are earns no trust. Every request for every resource is checked, every time. Assume an attacker may already be inside.</p>
+        <p class="zt-clue">Strength: a stolen login reaches little.</p>
+      </div>
+    </div>
+    <p data-step="3" class="note"><strong>Never trust, always verify.</strong> Dana is a contractor, so the bank checks her request even though she has signed in before.</p>
+  </section>
+
+  <section class="slide" data-id="planes">
+    <h2>Two planes</h2>
+    <div class="zt-planes">
+      <div id="zt-control" class="zt-plane">
+        <div class="zt-plane-title">Control plane: decides</div>
+        <div class="zt-line">
+          <div id="zt-engine" class="zt-node"><strong>Policy engine</strong><span>decides: grant, deny or revoke</span></div>
+          <div id="zt-admin" class="zt-node"><strong>Policy administrator</strong><span>instructs the enforcement point</span></div>
+        </div>
+      </div>
+      <div id="zt-bridge" class="zt-bridge">&darr; the instruction goes to the enforcement point</div>
+      <div id="zt-data" class="zt-plane">
+        <div class="zt-plane-title">Data plane: carries the traffic</div>
+        <div class="zt-line">
+          <div id="zt-subject" class="zt-node"><strong>Subject and system</strong><span>the user and their device</span></div>
+          <span class="zt-arrow" aria-hidden="true">&rarr;</span>
+          <div id="zt-pep" class="zt-node"><strong>Policy enforcement point</strong><span>lets the session through or cuts it</span></div>
+          <span class="zt-arrow" aria-hidden="true">&rarr;</span>
+          <div id="zt-zone" class="zt-zone">
+            <div class="zt-zone-title">Implicit trust zone</div>
+            <div id="zt-resource" class="zt-node"><strong>Resource</strong><span>the application or data</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p id="zt-planes-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="ideas">
+    <h2>What the control plane does</h2>
+    <div class="zt-three">
+      <div class="card zt-card" data-step="1">
+        <h3>Adaptive identity</h3>
+        <p>Trust is judged again for each request, using context such as the device, the place and the behaviour. The same user can get different answers.</p>
+        <p class="zt-clue">Clue: trust changes with context.</p>
+      </div>
+      <div class="card zt-card" data-step="2">
+        <h3>Threat scope reduction</h3>
+        <p>Limit how far any one account, device or session can reach, so a breach stays small.</p>
+        <p class="zt-clue">Clue: limit the damage.</p>
+      </div>
+      <div class="card zt-card" data-step="3">
+        <h3>Policy-driven access control</h3>
+        <p>Access follows written policy, which the policy engine applies at each request. It is not decided by where the user sits.</p>
+        <p class="zt-clue">Clue: access follows policy.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-id="context">
+    <h2>What feeds the decision</h2>
+    <div class="zt-sources">
+      <div id="zt-src1" class="zt-src"><h3>Device health</h3><p data-step="1">Dana's laptop is patched, its disk is encrypted and its security agent is running. <strong>Pass.</strong></p></div>
+      <div id="zt-src2" class="zt-src"><h3>Sign-in risk</h3><p data-step="2">Password and MFA (multi-factor authentication) passed. Normal behaviour. <strong>Low risk.</strong></p></div>
+      <div id="zt-src3" class="zt-src"><h3>Location</h3><p data-step="3">The request comes from a country and a time that her contract allows. <strong>Expected.</strong></p></div>
+      <div id="zt-src4" class="zt-src"><h3>Threat intelligence</h3><p data-step="4">The source address is not on any list of known bad sources. <strong>Clean.</strong></p></div>
+    </div>
+    <div id="zt-ctx-engine" class="zt-engine"></div>
+    <p id="zt-context-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="request">
+    <h2>One request, step by step</h2>
+    <div id="zt-request-diagram"></div>
+    <p id="zt-request-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="answers">
+    <h2>When the answer is not yes</h2>
+    <div class="cols">
+      <div class="tablewrap" id="zt-answers-table"></div>
+      <div id="zt-answers-card" class="card zt-verdict"></div>
+    </div>
+  </section>
+
+  <section class="slide" data-id="scope">
+    <h2>Threat scope reduction</h2>
+    <div class="zt-panels">
+      <div class="zt-panel">
+        <h3>Perimeter trust</h3>
+        <div class="zt-wall">
+          <p>Inside the network: trusted</p>
+          <div id="zt-p1" class="zt-tile"><span>Loan application</span><span class="zt-badge"></span></div>
+          <div id="zt-p2" class="zt-tile"><span>Customer records</span><span class="zt-badge"></span></div>
+          <div id="zt-p3" class="zt-tile"><span>HR system</span><span class="zt-badge"></span></div>
+          <div id="zt-p4" class="zt-tile"><span>Payments</span><span class="zt-badge"></span></div>
+        </div>
+      </div>
+      <div class="zt-panel">
+        <h3>Zero Trust</h3>
+        <div id="zt-zlist">
+          <div id="zt-z1" class="zt-tile zt-gated"><span>Loan application <span class="zt-gate">(own gate)</span></span><span class="zt-badge"></span></div>
+          <div id="zt-z2" class="zt-tile zt-gated"><span>Customer records <span class="zt-gate">(own gate)</span></span><span class="zt-badge"></span></div>
+          <div id="zt-z3" class="zt-tile zt-gated"><span>HR system <span class="zt-gate">(own gate)</span></span><span class="zt-badge"></span></div>
+          <div id="zt-z4" class="zt-tile zt-gated"><span>Payments <span class="zt-gate">(own gate)</span></span><span class="zt-badge"></span></div>
+        </div>
+      </div>
+    </div>
+    <p id="zt-scope-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="clues">
+    <h2>Exam clue words</h2>
+    <div class="tablewrap">
+      <table class="zt-table" aria-label="Clue words and the Zero Trust term they point to">
+        <thead><tr><th>If the question says</th><th>Think</th></tr></thead>
+        <tbody>
+          <tr data-step="1"><td>Decides whether to grant, deny or revoke access</td><td>Policy engine</td></tr>
+          <tr data-step="2"><td>Tells the gateway to open or close the session</td><td>Policy administrator</td></tr>
+          <tr data-step="3">
+            <td>The point the traffic passes through, which applies the decision</td><td>Policy enforcement point</td></tr>
+          <tr data-step="4"><td>Trust changes with the device, the place and the behaviour</td><td>Adaptive identity</td></tr>
+          <tr data-step="5"><td>Limit how far a compromised account can reach</td><td>Threat scope reduction</td></tr>
+          <tr data-step="6"><td>Access follows written rules, checked at each request</td><td>Policy-driven access control</td></tr>
+          <tr data-step="7"><td>An area where everything inside is trusted</td><td>Implicit trust zone, which Zero Trust shrinks</td></tr>
+          <tr data-step="8"><td>Makes the decisions, carries no user traffic</td><td>Control plane (the data plane carries the traffic)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide" data-id="traps">
+    <h2>Common traps</h2>
+    <ul class="points">
+      <li data-step="1"><strong>The enforcement point does not decide.</strong> It asks the control plane, then does what it is told.</li>
+      <li data-step="2"><strong>The policy engine does not carry the traffic.</strong> It sits in the control plane. The data plane carries the traffic.</li>
+      <li data-step="3"><strong>The engine decides. The administrator instructs.</strong> Do not swap the two jobs.</li>
+      <li data-step="4"><strong>An implicit trust zone is what Zero Trust shrinks.</strong> It is not something to add.</li>
+      <li data-step="5"><strong>Trust is not for ever.</strong> It is given for one session and can be withdrawn. Zero Trust is an approach, not one product.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="check">
+    <h2>Before the exam</h2>
+    <ul class="checks">
+      <li data-step="1">Never trust, always verify. Location earns no trust.</li>
+      <li data-step="2">Control plane: policy engine decides, policy administrator instructs.</li>
+      <li data-step="3">Data plane: subject and system, enforcement point, resource.</li>
+      <li data-step="4">Context feeds the decision: device health, sign-in risk, location, threat intelligence.</li>
+      <li data-step="5">Access is granted to one resource, for one session.</li>
+      <li data-step="6">Zero Trust shrinks the implicit trust zone and limits the damage from a stolen account.</li>
+    </ul>
+  </section>
+
+  <footer class="controls">
+    <button id="prev" type="button">Back</button>
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <button id="next" type="button" class="primary">Next</button>
+    <div id="dots" class="dots" aria-hidden="true"></div>
+  </footer>
+  <p id="caption" class="sr-only" aria-live="polite"></p>
+</main>
+<script src="deck.js"></script>
+<script src="zerotrust.js"></script>
+</body>
+</html>

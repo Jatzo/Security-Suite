@@ -164,7 +164,7 @@
       "style": "scenario",
       "difficulty": 1,
       "concept": "sle-calculation",
-      "stem": "A manufacturer's CNC machine is valued at £250,000. A ransomware infection of its controller would cause losses equal to 40% of its value. What is the single loss expectancy (SLE)?",
+      "stem": "A manufacturer's CNC machine is valued at £250,000. A ransomware infection of its controller would cause losses equal to 40% of its value. What is the SLE (single loss expectancy)?",
       "options": [
         {
           "key": "A",
@@ -214,7 +214,7 @@
       "style": "scenario",
       "difficulty": 2,
       "concept": "ale-calculation",
-      "stem": "A distribution centre's automated sorting system is valued at £600,000. A major electrical fault would destroy 25% of its value, and such faults are expected once every 5 years. What is the annualised loss expectancy (ALE)?",
+      "stem": "A distribution centre's automated sorting system is valued at £600,000. A major electrical fault would destroy 25% of its value, and such faults are expected once every 5 years. What is the ALE (annualised loss expectancy)?",
       "options": [
         {
           "key": "A",
@@ -990,7 +990,7 @@
       "options": [
         {
           "key": "A",
-          "text": "Recovery time objective (RTO)",
+          "text": "RTO (Recovery time objective)",
           "correct": false,
           "rationale": "RTO is how quickly the system must be restored, not how much data can be lost.",
           "misconception": "Confuses time to recover with acceptable data loss.",
@@ -1006,7 +1006,7 @@
         },
         {
           "key": "C",
-          "text": "Mean time between failures (MTBF)",
+          "text": "MTBF (Mean time between failures)",
           "correct": false,
           "rationale": "MTBF measures reliability, the average time between failures.",
           "misconception": "Associates the time interval with failures rather than data.",
@@ -1014,7 +1014,7 @@
         },
         {
           "key": "D",
-          "text": "Recovery point objective (RPO)",
+          "text": "RPO (Recovery point objective)",
           "correct": true,
           "rationale": "RPO is the maximum acceptable data loss measured in time.",
           "concept": "rpo"
@@ -1048,14 +1048,14 @@
         },
         {
           "key": "B",
-          "text": "Recovery time objective (RTO)",
+          "text": "RTO (Recovery time objective)",
           "correct": true,
           "rationale": "The target time to restore the service after disruption is the RTO, set within the maximum tolerable downtime.",
           "concept": "rto"
         },
         {
           "key": "C",
-          "text": "Recovery point objective (RPO)",
+          "text": "RPO (Recovery point objective)",
           "correct": false,
           "rationale": "RPO concerns how much data can be lost, not how quickly service returns.",
           "misconception": "Mixes up data loss and downtime.",
@@ -1091,7 +1091,7 @@
       "options": [
         {
           "key": "A",
-          "text": "Mean time between failures (MTBF)",
+          "text": "MTBF (Mean time between failures)",
           "correct": true,
           "rationale": "MTBF measures average operating time between failures; a higher value means fewer failures.",
           "concept": "mtbf"
@@ -1106,7 +1106,7 @@
         },
         {
           "key": "C",
-          "text": "Recovery point objective (RPO)",
+          "text": "RPO (Recovery point objective)",
           "correct": false,
           "rationale": "RPO is a business target for acceptable data loss, not a hardware reliability measure.",
           "misconception": "Applies a BIA objective to hardware selection.",
@@ -1114,7 +1114,7 @@
         },
         {
           "key": "D",
-          "text": "Annualised loss expectancy (ALE)",
+          "text": "ALE (Annualised loss expectancy)",
           "correct": false,
           "rationale": "ALE is a monetary risk figure, not a property of the hardware.",
           "misconception": "Picks a general risk metric for a reliability question.",
@@ -1322,7 +1322,7 @@
       "style": "recall",
       "difficulty": 1,
       "concept": "ale-calculation",
-      "stem": "A risk analyst estimates that a major flood will affect a data centre about once every 20 years. What is the annualised rate of occurrence (ARO)?",
+      "stem": "A risk analyst estimates that a major flood will affect a data centre about once every 20 years. What is the ARO (annualised rate of occurrence)?",
       "options": [
         {
           "key": "A",
@@ -1475,7 +1475,7 @@
       "options": [
         {
           "key": "A",
-          "text": "Recovery time objective (RTO)",
+          "text": "RTO (Recovery time objective)",
           "correct": true,
           "rationale": "RTO is the target time within which a service must be restored.",
           "concept": "rto"
@@ -1490,14 +1490,14 @@
         },
         {
           "key": "C",
-          "text": "Recovery point objective (RPO)",
+          "text": "RPO (Recovery point objective)",
           "correct": true,
           "rationale": "RPO is the maximum acceptable data loss, measured in time.",
           "concept": "rpo"
         },
         {
           "key": "D",
-          "text": "Mean time between failures (MTBF)",
+          "text": "MTBF (Mean time between failures)",
           "correct": false,
           "rationale": "MTBF is a measured reliability average for equipment.",
           "misconception": "Treats a reliability statistic as a recovery target.",
@@ -1505,7 +1505,7 @@
         },
         {
           "key": "E",
-          "text": "Annualised loss expectancy (ALE)",
+          "text": "ALE (Annualised loss expectancy)",
           "correct": false,
           "rationale": "ALE is an output of quantitative risk analysis, not a recovery target.",
           "misconception": "Confuses a risk figure with a recovery target.",
@@ -2302,6 +2302,1057 @@
       "explanation": "Expected annual loss is probability per year multiplied by the loss per occurrence: £35,000, £40,000, £30,000 and £24,000. The highest probability and the highest single loss are both distractors, because only the product measures risk in this model.",
       "teaching_point": "Quantitative risk multiplies probability by impact; neither alone ranks the risk.",
       "reinforcement_example": "A warehouse with a 20% yearly chance of a £100,000 forklift accident has an expected annual loss of £20,000.",
+      "refs": [
+        "official:5.2"
+      ]
+    },
+    {
+      "id": "5.2-042",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "sle-calculation",
+      "stem": "A pharmacy robot is valued at £800,000. A flood would cause £200,000 of damage to it, which is the single loss expectancy. What is the exposure factor?",
+      "options": [
+        {
+          "key": "A",
+          "text": "25 per cent",
+          "correct": true,
+          "rationale": "Exposure factor is the loss from one event divided by the asset value: £200,000 divided by £800,000 is 0.25, or 25 per cent.",
+          "concept": "exposure-factor"
+        },
+        {
+          "key": "B",
+          "text": "75 per cent",
+          "correct": false,
+          "rationale": "75 per cent is the share of the robot's value that survives the flood. The exposure factor is the share that is lost.",
+          "misconception": "Gives the remaining value instead of the lost proportion.",
+          "concept": "asset-value"
+        },
+        {
+          "key": "C",
+          "text": "400 per cent",
+          "correct": false,
+          "rationale": "This divides the asset value by the loss, which turns the ratio upside down. The loss cannot exceed the asset's value, so the exposure factor cannot exceed 100 per cent.",
+          "misconception": "Divides asset value by loss instead of loss by asset value.",
+          "concept": "sle-calculation"
+        },
+        {
+          "key": "D",
+          "text": "2.5 per cent",
+          "correct": false,
+          "rationale": "A decimal slip: 0.25 as a percentage is 25 per cent, not 2.5 per cent.",
+          "misconception": "Makes a decimal place error when converting to a percentage.",
+          "concept": "ale-calculation"
+        }
+      ],
+      "explanation": "Exposure factor is the proportion of an asset's value lost in a single event. Divide the loss from one event (the single loss expectancy) by the asset value: £200,000 divided by £800,000 is 0.25, or 25 per cent.",
+      "teaching_point": "Exposure factor equals single loss expectancy divided by asset value, expressed as a percentage.",
+      "reinforcement_example": "A brewery's £500,000 bottling line would lose £100,000 of value in a fire, so its exposure factor is 20 per cent.",
+      "refs": [
+        "official:5.2"
+      ]
+    },
+    {
+      "id": "5.2-043",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "risk-owner",
+      "stem": "A logistics company's risk register lists the risk of late deliveries caused by failure of the route planning system. The register needs a named risk owner, who must have the authority to fund or accept treatments for the business outcome at risk. Who should be recorded?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The infrastructure manager who maintains the planning servers",
+          "correct": false,
+          "rationale": "The infrastructure manager is a custodian who looks after the technology, but does not answer for the delivery outcome or decide how much to spend on treating the risk.",
+          "misconception": "Assumes whoever runs the system owns the business risk.",
+          "concept": "data-custodian"
+        },
+        {
+          "key": "B",
+          "text": "The internal audit lead who reviews the register every quarter",
+          "correct": false,
+          "rationale": "Internal audit gives independent assurance. It should not own the risks it reviews, because that would compromise its independence.",
+          "misconception": "Confuses reviewing a risk with being accountable for it.",
+          "concept": "audit"
+        },
+        {
+          "key": "C",
+          "text": "The head of transport operations, who answers for fleet performance",
+          "correct": true,
+          "rationale": "The risk is to delivery performance. The head of transport operations is accountable for that outcome and has the authority to fund or accept treatments.",
+          "concept": "risk-owner"
+        },
+        {
+          "key": "D",
+          "text": "The supplier that hosts the route planning software for the company",
+          "correct": false,
+          "rationale": "A supplier can carry out controls, but accountability cannot be handed to a third party for the company's own service.",
+          "misconception": "Believes outsourcing a system also outsources ownership of the risk.",
+          "concept": "third-party-risk"
+        }
+      ],
+      "explanation": "A risk owner is the person accountable for a risk and with the authority to decide how to treat it, which means someone who answers for the business outcome at risk. The head of transport operations is accountable for fleet performance and can fund or accept treatments. The infrastructure manager is a custodian of the servers, internal audit provides independent assurance and should not own risks it reviews, and a supplier cannot hold accountability for the company's own service.",
+      "teaching_point": "A risk owner is accountable for the business outcome at risk and has the authority to approve its treatment, not simply the person who runs the technology.",
+      "reinforcement_example": "A university's risk of losing exam results is owned by the registrar, who answers for the results process, rather than by the database administrator who looks after the server.",
+      "refs": [
+        "official:5.2"
+      ]
+    },
+    {
+      "id": "5.2-044",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.bia"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "mtbf",
+      "stem": "A hotel group's estates team compares two models of backup generator. Model X has the higher MTBF (mean time between failures). Model Y has the lower MTTR (mean time to recover). Which TWO conclusions follow? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Model X is expected to fail less often than Model Y",
+          "correct": true,
+          "rationale": "A higher mean time between failures means a longer expected interval between failures, so Model X is expected to fail less often.",
+          "concept": "mtbf"
+        },
+        {
+          "key": "B",
+          "text": "Model X is expected to be back in service sooner after a failure",
+          "correct": false,
+          "rationale": "Recovery speed is described by mean time to recover, and Model Y has the lower figure, so Model Y recovers faster on average.",
+          "misconception": "Attributes recovery speed to the failure interval instead of the repair time.",
+          "concept": "mttr"
+        },
+        {
+          "key": "C",
+          "text": "Model Y will lose less data when a failure occurs",
+          "correct": false,
+          "rationale": "Data loss is governed by the recovery point objective. Mean time to recover measures how long restoration takes, not how much data is lost.",
+          "misconception": "Confuses recovery duration with the amount of data lost.",
+          "concept": "rpo"
+        },
+        {
+          "key": "D",
+          "text": "Model X is guaranteed not to fail before Model Y does",
+          "correct": false,
+          "rationale": "Both figures are averages over many units and many hours. A single Model X generator can still fail before a Model Y generator.",
+          "misconception": "Treats an average as a guarantee for an individual unit.",
+          "concept": "mtbf"
+        },
+        {
+          "key": "E",
+          "text": "Model Y is expected to be back in service sooner after a failure",
+          "correct": true,
+          "rationale": "A lower mean time to recover means repairs and restoration finish sooner on average, so Model Y is expected to be restored faster.",
+          "concept": "mttr"
+        }
+      ],
+      "explanation": "Mean time between failures measures how long a system is expected to run between failures, so a higher value means fewer failures. Mean time to recover measures how long it takes to restore service after a failure, so a lower value means faster recovery. Both are averages, so they do not guarantee that any one unit will outlast another, and neither measures data loss, which is the concern of the recovery point objective.",
+      "teaching_point": "A higher mean time between failures means fewer failures, and a lower mean time to recover means faster restoration.",
+      "reinforcement_example": "A hospital compares two lift motors: one runs 20,000 hours between faults on average and the other 12,000 hours, so the first is expected to fault less often even if its repairs take longer.",
+      "refs": [
+        "official:5.2"
+      ]
+    },
+    {
+      "id": "5.2-045",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "risk-appetite-types",
+      "stem": "A water utility is willing to take moderate risks where the likely benefit justifies them, neither seeking risk nor avoiding it. Which risk appetite does this describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Neutral",
+          "correct": true,
+          "rationale": "A neutral appetite accepts risk when the expected benefit justifies it, without seeking it out or avoiding it.",
+          "concept": "risk-appetite-types"
+        },
+        {
+          "key": "B",
+          "text": "Expansionary",
+          "correct": false,
+          "rationale": "An expansionary appetite deliberately accepts higher risk to pursue growth. The utility only takes moderate, justified risks.",
+          "misconception": "Hears 'willing to take risks' and picks the most risk-taking stance.",
+          "concept": "risk-appetite-types"
+        },
+        {
+          "key": "C",
+          "text": "Conservative",
+          "correct": false,
+          "rationale": "A conservative appetite minimises risk and accepts it reluctantly. The utility is prepared to take moderate risk for benefit.",
+          "misconception": "Reads 'moderate' as cautious.",
+          "concept": "risk-appetite-types"
+        },
+        {
+          "key": "D",
+          "text": "Risk threshold",
+          "correct": false,
+          "rationale": "A threshold is a specific trigger value for action. It is not a stance on risk-taking.",
+          "misconception": "Confuses a trigger value with an appetite stance.",
+          "concept": "risk-threshold"
+        }
+      ],
+      "explanation": "Appetite describes the amount and type of risk an organisation is willing to pursue. Expansionary seeks higher risk for greater reward, conservative prefers to avoid or minimise risk, and neutral takes risk when the expected benefit justifies it, without seeking or avoiding it.",
+      "teaching_point": "Risk appetite can be expansionary, conservative or neutral, depending on how willing the organisation is to take risk for benefit.",
+      "reinforcement_example": "A pension scheme that invests only in assets with a long track record has a conservative appetite, while a venture-funded start-up that adopts untested tools quickly has an expansionary one.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-046",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.strategies"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "risk-mitigate",
+      "stem": "A hospital trust enforces monthly patching and installs endpoint protection to lower the chance of a ransomware infection. Which risk management strategy is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Transfer",
+          "correct": false,
+          "rationale": "Transfer moves the financial consequence to a third party, for example through insurance. Nothing here does that.",
+          "misconception": "Treats any outside tool as moving the risk to someone else.",
+          "concept": "risk-transfer"
+        },
+        {
+          "key": "B",
+          "text": "Accept",
+          "correct": false,
+          "rationale": "Acceptance means knowingly living with a risk without further action. The trust is acting to reduce it.",
+          "misconception": "Thinks continuing to run the systems means the risk is accepted.",
+          "concept": "risk-accept"
+        },
+        {
+          "key": "C",
+          "text": "Avoid",
+          "correct": false,
+          "rationale": "Avoidance removes the risky activity altogether. The trust is still running the systems.",
+          "misconception": "Assumes reducing a risk is the same as stopping the activity.",
+          "concept": "risk-avoid"
+        },
+        {
+          "key": "D",
+          "text": "Mitigate",
+          "correct": true,
+          "rationale": "Mitigation applies controls to reduce the likelihood or impact of a risk. Patching and endpoint protection do both.",
+          "concept": "risk-mitigate"
+        }
+      ],
+      "explanation": "Mitigation reduces the likelihood or impact of a risk by applying controls. Patching removes vulnerabilities and endpoint protection detects or blocks malware, so both reduce the chance of infection. Transfer, acceptance and avoidance deal with the risk by moving it, living with it or removing the activity.",
+      "teaching_point": "Mitigation reduces the likelihood or impact of a risk by applying controls.",
+      "reinforcement_example": "A bank adds multi-factor authentication to its online banking to cut the chance of account takeover, which is mitigation.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-047",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "risk-register",
+      "stem": "Which TWO items would normally be recorded against each entry in a risk register? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "The packet capture from the last intrusion",
+          "correct": false,
+          "rationale": "A packet capture is incident evidence held by the security team. The register records the risk and how it is managed, not raw evidence.",
+          "misconception": "Treats the register as a store for supporting evidence.",
+          "concept": "incident-evidence"
+        },
+        {
+          "key": "B",
+          "text": "The individual accountable for managing it",
+          "correct": true,
+          "rationale": "Each entry names an owner who is accountable for managing the risk.",
+          "concept": "risk-owner"
+        },
+        {
+          "key": "C",
+          "text": "The current firewall rule base",
+          "correct": false,
+          "rationale": "A rule base is a configuration record. The register may refer to controls but does not hold their configuration.",
+          "misconception": "Mixes a control's configuration with the risk record.",
+          "concept": "firewall-rule-base"
+        },
+        {
+          "key": "D",
+          "text": "The agreed treatment, such as mitigate or transfer",
+          "correct": true,
+          "rationale": "The register records the chosen response to each risk, so progress can be tracked.",
+          "concept": "risk-register"
+        },
+        {
+          "key": "E",
+          "text": "Each employee's signed acceptable use policy",
+          "correct": false,
+          "rationale": "Policy acknowledgements are HR and compliance records, not part of a risk entry.",
+          "misconception": "Treats any compliance document as register content.",
+          "concept": "acceptable-use-policy"
+        }
+      ],
+      "explanation": "A risk register is the working record of an organisation's risks. For each entry it holds a description, the likelihood and impact rating, the named owner, the chosen treatment, and often indicators and review dates. Evidence, configurations and signed acknowledgements are kept in other systems and referred to when needed.",
+      "teaching_point": "A risk register records each risk with its rating, owner and treatment, not the supporting evidence or configuration.",
+      "reinforcement_example": "A university's register lists the risk of lost research data with a score of 12, the head of research computing as owner and 'mitigate' as the treatment.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true,
+      "select": 2
+    },
+    {
+      "id": "5.2-048",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "aro-definition",
+      "stem": "Which value represents how many times per year a given threat is expected to materialise?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SLE (single loss expectancy)",
+          "correct": false,
+          "rationale": "SLE (single loss expectancy) is the money lost in one event, not how often events happen.",
+          "misconception": "Confuses cost per event with frequency.",
+          "concept": "sle-calculation"
+        },
+        {
+          "key": "B",
+          "text": "ALE (annualised loss expectancy)",
+          "correct": false,
+          "rationale": "ALE (annualised loss expectancy) is the expected yearly loss in money, found by multiplying the cost of one event by how often it is expected.",
+          "misconception": "Confuses the yearly money figure with the yearly frequency.",
+          "concept": "ale-calculation"
+        },
+        {
+          "key": "C",
+          "text": "ARO (annualised rate of occurrence)",
+          "correct": true,
+          "rationale": "ARO (annualised rate of occurrence) is the expected number of times per year a threat materialises, such as 0.1 for once in ten years.",
+          "concept": "aro-definition"
+        },
+        {
+          "key": "D",
+          "text": "EF (exposure factor)",
+          "correct": false,
+          "rationale": "EF (exposure factor) is the percentage of an asset's value lost in one event.",
+          "misconception": "Confuses a share of value with a count of events.",
+          "concept": "exposure-factor"
+        }
+      ],
+      "explanation": "ARO (annualised rate of occurrence) is a frequency: how many times per year the threat is expected to happen. A flood expected once in 20 years has an ARO of 0.05. Multiplying it by SLE (single loss expectancy), which is the cost of one event, gives ALE (annualised loss expectancy).",
+      "teaching_point": "ARO (annualised rate of occurrence) is the expected number of events per year.",
+      "reinforcement_example": "A warehouse expects a forklift collision with its racking about four times a year, so its ARO (annualised rate of occurrence) for that event is 4.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-049",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "control-cost-benefit",
+      "stem": "A broadcaster's analysts are assessing flood damage to its studio equipment. A flood would not destroy the equipment outright, and the proposed flood barriers would reduce how often a flood reaches the building but not how much damage it does once inside. Using the figures below, what net annual benefit would the barriers give?\n\n```\nAsset value of studio equipment      £400,000\nExposure factor for a flood          35%\nAnnual rate of occurrence before     0.2\nAnnual rate of occurrence after      0.05\nAnnual cost of the barriers          £8,000\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "£21,000",
+          "correct": false,
+          "rationale": "This is the reduction in annualised loss expectancy before the cost of the barriers is taken off.",
+          "misconception": "Forgets to subtract the annual cost of the control.",
+          "concept": "control-cost-benefit"
+        },
+        {
+          "key": "B",
+          "text": "£13,000",
+          "correct": true,
+          "rationale": "Single loss expectancy is 400,000 x 0.35 = 140,000. Annualised loss expectancy falls from 28,000 to 7,000, a saving of 21,000. Less the 8,000 cost, the net benefit is 13,000.",
+          "concept": "control-cost-benefit"
+        },
+        {
+          "key": "C",
+          "text": "£20,000",
+          "correct": false,
+          "rationale": "This subtracts the cost from the annualised loss expectancy before the barriers, ignoring the loss that remains after them.",
+          "misconception": "Compares the old expected loss with the cost instead of the saving with the cost.",
+          "concept": "ale-calculation"
+        },
+        {
+          "key": "D",
+          "text": "£52,000",
+          "correct": false,
+          "rationale": "This uses the full asset value as the loss from one flood, ignoring the 35 per cent exposure factor.",
+          "misconception": "Treats every event as a total loss.",
+          "concept": "exposure-factor"
+        }
+      ],
+      "explanation": "First find the single loss expectancy: asset value times exposure factor, so 400,000 x 0.35 = 140,000. Annualised loss expectancy is that figure times the annual rate of occurrence: 140,000 x 0.2 = 28,000 before the barriers, and 140,000 x 0.05 = 7,000 after. The barriers save 21,000 a year. Subtract their 8,000 annual cost and the net benefit is 13,000. A control is worth buying when its saving exceeds its cost.",
+      "teaching_point": "A control is cost-effective when the fall in annualised loss expectancy is greater than the annual cost of the control.",
+      "reinforcement_example": "A solicitors' firm expects a laptop theft loss of 9,000 a year, and a tracking scheme that costs 2,000 a year cuts the expected loss to 3,000, so its net benefit is 4,000.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-050",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "qualitative-analysis",
+      "stem": "In a qualitative risk matrix, which factor describes how severe the consequences would be if the event happened?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Likelihood",
+          "correct": false,
+          "rationale": "Likelihood rates how probable the event is, not how severe the consequences would be.",
+          "misconception": "Confuses frequency with severity.",
+          "concept": "qualitative-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Impact",
+          "correct": true,
+          "rationale": "Impact rates the severity of the consequences, such as financial loss, downtime or reputational harm.",
+          "concept": "qualitative-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Exposure factor",
+          "correct": false,
+          "rationale": "Exposure factor is a quantitative percentage of asset value lost. A qualitative matrix uses a scale such as low to high.",
+          "misconception": "Treats the quantitative loss measure as the matrix factor.",
+          "concept": "exposure-factor"
+        },
+        {
+          "key": "D",
+          "text": "Risk tolerance",
+          "correct": false,
+          "rationale": "Risk tolerance is the acceptable variation from a target. It is not a rating of consequences.",
+          "misconception": "Treats an acceptance limit as a severity rating.",
+          "concept": "risk-tolerance"
+        }
+      ],
+      "explanation": "A qualitative matrix scores each risk on two axes: likelihood, which is how probable the event is, and impact, which is how severe the consequences would be. Combining them gives a rating such as low, medium or high. Quantitative analysis uses figures such as exposure factor and annualised rate of occurrence instead.",
+      "teaching_point": "Qualitative analysis rates likelihood and impact on a scale; impact is the severity of the consequences.",
+      "reinforcement_example": "A council scores a failed street-lighting controller as 'unlikely' but 'major' impact, then compares it with a likely but minor website typo.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-051",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.identification-assessment"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "continuous-assessment",
+      "stem": "A fintech start-up releases new cloud services and adjusts its configuration several times a day. The risk manager wants weaknesses identified the moment they appear, not at set intervals. Which approach BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Automated monitoring that logs new exposures as they arise",
+          "correct": true,
+          "rationale": "Continuous identification and assessment updates the picture as the environment changes, which suits daily change.",
+          "concept": "continuous-assessment"
+        },
+        {
+          "key": "B",
+          "text": "A full assessment repeated every March",
+          "correct": false,
+          "rationale": "A recurring assessment runs on a schedule, so weaknesses introduced between runs stay unseen for months.",
+          "misconception": "Believes a regular schedule is the same as keeping pace with change.",
+          "concept": "recurring-assessment"
+        },
+        {
+          "key": "C",
+          "text": "A single assessment completed before the next funding round",
+          "correct": false,
+          "rationale": "A one-time assessment is a snapshot for a specific event and is out of date soon after.",
+          "misconception": "Thinks one thorough assessment can cover a fast-changing environment.",
+          "concept": "one-time-assessment"
+        },
+        {
+          "key": "D",
+          "text": "A review that starts only after a major incident",
+          "correct": false,
+          "rationale": "An ad hoc assessment is triggered by an event, so it reacts after the damage rather than as weaknesses appear.",
+          "misconception": "Treats a reactive review as continuous coverage.",
+          "concept": "ad-hoc-assessment"
+        }
+      ],
+      "explanation": "Continuous assessment feeds the risk picture from automated monitoring, so new weaknesses are recorded as the environment changes. Recurring assessments follow a schedule, one-time assessments answer a single question or event, and ad hoc assessments are triggered by an unplanned event. With several changes a day, only continuous coverage keeps up.",
+      "teaching_point": "Continuous assessment keeps the risk picture current in fast-changing environments; recurring, one-time and ad hoc assessments leave gaps.",
+      "reinforcement_example": "A streaming company's tooling flags a newly exposed storage bucket within minutes of its creation and adds the exposure to the risk register.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-052",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.strategies"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "risk-transfer",
+      "stem": "A hotel group wants to limit its financial exposure to a payment-card incident at its outsourced booking platform. Which action is an example of risk transfer?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enforcing multi-factor authentication on all platform accounts",
+          "correct": false,
+          "rationale": "This lowers the likelihood of compromise, which is mitigation, and does not move the cost to anyone else.",
+          "misconception": "Treats any added control as a way of passing the risk on.",
+          "concept": "risk-mitigate"
+        },
+        {
+          "key": "B",
+          "text": "Withdrawing from the booking platform and ending the contract",
+          "correct": false,
+          "rationale": "Stopping the activity is avoidance. The hotel keeps no exposure but also keeps no platform.",
+          "misconception": "Confuses removing the activity with moving the cost.",
+          "concept": "risk-avoid"
+        },
+        {
+          "key": "C",
+          "text": "Having the supplier pay the costs under an indemnity clause",
+          "correct": true,
+          "rationale": "Transfer shifts the financial consequence to a third party. An indemnity clause makes the supplier bear the costs.",
+          "concept": "risk-transfer"
+        },
+        {
+          "key": "D",
+          "text": "Recording the exposure as acceptable and carrying on as normal",
+          "correct": false,
+          "rationale": "This is acceptance. The hotel keeps the whole consequence.",
+          "misconception": "Believes documenting a risk shifts it.",
+          "concept": "risk-accept"
+        }
+      ],
+      "explanation": "Risk transfer moves the financial consequence of a risk to another party, commonly through insurance or a contract that makes a supplier liable. The risk itself does not disappear, and the organisation may still carry reputational harm. Controls reduce the risk, stopping the activity avoids it and recording it as acceptable keeps it.",
+      "teaching_point": "Risk transfer moves the financial consequence to a third party through insurance or contract.",
+      "reinforcement_example": "A courier firm buys cyber insurance covering ransomware recovery costs, so a share of the financial loss moves to the insurer.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-053",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.strategies"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "risk-accept",
+      "stem": "A bank's manager accountable for a legacy mainframe application decides to run it unchanged until its planned retirement in 18 months. The residual risk is rated within appetite. Which action BEST makes this a proper risk acceptance?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Remove the risk from the register because it is now closed",
+          "correct": false,
+          "rationale": "An accepted risk stays on the register and is reviewed. Removing it hides the decision.",
+          "misconception": "Treats acceptance as the end of the risk's life.",
+          "concept": "risk-register"
+        },
+        {
+          "key": "B",
+          "text": "Buy insurance covering the remaining losses",
+          "correct": false,
+          "rationale": "Insurance is transfer, not acceptance.",
+          "misconception": "Mixes acceptance with transfer.",
+          "concept": "risk-transfer"
+        },
+        {
+          "key": "C",
+          "text": "Add a compensating control to bring the score down further",
+          "correct": false,
+          "rationale": "Adding controls is mitigation. The manager has chosen to leave the application unchanged.",
+          "misconception": "Believes acceptance still requires more controls.",
+          "concept": "risk-mitigate"
+        },
+        {
+          "key": "D",
+          "text": "Record the owner's signed approval with a review date",
+          "correct": true,
+          "rationale": "Formal acceptance is a deliberate, documented decision by the accountable person, kept on the register and revisited.",
+          "concept": "risk-accept"
+        }
+      ],
+      "explanation": "Acceptance is a decision to live with a risk, not an absence of decision. It needs the accountable person's documented approval, a note that the risk is within appetite, and a review date, with the risk kept on the register. Insurance is transfer and extra controls are mitigation.",
+      "teaching_point": "A proper risk acceptance is a documented decision by the accountable person, kept on the register and reviewed.",
+      "reinforcement_example": "A school accepts the risk of an outdated library catalogue server for one more term, and the head teacher signs a record that sets a review date in July.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-054",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.strategies"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "risk-reporting",
+      "stem": "A retailer's key risk indicator for overdue critical patches crossed its agreed threshold this morning. The register names the head of infrastructure as responsible for that risk. Which action should happen FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Notify the risk owner, who decides if treatment changes",
+          "correct": true,
+          "rationale": "Reporting a breached indicator to the person responsible comes first, because that person decides what to do.",
+          "concept": "risk-reporting"
+        },
+        {
+          "key": "B",
+          "text": "Hold the news for the next quarterly board meeting pack",
+          "correct": false,
+          "rationale": "Waiting means the person responsible cannot act while the indicator is breached. Quarterly reports summarise, they do not replace escalation.",
+          "misconception": "Treats routine reporting as the only channel.",
+          "concept": "risk-reporting"
+        },
+        {
+          "key": "C",
+          "text": "Raise the threshold so that the indicator returns to green",
+          "correct": false,
+          "rationale": "Moving the threshold hides the signal. Thresholds are changed by governance decision, not to clear an alert.",
+          "misconception": "Treats the indicator as the problem rather than the signal.",
+          "concept": "risk-threshold"
+        },
+        {
+          "key": "D",
+          "text": "Buy insurance straight away to cover the patching gap",
+          "correct": false,
+          "rationale": "Transfer may be considered later by the person responsible. It is not the first reporting step.",
+          "misconception": "Jumps to a treatment before the right person has decided.",
+          "concept": "risk-transfer"
+        }
+      ],
+      "explanation": "Key risk indicators exist to give early warning. When one breaches its threshold, risk reporting escalates it to the named owner, who decides whether to change the treatment. Waiting for a quarterly report delays action, moving the threshold hides the signal, and choosing a treatment such as insurance is a decision for the owner after the escalation.",
+      "teaching_point": "When a key risk indicator breaches its threshold, escalate it first to the named risk owner.",
+      "reinforcement_example": "A bank's indicator for failed backups passes its limit on a Tuesday, and the operations director, who owns the risk, is told that day and decides whether to add staff.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-055",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.bia"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "mtbf-mttr-calculation",
+      "stem": "A logistics firm's core router ran for 4,000 hours of operation across a year and failed four times. The total downtime for the four repairs was 12 hours. Which pair of figures gives its MTBF (mean time between failures) and MTTR (mean time to recover)?",
+      "options": [
+        {
+          "key": "A",
+          "text": "3 hours between failures and 1,000 hours to recover",
+          "correct": false,
+          "rationale": "This swaps the two measures. MTBF (mean time between failures) measures time between failures and MTTR (mean time to recover) measures time to recover.",
+          "misconception": "Swaps the reliability and repair measures.",
+          "concept": "mtbf-mttr-calculation"
+        },
+        {
+          "key": "B",
+          "text": "4,000 hours between failures and 12 hours to recover",
+          "correct": false,
+          "rationale": "These are the totals. Both measures are averages per failure, so each total must be divided by four.",
+          "misconception": "Uses totals instead of averages.",
+          "concept": "mtbf-mttr-calculation"
+        },
+        {
+          "key": "C",
+          "text": "1,000 hours between failures and 3 hours to recover",
+          "correct": true,
+          "rationale": "MTBF (mean time between failures) is 4,000 hours divided by four failures. MTTR (mean time to recover) is 12 hours divided by four repairs.",
+          "concept": "mtbf-mttr-calculation"
+        },
+        {
+          "key": "D",
+          "text": "1,000 hours between failures and 12 hours to recover",
+          "correct": false,
+          "rationale": "The MTBF (mean time between failures) is right, but the 12 hours is the total downtime. MTTR (mean time to recover) is the average per repair, which is 3 hours.",
+          "misconception": "Divides only one of the two totals.",
+          "concept": "mtbf-mttr-calculation"
+        }
+      ],
+      "explanation": "MTBF (mean time between failures) is total operating time divided by the number of failures: 4,000 / 4 = 1,000 hours. MTTR (mean time to recover) is total downtime divided by the number of repairs: 12 / 4 = 3 hours. MTBF measures reliability and MTTR measures how quickly service is restored.",
+      "teaching_point": "MTBF (mean time between failures) is operating time per failure; MTTR (mean time to recover) is downtime per repair.",
+      "reinforcement_example": "A hospital's lift controller runs for 6,000 hours with three failures and 9 hours of total downtime, so its MTBF (mean time between failures) is 2,000 hours and its MTTR (mean time to recover) is 3 hours.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-056",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.bia"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "rpo-design",
+      "stem": "A hospital's pathology system has an RPO (recovery point objective) of 15 minutes. It is backed up nightly at 01:00 and the copy is stored offsite. Which change would meet the objective?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Moving the nightly backup to faster disks so it finishes sooner",
+          "correct": false,
+          "rationale": "The backup would still be taken once a day, so up to a day of data could be lost.",
+          "misconception": "Believes a faster backup shortens the data loss window.",
+          "concept": "rpo"
+        },
+        {
+          "key": "B",
+          "text": "Doubling the number of offsite backup copies",
+          "correct": false,
+          "rationale": "More copies improve resilience but each is still a nightly copy, so the data loss window stays at a day.",
+          "misconception": "Treats more copies as more recent copies.",
+          "concept": "rpo"
+        },
+        {
+          "key": "C",
+          "text": "Adding a second standby server to cut restoration time to 10 minutes",
+          "correct": false,
+          "rationale": "That improves the time to restore, which is the RTO (recovery time objective), not how much data is lost.",
+          "misconception": "Confuses the time to restore with the amount of data lost.",
+          "concept": "rto"
+        },
+        {
+          "key": "D",
+          "text": "Replicating changes to a standby database every five minutes",
+          "correct": true,
+          "rationale": "Replication every five minutes keeps the most recent copy within the 15 minutes of data the objective allows to be lost.",
+          "concept": "rpo-design"
+        }
+      ],
+      "explanation": "The RPO (recovery point objective) is the maximum amount of data the business can lose, measured as time. A nightly backup can lose up to 24 hours of data, so it cannot meet a 15-minute objective. Frequent replication shortens the gap between the live data and the latest copy. Faster restoration affects the RTO (recovery time objective), not the RPO.",
+      "teaching_point": "The RPO (recovery point objective) sets how recent the last copy must be; meeting it needs backups or replication at least that often.",
+      "reinforcement_example": "A bank with a five-minute RPO (recovery point objective) ships its transaction log to a standby site every minute instead of relying on its nightly backup.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-057",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "key-risk-indicator",
+      "stem": "A building society's register holds the risk 'Poorly controlled releases cause outages of production systems'. The board wants a leading indicator that warns before an outage happens. Which metric is the BEST key risk indicator for this entry?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Count of unapproved production changes each month",
+          "correct": true,
+          "rationale": "A rise in unapproved changes warns that the cause of the risk is growing, before an outage happens. That makes it a leading indicator.",
+          "concept": "key-risk-indicator"
+        },
+        {
+          "key": "B",
+          "text": "Count of outages recorded in the last quarter",
+          "correct": false,
+          "rationale": "This counts outages that have already happened, so it is a lagging measure and gives no early warning.",
+          "misconception": "Treats an outcome count as an early-warning indicator.",
+          "concept": "key-risk-indicator"
+        },
+        {
+          "key": "C",
+          "text": "ALE (annualised loss expectancy) for the production estate",
+          "correct": false,
+          "rationale": "ALE (annualised loss expectancy) is an analysis figure for the cost of the risk, not a measure that moves as control weakens.",
+          "misconception": "Treats a risk analysis result as a monitoring indicator.",
+          "concept": "ale-calculation"
+        },
+        {
+          "key": "D",
+          "text": "Percentage of staff completing annual phishing training",
+          "correct": false,
+          "rationale": "This indicates awareness, which relates to a different risk and not to release control.",
+          "misconception": "Picks a familiar metric that does not link to the risk.",
+          "concept": "key-risk-indicator"
+        }
+      ],
+      "explanation": "A key risk indicator is a measurable signal linked to the cause of a risk, and a good one moves before the harm happens. Unapproved changes are a cause of release-related outages, so their count is a leading indicator. Counting past outages is lagging, ALE (annualised loss expectancy) is an analysis output, and phishing training relates to a different risk.",
+      "teaching_point": "A good key risk indicator is linked to the cause of the risk and gives early warning.",
+      "reinforcement_example": "A hospital tracks the number of leavers whose accounts stay active after 24 hours as an indicator for the risk of data theft by former staff.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-058",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "risk-appetite",
+      "stem": "A charity's board approves the cyber risk statement below. Which line states the charity's risk appetite, rather than a tolerance, a threshold or an owner?\n\n```\nLine 1: Website downtime must not exceed 4 hours in any month.\nLine 2: The head of digital owns the risk of website outages.\nLine 3: We are willing to accept moderate cyber risk where it supports\n        our fundraising aims.\nLine 4: A residual risk score of 15 or more is escalated to the risk committee.\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Line 1",
+          "correct": false,
+          "rationale": "A limit on acceptable variation in one measure, here downtime, is a tolerance.",
+          "misconception": "Treats a specific limit as the overall stance.",
+          "concept": "risk-tolerance"
+        },
+        {
+          "key": "B",
+          "text": "Line 2",
+          "correct": false,
+          "rationale": "Naming who is responsible for a risk identifies the risk owner. It says nothing about how much risk is acceptable.",
+          "misconception": "Reads a role assignment as a risk stance.",
+          "concept": "risk-owner"
+        },
+        {
+          "key": "C",
+          "text": "Line 3",
+          "correct": true,
+          "rationale": "It states in broad terms how much and what kind of risk the charity will pursue for its objectives. That is appetite.",
+          "concept": "risk-appetite"
+        },
+        {
+          "key": "D",
+          "text": "Line 4",
+          "correct": false,
+          "rationale": "A score at which action is triggered is a threshold.",
+          "misconception": "Treats a trigger value as the overall stance.",
+          "concept": "risk-threshold"
+        }
+      ],
+      "explanation": "Risk appetite is the broad amount and type of risk an organisation will pursue to meet its objectives, which Line 3 expresses as a neutral stance. Line 1 sets a tolerance, a specific acceptable variation. Line 2 names a risk owner. Line 4 sets a threshold at which a risk is escalated.",
+      "teaching_point": "Risk appetite is the broad stance on risk; tolerance, threshold and owner are specific limits, triggers and roles beneath it.",
+      "reinforcement_example": "A manufacturer's board says it will take moderate risk to enter new markets, then sets a tolerance of three days' lost production a year and escalates any risk scoring above 12.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-pbq04",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.identification-assessment",
+        "5.2.analysis",
+        "5.2.register-appetite",
+        "5.2.strategies"
+      ],
+      "type": "pbq_order",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "risk-management-process-order",
+      "stem": "A chain of dental practices wants to manage the risk of ransomware on its appointment system. Place the risk management activities in the order they would be carried out.",
+      "steps": [
+        {
+          "text": "A risk workshop identifies ransomware on the appointment system as a risk and records it in the risk register with a named risk owner.",
+          "rationale": "Identification: a risk must be found and recorded, with an owner, before it can be assessed."
+        },
+        {
+          "text": "The team estimates a single loss expectancy of £80,000 and an annualised rate of occurrence of 0.25, giving an annualised loss expectancy of £20,000.",
+          "rationale": "Assessment and analysis: put a value on the likelihood and impact of the risk."
+        },
+        {
+          "text": "The result is compared with the board's risk appetite and tolerance and ranked against the other risks in the register.",
+          "rationale": "Evaluation: decide whether the risk is acceptable and how urgent it is."
+        },
+        {
+          "text": "The owner chooses to mitigate the risk, because the control costing £6,000 a year would cut the annualised loss expectancy by far more than it costs.",
+          "rationale": "Treatment: choose a strategy from avoid, transfer, mitigate or accept, supported by a cost and benefit comparison."
+        },
+        {
+          "text": "Offline backups, endpoint protection and a tested restore procedure are put in place.",
+          "rationale": "Implementation: the chosen controls must be in place before the remaining risk can be measured."
+        },
+        {
+          "text": "The team reassesses the risk with the controls in place and confirms the residual risk is within the board's tolerance.",
+          "rationale": "Residual risk: what is left after the controls must be measured and compared with tolerance."
+        },
+        {
+          "text": "Finally, the register is updated, the risk is reported to the board and it is scheduled for regular review.",
+          "rationale": "Monitoring and reporting: risks change, so they are recorded and reviewed continuously."
+        }
+      ],
+      "explanation": "A risk cannot be assessed before it is identified and recorded, and it cannot be treated before it has been assessed and compared with appetite and tolerance. The strategy is chosen before controls are built, because the strategy decides what is built. Residual risk can only be measured after the controls exist, and monitoring and reporting come last and then repeat.",
+      "teaching_point": "Risk management runs identify, assess, evaluate against appetite, choose a treatment, implement, measure residual risk, then monitor and report.",
+      "reinforcement_example": "A library service finds that a public computer room could be flooded, values the loss, compares it with its tolerance, decides to move the equipment up a floor and then checks the remaining risk.",
+      "refs": [
+        "official:5.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "5.2-059",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "ale-definition",
+      "stem": "Which value results from multiplying the loss from one event by the number of events expected each year?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SLE (single loss expectancy)",
+          "correct": false,
+          "rationale": "SLE (single loss expectancy) is the loss from one event. It is an input to the calculation, not the result.",
+          "misconception": "Mixes up the loss from one event with the yearly total.",
+          "concept": "sle-calculation"
+        },
+        {
+          "key": "B",
+          "text": "ARO (annualised rate of occurrence)",
+          "correct": false,
+          "rationale": "ARO (annualised rate of occurrence) is the number of events expected each year. It is the other input, not the result.",
+          "misconception": "Confuses the frequency input with the final annual figure.",
+          "concept": "aro-definition"
+        },
+        {
+          "key": "C",
+          "text": "ALE (annualised loss expectancy)",
+          "correct": true,
+          "rationale": "ALE (annualised loss expectancy) is the expected loss per year. It is the loss from one event multiplied by the expected number of events a year.",
+          "concept": "ale-definition"
+        },
+        {
+          "key": "D",
+          "text": "Exposure factor",
+          "correct": false,
+          "rationale": "The exposure factor is the percentage of an asset's value lost in one event. It is used to work out the loss from one event.",
+          "misconception": "Thinks the percentage of value lost is the annual figure.",
+          "concept": "exposure-factor"
+        }
+      ],
+      "explanation": "The quantitative formula chain is: asset value multiplied by exposure factor gives the single loss expectancy; single loss expectancy multiplied by the annualised rate of occurrence gives the annualised loss expectancy. The question describes the last step.",
+      "teaching_point": "Annualised loss expectancy equals single loss expectancy multiplied by annualised rate of occurrence.",
+      "reinforcement_example": "A warehouse expects a pallet-lifting robot to be damaged once every four years, at a cost of £8,000 each time. The yearly expected loss is £2,000.",
+      "refs": [
+        "official:5.2"
+      ]
+    },
+    {
+      "id": "5.2-060",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.bia"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "mttr-vs-rto",
+      "stem": "A switch fails about twice a year. Over the last year, repairs averaged three hours each. Which metric does the three hours describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "MTBF (mean time between failures)",
+          "correct": false,
+          "rationale": "MTBF (mean time between failures) measures how long an item runs before it fails. That is the twice-a-year part, not the three hours.",
+          "misconception": "Mixes up time spent working with time spent repairing.",
+          "concept": "mtbf"
+        },
+        {
+          "key": "B",
+          "text": "MTTR (mean time to recover)",
+          "correct": true,
+          "rationale": "MTTR (mean time to recover) is the average time needed to restore a failed item to service, which is what the three hours measures.",
+          "concept": "mttr"
+        },
+        {
+          "key": "C",
+          "text": "RTO (recovery time objective)",
+          "correct": false,
+          "rationale": "RTO (recovery time objective) is a target set by the business for the longest acceptable outage. The three hours is an observed average, not a target.",
+          "misconception": "Treats a measured average as an agreed target.",
+          "concept": "rto"
+        },
+        {
+          "key": "D",
+          "text": "RPO (recovery point objective)",
+          "correct": false,
+          "rationale": "RPO (recovery point objective) is the amount of data loss the business can tolerate, measured as time back from the failure. It says nothing about repair time.",
+          "misconception": "Assumes any time-based measure in a continuity plan is the RPO (recovery point objective).",
+          "concept": "rpo"
+        }
+      ],
+      "explanation": "MTBF (mean time between failures) and MTTR (mean time to recover) are measured averages: how long something runs between failures, and how long it takes to get it working again. RTO (recovery time objective) and RPO (recovery point objective) are targets the business sets in the business impact analysis. The three hours is an observed repair time, so it is the mean time to recover. It can be compared with the recovery time objective to see whether that target is realistic.",
+      "teaching_point": "MTTR (mean time to recover) is the measured average time to restore a failed item; RTO (recovery time objective) is the target the business sets.",
+      "reinforcement_example": "A bakery's oven controller has failed three times in 12 months, and engineers took 6 hours in total to fix all three faults. The average repair time of 2 hours is the MTTR (mean time to recover).",
       "refs": [
         "official:5.2"
       ]

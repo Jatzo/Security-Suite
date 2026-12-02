@@ -10,9 +10,12 @@ licences below. It comes with no warranty, and it is not a guarantee of passing 
 | Material | Licence |
 |---|---|
 | Code: `app.py`, `tutor/`, `scripts/`, `tests/`, `static/` (except `static/brand/`), `start.bat`, `requirements.txt`, `pytest.ini` | GNU General Public License version 3 only, with the additional terms below. Full text: `LICENSE` |
-| Course content: `data/lessons/`, `data/questions/`, `data/glossary.json`, `data/exam_technique.md`, `data/guide/sections.json`, `docs/` | Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0). Full text: `LICENSE-CONTENT.txt` |
+| Course content: `data/lessons/`, `data/questions/`, `data/challenge/`, `data/glossary.json`, `data/exam_technique.md`, `data/exam_day_sheet.md`, `data/guide/sections.json`, the wording of the slides in `static/walkthrough/`, and `docs/` (including the built slideshows `docs/*-walkthrough.html` and the exam day cheat sheet `docs/exam-day-cheat-sheet.html`) | Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0). Full text: `LICENSE-CONTENT.txt` |
 | The Jatzo name and logo: `static/brand/` | Not licensed, except to display the credit described below |
 | Objective numbers and headings in `data/objectives.json` | Published by CompTIA. Included for reference only; not licensed by us |
+
+The slideshows in `static/walkthrough/` mix both: their scripts, styles and page structure are code under the
+GPL, and the words on the slides are course content under CC BY-NC-SA 4.0.
 
 ## Additional terms under section 7 of the GPL
 
@@ -47,9 +50,9 @@ you share an adapted version it must use the same licence.
 - **CompTIA.** CompTIA and Security+ are registered trademarks of CompTIA, Inc. This project is not
   affiliated with, sponsored by or endorsed by CompTIA. The official exam objectives PDF is not part of
   this repository: the app downloads it from CompTIA on first run, and builds the official item lists and
-  acronym list from it on your own computer.
-- **Practice questions.** Every lesson and question was written for this course from the publicly
-  available objectives. None is an official or real exam question.
+  acronym list from it on your own computer, in `data/official/`, which is not part of this repository.
+- **Practice questions.** Every lesson, question and challenge question was written for this course
+  from the publicly available objectives. None is an official or real exam question.
 - **Supplied study guide.** The free CompTIA Security+ SY0-701 Full Learning Guide by Artem Polynko is
   cited by page number. It is not included here; get it from its author.
 - **Supplementary sources** cited in lessons (NIST, IETF, OWASP, MITRE, CISA, ICO and others) belong to

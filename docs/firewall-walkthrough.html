@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firewall rules, step by step</title>
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --text: #1b2230; --muted: #5b6577; --border: #d5dae3;
+  --accent: #1f5fd1; --accent-ink: #ffffff; --accent-soft: #e3ecfb;
+  --good: #137a3f; --good-soft: #dff3e6; --bad: #b4281f; --bad-soft: #fbe3e1; --warn: #9a6200; --warn-soft: #fdf0d2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161d; --surface: #1a2029; --text: #e7ebf2; --muted: #9aa5b8; --border: #2e3746;
+    --accent: #6ea0ff; --accent-ink: #0c1220; --accent-soft: #1d2c4a;
+    --good: #5fd08a; --good-soft: #14301f; --bad: #ff8b82; --bad-soft: #3a1a18; --warn: #f2bf5b; --warn-soft: #382b10;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--muted); }
+
+.deck { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); height: 100vh; max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.bar { grid-area: 1 / 1; display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+.bar-title { font-weight: 600; }
+
+.slide { grid-area: 2 / 1; overflow: auto; padding: 28px 4px 12px; opacity: 0; visibility: hidden; transform: translateX(14px); transition: opacity .35s, transform .35s, visibility .35s; }
+.slide.active { opacity: 1; visibility: visible; transform: none; }
+.slide h1 { font-size: 2.6rem; line-height: 1.15; margin: 8vh 0 12px; }
+.slide h2 { font-size: 1.9rem; margin: 0 0 14px; }
+.lead { font-size: 1.25rem; color: var(--muted); max-width: 40ch; }
+.note { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin-top: 16px; min-height: 2.6em; }
+.testline { font-weight: 600; margin: 14px 0 0; min-height: 1.6em; }
+
+html.js [data-step] { opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
+html.js [data-step].shown { opacity: 1; transform: none; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.needs, .method { padding-left: 1.3em; margin: 0; }
+.needs li, .method li { margin-bottom: 12px; }
+.needs.small { font-size: .95rem; }
+.needs.small li { padding: 6px 8px; border-radius: 6px; transition: background .3s; }
+.needs.small li.on { background: var(--accent-soft); }
+.points { padding-left: 1.2em; margin-top: 18px; }
+.points li { margin-bottom: 10px; }
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { padding: 8px 0 8px 2em; position: relative; font-size: 1.15rem; }
+.checks li::before { content: ""; position: absolute; left: 0; top: .75em; width: 1.05em; height: 1.05em; border: 2px solid var(--good); border-radius: 4px; }
+.checks li.shown::after { content: ""; position: absolute; left: .3em; top: .85em; width: .35em; height: .7em; border: solid var(--good); border-width: 0 3px 3px 0; transform: rotate(40deg); }
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; font-size: .95rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--bg); }
+tr.scan td { background: var(--accent-soft); }
+tr.hit-allow td { background: var(--good-soft); }
+tr.hit-deny td { background: var(--bad-soft); }
+tr.warn td { background: var(--warn-soft); }
+tr.implicit td { color: var(--muted); font-style: italic; }
+tr.fresh { animation: pop .5s; }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+td.act-allow { color: var(--good); font-weight: 700; }
+td.act-deny { color: var(--bad); font-weight: 700; }
+td.num { color: var(--muted); width: 2.2em; }
+.nets td:first-child { font-weight: 600; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; min-height: 12em; }
+.card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.card dl { display: grid; grid-template-columns: 6.5em 1fr; gap: 4px 10px; margin: 0 0 10px; font-size: .95rem; }
+.card dt { color: var(--muted); }
+.card dd { margin: 0; }
+.chip { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .95rem; }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.wait { background: var(--accent-soft); color: var(--accent); }
+
+.controls { grid-area: 3 / 1; display: flex; align-items: center; gap: 10px; padding: 14px 0 18px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+button { font: inherit; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary, button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+.dots { display: flex; gap: 6px; margin-left: auto; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--border); cursor: pointer; }
+.dots i.on { background: var(--accent); }
+
+@media (max-width: 720px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .slide h1 { font-size: 2rem; margin-top: 3vh; }
+  .slide h2 { font-size: 1.5rem; }
+  .dots { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide, html.js [data-step], tr.fresh { transition: none; animation: none; }
+}
+</style>
+</head>
+<body>
+<main class="deck" aria-label="Worked example of a firewall performance-based question">
+  <header class="bar"><span class="bar-title">Firewall performance-based question: a worked example</span><span id="count" class="muted"></span></header>
+
+  <section class="slide" data-id="title">
+    <h1>Firewall rules, step by step</h1>
+    <p class="lead">A worked example of the firewall performance-based question, from the sentence to a tested ruleset.</p>
+    <p data-step="1">Press <strong>Next</strong> or the right arrow key to step through, or press <strong>Play</strong> to watch it run.</p>
+    <p data-step="2" class="muted">This is a made-up example, not a question from the bank.</p>
+  </section>
+
+  <section class="slide" data-id="task">
+    <h2>The task</h2>
+    <p>A small library has staff PCs, guest Wi-Fi, a catalogue server and an admin PC. Write the rules.</p>
+    <div class="cols">
+      <ol class="needs">
+        <li data-step="1">Staff PCs use the catalogue over HTTPS (TCP 443).</li>
+        <li data-step="2">The admin PC manages the catalogue over SSH (TCP 22).</li>
+        <li data-step="3">Guests on Wi-Fi may browse the web (ports 80 and 443), but must <strong>never</strong> reach the catalogue.</li>
+      </ol>
+      <table class="nets" aria-label="Networks">
+        <thead><tr><th>Network</th><th>Address</th></tr></thead>
+        <tbody>
+          <tr><td>Staff PCs</td><td>10.20.1.0/24</td></tr>
+          <tr><td>Guest Wi-Fi</td><td>10.20.50.0/24</td></tr>
+          <tr><td>Catalogue server</td><td>10.20.10.5</td></tr>
+          <tr><td>Admin PC</td><td>10.20.99.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p data-step="4" class="note">Allow only what is asked for. Return traffic is allowed automatically, so you never write a rule for the reply.</p>
+  </section>
+
+  <section class="slide" data-id="anatomy">
+    <h2>How a rule reads</h2>
+    <div id="anatomy" class="tablewrap"></div>
+    <ul class="points">
+      <li data-step="1">Five cells: <strong>who sends</strong>, <strong>who receives</strong>, <strong>protocol</strong>, <strong>port</strong>, <strong>allow or deny</strong>. &ldquo;Any&rdquo; matches everything in that cell.</li>
+      <li data-step="2">The firewall reads from the <strong>top</strong>. The <strong>first rule that matches</strong> decides, and it stops there.</li>
+      <li data-step="3">If nothing matches, the <strong>implicit deny</strong> at the bottom blocks it. You do not write that rule.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="method">
+    <h2>Four steps, every time</h2>
+    <ol class="method">
+      <li data-step="1"><strong>One line per need.</strong> Who, to what, over which protocol and port, allow or deny.</li>
+      <li data-step="2"><strong>Spot the exceptions.</strong> The words &ldquo;never&rdquo;, &ldquo;except&rdquo; and &ldquo;must not&rdquo; each mean a Deny rule.</li>
+      <li data-step="3"><strong>Order them.</strong> Specific rules go above general ones, so the exception is not swallowed.</li>
+      <li data-step="4"><strong>Test every case.</strong> Run each traffic case down your rules, top to bottom, until one matches.</li>
+    </ol>
+  </section>
+
+  <section class="slide" data-id="build">
+    <h2>Turn each need into a rule</h2>
+    <div class="cols build">
+      <ol class="needs small">
+        <li id="n1">Staff PCs use the catalogue over HTTPS (TCP 443).</li>
+        <li id="n2">The admin PC manages the catalogue over SSH (TCP 22).</li>
+        <li id="n3">Guests may browse the web (80 and 443), but never reach the catalogue.</li>
+      </ol>
+      <div id="buildTable" class="tablewrap"></div>
+    </div>
+    <p id="buildNote" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="order">
+    <h2>The trap: order</h2>
+    <div id="orderTable" class="tablewrap"></div>
+    <p id="orderTest" class="testline"></p>
+    <p id="orderNote" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="final">
+    <h2>The finished ruleset</h2>
+    <div id="finalTable" class="tablewrap"></div>
+    <ul class="points">
+      <li data-step="1">The <strong>exception</strong> (the Deny) sits at the top.</li>
+      <li data-step="2">Then the <strong>general allows</strong> that it would otherwise cut across.</li>
+      <li data-step="3">Last, the <strong>implicit deny</strong> catches everything nobody asked for.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="tests">
+    <h2>Test every case</h2>
+    <div class="cols tests">
+      <div id="testTable" class="tablewrap"></div>
+      <div id="testCard" class="card"></div>
+    </div>
+  </section>
+
+  <section class="slide" data-id="slips">
+    <h2>Where marks are lost</h2>
+    <ul class="points">
+      <li data-step="1">Source and destination <strong>the wrong way round</strong>.</li>
+      <li data-step="2">A broad Allow (such as Any to Any) <strong>above</strong> a narrow Deny. It matches first.</li>
+      <li data-step="3">Adding Allow rules <strong>nobody asked for</strong>.</li>
+      <li data-step="4">Forgetting that a &ldquo;never&rdquo; needs <strong>its own Deny</strong>.</li>
+      <li data-step="5">Ping (ICMP) has <strong>no port</strong>, so the port must be Any.</li>
+      <li data-step="6">The score counts allowed and blocked traffic <strong>equally</strong>. An empty ruleset, or one Allow Any to Any, scores only half.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="check">
+    <h2>Before you submit</h2>
+    <ul class="checks">
+      <li data-step="1">One rule per need, in the right direction.</li>
+      <li data-step="2">Every &ldquo;never&rdquo; or &ldquo;except&rdquo; has its own Deny.</li>
+      <li data-step="3">Specific above general.</li>
+      <li data-step="4">No extra Allow rules.</li>
+      <li data-step="5">Ping and ESP: port Any.</li>
+      <li data-step="6">Each traffic case run down the list, top to bottom.</li>
+    </ul>
+  </section>
+
+  <footer class="controls">
+    <button id="prev" type="button">Back</button>
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <button id="next" type="button" class="primary">Next</button>
+    <div id="dots" class="dots" aria-hidden="true"></div>
+  </footer>
+  <p id="caption" class="sr-only" aria-live="polite"></p>
+</main>
+<script>
+// Shared slideshow engine for the walkthrough pages. Plain script, no dependencies.
+//
+// A page has <section class="slide" data-id="..."> elements, buttons #prev #play #next, #count, #dots and #caption.
+// Elements marked data-step="n" appear once the slide reaches step n. A deck can also draw a slide itself:
+//
+//   Deck.start({
+//     steps: { slideId: lastStepNumber, ... },          // slides not listed have no steps
+//     draw:  { slideId: function (step, animate, token, tools) { ... } },  // called on every step; must be a pure
+//                                                      // function of the step. animate is true only going forward
+//     waits: { slideId: function (step) { return ms; } } // optional: how long Play stays on a step
+//   });
+//
+// tools.later(token, ms, fn) runs fn after ms, but only if the learner has not moved on in the meantime.
+(function () {
+  document.documentElement.classList.add("js");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var token = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function later(tok, ms, fn) {
+    if (reduce) { fn(); return; }
+    setTimeout(function () { if (tok === token) fn(); }, ms);
+  }
+
+  function start(cfg) {
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    var ids = slides.map(function (s) { return s.getAttribute("data-id"); });
+    var steps = cfg.steps || {};
+    var draw = cfg.draw || {};
+    var waits = cfg.waits || {};
+    var cur = 0, step = 0, playing = false, timer = null;
+    var dots = $("dots");
+    dots.innerHTML = slides.map(function () { return "<i></i>"; }).join("");
+    Array.prototype.forEach.call(dots.children, function (d, i) { d.addEventListener("click", function () { stop(); go(i, 0, false); }); });
+
+    function maxStep(i) { return steps[ids[i]] || 0; }
+
+    function go(i, s, animate) {
+      token++;
+      cur = i; step = s;
+      slides.forEach(function (el, k) { el.classList.toggle("active", k === i); });
+      var el = slides[i];
+      Array.prototype.forEach.call(el.querySelectorAll("[data-step]"), function (n) {
+        n.classList.toggle("shown", Number(n.getAttribute("data-step")) <= s);
+      });
+      var fn = draw[ids[i]];
+      if (fn) fn(s, animate, token, { later: later, esc: esc, $: $ });
+      Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle("on", k === i); });
+      $("count").textContent = (i + 1) + " of " + slides.length;
+      $("prev").disabled = i === 0 && s === 0;
+      $("next").disabled = i === slides.length - 1 && s >= maxStep(i);
+      var h = el.querySelector("h1, h2");
+      $("caption").textContent = (h ? h.textContent : "") + ", step " + s + " of " + maxStep(i);
+    }
+    function next() {
+      if (step < maxStep(cur)) go(cur, step + 1, true);
+      else if (cur < slides.length - 1) go(cur + 1, 0, true);
+      else stop();
+    }
+    function prev() {
+      if (step > 0) go(cur, step - 1, false);
+      else if (cur > 0) go(cur - 1, maxStep(cur - 1), false);
+    }
+    function stop() { playing = false; clearTimeout(timer); $("play").setAttribute("aria-pressed", "false"); $("play").textContent = "Play"; }
+    function run() {
+      if (!playing) return;
+      if (cur === slides.length - 1 && step >= maxStep(cur)) { stop(); return; }
+      next();
+      var w = waits[ids[cur]];
+      timer = setTimeout(run, w ? w(step) : 4200);
+    }
+    $("next").addEventListener("click", function () { stop(); next(); });
+    $("prev").addEventListener("click", function () { stop(); prev(); });
+    $("play").addEventListener("click", function () {
+      if (playing) { stop(); return; }
+      if (cur === slides.length - 1 && step >= maxStep(cur)) go(0, 0, false);
+      playing = true; $("play").setAttribute("aria-pressed", "true"); $("play").textContent = "Pause";
+      timer = setTimeout(run, 900);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); stop(); next(); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); stop(); prev(); }
+      else if (e.key === "Home") { stop(); go(0, 0, false); }
+      else if (e.key === "p" || e.key === "P") { $("play").click(); }
+    });
+    go(0, 0, false);
+  }
+
+  window.Deck = { start: start, esc: esc };
+})();
+</script>
+<script>
+// Worked example of a firewall performance-based question. Plain script, no dependencies.
+// Each slide has numbered steps. Elements marked data-step appear as the step reaches them;
+// the tables are drawn by the functions below, and the scan runs the first-match rule on real data.
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = Deck.esc;
+  var later = null; // set by the engine on every draw
+
+  // ---- the ruleset: [source, destination, protocol, port, action]
+  var DENY = ["Guest Wi-Fi", "Catalogue server", "Any", "Any", "Deny"];
+  var STAFF = ["Staff PCs", "Catalogue server", "TCP", "443", "Allow"];
+  var ADMIN = ["Admin PC", "Catalogue server", "TCP", "22", "Allow"];
+  var G443 = ["Guest Wi-Fi", "Any", "TCP", "443", "Allow"];
+  var G80 = ["Guest Wi-Fi", "Any", "TCP", "80", "Allow"];
+  var FINAL = [DENY, STAFF, ADMIN, G443, G80];
+  var BUILT = [STAFF, ADMIN, G443, G80, DENY]; // the order they were written in
+  var IMPLICIT = ["Any", "Any", "Any", "Any", "Deny"];
+
+  var TESTS = [
+    { name: "A staff PC opens the catalogue", src: "Staff PCs", srcIp: "10.20.1.15", dst: "Catalogue server", dstIp: "10.20.10.5", proto: "TCP", port: "443", expect: "Allow" },
+    { name: "A guest phone opens a public website", src: "Guest Wi-Fi", srcIp: "10.20.50.33", dst: "Internet", dstIp: "203.0.113.10", proto: "TCP", port: "443", expect: "Allow" },
+    { name: "A guest phone tries the catalogue", src: "Guest Wi-Fi", srcIp: "10.20.50.33", dst: "Catalogue server", dstIp: "10.20.10.5", proto: "TCP", port: "443", expect: "Deny" },
+    { name: "The admin PC connects over SSH", src: "Admin PC", srcIp: "10.20.99.7", dst: "Catalogue server", dstIp: "10.20.10.5", proto: "TCP", port: "22", expect: "Allow" },
+    { name: "A staff PC tries SSH to the catalogue", src: "Staff PCs", srcIp: "10.20.1.15", dst: "Catalogue server", dstIp: "10.20.10.5", proto: "TCP", port: "22", expect: "Deny" },
+    { name: "A guest phone opens a site over HTTP", src: "Guest Wi-Fi", srcIp: "10.20.50.33", dst: "Internet", dstIp: "203.0.113.10", proto: "TCP", port: "80", expect: "Allow" }
+  ];
+
+  var STEPS = { title: 2, task: 4, anatomy: 3, method: 4, build: 4, order: 2, final: 3, tests: 6, slips: 6, check: 6 };
+
+  // first match wins; -1 means the implicit deny
+  function match(rules, t) {
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      if ((r[0] === "Any" || r[0] === t.src) && (r[1] === "Any" || r[1] === t.dst) &&
+          (r[2] === "Any" || r[2] === t.proto) && (r[3] === "Any" || r[3] === t.port)) return i;
+    }
+    return -1;
+  }
+
+
+  // rows: [{cells, cls}] ; withImplicit adds the greyed last row
+  function tableHtml(rows, withImplicit) {
+    var head = "<thead><tr><th>#</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Port</th><th>Action</th></tr></thead>";
+    var body = rows.map(function (r, i) {
+      var c = r.cells;
+      return '<tr class="' + (r.cls || "") + '"><td class="num">' + (i + 1) + "</td><td>" + esc(c[0]) + "</td><td>" + esc(c[1]) + "</td><td>" + esc(c[2]) +
+        "</td><td>" + esc(c[3]) + '</td><td class="act-' + c[4].toLowerCase() + '">' + esc(c[4]) + "</td></tr>";
+    }).join("");
+    if (withImplicit) {
+      body += '<tr class="implicit"><td class="num">end</td><td colspan="4">Anything else (implicit deny, not written by you)</td><td class="act-deny">Deny</td></tr>';
+    }
+    return "<table>" + head + "<tbody>" + body + "</tbody></table>";
+  }
+  function plain(rules, cls) { return rules.map(function (r, i) { return { cells: r, cls: cls && cls[i] ? cls[i] : "" }; }); }
+
+
+  // Run the first-match scan down a table. Calls done(matchIndex) when it has landed.
+  function scan(el, rules, t, withImplicit, animate, tok, done) {
+    var m = match(rules, t);
+    var last = m === -1 ? rules.length : m; // index of the row that decides (rules.length is the implicit row)
+    var verdict = m === -1 ? "Deny" : rules[m][4];
+    function paint(upTo, final) {
+      var cls = [];
+      for (var i = 0; i < rules.length; i++) cls.push(i <= upTo && i < last ? "scan" : "");
+      if (final && m !== -1) cls[m] = verdict === "Allow" ? "hit-allow" : "hit-deny";
+      el.innerHTML = tableHtml(plain(rules, cls), withImplicit);
+      if (final && m === -1 && withImplicit) el.querySelector("tr.implicit").className = "implicit hit-deny";
+    }
+    if (!animate) { paint(last, true); done(m); return; }
+    var i = 0;
+    (function tick() {
+      if (i < last) { paint(i, false); i++; later(tok, 380, tick); }
+      else { paint(last, true); done(m); }
+    })();
+  }
+
+  // ---- per-slide drawing; each is a pure function of the step (animate is true only when moving forward)
+  var draw = {
+    anatomy: function (s, animate, tok, t) { later = t.later;
+      $("anatomy").innerHTML = tableHtml([{ cells: ["Staff PCs", "Catalogue server", "TCP", "443", "Allow"] }], false);
+    },
+    build: function (s, animate, tok, t) { later = t.later;
+      var needs = ["n1", "n2", "n3"];
+      needs.forEach(function (id) { $(id).className = ""; });
+      var rows = [];
+      var notes = ["Start with an empty list and take the needs one at a time.",
+        "Need 1: staff to the catalogue, TCP 443, Allow.",
+        "Need 2: the admin PC to the catalogue, TCP 22, Allow.",
+        "Need 3: guests browse the web, so two rules, ports 443 and 80, to Any destination.",
+        "The &ldquo;never&rdquo; becomes its own Deny rule. I added it last, so it landed at the bottom. Is that a problem?"];
+      if (s >= 1) rows.push({ cells: STAFF });
+      if (s >= 2) rows.push({ cells: ADMIN });
+      if (s >= 3) { rows.push({ cells: G443 }); rows.push({ cells: G80 }); }
+      if (s >= 4) rows.push({ cells: DENY, cls: "warn" });
+      var focus = s >= 1 && s <= 3 ? needs[s - 1] : (s === 4 ? "n3" : null);
+      if (focus) $(focus).className = "on";
+      if (animate && rows.length) rows[rows.length - 1].cls = (rows[rows.length - 1].cls + " fresh").trim();
+      $("buildTable").innerHTML = tableHtml(rows, s >= 4);
+      $("buildNote").innerHTML = notes[s];
+    },
+    order: function (s, animate, tok, t) { later = t.later;
+      var guest = TESTS[2];
+      var wrongOrder = s < 2;
+      var rules = wrongOrder ? BUILT : FINAL;
+      $("orderTest").innerHTML = "";
+      var msg = ["Same rules, written in the order I thought of them. Now a guest phone asks for the catalogue over HTTPS (TCP 443). That must be blocked.",
+        "The packet runs down the list. Rule 3 matches first, so the firewall allows it and never reads the Deny below. The exception is swallowed.",
+        "Move the Deny to the top. Now the same packet meets it first and is blocked. Specific above general."];
+      $("orderNote").innerHTML = msg[s];
+      if (s === 0) { $("orderTable").innerHTML = tableHtml(plain(rules), true); return; }
+      scan($("orderTable"), rules, guest, true, animate, tok, function (m) {
+        var allowed = m !== -1 && rules[m][4] === "Allow";
+        $("orderTest").innerHTML = "Guest phone to catalogue, TCP 443: " + (allowed
+          ? '<span class="chip bad">Allowed by rule ' + (m + 1) + " (wrong)</span>"
+          : '<span class="chip good">Denied by rule ' + (m + 1) + " (right)</span>");
+      });
+    },
+    final: function (s, animate, tok, t) { later = t.later;
+      var cls = ["", "", "", "", ""];
+      if (s === 1) cls[0] = "hit-deny";
+      if (s === 2) { cls[3] = "scan"; cls[4] = "scan"; cls[1] = "scan"; cls[2] = "scan"; }
+      var html = tableHtml(plain(FINAL, cls), true);
+      $("finalTable").innerHTML = html;
+      if (s === 3) $("finalTable").querySelector("tr.implicit").className = "implicit hit-deny";
+    },
+    tests: function (s, animate, tok, t2) { later = t2.later;
+      var card = $("testCard");
+      if (s === 0) {
+        $("testTable").innerHTML = tableHtml(plain(FINAL), true);
+        card.innerHTML = "<h3>Six traffic cases</h3><p>Each one runs down the list from the top. The first rule that matches decides.</p><p class=\"muted\">Press Next to run the first.</p>";
+        return;
+      }
+      var t = TESTS[s - 1];
+      card.innerHTML = "<h3>Case " + s + " of " + TESTS.length + ": " + esc(t.name) + "</h3><dl><dt>From</dt><dd>" + esc(t.src) + " (" + esc(t.srcIp) +
+        ")</dd><dt>To</dt><dd>" + esc(t.dst) + " (" + esc(t.dstIp) + ")</dd><dt>Traffic</dt><dd>" + esc(t.proto) + " " + esc(t.port) +
+        "</dd><dt>Should be</dt><dd>" + (t.expect === "Allow" ? "Allowed" : "Blocked") + '</dd></dl><p id="verdict"><span class="chip wait">Checking rule by rule</span></p>';
+      scan($("testTable"), FINAL, t, true, animate, tok, function (m) {
+        var action = m === -1 ? "Deny" : FINAL[m][4];
+        var where = m === -1 ? "the implicit deny" : "rule " + (m + 1);
+        var ok = action === t.expect;
+        var v = $("verdict");
+        if (v) v.innerHTML = '<span class="chip ' + (ok ? "good" : "bad") + '">' + (action === "Allow" ? "Allowed" : "Denied") + " by " + where + "</span> " + (ok ? "As it should be." : "Not what was wanted.");
+      });
+    }
+  };
+
+  Deck.start({
+    steps: STEPS,
+    draw: draw,
+    waits: { tests: function (s) { return s > 0 ? 6200 : 4200; }, order: function (s) { return s > 0 ? 6200 : 4200; } }
+  });
+})();
+</script>
+</body>
+</html>

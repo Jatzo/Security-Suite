@@ -219,10 +219,11 @@ def create_app(tutor: Tutor, notices: list[str] | None = None, testing: bool = F
         if kind == "diagnostic":
             sid = tutor.start_diagnostic()
         elif kind == "mock":
-            sid = tutor.start_mock("half" if d.get("length") == "half" else "full")
+            sid = tutor.start_mock("half" if d.get("length") == "half" else "full", d.get("unseen_only") is True)
         elif kind == "practice":
             sid = tutor.start_practice(d.get("objectives") or None, d.get("domains") or None, d.get("topics") or None,
-                                       d.get("n", 10), d.get("difficulty"))
+                                       d.get("n", 10), d.get("difficulty"), d.get("unseen_only") is True,
+                                       d.get("quick_recall") is True)
         elif kind == "review":
             sid = tutor.start_review()
         elif kind == "domain_quiz":
@@ -236,7 +237,7 @@ def create_app(tutor: Tutor, notices: list[str] | None = None, testing: bool = F
         elif kind == "pbq_practice":
             sid = tutor.start_pbq_practice()
         elif kind == "contrast":
-            sid = tutor.start_contrast(d.get("chosen"), d.get("correct"))
+            sid = tutor.start_contrast(d.get("chosen"), d.get("correct"), d.get("tags"))
         else:
             raise TutorError("Unknown session type.")
         return jsonify({"session_id": sid})
@@ -318,6 +319,14 @@ def create_app(tutor: Tutor, notices: list[str] | None = None, testing: bool = F
     def analytics():
         return jsonify(tutor.analytics())
 
+    @route("/api/unseen")
+    def unseen():
+        return jsonify(tutor.unseen_summary())
+
+    @route("/api/weak-areas")
+    def weak_areas():
+        return jsonify(tutor.weak_areas())
+
     @route("/api/search")
     def search():
         return jsonify(tutor.search(request.args.get("q", "")))
@@ -362,6 +371,26 @@ def create_app(tutor: Tutor, notices: list[str] | None = None, testing: bool = F
             if p["page"] == page:
                 return jsonify(p)
         raise TutorError("No such page.", 404)
+
+    @route("/api/exam-day-sheet")
+    def exam_day_sheet():
+        path = ROOT / "data" / "exam_day_sheet.md"
+        if not path.exists():
+            raise TutorError("The exam day sheet is missing.", 404)
+        return jsonify({"html": render(path.read_text(encoding="utf-8"))})
+
+    @route("/api/challenge-set")
+    def challenge_set_questions():
+        return jsonify(tutor.challenge_set())
+
+    @route("/api/challenge-set/check", ["POST"])
+    def challenge_set_check():
+        d = body()
+        return jsonify(tutor.challenge_check(str(d.get("id", "")), d.get("choices")))
+
+    @route("/api/acronym-study")
+    def acronym_study():
+        return jsonify(tutor.acronym_study())
 
     @route("/api/exam-technique")
     def exam_technique():

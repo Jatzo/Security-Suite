@@ -157,6 +157,36 @@ def diagnostic_set(questions: list[dict], objectives: list[str], rng: random.Ran
     return chosen
 
 
+MATCH_TYPE = "pbq_match"
+
+
+def _mock_pbqs(pbqs: list[dict], count: int) -> list[dict]:
+    """Pick `count` PBQs from a freshness-sorted list, spreading domains and task types.
+
+    The pool is mostly matching tasks, so a plain freshest-first pick would give a mock of matching tasks.
+    Each pass relaxes one rule, in this order: new domain and new type; new type; new domain with at most one
+    matching task; at most one matching task; anything. Variety of task type comes before spread of domain."""
+    passes = (
+        lambda q, doms, types, n_match: q["objective_id"][0] not in doms and q["type"] not in types,
+        lambda q, doms, types, n_match: q["type"] not in types,
+        lambda q, doms, types, n_match: q["objective_id"][0] not in doms and (q["type"] != MATCH_TYPE or n_match < 1),
+        lambda q, doms, types, n_match: q["type"] != MATCH_TYPE or n_match < 1,
+        lambda q, doms, types, n_match: True,
+    )
+    chosen: list[dict] = []
+    for allowed in passes:
+        for q in pbqs:
+            if len(chosen) >= count:
+                return chosen
+            if q in chosen:
+                continue
+            doms = {c["objective_id"][0] for c in chosen}
+            types = {c["type"] for c in chosen}
+            if allowed(q, doms, types, sum(c["type"] == MATCH_TYPE for c in chosen)):
+                chosen.append(q)
+    return chosen
+
+
 def mock_set(questions: list[dict], history: dict[str, QuestionHistory], today: date, rng: random.Random,
              total: int = 90, pbq_count: int = 4, concept_history: dict[str, int] | None = None) -> list[str]:
     """Domain-weighted mock exam, PBQs first.
@@ -184,16 +214,7 @@ def mock_set(questions: list[dict], history: dict[str, QuestionHistory], today: 
 
     pbqs = [q for q in questions if q["type"].startswith("pbq")]
     pbqs.sort(key=freshness)
-    chosen_pbq = []
-    used_domains: set[str] = set()
-    for q in pbqs:
-        dom = q["objective_id"][0]
-        if len(chosen_pbq) >= pbq_count:
-            break
-        if dom in used_domains and len({p["objective_id"][0] for p in pbqs}) > len(used_domains):
-            continue
-        chosen_pbq.append(q)
-        used_domains.add(dom)
+    chosen_pbq = _mock_pbqs(pbqs, pbq_count)
     picked = [q["id"] for q in chosen_pbq]
     used: set[str] = {q["concept"] for q in chosen_pbq if q.get("concept")}
     for q in chosen_pbq:

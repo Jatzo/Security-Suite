@@ -2238,6 +2238,2177 @@
       "refs": [
         "official:1.2"
       ]
+    },
+    {
+      "id": "1.2-039",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.cia"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "cia-availability",
+      "stem": "A ferry operator's online booking system runs entirely from servers in one building. A regional power cut last month made it unreachable for six hours over a bank holiday weekend. Management wants a control that directly addresses that kind of outage. Which should the security team recommend?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Full-disk encryption on all of the booking database servers",
+          "correct": false,
+          "rationale": "Encryption protects the confidentiality of stored data. No data was exposed in this incident, and encrypted servers are just as unreachable without power.",
+          "misconception": "Believes encryption protects against every kind of loss, including outages.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "B",
+          "text": "Standby servers in a second location with automatic failover",
+          "correct": true,
+          "rationale": "A second location that takes over automatically keeps the service running when the first loses power, which is what availability requires.",
+          "concept": "cia-availability"
+        },
+        {
+          "key": "C",
+          "text": "Digital signatures applied to every booking confirmation message",
+          "correct": false,
+          "rationale": "Signatures prove who sent a confirmation and that it was not altered. They support integrity and non-repudiation but do nothing to keep the system running.",
+          "misconception": "Treats proof of origin as if it kept the service running.",
+          "concept": "non-repudiation"
+        },
+        {
+          "key": "D",
+          "text": "Role-based permissions limiting which agents can change bookings",
+          "correct": false,
+          "rationale": "Permissions control who may act on the data, which is authorisation. They have no effect on whether the servers have power.",
+          "misconception": "Thinks restricting access also protects against infrastructure failure.",
+          "concept": "aaa-authorisation"
+        }
+      ],
+      "explanation": "Availability means authorised users can reach a service when they need it. This outage came from losing power at the only site, so the control must keep the service running when one location fails. A standby location with automatic failover does that. Encryption supports confidentiality, signatures support integrity and non-repudiation, and role-based permissions support authorisation. None of them would have kept the booking system running during the power cut.",
+      "teaching_point": "Redundancy and failover support availability by keeping a service running when a component or a whole site fails.",
+      "reinforcement_example": "A car-hire firm adds a second internet connection from a different provider to its head office, so a cable fault in the street does not stop branches taking reservations.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-040",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "zt-threat-scope-reduction",
+      "stem": "A contractor's laptop at an insurer is infected while the contractor holds an authenticated session to the claims archive. The insurer is redesigning access under Zero Trust principles so that a compromised contractor session can affect as little as possible. Which change BEST achieves this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Prompt the contractor for a one-time code at the start of every session",
+          "correct": false,
+          "rationale": "A code at the start checks who is signing in. In this scenario the session was already authenticated when the laptop was infected, so the code would not limit what the session could touch.",
+          "misconception": "Treats stronger sign-in as a limit on what an authenticated session can reach.",
+          "concept": "aaa-authentication"
+        },
+        {
+          "key": "B",
+          "text": "Place the archive in the trusted internal zone beside the claims network",
+          "correct": false,
+          "rationale": "A trusted internal zone is an implicit trust zone: anything inside it is trusted by default, which widens what a compromised session can reach. Zero Trust aims to remove such zones.",
+          "misconception": "Believes a trusted internal network is safer than narrow, per-session access.",
+          "concept": "zt-implicit-trust-zone"
+        },
+        {
+          "key": "C",
+          "text": "Send recordings of contractor sessions to the monitoring team for review",
+          "correct": false,
+          "rationale": "Recordings help the team detect and investigate a compromise, but they do not reduce what a session can reach while it is active.",
+          "misconception": "Treats detection as if it limited the damage.",
+          "concept": "detective-control"
+        },
+        {
+          "key": "D",
+          "text": "Allow each session to open only the one application its policy names",
+          "correct": true,
+          "rationale": "Policy-driven access gives each session only the resource it needs, so a compromised session cannot be used to move to other systems. This is threat scope reduction.",
+          "concept": "zt-threat-scope-reduction"
+        }
+      ],
+      "explanation": "Threat scope reduction limits what any one subject can reach, so a compromised session has a small blast radius. In a Zero Trust design the policy engine and policy administrator allow each session only the resources its policy names, and the enforcement point blocks everything else. Stronger sign-in and session recordings are useful, but neither limits reach, and a trusted internal zone increases it.",
+      "teaching_point": "Threat scope reduction limits each session to the resources it needs, so one compromised session cannot reach everything.",
+      "reinforcement_example": "A manufacturer replaces a supplier tunnel that reached its whole plant network with per-application access, so a supplier's infected laptop can only touch the one maintenance portal it was approved for.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-041",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.deception"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "honeynet",
+      "stem": "A university research team wants to study how an attacker moves from machine to machine after a first compromise. Which TWO describe the suitable deception technology? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "A single decoy server that exposes fake services to lure attackers into probing it",
+          "correct": false,
+          "rationale": "A single decoy is a honeypot. It can capture what an attacker tries against one system, but it cannot show movement between several machines.",
+          "misconception": "Treats a honeypot and a honeynet as the same thing.",
+          "concept": "honeypot"
+        },
+        {
+          "key": "B",
+          "text": "A set of linked decoy hosts that together mimic a live environment",
+          "correct": true,
+          "rationale": "A honeynet is a network of decoy hosts that together resemble a real environment, so an intruder has several systems to move between.",
+          "concept": "honeynet"
+        },
+        {
+          "key": "C",
+          "text": "A fabricated record that raises an alert whenever it is used anywhere",
+          "correct": false,
+          "rationale": "A fabricated record that alerts when used is a honeytoken. It detects misuse of stolen data rather than showing movement through machines.",
+          "misconception": "Confuses a single planted data item with a whole decoy environment.",
+          "concept": "honeytoken"
+        },
+        {
+          "key": "D",
+          "text": "A bait document that raises an alert whenever someone opens it or copies it",
+          "correct": false,
+          "rationale": "A bait document is a honeyfile. It shows that someone accessed it, but it reveals nothing about movement between hosts.",
+          "misconception": "Assumes any decoy shows how an attacker travels through a network.",
+          "concept": "honeyfile"
+        },
+        {
+          "key": "E",
+          "text": "Monitoring on the decoy hosts that records each step the intruder takes between them",
+          "correct": true,
+          "rationale": "Because the decoy hosts are linked and monitored, the team can watch and record how the intruder moves from one host to the next.",
+          "concept": "honeynet"
+        }
+      ],
+      "explanation": "A honeynet is a network of decoy systems built to look like a real environment and monitored closely. Because it holds several linked hosts, researchers can see how an attacker moves from one to the next. A single decoy server is a honeypot, a fabricated record is a honeytoken and a bait document is a honeyfile. Each of those lures or detects, but none shows movement across a network of hosts.",
+      "teaching_point": "A honeynet is a monitored network of decoy hosts, used to observe how attackers move between systems.",
+      "reinforcement_example": "A water utility's researchers build a small decoy control network with fake pumps and workstations, then study how an intruder who gains one foothold probes the others.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-042",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "zt-enforcement-point",
+      "stem": "In a Zero Trust design, a gateway sits directly in front of a finance application. It opens or closes each session exactly as instructed by the control plane and makes no access decisions of its own. Which component is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Policy Engine",
+          "correct": false,
+          "rationale": "The Policy Engine decides whether to grant a request; the gateway in the scenario only carries out instructions.",
+          "misconception": "Assumes the component in the path makes the decision.",
+          "concept": "zt-policy-engine"
+        },
+        {
+          "key": "B",
+          "text": "Policy Administrator",
+          "correct": false,
+          "rationale": "The Policy Administrator relays the decision and sets up the session; it sits in the control plane, not in front of the application.",
+          "misconception": "Thinks the component that relays instructions is the one that enforces them.",
+          "concept": "zt-policy-administrator"
+        },
+        {
+          "key": "C",
+          "text": "Policy Enforcement Point",
+          "correct": true,
+          "rationale": "The Policy Enforcement Point sits in the data plane in front of the resource and allows, monitors and ends sessions as instructed.",
+          "concept": "zt-enforcement-point"
+        },
+        {
+          "key": "D",
+          "text": "Policy-driven access control",
+          "correct": false,
+          "rationale": "Policy-driven access control is the principle that policy governs access; it is not a device that sits in the path.",
+          "misconception": "Confuses the principle with a component.",
+          "concept": "zt-policy-driven-access"
+        }
+      ],
+      "explanation": "Zero Trust separates the control plane, which decides, from the data plane, where traffic is allowed or blocked. The Policy Engine makes the decision, the Policy Administrator turns it into instructions and session credentials, and the Policy Enforcement Point in the data plane, usually a gateway, proxy or agent in front of the resource, carries them out. The gateway in the scenario makes no decisions of its own, so it is the enforcement point.",
+      "teaching_point": "The Policy Enforcement Point sits in the data plane and carries out the control plane's decisions.",
+      "reinforcement_example": "A hospital puts a gateway in front of its patient record system; the gateway lets a session through only after the control plane approves it and cuts the session off when told to.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-043",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "zt-policy-engine",
+      "stem": "A bank is documenting the control plane of its Zero Trust architecture. Which task would be LEAST likely to be assigned to the policy engine, rather than to another component?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Weighing device health, user identity and threat feeds to reach an access decision",
+          "correct": false,
+          "rationale": "Evaluating the available signals and deciding is the policy engine's core task.",
+          "misconception": "Thinks signal evaluation belongs to the component that issues credentials.",
+          "concept": "zt-policy-engine"
+        },
+        {
+          "key": "B",
+          "text": "Applying the bank's written access rules to each session request",
+          "correct": false,
+          "rationale": "The policy engine applies the organisation's policy to each request.",
+          "misconception": "Thinks rule application happens only at the enforcement point.",
+          "concept": "zt-policy-engine"
+        },
+        {
+          "key": "C",
+          "text": "Deciding that a session should no longer be allowed when risk rises",
+          "correct": false,
+          "rationale": "The policy engine decides to grant, deny or revoke access as signals change.",
+          "misconception": "Thinks revocation decisions are made by the enforcement point.",
+          "concept": "zt-policy-engine"
+        },
+        {
+          "key": "D",
+          "text": "Issuing the session credential and telling the gateway to open the path",
+          "correct": true,
+          "rationale": "Creating the session credential and instructing the enforcement point to open or close the path is the policy administrator's job; the engine only decides.",
+          "concept": "zt-policy-administrator"
+        }
+      ],
+      "explanation": "In the control plane the policy engine makes the access decision from policy and signals such as identity, device health and threat information, and it can also revoke an earlier decision. The policy administrator carries the decision out by issuing the session credential or token and instructing the policy enforcement point to open or close the path. Issuing credentials and configuring the gateway are therefore not engine tasks.",
+      "teaching_point": "The policy engine decides; the policy administrator issues the session credential and instructs the enforcement point.",
+      "reinforcement_example": "A council's Zero Trust platform scores a contractor's laptop as high risk and its policy engine denies the session, after which a separate component tells the gateway to close it.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-044",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "zt-implicit-trust-zones",
+      "stem": "A bank's branch network has a perimeter firewall. Once a device is inside, it can reach every other branch device without further checks, so a compromised till could contact the manager's PC. In Zero Trust terms, what is this internal area called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Control plane",
+          "correct": false,
+          "rationale": "The control plane is where access decisions are made; it is not an area of devices that trust each other.",
+          "misconception": "Confuses a decision layer with a network area.",
+          "concept": "zt-control-plane"
+        },
+        {
+          "key": "B",
+          "text": "Implicit trust zone",
+          "correct": true,
+          "rationale": "An implicit trust zone is an area where devices are trusted once they are inside it; Zero Trust aims to shrink it to the smallest possible size.",
+          "concept": "zt-implicit-trust-zones"
+        },
+        {
+          "key": "C",
+          "text": "Trust anchor",
+          "correct": false,
+          "rationale": "A trust anchor is the root of trust in a certificate chain, not a group of devices that trust each other.",
+          "misconception": "Confuses a root of trust in public key infrastructure with an internal network area.",
+          "concept": "trust-anchor"
+        },
+        {
+          "key": "D",
+          "text": "Screened subnet (demilitarised zone)",
+          "correct": false,
+          "rationale": "A screened subnet is a separate zone for public-facing services; the branch network in the scenario is an internal flat network.",
+          "misconception": "Treats any internal segment as a screened subnet.",
+          "concept": "screened-subnet"
+        }
+      ],
+      "explanation": "An implicit trust zone is the part of a network where, once the enforcement point has admitted a device, other devices in the zone trust it without further checks. A flat branch network behind a perimeter firewall is a large implicit trust zone, so one compromised device can reach others. Zero Trust shrinks these zones by placing enforcement points closer to each resource and checking every session.",
+      "teaching_point": "An implicit trust zone is an area where being inside is enough to be trusted; Zero Trust works to make it as small as possible.",
+      "reinforcement_example": "A manufacturer's factory network lets any connected machine reach any other; placing an enforcement point in front of each controller shrinks that zone to one device at a time.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-045",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.cia",
+        "1.2.non-repudiation"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "integrity-vs-non-repudiation",
+      "stem": "A pharmaceutical wholesaler's depots exchange stock files across a private network. The wholesaler needs to detect any alteration in transit. Which TWO controls give integrity assurance WITHOUT also providing non-repudiation? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "A SHA (Secure Hashing Algorithm) 256 hash sent by a separate trusted route",
+          "correct": true,
+          "rationale": "A SHA (Secure Hashing Algorithm) hash lets the receiver detect any change, but anyone can compute one, so it proves nothing about who sent the content.",
+          "concept": "cia-integrity"
+        },
+        {
+          "key": "B",
+          "text": "A digital signature made with the sending depot's private key",
+          "correct": false,
+          "rationale": "A signature protects integrity and also ties the content to the sender's private key, so the sender cannot credibly deny it; it gives non-repudiation as well.",
+          "misconception": "Assumes signatures protect integrity only.",
+          "concept": "non-repudiation"
+        },
+        {
+          "key": "C",
+          "text": "An HMAC (Hashed Message Authentication Code) made with a key that both depots share",
+          "correct": true,
+          "rationale": "An HMAC (Hashed Message Authentication Code) detects alteration, but both depots hold the key, so either could have produced a valid code and neither can be proved to have sent it.",
+          "concept": "hmac"
+        },
+        {
+          "key": "D",
+          "text": "A signed delivery receipt returned using the receiving depot's private key",
+          "correct": false,
+          "rationale": "A signature made with the receiving depot's own private key proves it received the files, which is non-repudiation of receipt.",
+          "misconception": "Treats a receipt as an integrity check only.",
+          "concept": "non-repudiation"
+        },
+        {
+          "key": "E",
+          "text": "A unique account for each depot user, with every file upload logged",
+          "correct": false,
+          "rationale": "Unique accounts and logs support accountability, but they do not detect altered content.",
+          "misconception": "Confuses accountability with integrity.",
+          "concept": "aaa-accounting"
+        }
+      ],
+      "explanation": "Integrity means detecting unauthorised change; non-repudiation means a party cannot credibly deny an action, which needs evidence that only that party could have produced, such as a digital signature made with a private key. A hash sent by a separate trusted route and an HMAC (Hashed Message Authentication Code) both show that content was not altered. The HMAC key is shared, so either party could have made the code. Signatures and signed receipts add non-repudiation.",
+      "teaching_point": "A hash or an HMAC (Hashed Message Authentication Code) with a shared key proves integrity; only a signature made with a private key also gives non-repudiation.",
+      "reinforcement_example": "Two councils check an HMAC (Hashed Message Authentication Code) on a nightly payroll file and know it was not altered, but a dispute over who created it would need a digital signature.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-046",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "aaa-authentication",
+      "stem": "A reader matches an engineer's fingerprint to the template stored for her account, confirming that she is who she says she is. Which security function does this perform?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Authorisation",
+          "correct": false,
+          "rationale": "Authorisation decides what an identified user may do; the fingerprint match only checks identity.",
+          "misconception": "Mixes up proving identity with granting permissions.",
+          "concept": "aaa-authorisation"
+        },
+        {
+          "key": "B",
+          "text": "Accounting",
+          "correct": false,
+          "rationale": "Accounting records what a user did and when; matching a fingerprint does not record activity.",
+          "misconception": "Mixes up checking identity with recording activity.",
+          "concept": "aaa-accounting"
+        },
+        {
+          "key": "C",
+          "text": "Non-repudiation",
+          "correct": false,
+          "rationale": "Non-repudiation provides evidence that a user cannot deny an action; a fingerprint match at the door does not provide it.",
+          "misconception": "Confuses a biometric check with proof that cannot be denied later.",
+          "concept": "non-repudiation"
+        },
+        {
+          "key": "D",
+          "text": "Authentication",
+          "correct": true,
+          "rationale": "Authentication verifies a claimed identity, here by something the user is.",
+          "concept": "aaa-authentication"
+        }
+      ],
+      "explanation": "Authentication verifies that a user is who they claim to be, using something they know, have or are. A fingerprint is an inherence factor. Authorisation then decides what the verified user may do, and accounting records what they did.",
+      "teaching_point": "Authentication verifies a claimed identity; authorisation and accounting come after it.",
+      "reinforcement_example": "A hospital pharmacist enters a username and then confirms a code on her phone; the system now knows who she is but has not yet decided what she may open.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-047",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "aaa-authorisation",
+      "stem": "A hospital trust lets a clinician open a patient's record only if three things are true: the clinician is on that patient's care team, is using a trust-managed device, and is signed in during a rostered shift. The decision is made afresh for each request, and no one owns the record in the sense of choosing who may see it. Which authorisation model is being used?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Role-based access control using job titles",
+          "correct": false,
+          "rationale": "Role-based access control grants rights through a job role; it does not by itself test device, time and care team conditions.",
+          "misconception": "Reduces several conditions to a job title.",
+          "concept": "role-based-access-control"
+        },
+        {
+          "key": "B",
+          "text": "Attribute-based access control",
+          "correct": true,
+          "rationale": "Attribute-based access control decides each request from attributes of the user, the device, the resource and the context, such as time.",
+          "concept": "attribute-based-access-control"
+        },
+        {
+          "key": "C",
+          "text": "Discretionary access control set by the owner",
+          "correct": false,
+          "rationale": "Discretionary access control lets the owner of a resource decide who may use it; here the conditions are set by policy.",
+          "misconception": "Thinks any flexible rule is owner discretion.",
+          "concept": "discretionary-access-control"
+        },
+        {
+          "key": "D",
+          "text": "Mandatory access control using clearance labels",
+          "correct": false,
+          "rationale": "Mandatory access control compares fixed classification labels and clearances; it does not test device or shift conditions.",
+          "misconception": "Treats any strict policy as mandatory access control.",
+          "concept": "mandatory-access-control"
+        }
+      ],
+      "explanation": "Attribute-based access control evaluates attributes of the user, the device, the resource and the context against policy for every request. The care team, device type and shift time are all attributes. Role-based control would need one role for every combination, discretionary control leaves the choice to the resource owner, and mandatory control uses labels and clearances.",
+      "teaching_point": "Attribute-based access control decides each request from several attributes, including device and time.",
+      "reinforcement_example": "A bank lets a trader see a client portfolio only if the trader is assigned to the client, is on the trading floor network and the market is open.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-048",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.cia"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "cia-confidentiality",
+      "stem": "A hospital's night cleaner photographs ward whiteboards that show patient names and diagnoses. Which security property is MOST directly compromised?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Integrity",
+          "correct": false,
+          "rationale": "Integrity concerns unauthorised alteration of information, and nothing on the whiteboards was changed.",
+          "misconception": "Assumes any misuse of data harms its accuracy.",
+          "concept": "cia-integrity"
+        },
+        {
+          "key": "B",
+          "text": "Availability",
+          "correct": false,
+          "rationale": "The whiteboards remain readable by staff, so access for authorised users is unaffected.",
+          "misconception": "Confuses disclosure of information with loss of access to it.",
+          "concept": "cia-availability"
+        },
+        {
+          "key": "C",
+          "text": "Confidentiality",
+          "correct": true,
+          "rationale": "Information was exposed to someone with no need to see it, which is a loss of confidentiality.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "D",
+          "text": "Non-repudiation",
+          "correct": false,
+          "rationale": "Non-repudiation is about proving who took an action, and nothing here disputes who did what.",
+          "misconception": "Assumes that identifying the culprit is the main issue.",
+          "concept": "non-repudiation"
+        }
+      ],
+      "explanation": "Confidentiality means information is disclosed only to those who are authorised to see it. The cleaner had no need to see the whiteboards, and photographing them exposed patient details. Nothing was altered and nothing became unavailable, so integrity and availability are intact.",
+      "teaching_point": "Confidentiality protects information from disclosure to people who are not authorised to see it.",
+      "reinforcement_example": "A bank clerk reads a neighbour's account balance out of curiosity. No figure changed and the system stayed online, but confidentiality was lost.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-049",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.deception"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 1,
+      "concept": "honeypot",
+      "stem": "A security team deploys one decoy server that appears to run a vulnerable database, purely to attract and record attacker activity. What is this decoy BEST called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Honeypot",
+          "correct": true,
+          "rationale": "A single decoy system built to attract attackers and log what they do is a honeypot.",
+          "concept": "honeypot"
+        },
+        {
+          "key": "B",
+          "text": "Honeynet",
+          "correct": false,
+          "rationale": "A honeynet is a group of linked decoy systems, and this scenario has only one.",
+          "misconception": "Assumes any decoy is a network of decoys.",
+          "concept": "honeynet"
+        },
+        {
+          "key": "C",
+          "text": "Honeyfile",
+          "correct": false,
+          "rationale": "A honeyfile is a bait file that raises an alert when it is opened, not a whole server.",
+          "misconception": "Confuses a decoy system with a decoy document.",
+          "concept": "honeyfile"
+        },
+        {
+          "key": "D",
+          "text": "Honeytoken",
+          "correct": false,
+          "rationale": "A honeytoken is a fabricated credential or record that signals misuse when it is used.",
+          "misconception": "Confuses a decoy system with a fake data item.",
+          "concept": "honeytoken"
+        }
+      ],
+      "explanation": "A honeypot is a single decoy system designed to look valuable and vulnerable so that attackers interact with it, letting defenders observe and record their behaviour. A honeynet is several linked decoys, a honeyfile is a bait document and a honeytoken is a fake credential or record.",
+      "teaching_point": "A honeypot is one decoy system; a honeynet is a network of them, and files and tokens are decoy data.",
+      "reinforcement_example": "A retailer sets up a fake payment server on a spare address and logs every connection to it. Nobody legitimate uses it, so any traffic is suspicious and the server is a honeypot.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-050",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "aaa-authorisation",
+      "stem": "At a building society, loan officers, underwriters and auditors each need different system permissions. Permissions are grouped by job function, and a new underwriter is simply placed in the Underwriter group. Which authorisation model is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mandatory access control",
+          "correct": false,
+          "rationale": "Mandatory access control compares classification labels on subjects and objects, and no labels are described.",
+          "misconception": "Assumes group-based permissions mean central classification labels.",
+          "concept": "aaa-authorisation"
+        },
+        {
+          "key": "B",
+          "text": "Discretionary access control",
+          "correct": false,
+          "rationale": "Under discretionary control the owner of each resource decides who may access it, not a group tied to a job.",
+          "misconception": "Assumes that anything not tied to labels is decided by resource owners.",
+          "concept": "aaa-authorisation"
+        },
+        {
+          "key": "C",
+          "text": "Rule-based access control",
+          "correct": false,
+          "rationale": "Rule-based control applies fixed rules such as time or address conditions, not permissions attached to a job.",
+          "misconception": "Confuses job-based groups with conditions such as time or location.",
+          "concept": "aaa-authorisation"
+        },
+        {
+          "key": "D",
+          "text": "Role-based access control",
+          "correct": true,
+          "rationale": "Permissions are attached to roles that reflect job functions, and users receive access by joining a role.",
+          "concept": "aaa-authorisation"
+        }
+      ],
+      "explanation": "In a role-based model, permissions belong to roles that match job functions, and people get access by being given a role. Placing a new underwriter in the Underwriter group is exactly that. Mandatory control relies on labels, discretionary control on the resource owner and rule-based control on fixed conditions.",
+      "teaching_point": "Role-based access control grants permissions through job roles, not through owners, labels or conditions.",
+      "reinforcement_example": "A university gives every new librarian the Librarian role, which carries catalogue editing rights. When the librarian moves to another team, the role is swapped and the rights change with it.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-051",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "authenticating-people",
+      "stem": "A law firm's staff sign in to the document system with a password and then enter a code shown on a small hardware token. Which TWO authentication factors are being used? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Something you are",
+          "correct": false,
+          "rationale": "No biometric trait is checked; the code comes from a device the user holds.",
+          "misconception": "Assumes a code tied to a person involves a body trait.",
+          "concept": "factor-inherence"
+        },
+        {
+          "key": "B",
+          "text": "Something you know",
+          "correct": true,
+          "rationale": "The password is knowledge that only the user should have.",
+          "concept": "factor-knowledge"
+        },
+        {
+          "key": "C",
+          "text": "Somewhere you are",
+          "correct": false,
+          "rationale": "Nothing in the scenario tests where the user is signing in from.",
+          "misconception": "Assumes the sign-in location is checked.",
+          "concept": "factor-location"
+        },
+        {
+          "key": "D",
+          "text": "Something you do",
+          "correct": false,
+          "rationale": "Behavioural factors measure how someone acts, such as typing rhythm, and entering a code is not that.",
+          "misconception": "Assumes that typing a code is a behavioural trait.",
+          "concept": "factor-behaviour"
+        },
+        {
+          "key": "E",
+          "text": "Something you have",
+          "correct": true,
+          "rationale": "The hardware token is a physical item that the user must hold.",
+          "concept": "factor-possession"
+        }
+      ],
+      "explanation": "A password is something the user knows, and a code from a hardware token proves possession of the token, so the two factors are knowledge and possession. No biometric, location or behavioural check is described. Using two different categories of factor is what makes the sign-in multi-factor.",
+      "teaching_point": "Authentication factors are grouped as something you know, have, are, do or somewhere you are; two different groups make multi-factor authentication.",
+      "reinforcement_example": "A hospital doctor signs in with a smart card and a fingerprint. The card is something she has and the fingerprint is something she is.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-052",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "fencing",
+      "stem": "A scrapyard wants a perimeter barrier that slows people on foot from reaching its buildings. Which physical control suits this need?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Fencing",
+          "correct": true,
+          "rationale": "A fence marks the boundary and physically slows people on foot from reaching the buildings.",
+          "concept": "fencing"
+        },
+        {
+          "key": "B",
+          "text": "Bollards",
+          "correct": false,
+          "rationale": "Bollards are short posts that stop vehicles, and people can walk between them.",
+          "misconception": "Assumes any barrier on the boundary stops pedestrians.",
+          "concept": "physical-control-selection"
+        },
+        {
+          "key": "C",
+          "text": "Lighting",
+          "correct": false,
+          "rationale": "Lighting helps people see intruders but does not physically slow them.",
+          "misconception": "Assumes visibility works as a barrier.",
+          "concept": "physical-control-selection"
+        },
+        {
+          "key": "D",
+          "text": "Video surveillance",
+          "correct": false,
+          "rationale": "Cameras record and may discourage, but they are not a physical barrier.",
+          "misconception": "Assumes a camera slows an intruder.",
+          "concept": "video-surveillance"
+        }
+      ],
+      "explanation": "Fencing is a perimeter barrier that defines the boundary and slows people on foot. Bollards are aimed at vehicles, lighting improves visibility and cameras record events, so none of them physically delays someone walking up to the buildings.",
+      "teaching_point": "Fencing is the perimeter barrier that delays people on foot; bollards address vehicles.",
+      "reinforcement_example": "A solar farm surrounds its panels with a tall mesh fence so that people cannot walk in unnoticed. The fence delays them long enough for the alarm and response to work.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-053",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "video-surveillance",
+      "stem": "After an overnight break-in at a self-storage site, the owner wants a control that will show, in any future break-in, who entered, when and by which route. Intruders may use no credentials, and nobody is on site overnight. Which physical control would BEST provide this evidence?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Access badges",
+          "correct": false,
+          "rationale": "Badge readers log only holders who present a credential, and the intruders may use none.",
+          "misconception": "Assumes entry logs capture every entry.",
+          "concept": "access-badge"
+        },
+        {
+          "key": "B",
+          "text": "Motion-activated lighting",
+          "correct": false,
+          "rationale": "Lighting makes intruders easier to see and may discourage them, but it records nothing.",
+          "misconception": "Assumes that illuminating an intruder also produces evidence.",
+          "concept": "physical-control-selection"
+        },
+        {
+          "key": "C",
+          "text": "Video surveillance",
+          "correct": true,
+          "rationale": "Recorded footage shows who entered, when and by which route, even with nobody on site.",
+          "concept": "video-surveillance"
+        },
+        {
+          "key": "D",
+          "text": "Security guards",
+          "correct": false,
+          "rationale": "A guard on site could observe, but nobody is present overnight and the aim is a record of events.",
+          "misconception": "Assumes a guard would produce evidence of unwitnessed events.",
+          "concept": "security-guard"
+        }
+      ],
+      "explanation": "The need is for evidence of who, when and how, without relying on credentials or on anyone being present. Recorded video surveillance provides that. Badges only log credential holders, a fence records nothing and a guard cannot be present when nobody is on site.",
+      "teaching_point": "Video surveillance provides recorded evidence of events, including those that nobody witnessed.",
+      "reinforcement_example": "A van hire depot installs cameras covering its yard gate and fuel store. After a theft, the footage shows the vehicle, the route and the time without any staff having been on site.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-054",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "access-badge",
+      "stem": "Which physical control creates a record of who entered a room and when, and can be switched off immediately if lost?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mechanical key",
+          "correct": false,
+          "rationale": "A mechanical key leaves no record of entry, and a lost key cannot be disabled; the lock itself must be changed.",
+          "misconception": "Assumes that any lock produces an entry record.",
+          "concept": "physical-control-selection"
+        },
+        {
+          "key": "B",
+          "text": "Security guard",
+          "correct": false,
+          "rationale": "A guard may keep a log, but a guard is not a credential that can be disabled when lost.",
+          "misconception": "Assumes a person can be switched off like a credential.",
+          "concept": "security-guard"
+        },
+        {
+          "key": "C",
+          "text": "Video surveillance",
+          "correct": false,
+          "rationale": "Footage records people, but there is no credential to disable.",
+          "misconception": "Assumes recorded footage works as a revocable credential.",
+          "concept": "video-surveillance"
+        },
+        {
+          "key": "D",
+          "text": "Access badge",
+          "correct": true,
+          "rationale": "A badge system logs each credential presented, and a lost badge can be revoked in the system at once.",
+          "concept": "access-badge"
+        }
+      ],
+      "explanation": "An access badge is a credential that a reader checks against a central system, so each use is logged and a lost badge can be revoked straight away. Mechanical keys cannot be revoked, guards are not credentials and cameras record people rather than control entry.",
+      "teaching_point": "Access badges give a revocable credential and an audit trail of entries.",
+      "reinforcement_example": "A pathology laboratory disables a technician's badge within minutes of its being reported lost, and the log shows no door was opened with it in the meantime.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-055",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "pressure-sensor",
+      "stem": "A gallery lays thin mats beneath the carpet in front of a display case. The alarm sounds when someone's weight rests on a mat, whatever the heat or air movement around it. Which sensor type is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Infrared",
+          "correct": false,
+          "rationale": "Infrared sensors respond to heat from a body, not to weight.",
+          "misconception": "Assumes any alarm in a gallery detects body heat.",
+          "concept": "infrared-sensor"
+        },
+        {
+          "key": "B",
+          "text": "Pressure",
+          "correct": true,
+          "rationale": "A pressure sensor responds to weight or force applied to a surface, such as a mat.",
+          "concept": "pressure-sensor"
+        },
+        {
+          "key": "C",
+          "text": "Ultrasonic",
+          "correct": false,
+          "rationale": "Ultrasonic sensors respond to changes in reflected sound across a space, not to weight on a surface.",
+          "misconception": "Assumes any non-contact alarm uses sound.",
+          "concept": "ultrasonic-sensor"
+        },
+        {
+          "key": "D",
+          "text": "Microwave",
+          "correct": false,
+          "rationale": "Microwave sensors detect movement in a space using radio waves, not weight on a mat.",
+          "misconception": "Assumes any alarm covering an area uses radio waves.",
+          "concept": "microwave-sensor"
+        }
+      ],
+      "explanation": "A pressure sensor reacts to weight or force on a surface. The mats under the carpet trigger the alarm when someone stands on them, whatever the temperature or air movement. Infrared, ultrasonic and microwave sensors detect heat, sound reflections and radio-wave reflections in a space instead.",
+      "teaching_point": "Pressure sensors detect weight or force applied to a surface, such as a mat or floor tile.",
+      "reinforcement_example": "A bank places pressure-sensitive pads in the carpet around its safe-deposit cage. Any footstep on a pad triggers the alarm, even when the intruder is moving slowly.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-056",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "security-guard",
+      "stem": "A distribution centre's loading-dock gate is used all day by drivers it has never met. The operations manager wants a control that can check identity documents, question visitors who look out of place and decide how to respond to a refusal. Which physical control would BEST meet this need?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Access badges",
+          "correct": false,
+          "rationale": "Badges are issued to known people in advance, so they cannot question unfamiliar drivers or judge behaviour.",
+          "misconception": "Assumes a credential can judge whether a person is behaving suspiciously.",
+          "concept": "access-badge"
+        },
+        {
+          "key": "B",
+          "text": "Video surveillance",
+          "correct": false,
+          "rationale": "Cameras record and can alert, but they cannot check documents or question anyone.",
+          "misconception": "Assumes recording is the same as challenging people.",
+          "concept": "video-surveillance"
+        },
+        {
+          "key": "C",
+          "text": "Access control vestibule",
+          "correct": false,
+          "rationale": "A vestibule controls one person at a time but cannot judge intent or question a visitor.",
+          "misconception": "Assumes holding a person between two doors verifies who they are.",
+          "concept": "access-control-vestibule"
+        },
+        {
+          "key": "D",
+          "text": "Security guard",
+          "correct": true,
+          "rationale": "Only a person can check documents, question unfamiliar visitors and use judgement in response.",
+          "concept": "security-guard"
+        }
+      ],
+      "explanation": "The need is for judgement: checking documents, questioning anyone who looks out of place and deciding what to do next. Only a security guard can do all three. Badges suit known people, cameras only record and a vestibule controls how people enter without assessing them.",
+      "teaching_point": "A security guard adds human judgement that badges, cameras and barriers cannot provide.",
+      "reinforcement_example": "A concert venue posts a guard at its staff entrance to check passes and question anyone without one. The guard can respond to new situations in a way that the badge readers cannot.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-057",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "infrared-sensor",
+      "stem": "A cold-storage warehouse has false alarms from one sensor every morning. The alarm log is shown. Only the radiant heaters switch on at the plant-room timer, and the ventilation fans stay off.\n\n```\nMon 06:00:03 Plant room timer: radiant heaters on in Zone 3\nMon 06:02:41 Zone 3 sensor: ALARM (door contacts closed, camera shows empty aisle)\nMon 06:07:09 Zone 3 sensor: reset\nTue 06:00:03 Plant room timer: radiant heaters on in Zone 3\nTue 06:01:50 Zone 3 sensor: ALARM (door contacts closed, camera shows empty aisle)\nTue 06:06:44 Zone 3 sensor: reset\n```\n\nWhich sensor type is MOST likely causing the false alarms?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Pressure",
+          "correct": false,
+          "rationale": "Pressure sensors respond to weight, and heaters switching on apply none.",
+          "misconception": "Assumes any false alarm in an empty aisle comes from weight or vibration.",
+          "concept": "pressure-sensor"
+        },
+        {
+          "key": "B",
+          "text": "Ultrasonic",
+          "correct": false,
+          "rationale": "Ultrasonic sensors can be set off by moving air, but the fans stay off, so there is no airflow.",
+          "misconception": "Assumes any heater disturbs a room through air movement.",
+          "concept": "ultrasonic-sensor"
+        },
+        {
+          "key": "C",
+          "text": "Infrared",
+          "correct": true,
+          "rationale": "A passive infrared sensor responds to changes in heat, and radiant heaters switching on create exactly that with no movement or airflow.",
+          "concept": "infrared-sensor"
+        },
+        {
+          "key": "D",
+          "text": "Microwave",
+          "correct": false,
+          "rationale": "Microwave sensors respond to movement, including through thin walls, not to heat from radiant heaters.",
+          "misconception": "Assumes microwave sensors detect heat.",
+          "concept": "microwave-sensor"
+        }
+      ],
+      "explanation": "The alarms follow the heaters switching on, with the aisle empty and the fans off. An infrared sensor detects changes in heat, so radiant heating can trigger it. Pressure sensors need weight, ultrasonic sensors react to moving air or sound and microwave sensors react to movement.",
+      "teaching_point": "Infrared sensors respond to heat changes, so heaters and sunlight can cause false alarms.",
+      "reinforcement_example": "A school hall alarm sounds every winter morning just after the boiler fires. The sensor is infrared, and moving it away from the radiator ends the false alarms.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-058",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "ultrasonic-sensor",
+      "stem": "A sensor in a sealed document store emits sound above the range of human hearing and compares the returning echoes. Staff report that it triggers whenever the extractor fan's loose cover rattles. Which sensor type is it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ultrasonic",
+          "correct": true,
+          "rationale": "An ultrasonic sensor listens for changes in reflected sound, so it also reacts to rattling, vibration and moving air.",
+          "concept": "ultrasonic-sensor"
+        },
+        {
+          "key": "B",
+          "text": "Microwave",
+          "correct": false,
+          "rationale": "Microwave sensors use radio waves, not sound, and a rattle does not set them off.",
+          "misconception": "Assumes any non-contact motion sensor with false alarms is microwave.",
+          "concept": "microwave-sensor"
+        },
+        {
+          "key": "C",
+          "text": "Passive infrared",
+          "correct": false,
+          "rationale": "Infrared sensors respond to heat, not to sound or echoes.",
+          "misconception": "Assumes that room sensors detect heat.",
+          "concept": "infrared-sensor"
+        },
+        {
+          "key": "D",
+          "text": "Pressure",
+          "correct": false,
+          "rationale": "Pressure sensors respond to weight on a surface, and nothing in the scenario involves a mat or floor.",
+          "misconception": "Assumes vibration is the same as weight on a pressure sensor.",
+          "concept": "pressure-sensor"
+        }
+      ],
+      "explanation": "The sensor emits sound above the range of hearing and watches the echoes, which is how an ultrasonic sensor works. Moving air or a rattling cover also disturbs the echo, which explains the false alarms. Microwave sensors use radio waves, infrared sensors use heat and pressure sensors use weight.",
+      "teaching_point": "Ultrasonic sensors detect changes in reflected sound, so vibration and moving air can trigger them.",
+      "reinforcement_example": "A server room alarm using ultrasound goes off whenever an air-conditioning unit's panel shakes. The sensor reacts to the disturbed echoes, not to a person.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-059",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "zt-policy-driven-access",
+      "stem": "A Zero Trust deployment records every access decision made for its users. The log extract below shows three requests from one employee on the same morning.\n\n```\n09:14 user=h.okafor device=managed,patched resource=payroll  location=head-office decision=ALLOW rule=payroll-access\n09:31 user=h.okafor device=unmanaged       resource=payroll  location=head-office decision=DENY  rule=payroll-access\n09:47 user=h.okafor device=unmanaged       resource=intranet location=head-office decision=ALLOW rule=intranet-access\n```\n\nWhich statement BEST explains why the 09:31 request was denied although the user is in the head office?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Head-office users sit in an implicit trust zone, so their location overrides any device check and the denial is a fault",
+          "correct": false,
+          "rationale": "Zero Trust gives no automatic trust to a network location, and the log shows the payroll-access rule made the decision.",
+          "misconception": "Believes that a trusted location overrides device checks.",
+          "concept": "zt-implicit-trust-zones"
+        },
+        {
+          "key": "B",
+          "text": "A rule for the payroll resource requires a managed, patched device, whatever the user's location",
+          "correct": true,
+          "rationale": "Access is decided by written policy that combines user, device and resource; one rule covers payroll and another covers the intranet.",
+          "concept": "zt-policy-driven-access"
+        },
+        {
+          "key": "C",
+          "text": "The identity provider no longer recognised the account, so the payroll session ended",
+          "correct": false,
+          "rationale": "The same user was allowed at 09:47, so the account is still recognised; only the device state and resource differ.",
+          "misconception": "Assumes every denial is an authentication failure.",
+          "concept": "aaa-authentication"
+        },
+        {
+          "key": "D",
+          "text": "Every request from a device that is not managed and patched is blocked on any resource",
+          "correct": false,
+          "rationale": "The 09:47 request from the same unmanaged device was allowed under the intranet-access rule.",
+          "misconception": "Assumes device state is a blanket ban rather than a per-resource rule.",
+          "concept": "zt-enforcement-point"
+        }
+      ],
+      "explanation": "The log shows the same user, location and unmanaged device being allowed to the intranet and denied to payroll. The difference is the rule: the payroll-access rule attaches a device condition to the payroll resource. Zero Trust access is policy-driven, combining identity, device and resource, so a trusted location does not override the rule.",
+      "teaching_point": "Policy-driven access control decides each request from written rules about user, device and resource, not from network location.",
+      "reinforcement_example": "A law firm lets a partner open the intranet from a personal tablet but denies the case-management system from the same tablet. The case-management rule requires a managed device.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-060",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "zt-subject-system",
+      "stem": "In a Zero Trust design, a laptop asks a gateway for access to an internal file share. In Zero Trust terms, what is the laptop?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Policy Engine",
+          "correct": false,
+          "rationale": "The Policy Engine evaluates requests and decides; it does not make them.",
+          "misconception": "Assumes the component making a request is the one deciding on it.",
+          "concept": "zt-policy-engine"
+        },
+        {
+          "key": "B",
+          "text": "Subject/System",
+          "correct": true,
+          "rationale": "The entity requesting access, such as a user, device or service, is the subject or system in the data plane.",
+          "concept": "zt-subject-system"
+        },
+        {
+          "key": "C",
+          "text": "Implicit trust zone",
+          "correct": false,
+          "rationale": "An implicit trust zone is an area where trust is assumed, which Zero Trust aims to avoid; it is not the requester.",
+          "misconception": "Assumes a device inside the network is treated as trusted.",
+          "concept": "zt-implicit-trust-zones"
+        },
+        {
+          "key": "D",
+          "text": "Policy Administrator",
+          "correct": false,
+          "rationale": "The Policy Administrator sets up or tears down the session path after the engine decides; it is not the requester.",
+          "misconception": "Assumes the endpoint establishes its own session.",
+          "concept": "zt-policy-administrator"
+        }
+      ],
+      "explanation": "In the data plane, the subject or system is the thing requesting access, whether a user, a device or a service. Here that is the laptop. The gateway is the enforcement point, the Policy Engine decides and the Policy Administrator sets up the session.",
+      "teaching_point": "The subject or system is the requester in a Zero Trust data plane.",
+      "reinforcement_example": "A reporting service asks a database for customer records. In Zero Trust terms the service is the subject, and the database gateway enforces whatever the control plane decides.",
+      "refs": [
+        "official:1.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "1.2-061",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "authenticating-people",
+      "stem": "A door reader verifies an employee's iris pattern. Which authentication factor category is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Something you know",
+          "correct": false,
+          "rationale": "Knowledge factors are secrets the user remembers, such as a password or PIN.",
+          "misconception": "Treats a pattern the system stores as something the user knows.",
+          "concept": "authentication-knowledge-factor"
+        },
+        {
+          "key": "B",
+          "text": "Something you have",
+          "correct": false,
+          "rationale": "Possession factors are objects the user holds, such as a smart card or token.",
+          "misconception": "Thinks the reader hardware makes the factor a possession.",
+          "concept": "authentication-possession-factor"
+        },
+        {
+          "key": "C",
+          "text": "Something you are",
+          "correct": true,
+          "rationale": "An iris pattern is a biological trait of the person, which is the inherence factor.",
+          "concept": "authentication-inherence-factor"
+        },
+        {
+          "key": "D",
+          "text": "Somewhere you are",
+          "correct": false,
+          "rationale": "A location factor depends on where the user is, such as the network address the user connects from.",
+          "misconception": "Confuses the reader's fixed position with the user's location.",
+          "concept": "authentication-location-factor"
+        }
+      ],
+      "explanation": "Authentication factors are grouped by what the user offers. Something you know is a secret, something you have is an object, and something you are is a biological trait such as an iris, fingerprint or face. Somewhere you are uses location. The iris scan is a trait of the person, so it is something you are.",
+      "teaching_point": "Biometric traits such as an iris, fingerprint or face are the something-you-are factor.",
+      "reinforcement_example": "A gym unlocks its staff door when a fingerprint matches a stored template. The fingerprint is a trait of the member of staff, so it is something you are.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-062",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 3,
+      "concept": "zt-policy-administrator",
+      "stem": "Which Zero Trust control plane component tells the gateway to open or close a session once access has been decided?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Policy Administrator",
+          "correct": true,
+          "rationale": "The Policy Administrator carries out the decision by setting up or shutting down the session path and instructing the gateway.",
+          "concept": "zt-policy-administrator"
+        },
+        {
+          "key": "B",
+          "text": "Policy Engine",
+          "correct": false,
+          "rationale": "The Policy Engine makes the decision to grant or deny access but does not instruct the gateway itself.",
+          "misconception": "Assumes the component that decides also carries out the instruction.",
+          "concept": "zt-policy-engine"
+        },
+        {
+          "key": "C",
+          "text": "Policy Enforcement Point",
+          "correct": false,
+          "rationale": "The enforcement point is the gateway that receives the instruction, so it cannot be the one giving it.",
+          "misconception": "Mixes up the component that enforces with the one that instructs it.",
+          "concept": "zt-enforcement-point"
+        },
+        {
+          "key": "D",
+          "text": "Subject/System",
+          "correct": false,
+          "rationale": "The subject or system is the user or device requesting access, and it sits in the data plane.",
+          "misconception": "Thinks the requester controls how its own session is set up.",
+          "concept": "zt-subject-system"
+        }
+      ],
+      "explanation": "In the control plane the Policy Engine decides, and the Policy Administrator acts on that decision by establishing or shutting down the session path and instructing the Policy Enforcement Point in the data plane. The gateway enforces; it does not instruct.",
+      "teaching_point": "The Policy Engine decides, the Policy Administrator instructs, and the Policy Enforcement Point enforces.",
+      "reinforcement_example": "A hospital's Policy Engine approves a clinician's request for a records application. The Policy Administrator then tells the gateway to open the session for that clinician only.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-063",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "authenticating-systems",
+      "stem": "A client must confirm a payment server's identity before sending data. Which credential does the server present?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hardware token",
+          "correct": false,
+          "rationale": "A hardware token is a possession factor normally carried by a person to prove who they are.",
+          "misconception": "Applies a factor meant for people to a server.",
+          "concept": "authentication-possession-factor"
+        },
+        {
+          "key": "B",
+          "text": "Digital certificate",
+          "correct": true,
+          "rationale": "A certificate issued by a trusted authority binds the server's public key to its identity, so clients can verify it.",
+          "concept": "digital-certificate"
+        },
+        {
+          "key": "C",
+          "text": "Biometric template",
+          "correct": false,
+          "rationale": "Biometric templates describe a person's body traits, which a server does not have.",
+          "misconception": "Applies a human trait to a machine.",
+          "concept": "authentication-inherence-factor"
+        },
+        {
+          "key": "D",
+          "text": "One-time passcode",
+          "correct": false,
+          "rationale": "A one-time passcode is a short-lived code typed by a person, not the way a server proves its identity.",
+          "misconception": "Assumes a code that suits a user login also suits a server.",
+          "concept": "one-time-passcode"
+        }
+      ],
+      "explanation": "People authenticate with something they know, have or are. Systems usually authenticate with certificates, because a certificate from a trusted authority lets the other side verify the system's identity without a human present.",
+      "teaching_point": "Systems typically prove identity with digital certificates rather than with the factors used by people.",
+      "reinforcement_example": "A branch router sets up a tunnel to head office by presenting a certificate that head office trusts, so no one has to type a code.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.2-064",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "zt-threat-scope-reduction",
+      "stem": "After a Zero Trust redesign, a payroll clerk's account can reach only the payroll application, nothing else on the finance network. Which Zero Trust concept does this reflect?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Adaptive identity",
+          "correct": false,
+          "rationale": "Adaptive identity changes the checks demanded according to context such as device and location. It does not narrow which resources an account can reach.",
+          "misconception": "Confuses changing the checks with narrowing the reach.",
+          "concept": "zt-adaptive-identity"
+        },
+        {
+          "key": "B",
+          "text": "Implicit trust zone",
+          "correct": false,
+          "rationale": "An implicit trust zone is an area where trust is assumed without checks, which is the opposite of the clerk's narrow access.",
+          "misconception": "Reads a restricted account as a trusted area.",
+          "concept": "zt-implicit-trust-zones"
+        },
+        {
+          "key": "C",
+          "text": "Policy enforcement point",
+          "correct": false,
+          "rationale": "The enforcement point is the component that allows or blocks sessions on the data plane. It is not the principle of limiting reach.",
+          "misconception": "Names a component instead of the principle.",
+          "concept": "zt-enforcement-point"
+        },
+        {
+          "key": "D",
+          "text": "Threat scope reduction",
+          "correct": true,
+          "rationale": "Limiting each identity to the resources it needs shrinks the area an attacker can reach if that identity is compromised.",
+          "concept": "zt-threat-scope-reduction"
+        }
+      ],
+      "explanation": "Threat scope reduction limits what a compromised or misused identity can reach. The clerk's access is cut to the single resource needed for the job, so theft of the account would expose far less than a broad network connection would.",
+      "teaching_point": "Threat scope reduction limits each identity to the resources it needs, which shrinks the damage from a compromise.",
+      "reinforcement_example": "A law firm lets a paralegal's account open only the case-management system, so a phishing victim on that account cannot reach the accounts ledger."
+    },
+    {
+      "id": "1.2-065",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "zero-trust-components",
+      "stem": "A bank is documenting its Zero Trust design. Decisions about each access request are made centrally and then passed to gateways that enforce them in front of every application. Which TWO components belong to the central decision side, the control plane? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Policy enforcement point",
+          "correct": false,
+          "rationale": "The enforcement point sits in the data plane, in front of the resource, and applies decisions made elsewhere.",
+          "misconception": "Places the gateway that applies decisions on the decision side.",
+          "concept": "zt-enforcement-point"
+        },
+        {
+          "key": "B",
+          "text": "Subject or system requesting access",
+          "correct": false,
+          "rationale": "The subject and system are the parties making the request, so they sit in the data plane.",
+          "misconception": "Treats the requester as part of the decision logic.",
+          "concept": "zt-subject-system"
+        },
+        {
+          "key": "C",
+          "text": "Policy engine",
+          "correct": true,
+          "rationale": "The policy engine evaluates each request against policy and decides whether to grant access.",
+          "concept": "zt-policy-engine"
+        },
+        {
+          "key": "D",
+          "text": "Implicit trust zone",
+          "correct": false,
+          "rationale": "An implicit trust zone is an area of the network where trust is assumed. It is part of the data plane and is something the design tries to shrink.",
+          "misconception": "Treats a network area as a decision component.",
+          "concept": "zt-implicit-trust-zones"
+        },
+        {
+          "key": "E",
+          "text": "Policy administrator",
+          "correct": true,
+          "rationale": "The policy administrator carries out the decision by establishing or shutting down the communication path to the resource.",
+          "concept": "zt-policy-administrator"
+        }
+      ],
+      "explanation": "The control plane decides and directs: the policy engine makes the decision and the policy administrator instructs the path to be opened or closed. The data plane carries the traffic and applies the decisions, and holds the subject or system, the enforcement point and any implicit trust zone.",
+      "teaching_point": "The policy engine and policy administrator form the control plane; the enforcement point, subjects and trust zones sit in the data plane.",
+      "reinforcement_example": "At a hospital trust, a central service judges whether a clinician may open a patient record and tells the ward gateway to open the session, while the gateway itself only applies that instruction.",
+      "select": 2
+    },
+    {
+      "id": "1.2-066",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "zt-implicit-trust-zones",
+      "stem": "Once staff connect to a company's office network, every device on it can reach the file servers with no further checks. Which term describes this kind of area, which a design built on continuous verification aims to shrink?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Policy enforcement point",
+          "correct": false,
+          "rationale": "An enforcement point is a gateway that checks each request. The office network described has no such checks.",
+          "misconception": "Mistakes a missing check for the component that performs checks.",
+          "concept": "zt-enforcement-point"
+        },
+        {
+          "key": "B",
+          "text": "Implicit trust zone",
+          "correct": true,
+          "rationale": "A network area in which devices are trusted simply because of where they are connected is an implicit trust zone.",
+          "concept": "zt-implicit-trust-zones"
+        },
+        {
+          "key": "C",
+          "text": "Adaptive identity",
+          "correct": false,
+          "rationale": "Adaptive identity adjusts the authentication demanded by context. Nothing in the description varies the checks.",
+          "misconception": "Confuses assumed access with context-based checks.",
+          "concept": "zt-adaptive-identity"
+        },
+        {
+          "key": "D",
+          "text": "Policy-driven access control",
+          "correct": false,
+          "rationale": "Policy-driven access control means each request is evaluated against policy, which is the reverse of the unchecked access described.",
+          "misconception": "Reads unchecked access as a form of policy.",
+          "concept": "zt-policy-driven-access"
+        }
+      ],
+      "explanation": "An implicit trust zone is a part of the network where trust is granted by location, so a device inside it is allowed to reach resources without individual verification. Zero Trust designs shrink such zones and verify each request instead.",
+      "teaching_point": "An implicit trust zone grants trust by network location, and Zero Trust tries to remove it.",
+      "reinforcement_example": "A university's wired labs let any plugged-in machine reach the research storage, so the security team adds checks for every request to cut the size of that zone."
+    },
+    {
+      "id": "1.2-067",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "zero-trust-components",
+      "stem": "A contractor's access is limited to the ticketing portal and nothing else. Later, the contractor's laptop misses a scheduled patch check, so the system demands a hardware token before the next request is allowed, even though the correct password was entered. A manager reviewing the logs asks which Zero Trust ideas explain what happened. Which TWO concepts are shown? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Threat scope reduction",
+          "correct": true,
+          "rationale": "Confining the contractor to the one portal limits what a compromise of that account could reach.",
+          "concept": "zt-threat-scope-reduction"
+        },
+        {
+          "key": "B",
+          "text": "Adaptive identity",
+          "correct": true,
+          "rationale": "The system changes the verification demanded when the device's state changes, which is adaptive identity.",
+          "concept": "zt-adaptive-identity"
+        },
+        {
+          "key": "C",
+          "text": "Implicit trust zone",
+          "correct": false,
+          "rationale": "No area is trusted by location here. Every request is being checked.",
+          "misconception": "Reads a limited account as a trusted area.",
+          "concept": "zt-implicit-trust-zones"
+        },
+        {
+          "key": "D",
+          "text": "Honeytoken",
+          "correct": false,
+          "rationale": "A honeytoken is a decoy credential used to detect misuse. Nothing in the scenario is a decoy.",
+          "misconception": "Confuses a stricter check with deception technology.",
+          "concept": "honeytoken"
+        },
+        {
+          "key": "E",
+          "text": "Access control vestibule",
+          "correct": false,
+          "rationale": "A vestibule is a physical entry control and plays no part in the logical access described.",
+          "misconception": "Mixes up a physical control with a logical one.",
+          "concept": "access-control-vestibule"
+        }
+      ],
+      "explanation": "Two ideas appear. Limiting the contractor to one application is threat scope reduction. Raising the verification when the device fails a health check is adaptive identity, where the checks respond to context. The other options are a Zero Trust term that describes the opposite situation, a deception tool and a physical control.",
+      "teaching_point": "Threat scope reduction narrows what an identity can reach, and adaptive identity varies the checks with context.",
+      "reinforcement_example": "A bank allows a supplier's engineer to reach only one test server, and asks for a second factor whenever the engineer connects from a new country.",
+      "select": 2
+    },
+    {
+      "id": "1.2-068",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "aaa-authorisation",
+      "stem": "A trainee signs in to the finance system but is refused when she tries to approve payments. Which function of the access control process refused it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Authentication",
+          "correct": false,
+          "rationale": "Authentication proved who she is, and it succeeded, because she signed in.",
+          "misconception": "Believes any refusal after sign-in is an authentication failure.",
+          "concept": "aaa-authentication"
+        },
+        {
+          "key": "B",
+          "text": "Accounting",
+          "correct": false,
+          "rationale": "Accounting records what she did. It does not allow or refuse actions.",
+          "misconception": "Thinks the logging function controls access.",
+          "concept": "aaa-accounting"
+        },
+        {
+          "key": "C",
+          "text": "Non-repudiation",
+          "correct": false,
+          "rationale": "Non-repudiation is about proving who took an action afterwards. It does not restrict actions beforehand.",
+          "misconception": "Mixes up a proof property with an access decision.",
+          "concept": "non-repudiation"
+        },
+        {
+          "key": "D",
+          "text": "Authorisation",
+          "correct": true,
+          "rationale": "Authorisation decides what an identity that has already signed in may do, and the trainee's permissions do not include approving payments.",
+          "concept": "aaa-authorisation"
+        }
+      ],
+      "explanation": "AAA (authentication, authorisation and accounting) separates three jobs. Authentication proves identity, authorisation decides what that identity may do, and accounting records what it did. A successful sign-in followed by a refusal to approve payments is an authorisation decision.",
+      "teaching_point": "Authentication proves who you are; authorisation decides what you may do afterwards.",
+      "reinforcement_example": "A library's catalogue accepts a volunteer's login but allows only paid staff to delete records, which is the permission check that follows the sign-in."
+    },
+    {
+      "id": "1.2-069",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.aaa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "aaa-authorisation",
+      "stem": "A defence contractor labels documents Secret or Confidential, and users hold matching clearances. Even a document's creator cannot share a Secret file with a colleague who lacks the clearance, because the system enforces the labels. Which authorisation model is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Discretionary access control",
+          "correct": false,
+          "rationale": "In a discretionary model the owner decides who may access an object, which is exactly what the creator cannot do here.",
+          "misconception": "Assumes the owner always controls sharing.",
+          "concept": "aaa-authorisation"
+        },
+        {
+          "key": "B",
+          "text": "Role-based access control",
+          "correct": false,
+          "rationale": "A role-based model grants permissions through job roles, not through labels and clearance levels.",
+          "misconception": "Treats clearance levels as job roles.",
+          "concept": "aaa-authorisation"
+        },
+        {
+          "key": "C",
+          "text": "Mandatory access control",
+          "correct": true,
+          "rationale": "A central policy of labels and clearances is enforced by the system, and owners cannot override it.",
+          "concept": "aaa-authorisation"
+        },
+        {
+          "key": "D",
+          "text": "Rule-based access control",
+          "correct": false,
+          "rationale": "A rule-based model applies conditions such as time of day or source address. It is not driven by classification labels.",
+          "misconception": "Confuses condition rules with classification labels.",
+          "concept": "aaa-authorisation"
+        }
+      ],
+      "explanation": "In mandatory access control the system compares the label on an object with the clearance of the subject, and neither owners nor users can change the outcome. Discretionary models leave sharing to the owner, role-based models use job roles, and rule-based models apply conditions.",
+      "teaching_point": "Mandatory access control enforces classification labels centrally and owners cannot override them.",
+      "reinforcement_example": "A government agency's mail system stops an official sending a document marked Secret to a contractor whose clearance is lower, however much the official wants to share it."
+    },
+    {
+      "id": "1.2-070",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.cia"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "cia-integrity",
+      "stem": "A pharmacy chain wants to detect and prevent unauthorised changes to the stock figures in its central database. Which TWO controls MOST directly support integrity? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hashing exported stock files and comparing the values later",
+          "correct": true,
+          "rationale": "Comparing hash values reveals whether a file has been changed since the hash was taken.",
+          "concept": "cia-integrity"
+        },
+        {
+          "key": "B",
+          "text": "Encrypting the database server's disks",
+          "correct": false,
+          "rationale": "Disk encryption protects confidentiality of stored data and does not stop or reveal authorised-looking changes.",
+          "misconception": "Treats encryption as a general-purpose protection for all three properties.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "C",
+          "text": "Adding a standby database server in a second building",
+          "correct": false,
+          "rationale": "A standby server supports availability by keeping the service running if the first fails.",
+          "misconception": "Mixes up redundancy with protection against alteration.",
+          "concept": "cia-availability"
+        },
+        {
+          "key": "D",
+          "text": "Fitting privacy filters to pharmacy screens",
+          "correct": false,
+          "rationale": "Privacy filters prevent shoulder surfing, which is a confidentiality control.",
+          "misconception": "Applies a viewing control to a data-modification problem.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "E",
+          "text": "Limiting write permissions on stock tables to stock-control staff",
+          "correct": true,
+          "rationale": "Restricting who can modify data prevents unauthorised changes at source.",
+          "concept": "cia-integrity"
+        }
+      ],
+      "explanation": "Integrity means data is accurate and changed only by authorised parties. Hash comparison detects change, and tight write permissions prevent unauthorised change. Encryption and privacy filters serve confidentiality, and a standby server serves availability.",
+      "teaching_point": "Integrity controls detect or prevent unauthorised change, such as hashes and restricted write access.",
+      "reinforcement_example": "A council records bin-collection schedules in a database where only the waste team can edit entries and nightly checksums show whether any record has altered.",
+      "select": 2
+    },
+    {
+      "id": "1.2-071",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.non-repudiation"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "non-repudiation",
+      "stem": "Three administrators share one account called admin to change firewall rules. After an unauthorised rule change, none of them will own up. The log files are intact and show only the account name. Which property is missing?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Integrity",
+          "correct": false,
+          "rationale": "The logs are intact, so the records have not been altered. The problem is who made the change.",
+          "misconception": "Treats an unattributable log as a log that was changed.",
+          "concept": "cia-integrity"
+        },
+        {
+          "key": "B",
+          "text": "Availability",
+          "correct": false,
+          "rationale": "The firewall and logs are working, so nothing here concerns uptime.",
+          "misconception": "Associates any failure of accountability with service loss.",
+          "concept": "cia-availability"
+        },
+        {
+          "key": "C",
+          "text": "Confidentiality",
+          "correct": false,
+          "rationale": "No information was disclosed to the wrong people. The issue is accountability.",
+          "misconception": "Assumes an unauthorised change always means data disclosure.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "D",
+          "text": "Non-repudiation",
+          "correct": true,
+          "rationale": "Because the account is shared, no one can be shown to have performed the action, so each of them can deny it.",
+          "concept": "non-repudiation"
+        }
+      ],
+      "explanation": "Non-repudiation means an action can be tied to one party so that they cannot credibly deny it. A shared account breaks this, because the logs cannot say which person acted. Individual accounts, and for formal evidence digital signatures, restore it.",
+      "teaching_point": "Shared accounts defeat non-repudiation because the action cannot be traced to one person.",
+      "reinforcement_example": "A shop keeps one till login for all cashiers, so when cash is missing no one can be shown to have taken it, and the owner moves to personal logins."
+    },
+    {
+      "id": "1.2-072",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.cia",
+        "1.2.non-repudiation"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "integrity-vs-non-repudiation",
+      "stem": "Two companies protect their purchase orders with an HMAC (hashed message authentication code) calculated with a secret key that both of them hold. The supplier now claims it never sent order 4471, which the buyer's system accepted as valid at 14:02 on Tuesday after the code was checked. The buyer's contracts team asks for proof that would stand up to an independent reviewer. Why is the HMAC not enough?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Either company could have produced the code, since the key is shared",
+          "correct": true,
+          "rationale": "A shared key shows that someone with the key made the code, but it cannot show which of the two did. Non-repudiation needs a key only the sender holds, as with a digital signature.",
+          "concept": "integrity-vs-non-repudiation"
+        },
+        {
+          "key": "B",
+          "text": "An HMAC (hashed Message authentication code) cannot detect whether an order was altered in transit",
+          "correct": false,
+          "rationale": "Detecting alteration is exactly what an HMAC (hashed Message authentication code) does, so this does not explain the problem.",
+          "misconception": "Believes a keyed hash gives no integrity protection.",
+          "concept": "cia-integrity"
+        },
+        {
+          "key": "C",
+          "text": "An HMAC (hashed Message authentication code) encrypts the order, so the supplier cannot be identified",
+          "correct": false,
+          "rationale": "An HMAC (hashed Message authentication code) does not encrypt anything. Identity is the difficulty because the key is shared.",
+          "misconception": "Confuses a keyed hash with encryption.",
+          "concept": "cia-confidentiality"
+        },
+        {
+          "key": "D",
+          "text": "The key is shorter than the hash output, which weakens the proof",
+          "correct": false,
+          "rationale": "Key length is not the issue. Even a very strong shared key cannot separate the two parties.",
+          "misconception": "Blames a technical weakness for a design limitation.",
+          "concept": "non-repudiation"
+        }
+      ],
+      "explanation": "A keyed hash gives integrity and shows the sender knew the secret, but with a shared key either party could have created it. A digital signature uses a private key held only by the signer, so a third party can verify it with the public key and the signer cannot easily deny it.",
+      "teaching_point": "Integrity tells you data is unchanged; non-repudiation needs a key only the sender holds.",
+      "reinforcement_example": "A freight broker moves from a shared-secret check on its shipping notices to signed notices, so that a carrier can no longer deny having sent a particular booking."
+    },
+    {
+      "id": "1.2-073",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.gap-analysis"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "gap-analysis",
+      "stem": "Which activity compares the controls an organisation has today with those a chosen framework requires, and lists the differences?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Penetration testing",
+          "correct": false,
+          "rationale": "Penetration testing probes systems for exploitable weaknesses. It does not compare practice with a framework's requirements.",
+          "misconception": "Treats any security assessment as a gap analysis."
+        },
+        {
+          "key": "B",
+          "text": "Business impact analysis",
+          "correct": false,
+          "rationale": "A business impact analysis assesses how disruption affects business functions.",
+          "misconception": "Mixes up a framework comparison with an impact study."
+        },
+        {
+          "key": "C",
+          "text": "Gap analysis",
+          "correct": true,
+          "rationale": "A gap analysis measures current practice against a target standard and records each shortfall.",
+          "concept": "gap-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Vulnerability scanning",
+          "correct": false,
+          "rationale": "A scan finds technical flaws on systems and does not measure compliance with a framework.",
+          "misconception": "Assumes a technical scan covers policy and process requirements."
+        }
+      ],
+      "explanation": "A gap analysis begins with a target, such as a standard or framework, describes the current state and records each difference. The result feeds a plan to close the gaps.",
+      "teaching_point": "A gap analysis compares the current state with a target and lists the shortfalls.",
+      "reinforcement_example": "A charity that wants to meet a funder's data protection requirements lists every requirement, notes what it already does and records the missing items."
+    },
+    {
+      "id": "1.2-074",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.gap-analysis"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "gap-analysis",
+      "stem": "A gap analysis against a security framework leaves a small manufacturer with 40 findings and budget to fix only a few this quarter. Which approach to ordering the work is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Follow the framework's numbering from the first control onwards",
+          "correct": false,
+          "rationale": "Numbering reflects document layout, not risk or cost.",
+          "misconception": "Assumes the framework's order is a priority order.",
+          "concept": "gap-analysis"
+        },
+        {
+          "key": "B",
+          "text": "Rank by the business risk each gap creates, weighed with the effort to close it",
+          "correct": true,
+          "rationale": "Findings should be prioritised by their effect on the business and the cost of fixing them, so the money reduces the most risk.",
+          "concept": "gap-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Close the cheapest gaps first, whatever they protect",
+          "correct": false,
+          "rationale": "Low cost alone can leave the most serious exposures untouched.",
+          "misconception": "Treats cost as the only measure of value.",
+          "concept": "gap-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Address every technical gap before any policy gap",
+          "correct": false,
+          "rationale": "Category is not a measure of risk, and a missing policy can be the larger exposure.",
+          "misconception": "Assumes technical controls always outrank other kinds.",
+          "concept": "gap-analysis"
+        }
+      ],
+      "explanation": "A gap analysis finds the differences but does not rank them. The next step is to prioritise remediation by the risk each gap creates and by what it costs to close, then record the plan and the accepted gaps.",
+      "teaching_point": "Prioritise gaps by business risk and cost to fix, not by document order, price alone or control category.",
+      "reinforcement_example": "A regional bank with a long list of audit findings fixes first the missing monitoring on its payment system, which carries the most risk, before tidying up low-risk policy wording."
+    },
+    {
+      "id": "1.2-075",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "microwave-sensor",
+      "stem": "A storage depot wants to detect movement in a room behind a plasterboard partition, where heat-based sensors cannot see. Which sensor type sends out waves that can pass through such a partition and detects the reflections from a moving person?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Infrared",
+          "correct": false,
+          "rationale": "Passive infrared sensors detect heat from bodies in their line of sight and cannot see through a partition.",
+          "misconception": "Assumes heat sensors work through walls.",
+          "concept": "infrared-sensor"
+        },
+        {
+          "key": "B",
+          "text": "Ultrasonic",
+          "correct": false,
+          "rationale": "Ultrasonic sensors use sound waves that reflect from the partition rather than passing through it.",
+          "misconception": "Believes sound-based sensors can see through walls.",
+          "concept": "ultrasonic-sensor"
+        },
+        {
+          "key": "C",
+          "text": "Microwave",
+          "correct": true,
+          "rationale": "Microwave sensors transmit radio-frequency waves that can pass through thin partitions, and movement changes the reflected waves.",
+          "concept": "microwave-sensor"
+        },
+        {
+          "key": "D",
+          "text": "Pressure",
+          "correct": false,
+          "rationale": "Pressure sensors respond to weight on a mat or floor and do not detect movement at a distance.",
+          "misconception": "Treats a contact sensor as a motion detector.",
+          "concept": "pressure-sensor"
+        }
+      ],
+      "explanation": "Microwave sensors send out waves and detect the change in the reflected signal when something moves. Because the waves can pass through thin non-metal walls, they can cover areas that infrared and ultrasonic sensors cannot. They can also trigger on movement outside the room, so placement matters.",
+      "teaching_point": "Microwave sensors detect movement from reflected waves and can see through thin partitions.",
+      "reinforcement_example": "A data centre's perimeter alarm uses microwave beams along a fence line so that it can detect movement through light vegetation."
+    },
+    {
+      "id": "1.2-076",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.physical"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "physical-control-selection",
+      "stem": "A jeweller's shop faces a pavement. Its insurer is concerned that a vehicle could be driven through the glass front to reach the stock. Which physical control BEST addresses this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Bollards",
+          "correct": true,
+          "rationale": "Bollards are sturdy posts that stop vehicles from reaching an entrance while still allowing pedestrians through.",
+          "concept": "physical-control-selection"
+        },
+        {
+          "key": "B",
+          "text": "Access control vestibule",
+          "correct": false,
+          "rationale": "A vestibule prevents tailgating into a building. It does not stop a vehicle crossing the pavement.",
+          "misconception": "Applies a people-entry control to a vehicle threat.",
+          "concept": "access-control-vestibule"
+        },
+        {
+          "key": "C",
+          "text": "Lighting",
+          "correct": false,
+          "rationale": "Lighting deters and helps observation but will not physically stop a vehicle.",
+          "misconception": "Treats a deterrent as a barrier.",
+          "concept": "physical-control-selection"
+        },
+        {
+          "key": "D",
+          "text": "Video surveillance",
+          "correct": false,
+          "rationale": "Cameras record and may deter, but they do not physically prevent a ram-raid.",
+          "misconception": "Assumes monitoring is the same as preventing.",
+          "concept": "video-surveillance"
+        }
+      ],
+      "explanation": "Bollards are the standard control against vehicle attack on a building entrance. The other options address different threats: a vestibule controls how people enter, lighting and cameras deter and record, but only a physical barrier stops a vehicle.",
+      "teaching_point": "Bollards stop vehicles; vestibules control people; lighting and cameras deter and record.",
+      "reinforcement_example": "A school places bollards along the edge of the playground next to a busy road so that a vehicle cannot mount the pavement."
+    },
+    {
+      "id": "1.2-077",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.deception"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "honeytoken",
+      "stem": "A DevOps team plants a fake cloud access key in a repository. Any attempt to authenticate with it raises an alert. Which technique is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Honeyfile",
+          "correct": false,
+          "rationale": "A honeyfile is a bait document that triggers an alert when opened. This bait is a credential that triggers when used.",
+          "misconception": "Mistakes a fake credential for a fake document.",
+          "concept": "honeyfile"
+        },
+        {
+          "key": "B",
+          "text": "Honeytoken",
+          "correct": true,
+          "rationale": "A honeytoken is a fake piece of data, such as a credential, that has no legitimate use, so any use of it signals misuse.",
+          "concept": "honeytoken"
+        },
+        {
+          "key": "C",
+          "text": "Honeypot",
+          "correct": false,
+          "rationale": "A honeypot is a decoy system that attracts attackers. This bait is a piece of data, not a system.",
+          "misconception": "Treats any bait as a decoy system.",
+          "concept": "honeypot"
+        },
+        {
+          "key": "D",
+          "text": "Honeynet",
+          "correct": false,
+          "rationale": "A honeynet is a network of decoy systems. This is a single fake credential.",
+          "misconception": "Assumes any deception tool is a network of decoys.",
+          "concept": "honeynet"
+        }
+      ],
+      "explanation": "A honeytoken is a decoy item of data, such as an API (application programming interface) key, a database record or a credential, that nothing legitimate uses. Because its use is always suspicious, an alert on it is a reliable early warning.",
+      "teaching_point": "A honeytoken is fake data whose use signals misuse.",
+      "reinforcement_example": "A retailer adds a fake customer record to its database and monitors for it appearing in any export or login, which would indicate that the database has been copied."
+    },
+    {
+      "id": "1.2-078",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.deception"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "honeynet",
+      "stem": "Researchers want to watch how an intruder moves between systems after the first compromise: which hosts they try next, which credentials they reuse and how they pivot. A single decoy server would not show this. Which deception technology fits BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Honeypot",
+          "correct": false,
+          "rationale": "A single honeypot shows how an intruder treats one system. It cannot show movement between several.",
+          "misconception": "Assumes one decoy is enough to study lateral movement.",
+          "concept": "honeypot"
+        },
+        {
+          "key": "B",
+          "text": "Honeyfile",
+          "correct": false,
+          "rationale": "A honeyfile is a bait document and reveals only whether it was opened.",
+          "misconception": "Thinks a document can reveal an intruder's path through a network.",
+          "concept": "honeyfile"
+        },
+        {
+          "key": "C",
+          "text": "Honeytoken",
+          "correct": false,
+          "rationale": "A honeytoken is a fake data item that flags use. It does not model a network the intruder can move through.",
+          "misconception": "Thinks fake data shows how an intruder travels.",
+          "concept": "honeytoken"
+        },
+        {
+          "key": "D",
+          "text": "Honeynet",
+          "correct": true,
+          "rationale": "A honeynet is a network of linked decoy systems, so an intruder's movement between them can be observed.",
+          "concept": "honeynet"
+        }
+      ],
+      "explanation": "A honeynet connects several decoy systems that look like a real environment. Because they are linked, the researchers can see the intruder's path, the tools used and the credentials reused. A honeypot is a single decoy.",
+      "teaching_point": "A honeynet is a network of decoys that lets defenders observe movement between systems.",
+      "reinforcement_example": "A telecoms firm builds a small decoy network of fake billing and provisioning servers to study how an attacker who has landed on one box looks for the others."
+    },
+    {
+      "id": "1.2-pbq04",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "zero-trust-components",
+      "stem": "A bank is moving to Zero Trust. A contractor's laptop requests the loan application. Drag each component to the place it occupies in the model.",
+      "categories": [
+        "Subject and system",
+        "Enforcement point",
+        "Policy engine and administrator",
+        "Protected resource",
+        "Context sources"
+      ],
+      "diagram": {
+        "zones": [
+          {
+            "name": "Subject and system",
+            "row": 1,
+            "col": 1
+          },
+          {
+            "name": "Enforcement point",
+            "row": 1,
+            "col": 2
+          },
+          {
+            "name": "Protected resource",
+            "row": 1,
+            "col": 3
+          },
+          {
+            "name": "Policy engine and administrator",
+            "row": 2,
+            "col": 2
+          },
+          {
+            "name": "Context sources",
+            "row": 3,
+            "col": 2
+          }
+        ],
+        "links": [
+          [
+            "Subject and system",
+            "Enforcement point"
+          ],
+          [
+            "Enforcement point",
+            "Protected resource"
+          ],
+          [
+            "Enforcement point",
+            "Policy engine and administrator"
+          ],
+          [
+            "Policy engine and administrator",
+            "Context sources"
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "item": "The contractor's laptop and the account signing in",
+          "answer": "Subject and system",
+          "rationale": "The subject and system are what requests access. They sit on the data plane, and no request is trusted just because of where it comes from."
+        },
+        {
+          "item": "The gateway that opens or ends the session to the application",
+          "answer": "Enforcement point",
+          "rationale": "The policy enforcement point is the gate on the data plane. It allows or ends the session on instruction and decides nothing itself."
+        },
+        {
+          "item": "The point that actually lets the approved traffic through and drops the rest",
+          "answer": "Enforcement point",
+          "rationale": "Enforcement is the gate's job. Allowing the approved session and dropping everything else happens at the enforcement point."
+        },
+        {
+          "item": "The component that decides, from policy and context, whether to grant the request",
+          "answer": "Policy engine and administrator",
+          "rationale": "The policy engine is the decision maker on the control plane. It weighs the request against policy and context."
+        },
+        {
+          "item": "The component that tells the gateway to set up or tear down the session",
+          "answer": "Policy engine and administrator",
+          "rationale": "The policy administrator turns the engine's decision into an instruction to the enforcement point."
+        },
+        {
+          "item": "The policy that limits the contractor to the single application needed, set centrally for every request",
+          "answer": "Policy engine and administrator",
+          "rationale": "Policy-driven access control and threat scope reduction are set on the control plane, so a stolen account reaches very little."
+        },
+        {
+          "item": "The loan application and the data behind it",
+          "answer": "Protected resource",
+          "rationale": "The resource is what is being protected. It is reached only through the enforcement point."
+        },
+        {
+          "item": "Device health from endpoint management, a sign-in risk score and a threat intelligence feed",
+          "answer": "Context sources",
+          "rationale": "Context sources feed the policy engine the signals it needs to make an adaptive decision for each request."
+        }
+      ],
+      "concepts": {
+        "Enforcement point": "zt-enforcement-point",
+        "Policy engine and administrator": "zt-policy-engine",
+        "Context sources": "zt-adaptive-identity"
+      },
+      "explanation": "Zero Trust separates a control plane from a data plane. On the control plane, the policy engine decides and the policy administrator instructs, using context from sources such as device health and threat intelligence. On the data plane, the subject and system request access and the policy enforcement point is the gate that allows or ends the session. The resource sits behind that gate, and policy confines each subject to what it needs.",
+      "teaching_point": "The control plane decides and instructs, the enforcement point on the data plane only opens or closes the gate, and context sources feed the decision.",
+      "reinforcement_example": "A hospital portal asks its policy engine about each login. The engine checks the clinician's device health and sign-in risk, and the policy administrator tells the gateway to open a session to the one records system that role needs."
     }
   ]
 }

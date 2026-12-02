@@ -2,6 +2,8 @@
 // Rule: every learner-entered or data string goes through esc(); only *_html fields from the
 // server (already escaped by the server's Markdown renderer) are inserted as HTML.
 
+import * as deck from "/static/acronym-deck.js";
+
 const view = document.getElementById("view");
 const LEVELS = ["Not started", "Introduced", "Developing", "Practising", "Proficient", "Exam ready"];
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -37,6 +39,12 @@ function toast(msg) {
   clearTimeout(toast._h);
   toast._h = setTimeout(() => t.classList.remove("show"), 4200);
 }
+function firstTryCell(t) {
+  const f = t.first_try;
+  if (!f || !f.n) return `<span class="muted">n/a</span>`;
+  const flag = t.level >= 4 && f.n >= 8 && f.accuracy < 0.6 ? ` <span class="chip bad" title="The level looks higher than your first-try accuracy supports">check</span>` : "";
+  return `${pct(f.accuracy)} <span class="muted small">of ${f.n}</span>${flag}`;
+}
 function chip(level) { return `<span class="chip l${level}">${esc(LEVELS[level])}</span>`; }
 function pct(x, digits = 0) { return x == null ? "n/a" : `${(x * 100).toFixed(digits)}%`; }
 function fmtDate(iso) {
@@ -60,7 +68,8 @@ async function startActivity(kind, ref) {
       diagnostic: { kind: "diagnostic" }, review: { kind: "review" }, daily_quiz: { kind: "daily_quiz" },
       cumulative_quiz: { kind: "cumulative_quiz" }, remediation: { kind: "remediation" },
       pbq_practice: { kind: "pbq_practice" }, contrast: { kind: "contrast" },
-      domain_quiz: { kind: "domain_quiz", domain: ref }, mock: { kind: "mock", length: ref === "half" ? "half" : "full" },
+      domain_quiz: { kind: "domain_quiz", domain: ref }, mock: { kind: "mock", length: ref === "half" ? "half" : "full", unseen_only: ref === "unseen" },
+      unseen_mock: { kind: "mock", length: "full", unseen_only: true },
     };
     if (kind === "lesson") return go(`#/lesson/${ref}`);
     if (kind === "resume_session") return go(`#/session/${ref}`);
@@ -68,6 +77,8 @@ async function startActivity(kind, ref) {
     if (kind === "mock_review") return go("#/mocks");
     if (kind === "recall") return go("#/glossary");
     if (kind === "exam_technique") return go("#/mocks");
+    if (kind === "slideshows") return go("#/practice");
+    if (kind === "challenge") return go("#/challenge");
     if (kind === "catch_up") return go("#/plan");
     if (!map[kind]) return toast("Unknown activity.");
     const r = await post("/api/sessions", map[kind]);
@@ -204,7 +215,7 @@ async function viewPlan(mode) {
           <span class="chip ${d.status === "complete" ? "good" : d.status === "missed" ? "bad" : d.status === "partial" ? "warn" : ""}">${esc(d.status.replace("_", " "))}</span></span></div>
         ${d.objectives.length ? `<div class="small muted">Objectives: ${d.objectives.map(esc).join(", ")}</div>` : ""}
         <ul class="acts">${d.activities.map((a) => `<li><span class="tick ${a.done ? "done" : ""}">${a.done ? "&#10003;" : "&#9675;"}</span><span style="flex:1">${esc(a.label)} <span class="muted small">(${a.minutes} min)</span></span>
-          ${!a.done && ["recall", "exam_technique"].includes(a.kind) && d.is_today ? `<button data-manual="${esc(a.kind)}">Mark done</button>` : ""}
+          ${!a.done && ["recall", "exam_technique", "slideshows", "challenge"].includes(a.kind) && d.is_today ? `<button data-manual="${esc(a.kind)}">Mark done</button>` : ""}
           ${!a.done && (d.is_today || d.status === "missed" || d.status === "partial") ? activityButton(a, "Start") : ""}</li>`).join("")}</ul>
         <details><summary class="small">Completion criteria</summary><ul class="small">${d.completion_criteria.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         ${d.warnings.map((w) => `<p class="small" style="color:var(--warn)">${esc(w)}</p>`).join("")}</details>
@@ -735,6 +746,265 @@ async function viewResults(id) {
 }
 
 // ------------------------------------------------------------------ practice
+function weakCard(o) {
+  const topics = o.weak_topics.map((t) => `<li>${esc(t.name)} <span class="small muted">${pct(t.accuracy)} on ${t.attempts} first answer${t.attempts === 1 ? "" : "s"}, ${esc(t.label)}${t.lapses ? `, ${t.lapses} lapse${t.lapses === 1 ? "" : "s"}` : ""}</span></li>`).join("");
+  const conf = o.confusions.map((c, i) => `<div class="spread"><span class="small">Often mixed up: ${esc(c.tags.map((t) => t.replace(/-/g, " ")).join(" vs "))} (${c.count} times)</span>
+    <button data-contrast="${i}" data-obj="${esc(o.id)}">Contrast drill</button></div>`).join("");
+  return `<div class="card"><div class="spread"><h2>Objective ${esc(o.id)}</h2></div>
+    <p>${esc(o.title)}</p>
+    <p class="small muted">${o.accuracy == null ? "No first attempts yet" : `${pct(o.accuracy)} on ${o.first_attempts} first answer${o.first_attempts === 1 ? "" : "s"}`}${o.mock ? `. Latest full mock: ${pct(o.mock.percent / 100)} on ${o.mock.n} question${o.mock.n === 1 ? "" : "s"} (too few to rank on)` : ""}</p>
+    ${topics ? `<ul class="small">${topics}</ul>` : ""}${conf}
+    <div class="row" style="margin-top:12px"><button class="primary" data-practise-weak="${esc(o.id)}">Practise this objective</button>
+    ${o.lessons.map((l) => `<a class="btn" href="#/lesson/${esc(l)}">Open lesson ${esc(l)}</a>`).join("")}</div></div>`;
+}
+async function viewWeak() {
+  setNav("weak");
+  const w = await api("/api/weak-areas");
+  const weak = w.objectives.filter((o) => o.state === "weak");
+  const ok = w.objectives.filter((o) => o.state === "ok");
+  const fresh = w.objectives.filter((o) => o.state === "not_started" || o.state === "thin");
+  view.innerHTML = `<h1>Weak areas</h1>
+    <p class="muted">Objectives ranked by your first attempts at each question, because repeats score about 20 points higher. The ${pct(w.weak_line)} line is this app's own heuristic, not a pass mark, and with few answers it moves a lot after each session. The objective number matches the official SY0-701 outline, so you can look it up in any course.</p>
+    ${w.pbq.length ? `<div class="card"><div class="spread"><h2>Performance-based questions</h2><button data-act="pbq_practice">Practise 4 PBQs</button></div>
+      <table><tbody>${w.pbq.map((p) => `<tr><td>${esc(TYPE_LABELS[p.qtype] || p.qtype)}</td><td>${pct(p.accuracy)}</td><td class="muted">${p.first_attempts} first answers</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <h2 style="margin-top:20px">Needs work (${weak.length})</h2>
+    <p class="small muted">Start with the first five. They are the lowest scores.</p>
+    <div class="grid two">${weak.slice(0, 5).map((o) => weakCard(o)).join("") || `<p class="muted">Nothing is below the line yet.</p>`}</div>
+    ${weak.length > 5 ? `<details style="margin-top:16px"><summary>More below the line (${weak.length - 5})</summary>
+      <div class="grid two" style="margin-top:12px">${weak.slice(5).map((o) => weakCard(o)).join("")}</div></details>` : ""}
+    <h2 style="margin-top:20px">Not started or too few answers (${fresh.length})</h2>
+    <p class="small muted">Under ${w.min_n} first answers is too thin to call weak or fine.</p>
+    <p class="small">${fresh.map((o) => `${esc(o.id)} ${esc(o.title)} <span class="muted">(${o.first_attempts} answer${o.first_attempts === 1 ? "" : "s"})</span>`).join("<br>") || "Every objective has enough answers."}</p>
+    <details style="margin-top:20px"><summary>Above the line (${ok.length})</summary>
+      <table><tbody>${ok.map((o) => `<tr><td>${esc(o.id)}</td><td>${esc(o.title)}</td><td>${pct(o.accuracy)}</td><td class="muted">${o.first_attempts} first answers</td></tr>`).join("")}</tbody></table></details>`;
+  wireActivityButtons();
+  on("[data-practise-weak]", "click", async (e) => {
+    try { const r = await post("/api/sessions", { kind: "practice", objectives: [e.currentTarget.dataset.practiseWeak], n: 10 }); go(`#/session/${r.session_id}`); } catch (err) { toast(err.message); }
+  });
+  on("[data-contrast]", "click", async (e) => {
+    const o = weak.find((x) => x.id === e.currentTarget.dataset.obj);
+    const c = o && o.confusions[Number(e.currentTarget.dataset.contrast)];
+    if (!c) return;
+    try { const r = await post("/api/sessions", { kind: "contrast", tags: c.tags }); go(`#/session/${r.session_id}`); } catch (err) { toast(err.message); }
+  });
+}
+
+async function viewUnseen() {
+  setNav("unseen");
+  const u = await api("/api/unseen");
+  const rows = u.objectives;
+  view.innerHTML = `<h1>Unseen questions</h1>
+    <p class="muted">Practice questions you have never answered. Questions held back for mock exams are not counted here, so they stay fresh for the mocks.</p>
+    <div class="card"><div class="spread"><div><h2>${u.unseen} of ${u.total} unseen</h2>
+      <p class="small muted">Performance-based questions: ${u.pbq.unseen} of ${u.pbq.total} unseen.</p></div>
+      <div class="row"><button class="primary" id="all10" ${u.unseen ? "" : "disabled"}>Practise 10 unseen, mixed</button>
+      <button id="all20" ${u.unseen ? "" : "disabled"}>Practise 20 unseen, mixed</button></div></div></div>
+    <div class="card" style="margin-top:16px"><table><thead><tr><th>Objective</th><th>Unseen</th><th></th></tr></thead><tbody>
+      ${rows.map((o) => `<tr><td>${esc(o.id)} ${esc(o.title)}</td><td>${o.unseen} of ${o.total}</td>
+        <td><button data-unseen-obj="${esc(o.id)}" ${o.unseen ? "" : "disabled"}>Practise ${Math.min(10, o.unseen) || 0}</button></td></tr>`).join("")}
+    </tbody></table></div>`;
+  const start = async (body) => {
+    try { const r = await post("/api/sessions", { kind: "practice", unseen_only: true, ...body }); go(`#/session/${r.session_id}`); } catch (err) { toast(err.message); }
+  };
+  document.getElementById("all10").addEventListener("click", () => start({ n: 10 }));
+  document.getElementById("all20").addEventListener("click", () => start({ n: 20 }));
+  on("[data-unseen-obj]", "click", (e) => start({ objectives: [e.currentTarget.dataset.unseenObj], n: 10 }));
+}
+
+async function viewExamDay() {
+  setNav("examday");
+  const s = await api("/api/exam-day-sheet");
+  view.innerHTML = `<h1>Exam day sheet</h1><div class="card prose">${s.html}</div>`;
+}
+
+function loadKnownAcronyms() {
+  try { return new Set(JSON.parse(localStorage.getItem("knownAcronyms") || "[]")); } catch { return new Set(); }
+}
+function saveKnownAcronyms(known) {
+  try { localStorage.setItem("knownAcronyms", JSON.stringify([...known])); } catch { /* the page still works without saving */ }
+}
+async function viewAcronyms() {
+  setNav("acronyms");
+  const d = await api("/api/acronym-study");
+  if (!d.official_ready) {
+    view.innerHTML = `<h1>Acronyms</h1><div class="card"><p>Not downloaded yet. Run <code>python scripts/fetch_official.py</code> while online to add CompTIA's acronym list.</p></div>`;
+    return;
+  }
+  const known = loadKnownAcronyms();
+  const heading = { 1: "Tier 1: met often in your questions", 2: "Tier 2: seen once or twice", 3: "Tier 3: not in your questions, read once" };
+  const draw = (onlyUnknown) => {
+    const left = d.rows.filter((r) => !known.has(r.acronym)).length;
+    view.innerHTML = `<h1>Acronyms</h1>
+      <p class="muted">CompTIA's official SY0-701 acronym list, in the order worth learning it. The exam shows acronyms bare, so learn what each one does, not the spelling letter by letter. Tick a row when you can explain it without looking. Ticks are saved in this browser.</p>
+      <div class="card spread"><span><strong>${d.rows.length - left} of ${d.rows.length} ticked</strong></span>
+        <a class="btn" href="#/acronymquiz">Quiz yourself, 10 at a time</a>
+        <label class="small"><input type="checkbox" id="unknown-only" ${onlyUnknown ? "checked" : ""}> Show only the ones not ticked</label></div>
+      ${[1, 2, 3].map((t) => {
+        const rows = d.rows.filter((r) => r.tier === t && (!onlyUnknown || !known.has(r.acronym)));
+        return `<h2 style="margin-top:20px">${heading[t]} (${rows.length})</h2>
+          <div class="table-wrap"><table><tbody>${rows.map((r) => `<tr><td style="width:3rem"><input type="checkbox" data-acr="${esc(r.acronym)}" aria-label="I can explain ${esc(r.acronym)}" ${known.has(r.acronym) ? "checked" : ""}></td>
+            <th style="width:22%">${esc(r.acronym)}</th><td>${esc(r.expansion)}</td><td class="muted small">${t === 3 ? "" : `${r.questions} question${r.questions === 1 ? "" : "s"}`}</td></tr>`).join("")}</tbody></table></div>`;
+      }).join("")}`;
+    on("[data-acr]", "change", (e) => {
+      const a = e.currentTarget.dataset.acr;
+      if (e.currentTarget.checked) known.add(a); else known.delete(a);
+      saveKnownAcronyms(known);
+      const tally = view.querySelector(".card strong");
+      if (tally) tally.textContent = `${d.rows.filter((r) => known.has(r.acronym)).length} of ${d.rows.length} ticked`;
+    });
+    document.getElementById("unknown-only").addEventListener("change", (e) => draw(e.currentTarget.checked));
+  };
+  draw(false);
+}
+
+// Acronym quiz: sets of ten that work through the whole official list before any acronym comes round again.
+// Kept in this browser only. It never touches mastery, revision or readiness.
+function loadDeckState(rows) {
+  try { return deck.normalise(JSON.parse(localStorage.getItem("acronymQuiz") || "null"), rows); } catch { return deck.newState(rows); }
+}
+function saveDeckState(state) {
+  try { localStorage.setItem("acronymQuiz", JSON.stringify(state)); } catch { /* the quiz still works without saving */ }
+}
+async function viewAcronymQuiz() {
+  setNav("acronyms");
+  const d = await api("/api/acronym-study");
+  if (!d.official_ready) {
+    view.innerHTML = `<h1>Acronym quiz</h1><div class="card"><p>Not downloaded yet. Run <code>python scripts/fetch_official.py</code> while online to add CompTIA's acronym list.</p></div><p><a href="#/acronyms">Back to the acronym list</a></p>`;
+    return;
+  }
+  const rows = d.rows.map((r) => ({ acronym: r.acronym, expansion: r.expansion }));
+  const state = loadDeckState(rows);
+  const covered = () => rows.length - state.queue.length;
+  const back = `<a href="#/acronyms">Back to the acronym list</a>`;
+  const startScreen = () => {
+    view.innerHTML = `<h1>Acronym quiz</h1>
+      <p class="muted">Ten acronyms at a time, each with four possible meanings. Every acronym on CompTIA's official list comes up once before any comes round again, then the order is reshuffled. This does not change your mastery or readiness numbers.</p>
+      <div class="card stack"><div><span class="stat">${covered()} of ${rows.length}</span> <span class="statlabel">covered in round ${state.round}</span></div>
+        <div><button class="primary big" id="start-set">Start the next 10</button></div></div><p>${back}</p>`;
+    document.getElementById("start-set").addEventListener("click", () => { deck.startSet(state, rows); saveDeckState(state); showQuestion(); });
+  };
+  const showQuestion = () => {
+    const set = state.current;
+    const i = set.items.findIndex((x) => x.picked === null);
+    if (i < 0) return summary();
+    const item = set.items[i];
+    view.innerHTML = `<div class="question"><p class="muted small">Question ${i + 1} of ${set.items.length}</p>
+      <h1 style="margin-bottom:4px">${esc(item.acronym)}</h1><p>What does this stand for?</p>
+      <ul class="options">${item.options.map((o, k) => `<li><label class="option" data-opt="${k}"><input type="radio" name="opt" value="${k}"><span class="letter">${"ABCD"[k]}.</span><span class="text">${esc(o)}</span></label></li>`).join("")}</ul>
+      <div id="aq-feedback" aria-live="polite"></div></div>`;
+    on(".option input", "change", (e) => {
+      const k = Number(e.currentTarget.value);
+      const right = deck.answer(state, i, item.options[k]);
+      saveDeckState(state);
+      view.querySelectorAll(".option").forEach((l) => {
+        const o = item.options[Number(l.dataset.opt)];
+        l.querySelector("input").disabled = true;
+        if (o === item.correct) l.classList.add("is-correct"); else if (Number(l.dataset.opt) === k) l.classList.add("is-wrong");
+      });
+      const last = i === set.items.length - 1;
+      document.getElementById("aq-feedback").innerHTML = `<p>${right ? "Correct." : `Not quite. ${esc(item.acronym)} is ${esc(item.correct)}.`}</p>
+        <button class="primary" id="aq-next">${last ? "See the result" : "Next"}</button>`;
+      const next = document.getElementById("aq-next");
+      next.addEventListener("click", showQuestion);
+      next.focus();
+    });
+  };
+  const summary = () => {
+    const set = state.current;
+    const missed = set.items.filter((x) => x.picked !== x.correct);
+    view.innerHTML = `<h1>Set done</h1>
+      <div class="card"><span class="stat">${deck.score(set)} of ${set.items.length}</span> <span class="statlabel">right. ${covered()} of ${rows.length} covered in round ${state.round}.</span></div>
+      ${missed.length ? `<div class="card" style="margin-top:16px"><h2>To go over</h2><div class="table-wrap"><table><tbody>${missed.map((x) => `<tr><th style="width:22%">${esc(x.acronym)}</th><td>${esc(x.correct)}</td></tr>`).join("")}</tbody></table></div></div>` : `<p>No misses in this set.</p>`}
+      <p style="margin-top:16px"><button class="primary big" id="again">Start the next 10</button></p><p>${back}</p>`;
+    document.getElementById("again").addEventListener("click", () => { deck.startSet(state, rows); saveDeckState(state); showQuestion(); });
+  };
+  if (state.current) showQuestion(); else startScreen();
+}
+
+// Challenge set: harder questions you run yourself. The server marks each answer but stores nothing, and your
+// progress through the set stays in this browser, so it never touches mocks, practice, mastery or readiness.
+function loadChallengeResults() {
+  try { const r = JSON.parse(localStorage.getItem("challengeResults") || "{}"); return r && typeof r === "object" ? r : {}; } catch { return {}; }
+}
+function saveChallengeResults(r) {
+  try { localStorage.setItem("challengeResults", JSON.stringify(r)); } catch { /* the set still works without saving */ }
+}
+async function viewChallenge() {
+  setNav("challenge");
+  const set = await api("/api/challenge-set");
+  const results = loadChallengeResults();
+  const ids = new Set(set.questions.map((q) => q.id));
+  Object.keys(results).forEach((k) => { if (!ids.has(k)) delete results[k]; });
+  const remaining = () => set.questions.filter((q) => !results[q.id]);
+  const right = () => Object.values(results).filter((r) => r.correct).length;
+  const back = `<a href="#/dashboard">Back to the dashboard</a>`;
+  const startScreen = () => {
+    const done = set.total - remaining().length;
+    view.innerHTML = `<h1>Challenge set</h1>
+      <p class="muted">${set.total} harder questions for you to work through yourself. Many have two close options, mix two topics, or lean on risk, business continuity and governance. They are kept apart from the mock exams and practice, and your answers here do not change your mastery, revision or readiness numbers. Progress is saved in this browser only.</p>
+      <div class="card stack"><div><span class="stat">${done} of ${set.total}</span> <span class="statlabel">answered, ${right()} right</span></div>
+        <div class="row">${remaining().length ? `<button class="primary big" id="ch-go">${done ? "Continue" : "Start"}</button>` : ""}
+        ${done ? `<button id="ch-reset">Start again</button>` : ""}</div></div><p>${back}</p>`;
+    const go1 = document.getElementById("ch-go"); if (go1) go1.addEventListener("click", showQuestion);
+    const rs = document.getElementById("ch-reset");
+    if (rs) rs.addEventListener("click", () => { Object.keys(results).forEach((k) => delete results[k]); saveChallengeResults(results); startScreen(); });
+  };
+  const showQuestion = () => {
+    const todo = remaining();
+    if (!todo.length) return summary();
+    const q = todo[0];
+    const multi = q.select > 1;
+    const n = set.total - todo.length + 1;
+    view.innerHTML = `<div class="question"><p class="muted small">Challenge question ${n} of ${set.total}</p>
+      <div class="prose">${q.stem_html}</div>
+      ${multi ? `<p class="small"><strong>Select ${q.select}.</strong></p>` : ""}
+      <ul class="options">${q.options.map((o, i) => `<li><label class="option" data-key="${esc(o.key)}"><input type="${multi ? "checkbox" : "radio"}" name="opt" value="${esc(o.key)}"><span class="letter">${"ABCDEF"[i]}.</span><span class="text">${o.html}</span></label></li>`).join("")}</ul>
+      <p><button class="primary" id="ch-check" disabled>Check answer</button></p><div id="ch-feedback" aria-live="polite"></div></div>`;
+    const boxes = [...view.querySelectorAll(".option input")];
+    const chosen = () => boxes.filter((b) => b.checked).map((b) => b.value);
+    boxes.forEach((b) => b.addEventListener("change", () => {
+      view.querySelectorAll(".option").forEach((l) => l.classList.toggle("selected", l.querySelector("input").checked));
+      document.getElementById("ch-check").disabled = chosen().length !== q.select;
+    }));
+    document.getElementById("ch-check").addEventListener("click", async (e) => {
+      const btn = e.currentTarget; btn.disabled = true;
+      try {
+        const r = await post("/api/challenge-set/check", { id: q.id, choices: chosen() });
+        results[q.id] = { correct: r.correct, objective: r.objective_id };
+        saveChallengeResults(results);
+        boxes.forEach((b) => { b.disabled = true; });
+        r.options.forEach((o) => {
+          const label = view.querySelector(`.option[data-key="${o.key}"]`);
+          label.classList.remove("selected");
+          if (o.correct) label.classList.add("is-correct"); else if (r.chosen.includes(o.key)) label.classList.add("is-wrong");
+          label.parentElement.insertAdjacentHTML("beforeend", `<div class="small muted" style="margin:4px 0 0 2.6em">${o.rationale_html}</div>`);
+        });
+        const last = remaining().length === 0;
+        document.getElementById("ch-feedback").innerHTML = `<div class="card"><p><strong>${r.correct ? "Correct." : "Not quite."}</strong> <span class="muted small">${esc(r.objective_id)} ${esc(r.objective_title)}</span></p>
+          <div class="prose">${r.explanation_html}</div><p class="small"><strong>Principle:</strong> ${esc(r.teaching_point)}</p></div>
+          <p><button class="primary" id="ch-next">${last ? "See the result" : "Next"}</button></p>`;
+        const nx = document.getElementById("ch-next"); nx.addEventListener("click", showQuestion); nx.focus();
+      } catch (err) { toast(err.message); btn.disabled = false; }
+    });
+  };
+  const summary = () => {
+    const missed = Object.entries(results).filter(([, r]) => !r.correct);
+    view.innerHTML = `<h1>Challenge set done</h1>
+      <div class="card"><span class="stat">${right()} of ${set.total}</span> <span class="statlabel">right on the first and only try</span></div>
+      ${missed.length ? `<p class="small muted" style="margin-top:12px">Missed, by objective: ${esc([...new Set(missed.map(([, r]) => r.objective))].sort().join(", "))}. Go back to those lessons, then start again to retry the whole set.</p>` : `<p>No misses.</p>`}
+      <p style="margin-top:16px"><button id="ch-reset2">Start again</button></p><p>${back}</p>`;
+    document.getElementById("ch-reset2").addEventListener("click", () => { Object.keys(results).forEach((k) => delete results[k]); saveChallengeResults(results); startScreen(); });
+  };
+  if (!set.total) { view.innerHTML = `<h1>Challenge set</h1><p class="muted">No challenge questions are loaded.</p><p>${back}</p>`; return; }
+  startScreen();
+}
+
+// Short animated slideshows for the topics that trip people up most. Each is a page in static/walkthrough/.
+const WALKTHROUGHS = [
+  ["firewall", "firewall rules, a worked example"], ["pki", "certificates and PKI"], ["federation", "SAML, OAuth and OpenID Connect"],
+  ["zerotrust", "Zero Trust, control plane and data plane"], ["risk", "risk management, in order"],
+];
+
 async function viewPractice() {
   setNav("practice");
   const c = await api("/api/curriculum");
@@ -746,7 +1016,9 @@ async function viewPractice() {
         <div class="spread"><span>Cumulative mixed quiz (20 questions)</span><button data-act="cumulative_quiz">Start</button></div>
         <div class="spread"><span>End-of-day quiz (10 questions)</span><button data-act="daily_quiz">Start</button></div>
         <div class="spread"><span>Performance-based practice (4 PBQs)</span><button data-act="pbq_practice">Start</button></div>
+        ${WALKTHROUGHS.map(([file, title]) => `<div class="spread"><span>Slideshow: ${esc(title)}</span><a class="btn" href="/static/walkthrough/${file}.html" target="_blank" rel="noopener">Watch</a></div>`).join("")}
         <div class="spread"><span>Contrast drill for concepts you confuse</span><button data-act="contrast">Start</button></div>
+        <div class="spread"><span>Quick recall: short term-style questions (10 questions)</span><button id="quick-recall">Start</button></div>
         ${c.domains.map((d) => `<div class="spread"><span>Domain ${esc(d.id)} assessment (20 questions)</span><button data-act="domain_quiz" data-ref="${esc(d.id)}">Start</button></div>`).join("")}
       </div></div>
       <div class="card"><h2>Build a topic quiz</h2>
@@ -754,15 +1026,19 @@ async function viewPractice() {
           <select id="objs" multiple size="12" style="width:100%">${c.domains.map((d) => `<optgroup label="${esc(d.id)}. ${esc(d.name)}">${d.objectives.map((o) => `<option value="${esc(o.id)}">${esc(o.id)} ${esc(o.title)}</option>`).join("")}</optgroup>`).join("")}</select></div>
         <div class="row"><div class="field"><label for="n">Questions</label><input id="n" type="number" min="3" max="40" value="10"></div>
           <div class="field"><label for="diff">Difficulty</label><select id="diff"><option value="">Adaptive</option><option value="1">1 (recognise)</option><option value="2">2 (apply)</option><option value="3">3 (discriminate)</option></select></div></div>
+        <label class="small"><input type="checkbox" id="qr"> Short term-style questions only</label>
         <button class="primary" id="build">Start quiz</button></div>
     </div>`;
   wireActivityButtons();
+  document.getElementById("quick-recall").addEventListener("click", async () => {
+    try { const r = await post("/api/sessions", { kind: "practice", quick_recall: true, n: 10 }); go(`#/session/${r.session_id}`); } catch (e) { toast(e.message); }
+  });
   document.getElementById("build").addEventListener("click", async () => {
     const objs = [...document.getElementById("objs").selectedOptions].map((o) => o.value);
     if (!objs.length) return toast("Choose at least one objective.");
     const diff = document.getElementById("diff").value;
     try {
-      const r = await post("/api/sessions", { kind: "practice", objectives: objs, n: Number(document.getElementById("n").value), difficulty: diff ? Number(diff) : null });
+      const r = await post("/api/sessions", { kind: "practice", objectives: objs, n: Number(document.getElementById("n").value), difficulty: diff ? Number(diff) : null, quick_recall: document.getElementById("qr").checked });
       go(`#/session/${r.session_id}`);
     } catch (e) { toast(e.message); }
   });
@@ -796,7 +1072,7 @@ async function viewMocks() {
   view.innerHTML = `<h1>Mock exams</h1>
     <div class="card"><p>A full mock has 90 questions in 90 minutes, weighted by the official domain percentages (12/22/18/28/20), with performance-based questions first. The real exam has a maximum of 90 questions in 90 minutes and reports a scaled score from 100 to 900 (750 to pass). <strong>Your mock percentage is not a scaled score.</strong></p>
       <p class="small muted">This is a text simulation and does not reproduce CompTIA's testing interface. Answers are hidden until you submit, you can flag and revisit questions, and the timer submits automatically at zero.</p>
-      <div class="row"><button class="primary" data-act="mock" data-ref="full">Start full mock (90 questions, 90 minutes)</button><button data-act="mock" data-ref="half">Start half mock (45 questions, 45 minutes)</button></div></div>
+      <div class="row"><button class="primary" data-act="mock" data-ref="full">Start full mock (90 questions, 90 minutes)</button><button data-act="mock" data-ref="half">Start half mock (45 questions, 45 minutes)</button><button data-act="mock" data-ref="unseen">Start full mock, only questions you have never seen</button></div></div>
     <div class="card" style="margin-top:16px"><h2>History</h2>
       ${done.length ? `<table><thead><tr><th>Date</th><th>Mock</th><th>Score</th><th>New to you</th>${["1", "2", "3", "4", "5"].map((d) => `<th>D${d}</th>`).join("")}<th></th></tr></thead><tbody>
       ${done.map((m) => `<tr><td>${esc(fmtDate(m.completed_at))}</td><td>${esc(m.title)}</td><td>${m.result.percent}%</td><td>${m.first_seen && m.first_seen.n ? `${m.first_seen.percent}% <span class="muted small">of ${m.first_seen.n}</span>` : "-"}</td>${["1", "2", "3", "4", "5"].map((d) => `<td>${m.result.by_domain[d] ? m.result.by_domain[d].percent + "%" : "-"}</td>`).join("")}<td><a href="#/results/${m.id}">Review</a></td></tr>`).join("")}</tbody></table>` : `<p class="muted">No mocks completed yet.</p>`}</div>
@@ -830,10 +1106,10 @@ async function viewAnalytics() {
       <p class="small muted">${esc(r.disclaimer)}</p></div>
     <div class="card" style="margin-top:16px"><h2>Score trend</h2>${lineChart(a.history.filter((h) => h.percent != null).map((h) => ({ v: h.percent, label: h.title })))}</div>
     <div class="card" style="margin-top:16px"><h2>Mastery by objective</h2>
-      <details><summary class="small">How mastery levels are earned</summary><ul class="small">${Object.entries(a.criteria).map(([k, v]) => `<li>${chip(Number(k))} ${esc(v)}</li>`).join("")}</ul></details>
-      ${a.objectives.map((o) => `<details><summary>${esc(o.id)} ${esc(o.title)} ${chip(o.level)} <span class="small muted">${o.attempts} answers${o.accuracy != null ? `, ${pct(o.accuracy)}` : ""}</span></summary>
-        <table><thead><tr><th>Sub-objective</th><th>Mastery</th><th>Answers</th><th>Accuracy</th><th>Last</th><th>Next review</th><th>Lapses</th></tr></thead><tbody>
-        ${o.topics.map((t) => `<tr><td>${esc(t.name)}</td><td>${chip(t.level)}</td><td>${t.attempts}</td><td>${pct(t.accuracy)}</td><td>${esc(t.last ? fmtDate(t.last) : "-")}</td><td>${esc(t.next_review ? fmtDate(t.next_review) : "-")}</td><td>${t.lapses}</td></tr>`).join("")}</tbody></table></details>`).join("")}</div>
+      <details><summary class="small">How mastery levels are earned</summary><p class="small muted">A level counts repeats and spaced reviews, which are partly remembered. First try counts only questions you answered for the first time, so it is the better guide to the real exam. When the two disagree, trust First try.</p><ul class="small">${Object.entries(a.criteria).map(([k, v]) => `<li>${chip(Number(k))} ${esc(v)}</li>`).join("")}</ul></details>
+      ${a.objectives.map((o) => `<details><summary>${esc(o.id)} ${esc(o.title)} ${chip(o.level)} <span class="small muted">${o.attempts} answers${o.accuracy != null ? `, ${pct(o.accuracy)}` : ""}${o.first_try.n ? `; first try ${pct(o.first_try.accuracy)} of ${o.first_try.n}` : ""}</span></summary>
+        <table><thead><tr><th>Sub-objective</th><th>Mastery</th><th>Answers</th><th>Accuracy</th><th title="Questions answered for the first time only">First try</th><th>Last</th><th>Next review</th><th>Lapses</th></tr></thead><tbody>
+        ${o.topics.map((t) => `<tr><td>${esc(t.name)}</td><td>${chip(t.level)}</td><td>${t.attempts}</td><td>${pct(t.accuracy)}</td><td>${firstTryCell(t)}</td><td>${esc(t.last ? fmtDate(t.last) : "-")}</td><td>${esc(t.next_review ? fmtDate(t.next_review) : "-")}</td><td>${t.lapses}</td></tr>`).join("")}</tbody></table></details>`).join("")}</div>
     <div class="grid three" style="margin-top:16px">
       <div class="card"><h2>By question type</h2><table><tbody>${a.by_type.map((t) => `<tr><td>${esc(TYPE_LABELS[t.qtype] || t.qtype)}<br><span class="muted small">${esc(t.style)}</span></td><td>${pct(t.acc)}</td><td class="muted">${t.n}</td></tr>`).join("") || "<tr><td class='muted'>No data</td></tr>"}</tbody></table></div>
       <div class="card"><h2>By difficulty</h2><table><tbody>${a.by_difficulty.map((t) => `<tr><td>Level ${t.difficulty}</td><td>${pct(t.acc)}</td><td class="muted">${t.n}</td></tr>`).join("") || "<tr><td class='muted'>No data</td></tr>"}</tbody></table></div>
@@ -964,6 +1240,12 @@ async function route() {
       case "session": return await viewSession(a);
       case "results": return await viewResults(a);
       case "practice": return await viewPractice();
+      case "weak": return await viewWeak();
+      case "examday": return await viewExamDay();
+      case "acronyms": return await viewAcronyms();
+      case "acronymquiz": return await viewAcronymQuiz();
+      case "challenge": return await viewChallenge();
+      case "unseen": return await viewUnseen();
       case "revision": return await viewRevision();
       case "mocks": return await viewMocks();
       case "analytics": return await viewAnalytics();

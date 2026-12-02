@@ -1,0 +1,105 @@
+/* Extra styles for the certificates and PKI deck. Every class starts with pki- so nothing clashes. */
+
+/* animation for the newest item on a slide */
+.pki-fresh { animation: pki-pop .5s both; }
+.pki-d1 { animation-delay: .2s; }
+.pki-d2 { animation-delay: .7s; }
+.pki-d3 { animation-delay: 1.2s; }
+@keyframes pki-pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* key tags: the words always say which key it is */
+.pki-key { display: inline-block; font-size: .78rem; font-weight: 700; padding: 1px 8px; border-radius: 4px; margin-right: 6px; border: 1px solid; }
+.pki-public { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.pki-private { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+
+/* two actors with messages between them */
+.pki-flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.pki-actor { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; min-height: 8em; }
+.pki-actor h3 { margin: 0; font-size: 1.05rem; }
+.pki-sub { margin: 2px 0 10px; color: var(--muted); font-size: .85rem; }
+.pki-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pki-item { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: .92rem; background: var(--bg); }
+.pki-item.pki-hl { border-color: var(--accent); background: var(--accent-soft); }
+.pki-msgs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pki-msg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 6px; background: var(--surface); font-size: .92rem; }
+.pki-glyph { font-size: 1.4rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.pki-route { display: block; font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.pki-msg.pki-bad { border-left-color: var(--bad); }
+.pki-msg.pki-bad .pki-glyph { color: var(--bad); }
+
+/* a document card: the CSR and the certificate */
+.pki-doc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+.pki-doc h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.pki-doc.pki-not { border-color: var(--bad); }
+.pki-rows { list-style: none; margin: 0; padding: 0; }
+.pki-rows li { margin-bottom: 10px; }
+.pki-cert { margin-top: 12px; border-color: var(--good); }
+.pki-cert dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; margin: 0; font-size: .88rem; }
+.pki-cert dt { color: var(--muted); font-size: .8rem; }
+.pki-cert dd { margin: 0; }
+
+/* chain of trust */
+.pki-chain { display: grid; gap: 0; }
+.pki-node { border: 2px solid var(--border); border-radius: 8px; padding: 8px 14px; background: var(--surface); }
+.pki-node h3 { margin: 0; font-size: 1rem; }
+.pki-role { font-weight: 400; font-size: .85rem; color: var(--muted); margin-left: 6px; }
+.pki-node p { margin: 2px 0 0; font-size: .88rem; color: var(--muted); }
+.pki-node.pki-empty { border-style: dashed; background: transparent; color: var(--muted); }
+.pki-node.pki-empty p { margin: 0; }
+.pki-verify { margin: 6px 0 0; font-size: .88rem; color: var(--text); }
+.pki-link { text-align: center; color: var(--muted); font-size: .85rem; padding: 3px 0; min-height: 1.9em; }
+.pki-side ul { margin: 0 0 10px; padding-left: 1.2em; font-size: .95rem; }
+.pki-side h3 { margin-top: 12px; }
+.pki-side h3:first-child { margin-top: 0; }
+
+/* what the browser checks */
+.pki-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pki-check { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: .95rem; }
+.pki-check.pki-pending { opacity: .7; }
+.pki-n { width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; }
+.pki-result { margin-top: 12px; padding: 10px 14px; border: 2px solid var(--good); background: var(--good-soft); border-radius: 8px; font-weight: 600; }
+
+/* revoked but inside its dates */
+.pki-bars { min-width: 620px; }
+.pki-barlabel { font-weight: 600; font-size: .9rem; margin: 10px 0 4px; }
+.pki-bar, .pki-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+.pki-cell { text-align: center; font-size: .68rem; font-weight: 700; padding: 7px 0; border-radius: 4px; border: 1px solid var(--border); }
+.pki-cell.pki-ok { background: var(--good-soft); color: var(--good); border-color: var(--good); }
+.pki-cell.pki-no { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+.pki-cell.pki-today { outline: 3px solid var(--text); outline-offset: 1px; }
+.pki-months { margin-top: 4px; font-size: .75rem; color: var(--muted); text-align: center; }
+.pki-events { margin: 12px 0 0; padding-left: 1.3em; font-size: .95rem; }
+.pki-verdicts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: .95rem; }
+
+/* revocation methods */
+.pki-meths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.pki-meth { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
+.pki-meth.pki-on { border-color: var(--accent); background: var(--accent-soft); }
+.pki-meth h3 { margin: 0; font-size: 1.05rem; }
+.pki-meth p { margin: 2px 0 0; font-size: .88rem; color: var(--muted); }
+.pki-meth.pki-on p { color: var(--text); }
+.pki-table th, .pki-table td { white-space: normal; vertical-align: top; }
+
+/* kinds of certificate */
+.pki-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pki-type { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+.pki-type h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.pki-type dl { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 3px 10px; margin: 0; font-size: .9rem; }
+.pki-type dt { color: var(--muted); }
+.pki-type dd { margin: 0; }
+
+/* wording clues */
+.pki-cluehead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; padding: 0 12px 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.pki-clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pki-clues li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: .95rem; }
+.pki-q { color: var(--muted); }
+
+@media (max-width: 720px) {
+  .pki-flow, .pki-meths, .pki-types { grid-template-columns: minmax(0, 1fr); }
+  .pki-clues li, .pki-cluehead { grid-template-columns: minmax(0, 1fr); }
+  .pki-cluehead { display: none; }
+  .pki-cert dl { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pki-fresh { animation: none; }
+}

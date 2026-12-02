@@ -1901,6 +1901,2931 @@
       "refs": [
         "official:3.3"
       ]
+    },
+    {
+      "id": "3.3-034",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "permission-restrictions",
+      "stem": "A bus operator keeps driver disciplinary files in a shared folder that every finance employee can open, although only the disciplinary panel needs them. The operator wants to stop this exposure without altering the files or changing the network design. Which method BEST meets this need?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hashing the contents of every stored file",
+          "correct": false,
+          "rationale": "Hashing is one-way, so the panel could no longer read the files, and it alters the files, which the operator ruled out.",
+          "misconception": "Believes hashing hides data from unauthorised readers while keeping it usable.",
+          "concept": "hashing"
+        },
+        {
+          "key": "B",
+          "text": "Restricting read access to an approved group",
+          "correct": true,
+          "rationale": "Permissions decide who can open the files, so the exposure ends without changing the files or the network.",
+          "concept": "permission-restrictions"
+        },
+        {
+          "key": "C",
+          "text": "Masking the driver names inside every file",
+          "correct": false,
+          "rationale": "Masking alters what is stored or displayed, which the operator ruled out, and the panel needs the real names.",
+          "misconception": "Treats masking as a way to control who can open a file.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "D",
+          "text": "Moving finance staff into their own network zone",
+          "correct": false,
+          "rationale": "That is segmentation, which would change the network design, and the operator ruled that out.",
+          "misconception": "Assumes the only way to limit exposure is to separate networks.",
+          "concept": "segmentation"
+        }
+      ],
+      "explanation": "The problem is who is allowed to open the files, not how the data is stored or where users sit on the network. Setting permissions so that only the panel's group can read the folder fixes the exposure directly and leaves the files and the network alone. Hashing and masking change the data itself, and segmentation changes the network design, so the stem rules all three out.",
+      "teaching_point": "When too many people can open data, restrict permissions to the group that needs it before changing the data or the network.",
+      "reinforcement_example": "A dental group finds that every receptionist can open staff pay records on a shared drive, so it sets the drive so that only the payroll team can read them."
+    },
+    {
+      "id": "3.3-035",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "permission-restrictions",
+      "select": 2,
+      "stem": "A university department finds that every employee can open interview transcripts held in cloud storage, and that a departed contractor's account can still change them. Which TWO actions apply permission restrictions to this data? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Encrypting the transcripts at rest with a service-managed key",
+          "correct": false,
+          "rationale": "A service-managed key is applied for any account that already has access, so every employee and the contractor's account could still open the transcripts.",
+          "misconception": "Assumes encryption at rest limits which accounts can read the data.",
+          "concept": "encryption"
+        },
+        {
+          "key": "B",
+          "text": "Limiting access to the named researchers on the project",
+          "correct": true,
+          "rationale": "Replacing a broad grant with access for the people who need it is a permission restriction.",
+          "concept": "permission-restrictions"
+        },
+        {
+          "key": "C",
+          "text": "Requiring multi-factor authentication for the departed contractor's account",
+          "correct": false,
+          "rationale": "Stronger sign-in makes the account harder to misuse, but it keeps its rights to change the transcripts; a permission restriction removes the rights.",
+          "misconception": "Treats stronger authentication as a substitute for removing rights.",
+          "concept": "multi-factor-authentication"
+        },
+        {
+          "key": "D",
+          "text": "Revoking the access that the departed contractor's account holds",
+          "correct": true,
+          "rationale": "Removing the entitlements of an account that should no longer have them is a permission restriction.",
+          "concept": "permission-restrictions"
+        },
+        {
+          "key": "E",
+          "text": "Blocking sign-ins that come from outside the United Kingdom",
+          "correct": false,
+          "rationale": "That is a geographic restriction; employees in the United Kingdom could still open the transcripts, and the contractor may sign in from inside it.",
+          "misconception": "Confuses where a user is with what the user is allowed to do.",
+          "concept": "geographic-restrictions"
+        }
+      ],
+      "explanation": "Permission restrictions limit what each identity may do with the data. Two permissions are wrong here: a broad grant to every employee, and rights left on a leaver's account. Narrowing the grant to the named researchers and revoking the contractor's rights corrects both. Encryption at rest with a service-managed key, stronger authentication and location blocking are all useful, but none removes a right that an account should not hold.",
+      "teaching_point": "A permission restriction fixes excess access by narrowing or removing rights, not by adding other layers around them.",
+      "reinforcement_example": "A housing association finds that a former agency worker's login can still edit tenancy files, so it disables the login and limits the files to the lettings team."
+    },
+    {
+      "id": "3.3-036",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "segmentation",
+      "stem": "An insurer's quote service runs on web servers that face the internet, and the customer database sits on the same internet-facing network. A scan shows that the database port answers requests from any internet address. The data is already encrypted at rest and every account has a strong password. The security team wants to close the gap without redesigning the application. Which method BEST reduces this exposure?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Tokenising the policyholder names and addresses that the database holds",
+          "correct": false,
+          "rationale": "Tokenisation protects the stored values, but the database port would still answer requests from any internet address.",
+          "misconception": "Treats protecting stored values as the same as limiting network reach.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "B",
+          "text": "Giving the quote service's database account read-only rights on every table",
+          "correct": false,
+          "rationale": "Read-only rights limit what that account can do, but the port stays reachable from any address, so the exposure described remains.",
+          "misconception": "Assumes account permissions also control who can reach the database over the network.",
+          "concept": "permission-restrictions"
+        },
+        {
+          "key": "C",
+          "text": "Moving the database into a subnet that only the quote service's hosts can reach",
+          "correct": true,
+          "rationale": "Segmentation puts the database in its own zone, so internet addresses can no longer reach the port at all.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Masking the policy numbers that the support console shows to agents",
+          "correct": false,
+          "rationale": "Masking changes what agents see on screen and has no effect on whether the database port can be reached.",
+          "misconception": "Confuses display protection with network exposure.",
+          "concept": "data-masking"
+        }
+      ],
+      "explanation": "The deciding clue is that the database port answers requests from any internet address. Encryption and strong passwords are already in place, so the remaining gap is network reachability. Segmentation closes it by putting the database in its own zone and allowing connections only from the servers that need them. Tokenisation, read-only rights and masking change what data or accounts can do, but they leave the port open to the internet.",
+      "teaching_point": "Segmentation limits who can reach the data over the network, which data-level controls do not do.",
+      "reinforcement_example": "A university places its student records database in a private zone that only the application servers can connect to, rather than leaving it on the same network as the lecture-hall Wi-Fi."
+    },
+    {
+      "id": "3.3-037",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "segmentation",
+      "stem": "After a phishing attachment infected one accountant's office laptop, the malware reached the client accounts database on the same flat network. The practice wants to limit how far a single infected device can reach in future. Which method BEST achieves this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Splitting the environment into zones with filtered traffic",
+          "correct": true,
+          "rationale": "Segmentation divides the network so that a compromised device can reach only the zones its rules allow.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Hashing each client record that the database holds in storage",
+          "correct": false,
+          "rationale": "Hashing is one-way, so the records would be unusable, and it does nothing to stop an infected device reaching the database.",
+          "misconception": "Thinks hashing stops malware from reaching data.",
+          "concept": "hashing"
+        },
+        {
+          "key": "C",
+          "text": "Obfuscating the file names used across the shared drive",
+          "correct": false,
+          "rationale": "Obfuscation makes names harder to interpret but does not block connections from an infected device.",
+          "misconception": "Believes making data harder to read also restricts who can reach it.",
+          "concept": "obfuscation"
+        },
+        {
+          "key": "D",
+          "text": "Blocking sign-in attempts that originate outside the country",
+          "correct": false,
+          "rationale": "That is a geographic restriction; the infected laptop was inside the office, so the rule would not have stopped it.",
+          "misconception": "Assumes the threat comes from a foreign location.",
+          "concept": "geographic-restrictions"
+        }
+      ],
+      "explanation": "A flat network lets any compromised device talk to every other system. Dividing the environment into zones, with filtering between them, means the malware on one laptop can reach only what its zone is allowed to reach. Hashing, obfuscation and location blocking do not change what an infected internal device can connect to.",
+      "teaching_point": "Segmentation limits lateral movement by dividing a network into zones with controlled traffic between them.",
+      "reinforcement_example": "A manufacturer separates its design office, finance system and visitor Wi-Fi into different zones so that ransomware on one cannot spread to the others."
+    },
+    {
+      "id": "3.3-038",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "tokenisation",
+      "stem": "A university hospital lets researchers link each patient's records across several studies. Researchers must never be able to work out the NHS numbers, but a small governance team must be able to re-identify a patient if a safety issue arises. Which method BEST meets both needs?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hashing each value with a published algorithm so that matching records link up",
+          "correct": false,
+          "rationale": "NHS numbers come from a small, predictable range, so researchers could work out the originals by hashing every possible number.",
+          "misconception": "Assumes a hash hides a short, predictable value from people who want to find it.",
+          "concept": "hashing"
+        },
+        {
+          "key": "B",
+          "text": "Masking each value except for its last three digits so records link",
+          "correct": false,
+          "rationale": "Many patients share the same last digits, so records would not link reliably, and a patient could not be re-identified.",
+          "misconception": "Confuses partial hiding with a consistent, reversible substitute.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "C",
+          "text": "Encrypting every value with a key that the whole research team holds",
+          "correct": false,
+          "rationale": "Anyone holding the key can decrypt the NHS numbers, so the researchers could see them.",
+          "misconception": "Assumes encrypted data stays hidden from everyone who holds the key.",
+          "concept": "encryption"
+        },
+        {
+          "key": "D",
+          "text": "Swapping each value for a random token and keeping the mapping in a vault",
+          "correct": true,
+          "rationale": "Each patient keeps one consistent token so records link across studies, and only the governance team can use the vault to re-identify.",
+          "concept": "tokenisation"
+        }
+      ],
+      "explanation": "The two needs pull in opposite directions: researchers need a stable identifier to link records, yet must not be able to recover the real one, while a small team needs a route back. Tokenisation does both, because the token is random and the mapping sits in a vault that only the governance team can use. Hashing is guessable for a short numeric range, masking breaks linkage, and a shared encryption key lets researchers decrypt.",
+      "teaching_point": "Tokenisation supports linking and controlled re-identification because the mapping is stored apart from the tokens.",
+      "reinforcement_example": "A bank's fraud analysts follow a customer's activity through tokens in place of account numbers, and only the payments team can look up the real number."
+    },
+    {
+      "id": "3.3-039",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "data-in-use",
+      "stem": "Security wants to stop loan officers pasting customer details from a web application into personal webmail while the details are displayed. Which control BEST protects the data in this state?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Full-disk encryption on every loan officer's laptop",
+          "correct": false,
+          "rationale": "Disk encryption protects data at rest on the drive; the information being pasted is on screen and in memory.",
+          "misconception": "Treats storage encryption as protection for data that is being used.",
+          "concept": "full-disk-encryption"
+        },
+        {
+          "key": "B",
+          "text": "TLS (transport layer security) protecting the link between the browser and the server",
+          "correct": false,
+          "rationale": "TLS (transport layer security) protects data in transit across the connection and has no effect on what a user does with the data once it is displayed.",
+          "misconception": "Assumes protecting the connection also protects the displayed data.",
+          "concept": "data-in-transit"
+        },
+        {
+          "key": "C",
+          "text": "Endpoint DLP (data loss prevention) rules that block clipboard transfers",
+          "correct": true,
+          "rationale": "Endpoint DLP (data loss prevention) controls actions such as copy and paste on the device, which is how data in use is kept from leaving.",
+          "concept": "data-in-use"
+        },
+        {
+          "key": "D",
+          "text": "Encrypted backups of the customer database held off site",
+          "correct": false,
+          "rationale": "Encrypting backups protects data at rest in the copies, not data that is on a screen.",
+          "misconception": "Confuses protecting stored copies with protecting data being used.",
+          "concept": "data-at-rest"
+        }
+      ],
+      "explanation": "Data in use is data being displayed, edited or processed, so disk and network encryption do not cover it. The risk described is a user copying information out of the application while it is on screen, which is controlled on the endpoint by data loss prevention rules that block clipboard transfers. Full-disk encryption and encrypted backups protect data at rest, and transport encryption protects data in transit.",
+      "teaching_point": "Data in use needs controls on the endpoint or in memory, because disk and network encryption do not cover it.",
+      "reinforcement_example": "A hospital configures its clinical workstations to block screen capture and copying to removable media while patient records are open."
+    },
+    {
+      "id": "3.3-040",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "data-sovereignty",
+      "stem": "A Dutch logistics firm stores driver records on a software as a service platform that is hosted in Frankfurt. The provider's service agreement lets its engineers based outside the EU open customer records remotely when they handle support tickets. The firm's legal team accepts the hosting location but is concerned about which laws apply when those engineers open the records, and it wants a change that deals with this concern directly. Which action BEST addresses it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Adding contract terms that limit where provider staff may reach the data",
+          "correct": true,
+          "rationale": "Sovereignty depends on where data is stored and also on where it is accessed from; limiting access locations keeps the records under the laws the firm expects.",
+          "concept": "data-sovereignty"
+        },
+        {
+          "key": "B",
+          "text": "Asking the provider to encrypt its backup copies using a strong algorithm",
+          "correct": false,
+          "rationale": "Encrypted backups protect stored copies and do nothing about which country's engineers open live records.",
+          "misconception": "Treats encryption at rest as a solution to a legal-jurisdiction concern.",
+          "concept": "encryption"
+        },
+        {
+          "key": "C",
+          "text": "Tokenising licence numbers before the records are uploaded to the provider",
+          "correct": false,
+          "rationale": "Tokenising one field leaves names and addresses visible to engineers in the other country.",
+          "misconception": "Assumes protecting one field removes the jurisdiction issue for the whole record.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "D",
+          "text": "Requiring multi-factor authentication for all of the firm's own administrators",
+          "correct": false,
+          "rationale": "Stronger sign-in for the firm's staff does not govern where the provider's engineers work from.",
+          "misconception": "Confuses authenticating the customer's users with controlling the provider's access.",
+          "concept": "multi-factor-authentication"
+        }
+      ],
+      "explanation": "Data sovereignty is about which country's laws apply to data. Storage location is only part of it: where staff open the data from can bring it under another legal regime. The firm already accepts the Frankfurt hosting, so the useful change is a contract term that limits the countries from which the provider's staff may reach the records. Backup encryption, field tokenisation and administrator authentication do not address that.",
+      "teaching_point": "Data sovereignty covers where data is stored and where it is accessed from, so contracts should control both.",
+      "reinforcement_example": "A UK charity using a cloud payroll service asks the vendor to confirm that support staff will only view payroll data from approved countries."
+    },
+    {
+      "id": "3.3-041",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations",
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "geographic-restrictions",
+      "stem": "A credit union serves members only in Wales and wants to refuse online banking logins that come from abroad. Which technique could it use to enforce this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hashing the password that each member types into the login page",
+          "correct": false,
+          "rationale": "Hashing protects stored or compared passwords and does not reveal where a login comes from.",
+          "misconception": "Thinks password protection also checks where a user is.",
+          "concept": "hashing"
+        },
+        {
+          "key": "B",
+          "text": "Masking the account balances displayed on the login page",
+          "correct": false,
+          "rationale": "Masking hides digits on display and does not decide who may log in.",
+          "misconception": "Confuses hiding data on screen with blocking a login.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "C",
+          "text": "Tokenising the account number used within each online session",
+          "correct": false,
+          "rationale": "Tokenisation replaces a value with a token and does not use the user's location.",
+          "misconception": "Assumes replacing data also restricts access by place.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "D",
+          "text": "Looking up the country of each login's internet address",
+          "correct": true,
+          "rationale": "Mapping an internet protocol address to a country is geolocation, and it lets the credit union enforce a geographic restriction.",
+          "concept": "geolocation"
+        }
+      ],
+      "explanation": "A geographic restriction needs a way to work out where a request comes from. Matching the IP (internet protocol) address of each login against a country database does this, and the service can then refuse logins from outside the permitted area. Hashing, masking and tokenisation change data and say nothing about location.",
+      "teaching_point": "Geographic restrictions rely on geolocation, such as matching IP (internet protocol) addresses to countries, to allow or refuse access.",
+      "reinforcement_example": "A streaming service licenses a film for the United Kingdom only, so it checks each viewer's address against a country database before playing it."
+    },
+    {
+      "id": "3.3-042",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "regulated-data",
+      "stem": "A national retail chain holds four sets of information. Which one is regulated data, because an external law or industry standard dictates how it must be protected?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The proprietary algorithm that sets its seasonal prices",
+          "correct": false,
+          "rationale": "That is a trade secret: valuable because it is secret, but no external rule dictates how it must be protected.",
+          "misconception": "Assumes anything valuable and confidential is regulated.",
+          "concept": "trade-secret"
+        },
+        {
+          "key": "B",
+          "text": "The payment card numbers that customers use in its stores",
+          "correct": true,
+          "rationale": "Cardholder data must be protected as the PCI DSS (payment card industry data security standard) requires, so it is regulated data.",
+          "concept": "regulated-data"
+        },
+        {
+          "key": "C",
+          "text": "The registered logo and packaging artwork used on its products",
+          "correct": false,
+          "rationale": "That is intellectual property; ownership is protected by law, but no external rule prescribes how the chain must protect it.",
+          "misconception": "Confuses legal ownership rights with mandated protection measures.",
+          "concept": "intellectual-property"
+        },
+        {
+          "key": "D",
+          "text": "The draft lease contracts that it is negotiating for new stores",
+          "correct": false,
+          "rationale": "That is legal information; it is confidential, but no external standard sets how it must be protected.",
+          "misconception": "Assumes legal paperwork is automatically regulated data.",
+          "concept": "legal-information"
+        }
+      ],
+      "explanation": "Regulated data is defined by outside rules about how it must be handled. Payment card numbers fall under the payment card industry data security standard, which sets specific requirements. The pricing algorithm is a trade secret, the logo and artwork are intellectual property, and the draft leases are legal information; each can be confidential, but none is governed by an external standard that dictates its protection.",
+      "teaching_point": "Data is regulated when an external law or standard dictates how it must be protected, not simply because it is valuable.",
+      "reinforcement_example": "A clinic's patient test results are regulated by data protection law, whereas its internal staff rota is only internal."
+    },
+    {
+      "id": "3.3-043",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "public-classification",
+      "stem": "A county council's open-data site lets anyone download and reuse bus timetables, which are classified Public. Which protection is still appropriate for them?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Controls that stop unauthorised changes to the published content",
+          "correct": true,
+          "rationale": "Public data needs no secrecy, but its integrity still matters, so changes must be controlled.",
+          "concept": "public-classification"
+        },
+        {
+          "key": "B",
+          "text": "Need-to-know access limited to a list of named employees",
+          "correct": false,
+          "rationale": "That suits Restricted data; Public data is meant to be read by anyone.",
+          "misconception": "Applies the handling of a higher classification to Public data.",
+          "concept": "restricted-classification"
+        },
+        {
+          "key": "C",
+          "text": "Encryption at rest with split custody of the keys",
+          "correct": false,
+          "rationale": "Confidentiality controls like this suit sensitive data, and nothing in a timetable needs hiding.",
+          "misconception": "Assumes every classification needs strong confidentiality controls.",
+          "concept": "encryption"
+        },
+        {
+          "key": "D",
+          "text": "A signed non-disclosure agreement from every person who reads them",
+          "correct": false,
+          "rationale": "An agreement of this kind suits Confidential information and would defeat the purpose of open data.",
+          "misconception": "Treats Public information as if it were Confidential.",
+          "concept": "confidential-classification"
+        }
+      ],
+      "explanation": "Public means approved for release to anyone, so confidentiality controls are unnecessary. Integrity and availability still matter: a tampered timetable could mislead passengers. Controls that prevent unauthorised changes are therefore appropriate, while named-person access, key custody and non-disclosure agreements belong to higher classifications.",
+      "teaching_point": "Public data still needs integrity and availability protection even though it needs no confidentiality control.",
+      "reinforcement_example": "A chemicals firm publishes its safety data sheets online but restricts who can edit the web page, so the sheets cannot be altered."
+    },
+    {
+      "id": "3.3-044",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "trade-secret",
+      "stem": "A components manufacturer's legal team is reviewing which assets count as trade secrets. Which asset would NOT normally qualify?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The compound formulation used in its winter tyres",
+          "correct": false,
+          "rationale": "A formulation that competitors cannot see or copy easily is a classic trade secret.",
+          "misconception": "Thinks only patented processes can be protected.",
+          "concept": "trade-secret"
+        },
+        {
+          "key": "B",
+          "text": "The cure-time profile known to six engineers bound by contracts",
+          "correct": false,
+          "rationale": "Knowledge held by a few people under confidentiality duties is how a trade secret stays secret.",
+          "misconception": "Thinks anything known by several people cannot be secret.",
+          "concept": "trade-secret"
+        },
+        {
+          "key": "C",
+          "text": "The supplier discount model shared only within the finance team",
+          "correct": false,
+          "rationale": "A commercially valuable model restricted to those who need it qualifies.",
+          "misconception": "Thinks financial models cannot be trade secrets.",
+          "concept": "trade-secret"
+        },
+        {
+          "key": "D",
+          "text": "The tread pattern moulded into every tyre it sells",
+          "correct": true,
+          "rationale": "Anyone can see it by looking at a tyre, so it is not secret; a visible design is protected, if at all, as intellectual property.",
+          "concept": "intellectual-property"
+        }
+      ],
+      "explanation": "A trade secret has value because it is not generally known and its owner takes steps to keep it secret. The formulation, the cure-time profile and the discount model are all kept from the public. The tread pattern is visible on every tyre sold, so it cannot be a secret; design rights would protect it, which makes it intellectual property rather than a trade secret.",
+      "teaching_point": "Information stops being a trade secret once it is generally known or visible to anyone.",
+      "reinforcement_example": "A baker's published recipe book contains the sponge cake recipe, so that recipe is no longer a trade secret, while the unpublished glaze remains one."
+    },
+    {
+      "id": "3.3-045",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "restricted-classification",
+      "stem": "A listed company uses the labelling scheme below.\n\n```\nLabel         Who may open it\nPublic        Anyone\nPrivate       Any employee\nConfidential  Staff with a business need\nRestricted    Named individuals only\n```\n\nA sales director with a clear business need asks to open draft takeover papers labelled Restricted. She is not one of the named individuals. What should the records team do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Open the papers to her, because a business need exists",
+          "correct": false,
+          "rationale": "A business need is the test for Confidential; Restricted data needs the person to be named.",
+          "misconception": "Applies the access rule of the label below Restricted.",
+          "concept": "confidential-classification"
+        },
+        {
+          "key": "B",
+          "text": "Downgrade the label to Confidential so that she qualifies",
+          "correct": false,
+          "rationale": "The label reflects the sensitivity of the data; changing it to suit one requester defeats the scheme.",
+          "misconception": "Thinks a label can be changed to fit a request.",
+          "concept": "confidential-classification"
+        },
+        {
+          "key": "C",
+          "text": "Decline until the data owner approves adding her",
+          "correct": true,
+          "rationale": "Restricted limits access to named individuals, so only the owner can approve adding her to that list.",
+          "concept": "restricted-classification"
+        },
+        {
+          "key": "D",
+          "text": "Allow read-only viewing on screen without a copy",
+          "correct": false,
+          "rationale": "Restricted controls who may open the data, not only whether copies are made, so viewing is still access.",
+          "misconception": "Believes the restriction is about copying rather than about who may open the data.",
+          "concept": "permission-restrictions"
+        }
+      ],
+      "explanation": "Restricted is the most controlled label in the scheme: only named individuals may open the data. A business need, which is enough for Confidential, does not make the director one of them. The records team should not widen access, relabel the data or offer a limited view; the data owner decides whether to add her to the named list.",
+      "teaching_point": "Restricted data is opened only by named individuals, and only the data owner can widen that list.",
+      "reinforcement_example": "A bank's board papers on a planned merger can be opened only by the directors named by the company secretary, so a senior manager with a business need must ask for approval first."
+    },
+    {
+      "id": "3.3-046",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "critical-classification",
+      "stem": "A water company labels data Public, Private, Confidential or Critical. Critical means that loss or corruption would stop an essential or safety-related service, while Confidential means that disclosure would cause serious harm. Which asset should carry the Critical label?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Draft pay-award figures ahead of the next round of union talks",
+          "correct": false,
+          "rationale": "Disclosure would cause serious harm, so this is Confidential, but loss of the figures would not stop a service.",
+          "misconception": "Rates the label by how embarrassing disclosure would be rather than by service impact.",
+          "concept": "confidential-classification"
+        },
+        {
+          "key": "B",
+          "text": "Chlorine dosing set-points read by the treatment controllers",
+          "correct": true,
+          "rationale": "If the set-points were unavailable or wrong, treatment could stop or become unsafe, which matches the Critical definition.",
+          "concept": "critical-classification"
+        },
+        {
+          "key": "C",
+          "text": "Customers' direct debit details held for monthly billing runs",
+          "correct": false,
+          "rationale": "These are regulated and sensitive, so they are protected as Confidential, but losing them would not halt treatment.",
+          "misconception": "Assumes the most regulated data must carry the highest label.",
+          "concept": "regulated-data"
+        },
+        {
+          "key": "D",
+          "text": "The unpublished tender price for a new reservoir scheme",
+          "correct": false,
+          "rationale": "Commercially sensitive until the contract is awarded, so Confidential, but not needed to run an essential service.",
+          "misconception": "Equates commercial value with operational importance.",
+          "concept": "confidential-classification"
+        }
+      ],
+      "explanation": "The Critical label in this scheme is about the effect of loss or corruption on an essential or safety-related service, not about how harmful disclosure would be. The dosing set-points drive the treatment process: if they were lost or wrong, treatment could stop or become unsafe. The pay figures, billing details and tender price would each cause harm if disclosed, which makes them Confidential.",
+      "teaching_point": "Critical describes data that a service cannot run safely without, while Confidential describes data whose disclosure would cause harm.",
+      "reinforcement_example": "A railway signalling company labels the timetable data that drives its signals Critical, while its draft pay offer to drivers is only Confidential."
+    },
+    {
+      "id": "3.3-047",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications",
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "classification-type-state",
+      "stem": "A university marks a document 'Confidential' because its disclosure would harm the institution. Which term describes that label?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Data classification",
+          "correct": true,
+          "rationale": "A classification labels data by how sensitive it is, and the label decides how the data must be handled.",
+          "concept": "classifications"
+        },
+        {
+          "key": "B",
+          "text": "Data type",
+          "correct": false,
+          "rationale": "A data type describes what the information is, such as regulated, financial or legal information, not how sensitive it is.",
+          "misconception": "Treats the kind of information as its sensitivity level.",
+          "concept": "data-types"
+        },
+        {
+          "key": "C",
+          "text": "Data state",
+          "correct": false,
+          "rationale": "Data state describes whether data is at rest, in transit or in use.",
+          "misconception": "Confuses where data is in its lifecycle with how sensitive it is.",
+          "concept": "data-states"
+        },
+        {
+          "key": "D",
+          "text": "Data sovereignty",
+          "correct": false,
+          "rationale": "Data sovereignty concerns which country's laws apply to data because of where it is held.",
+          "misconception": "Reads a label about harm as a question of jurisdiction.",
+          "concept": "data-sovereignty"
+        }
+      ],
+      "explanation": "Data classification assigns each item a sensitivity label, such as Public, Private, Confidential or Restricted, that decides how it is handled. It is separate from the data type, which says what kind of information it is, and from the data state, which says whether it is at rest, in transit or in use. A single document therefore has a type, a classification and a state at the same time.",
+      "teaching_point": "Classification says how sensitive data is, the type says what it is, and the state says where it is in its lifecycle.",
+      "reinforcement_example": "A chemicals firm's patent application is intellectual property by type, Confidential by classification, and in transit when it is emailed to the patent agent.",
+      "refs": [
+        "official:3.3"
+      ]
+    },
+    {
+      "id": "3.3-048",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "legal-information",
+      "stem": "An in-house team at a property developer keeps signed contracts, court filings and correspondence about a boundary dispute with a neighbour. No specific regulation sets how these records must be handled. Which data type BEST describes them?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trade secret",
+          "correct": false,
+          "rationale": "A trade secret is valuable because it is kept confidential, such as a formula; contracts and court filings are not that.",
+          "misconception": "Treats any confidential business document as a trade secret.",
+          "concept": "trade-secret"
+        },
+        {
+          "key": "B",
+          "text": "Intellectual property",
+          "correct": false,
+          "rationale": "Intellectual property covers creations such as patents, copyright and designs, and these records are not creations of that kind.",
+          "misconception": "Assumes anything the law touches is intellectual property.",
+          "concept": "intellectual-property"
+        },
+        {
+          "key": "C",
+          "text": "Legal information",
+          "correct": true,
+          "rationale": "Records of contracts, proceedings and disputes are legal information.",
+          "concept": "legal-information"
+        },
+        {
+          "key": "D",
+          "text": "Regulated data",
+          "correct": false,
+          "rationale": "Regulated data is governed by specific laws or standards on handling, which the stem says do not apply here.",
+          "misconception": "Assumes anything involving courts must be regulated data.",
+          "concept": "regulated-data"
+        }
+      ],
+      "explanation": "Legal information covers records tied to legal obligations and proceedings, such as contracts, filings, case files and disputes. A trade secret is valuable because it is kept secret, intellectual property is a protected creation, and regulated data is subject to specific handling rules set by law or standards. The stem rules out regulation, and nothing in the records is a secret formula or a creative work.",
+      "teaching_point": "Contracts, court filings and dispute records are legal information; match the data type to what the records are, not to how they are protected.",
+      "reinforcement_example": "A charity's trustees keep the signed lease for its shop, the solicitor's letters and the tribunal papers from a tenancy claim, all of which are legal information.",
+      "refs": [
+        "official:3.3"
+      ]
+    },
+    {
+      "id": "3.3-049",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations",
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "geographic-restrictions",
+      "stem": "A hospital trust lets clinicians open patient records on tablets only while the tablet is inside the hospital grounds, judged from the tablet's reported position. Which statement BEST describes the two concepts involved?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A geographic restriction supplies the position, and geolocation acts on it",
+          "correct": false,
+          "rationale": "The roles are the wrong way round: geolocation is the data about where a device is, and the restriction is the rule applied to it.",
+          "misconception": "Reverses the data and the control.",
+          "concept": "geolocation"
+        },
+        {
+          "key": "B",
+          "text": "Geolocation supplies the position, and a geographic restriction acts on it",
+          "correct": true,
+          "rationale": "The reported position is the geolocation data, and refusing access outside the grounds is the geographic restriction.",
+          "concept": "geographic-restrictions"
+        },
+        {
+          "key": "C",
+          "text": "Both describe which country's laws govern the stored records",
+          "correct": false,
+          "rationale": "That describes data sovereignty, which concerns jurisdiction over stored data, not controlling access by position.",
+          "misconception": "Reads location-based access control as a question of jurisdiction.",
+          "concept": "data-sovereignty"
+        },
+        {
+          "key": "D",
+          "text": "Both describe the label that sets how sensitive the records are",
+          "correct": false,
+          "rationale": "That describes data classification, which is about sensitivity, not location.",
+          "misconception": "Reads location-based access control as a sensitivity label.",
+          "concept": "classifications"
+        }
+      ],
+      "explanation": "Geolocation is information about where a device or user is, taken from sources such as satellite positioning, Wi-Fi or an internet address. A geographic restriction is an access rule that allows or blocks activity based on location. Here the tablet's reported position is the geolocation data, and refusing access outside the hospital grounds is the geographic restriction. Data sovereignty concerns which country's laws apply to stored data, and classification labels sensitivity.",
+      "teaching_point": "Geolocation is the location data; a geographic restriction is the rule that uses it to allow or deny access.",
+      "reinforcement_example": "A bank blocks card payments made more than 500 miles from the customer's phone: the phone's location is the geolocation data, and the block is a geographic restriction.",
+      "refs": [
+        "official:3.3"
+      ]
+    },
+    {
+      "id": "3.3-050",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "permission-restrictions",
+      "stem": "A school trust wants to keep pupil records from teaching staff who have no need for them. The records sit on a file server that is reachable from the whole staff network. Which action is a permission restriction rather than segmentation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Moving the pupil-record server onto its own virtual local area network",
+          "correct": false,
+          "rationale": "A separate virtual network divides the network, which is segmentation: it limits who can reach the server, not what an account may open.",
+          "misconception": "Treats any limit on who can reach data as a permission setting.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Adding a firewall rule that blocks the teaching network from the pupil server",
+          "correct": false,
+          "rationale": "A firewall rule between zones controls network traffic, which is segmentation rather than a permission on the data.",
+          "misconception": "Thinks a rule that blocks access must be a permission restriction.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "C",
+          "text": "Placing the pupil-record server in a separate zone behind a filtered gateway",
+          "correct": false,
+          "rationale": "A zone behind a filtered gateway is segmentation, because it controls what can reach the server across the network.",
+          "misconception": "Confuses network zoning with account-level access control.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Removing the teaching group from the pupil folder's access list",
+          "correct": true,
+          "rationale": "Changing which accounts and groups may read the folder is a permission restriction on the data itself.",
+          "concept": "permission-restrictions"
+        }
+      ],
+      "explanation": "Segmentation divides the network into zones so that traffic between them is filtered, which controls what can reach the server. Permission restrictions act on the data: they decide which authenticated accounts or groups may read, change or delete a given folder, file or record. Removing the teaching group from the access list is therefore a permission restriction, while the separate network, the firewall rule and the filtered zone all control network reachability.",
+      "teaching_point": "Segmentation limits what can reach a system across the network; permission restrictions limit what an account may do with the data once it gets there.",
+      "reinforcement_example": "A bank puts its card database in its own network zone, which is segmentation, and then allows only the fraud team's group to query it, which is a permission restriction.",
+      "refs": [
+        "official:3.3"
+      ]
+    },
+    {
+      "id": "3.3-051",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "tokenisation",
+      "stem": "A retailer's design review compares ways to protect stored card numbers. Which TWO methods let an authorised system recover the original card number when it is needed? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hashing each number with SHA-256",
+          "correct": false,
+          "rationale": "A hash is one-way, so the original number cannot be recovered from it.",
+          "misconception": "Believes a hash can be reversed by an authorised system.",
+          "concept": "hashing"
+        },
+        {
+          "key": "B",
+          "text": "Replacing each number with a token and holding the mapping in a secured vault",
+          "correct": true,
+          "rationale": "An authorised system can look the original up in the vault using the token.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "C",
+          "text": "Overwriting each stored number with a realistic fake value",
+          "correct": false,
+          "rationale": "Masking that overwrites the stored values removes the originals, so they cannot be recovered.",
+          "misconception": "Thinks masked data can be turned back into the original.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "D",
+          "text": "Keeping only the last four digits of each number",
+          "correct": false,
+          "rationale": "Truncation discards the rest of the number, so the full value cannot be rebuilt from what remains.",
+          "misconception": "Assumes a partial value can be expanded again.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "E",
+          "text": "Encrypting each number with a key held in a key management service",
+          "correct": true,
+          "rationale": "Encryption is reversible by any authorised system that holds the right key.",
+          "concept": "encryption"
+        }
+      ],
+      "explanation": "Methods differ in whether the original value can be recovered. Tokenisation swaps the value for a random token and keeps the mapping in a secured vault, so an authorised system can look the original up. Encryption can be reversed by anyone who holds the right key. Hashing is one-way by design, and masking that overwrites or truncates values removes the original from the copy, so neither can restore the number.",
+      "teaching_point": "Tokenisation and encryption are reversible by authorised systems; hashing and irreversible masking are not.",
+      "reinforcement_example": "A hospital pharmacy system keeps allergy notes encrypted with a managed key so clinicians can read them, but gives its research team only masked summaries from which the originals cannot be rebuilt.",
+      "refs": [
+        "official:3.3"
+      ],
+      "select": 2
+    },
+    {
+      "id": "3.3-052",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "hashing",
+      "stem": "A charity's analysts must find donors who appear in both of two datasets by matching on email address. Nobody will ever need the real addresses back, and the charity does not want to run a token vault. Which method BEST supports the matching?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Masking each address to its first letter and domain",
+          "correct": false,
+          "rationale": "Many different addresses reduce to the same masked form, so matches would be wrong, and masking is aimed at display rather than joining.",
+          "misconception": "Believes masked values stay unique enough to match on.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "B",
+          "text": "Tokenising each address and keeping a mapping table",
+          "correct": false,
+          "rationale": "Tokenisation needs a vault to map tokens back, which the charity does not want, and recovery is not needed.",
+          "misconception": "Uses a recoverable method where a one-way one is enough.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "C",
+          "text": "Obfuscating each address by reversing its characters",
+          "correct": false,
+          "rationale": "Reversal is trivial for anyone to undo, so it hides nothing.",
+          "misconception": "Treats making data hard to read as protecting it.",
+          "concept": "obfuscation"
+        },
+        {
+          "key": "D",
+          "text": "Applying one keyed one-way hash to each address",
+          "correct": true,
+          "rationale": "Identical inputs give identical hashes, so matching works, the originals cannot be recovered, and the secret key stops outsiders testing guessed addresses.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "Matching needs identical inputs to give identical outputs, and the stem says the originals are never needed, so a one-way function fits. A hash with a secret key gives the same output for the same address in both datasets and cannot be reversed, and the key stops an outsider confirming guessed addresses. Tokenisation needs a vault, masking collapses distinct values into one, and obfuscation hides nothing from anyone who knows the trick.",
+      "teaching_point": "Use hashing when you need to compare values for equality and never need to recover the originals.",
+      "reinforcement_example": "A pharmacy chain compares its loyalty-card numbers with a supplier's list by exchanging keyed hashes, so neither side sees the other's numbers but both can count the overlap.",
+      "refs": [
+        "official:3.3"
+      ]
+    },
+    {
+      "id": "3.3-053",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "intellectual-property",
+      "stem": "A games studio protects its original artwork and music with copyright and its logo as a registered trademark, and treats all of them as valuable to the business. Which data type do these assets represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Legal information",
+          "correct": false,
+          "rationale": "Legal information covers items such as contracts and court filings. Creative works are protected by law but are not themselves legal documents.",
+          "misconception": "Assumes that anything protected by law is legal information.",
+          "concept": "legal-information"
+        },
+        {
+          "key": "B",
+          "text": "Intellectual property",
+          "correct": true,
+          "rationale": "Copyrighted works, trademarks and similar creations of the mind are intellectual property.",
+          "concept": "intellectual-property"
+        },
+        {
+          "key": "C",
+          "text": "Financial information",
+          "correct": false,
+          "rationale": "Financial information concerns money, accounts and transactions. The artwork and music are not records of those.",
+          "misconception": "Treats commercially valuable assets as financial records.",
+          "concept": "financial-information"
+        },
+        {
+          "key": "D",
+          "text": "Regulated data",
+          "correct": false,
+          "rationale": "Regulated data is governed by a specific data protection or industry rule, such as health or payment card data. Artwork and music are not.",
+          "misconception": "Assumes copyright protection makes data regulated.",
+          "concept": "regulated-data"
+        }
+      ],
+      "explanation": "Intellectual property is the set of creations that law lets an owner control, including copyright works, trademarks and patents. The artwork, music and logo are creations of that kind. The other data types describe documents about legal matters, money, or data under a specific regulation.",
+      "teaching_point": "Copyrights, trademarks and patents are intellectual property.",
+      "reinforcement_example": "A furniture designer's registered design for a chair is intellectual property, and so is the photograph in its catalogue.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-054",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "non-human-readable-data",
+      "stem": "A security team reviews its backup estate and assumes that compressed binary database backups need no classification because nobody can open them directly with an ordinary text editor. Which statement corrects this assumption?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Binary files are automatically regulated data under privacy law, whatever they hold",
+          "correct": false,
+          "rationale": "Format has no bearing on whether data is regulated. That depends on what the data is and which rules apply to it.",
+          "misconception": "Believes a file's format decides its legal status.",
+          "concept": "regulated-data"
+        },
+        {
+          "key": "B",
+          "text": "Compression counts as obfuscation, which already protects the content from anyone who finds it",
+          "correct": false,
+          "rationale": "Compression only makes data smaller and can be reversed by anyone with the tool. It is not a protection.",
+          "misconception": "Treats compression as a security control.",
+          "concept": "obfuscation"
+        },
+        {
+          "key": "C",
+          "text": "Unreadable data still holds the same information, so it takes the same classification",
+          "correct": true,
+          "rationale": "A backup holds the same records as the database. Anyone with the right software can read it, so it needs the same classification.",
+          "concept": "non-human-readable-data"
+        },
+        {
+          "key": "D",
+          "text": "Classification applies only to data that people can read directly, such as documents and emails",
+          "correct": false,
+          "rationale": "Classification applies to data of every format. Non-human-readable data carries the same sensitivity as its content.",
+          "misconception": "Limits classification to documents a person can read.",
+          "concept": "non-human-readable-data"
+        }
+      ],
+      "explanation": "Human- and non-human-readable data are both data. A compressed binary backup contains the same records as the live database, and software can open it easily, so it takes the same classification and protection as that content.",
+      "teaching_point": "Classify data by what it contains, not by whether a person can read its format.",
+      "reinforcement_example": "A retailer's encoded delivery-tracking messages carry customers' addresses, so they are protected as personal data even though no one reads them as text.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-055",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "intellectual-property",
+      "stem": "A pharmaceutical company lists four assets. Which is intellectual property that can NOT be a trade secret?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A granted patent with a published description",
+          "correct": true,
+          "rationale": "A patent is granted in exchange for public disclosure of the invention, so it is intellectual property but cannot be secret.",
+          "concept": "intellectual-property"
+        },
+        {
+          "key": "B",
+          "text": "The unpublished recipe for a branded cough syrup",
+          "correct": false,
+          "rationale": "A recipe that the company keeps confidential and that gives it an advantage can be a trade secret.",
+          "misconception": "Assumes only registered rights count as intellectual property.",
+          "concept": "trade-secret"
+        },
+        {
+          "key": "C",
+          "text": "A confidential costing model for supplier talks",
+          "correct": false,
+          "rationale": "A model kept confidential that gives a business an edge can be a trade secret.",
+          "misconception": "Treats commercial documents as unprotected by trade secret rules.",
+          "concept": "trade-secret"
+        },
+        {
+          "key": "D",
+          "text": "A client pricing list shared only under non-disclosure terms",
+          "correct": false,
+          "rationale": "A price list kept confidential under contract can qualify as a trade secret.",
+          "misconception": "Assumes a pricing list is too ordinary to be a trade secret.",
+          "concept": "trade-secret"
+        }
+      ],
+      "explanation": "Trade secrets stay protected only while they remain secret. A granted patent publishes the invention, so it cannot be a trade secret even though it is intellectual property. The recipe, the model and the price list can all be kept confidential and qualify.",
+      "teaching_point": "Trade secrets depend on secrecy, whereas a granted patent is published, so it cannot be one.",
+      "reinforcement_example": "A brewery's published trademark is intellectual property that is public by design, while its unpublished fermentation method may be a trade secret.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-056",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "legal-information",
+      "stem": "A property developer's legal team holds the items below. Which TWO are legal information? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "A signed settlement agreement ending a contractor dispute",
+          "correct": true,
+          "rationale": "A settlement agreement is a legal document recording the terms on which a dispute ends.",
+          "concept": "legal-information"
+        },
+        {
+          "key": "B",
+          "text": "Quarterly management accounts for the board",
+          "correct": false,
+          "rationale": "Management accounts describe the finances of the business, so they are financial information.",
+          "misconception": "Treats any document held by the legal team as legal information.",
+          "concept": "financial-information"
+        },
+        {
+          "key": "C",
+          "text": "A witness statement filed with the court",
+          "correct": true,
+          "rationale": "A witness statement filed in proceedings is a court document, which is legal information.",
+          "concept": "legal-information"
+        },
+        {
+          "key": "D",
+          "text": "Tenants' bank details held for direct debits",
+          "correct": false,
+          "rationale": "Bank details are financial information, and personal data in addition.",
+          "misconception": "Mistakes information about people for information about legal matters.",
+          "concept": "financial-information"
+        },
+        {
+          "key": "E",
+          "text": "The unpublished formula for a waterproofing compound",
+          "correct": false,
+          "rationale": "A secret formula that gives a business an advantage is a trade secret.",
+          "misconception": "Confuses secret know-how with legal documents.",
+          "concept": "trade-secret"
+        }
+      ],
+      "explanation": "Legal information covers contracts, agreements, court filings and similar documents connected to legal matters. Management accounts and bank details are financial information, and the secret formula is a trade secret, whoever holds them.",
+      "teaching_point": "Legal information is made up of documents tied to legal matters, such as agreements and court filings.",
+      "reinforcement_example": "A hospital's solicitor holds a signed indemnity agreement and a coroner's order, which are legal information, alongside the trust's budget papers, which are not.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true,
+      "select": 2
+    },
+    {
+      "id": "3.3-057",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "confidential-classification",
+      "stem": "Under many classification schemes, which label is given to data that would damage the organisation if disclosed and is shared only with those who need it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Public",
+          "correct": false,
+          "rationale": "Public data is approved for release to anyone, so disclosure causes no damage.",
+          "misconception": "Treats any data that is shared as public.",
+          "concept": "public-classification"
+        },
+        {
+          "key": "B",
+          "text": "Private",
+          "correct": false,
+          "rationale": "Private data usually describes identifiable individuals rather than business information that would harm the organisation.",
+          "misconception": "Confuses personal details with business-damaging information.",
+          "concept": "private-classification"
+        },
+        {
+          "key": "C",
+          "text": "Critical",
+          "correct": false,
+          "rationale": "Critical data is data the organisation needs to keep operating, which is about availability rather than disclosure.",
+          "misconception": "Confuses importance for operations with secrecy.",
+          "concept": "critical-classification"
+        },
+        {
+          "key": "D",
+          "text": "Confidential",
+          "correct": true,
+          "rationale": "Confidential data would harm the organisation if disclosed and is restricted to those with a need to know.",
+          "concept": "confidential-classification"
+        }
+      ],
+      "explanation": "Confidential is the label for data whose disclosure would damage the organisation, shared only on a need-to-know basis. Public data can be released freely, Private concerns individuals, and Critical concerns what keeps the organisation running.",
+      "teaching_point": "Confidential data would damage the organisation if disclosed and is shared on a need-to-know basis.",
+      "reinforcement_example": "A sportswear firm labels its unreleased product designs Confidential and shares them only with the staff and suppliers working on them.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-058",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "sensitive-classification",
+      "stem": "A regional airline uses the scheme below. Its internal supplier scorecards contain no personal data. If leaked, they would strain a few supplier relationships and embarrass the airline, but would not seriously harm it. Which label should they carry?\n\n```\nLabel         Meaning\nPublic        Approved for release to anyone\nPrivate       Personal details of identifiable individuals\nSensitive     Disclosure would cause minor harm or embarrassment\nConfidential  Disclosure would cause serious harm to the organisation\nRestricted    Named individuals only, because disclosure would be severe\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Private",
+          "correct": false,
+          "rationale": "The scorecards contain no personal data, so the definition of Private does not apply.",
+          "misconception": "Treats any internal document as private.",
+          "concept": "private-classification"
+        },
+        {
+          "key": "B",
+          "text": "Confidential",
+          "correct": false,
+          "rationale": "The leak would not seriously harm the airline, so the threshold for Confidential is not met.",
+          "misconception": "Over-classifies by choosing the next level up.",
+          "concept": "confidential-classification"
+        },
+        {
+          "key": "C",
+          "text": "Sensitive",
+          "correct": true,
+          "rationale": "The harm would be minor and the scorecards are not about individuals, which matches the definition of Sensitive.",
+          "concept": "sensitive-classification"
+        },
+        {
+          "key": "D",
+          "text": "Public",
+          "correct": false,
+          "rationale": "Public data is approved for release. The scorecards are internal and a leak would still cause embarrassment.",
+          "misconception": "Assumes data that is not seriously harmful can be published.",
+          "concept": "public-classification"
+        }
+      ],
+      "explanation": "Apply the scheme's definitions to the facts. There is no personal data, so Private does not apply. The harm would be minor and embarrassing but not serious, so Confidential is too high. The scorecards need protection but not release, which makes them Sensitive.",
+      "teaching_point": "Choose the label whose definition matches the harm a leak would cause, without over-classifying.",
+      "reinforcement_example": "A council labels its internal staff survey results Sensitive because publication would embarrass managers but not harm the council's finances or safety.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-059",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "private-classification",
+      "stem": "A university's scheme labels data Public, Private, Confidential or Restricted. Private means information about identifiable individuals that is not for release. Confidential means information whose leak would harm the university commercially. Restricted means named individuals only. Which label BEST suits a list of students' term-time addresses?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Private",
+          "correct": true,
+          "rationale": "The list is about identifiable individuals and is not for release, which matches the definition of Private.",
+          "concept": "private-classification"
+        },
+        {
+          "key": "B",
+          "text": "Confidential",
+          "correct": false,
+          "rationale": "Confidential is defined by commercial harm to the university. A leaked address list is a privacy matter for the students.",
+          "misconception": "Equates any harmful leak with commercial harm.",
+          "concept": "confidential-classification"
+        },
+        {
+          "key": "C",
+          "text": "Public",
+          "correct": false,
+          "rationale": "The list is not for release, so it cannot carry the label for data that anyone may see.",
+          "misconception": "Assumes basic contact details need no protection.",
+          "concept": "public-classification"
+        },
+        {
+          "key": "D",
+          "text": "Restricted",
+          "correct": false,
+          "rationale": "Restricted needs named recipients only. The scenario does not say the list is limited in that way.",
+          "misconception": "Assigns the highest label to any personal data.",
+          "concept": "restricted-classification"
+        }
+      ],
+      "explanation": "The scheme defines each label, so the answer follows from the definitions. The addresses relate to identifiable individuals and must not be released, which is Private. There is no commercial harm to the university and no requirement for named recipients.",
+      "teaching_point": "Private data describes identifiable individuals and is not for release.",
+      "reinforcement_example": "A leisure centre labels its members' home addresses and emergency contacts Private, while its public class timetable is Public.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-060",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "classification-aggregation",
+      "stem": "A bank's policy says a document takes the label of the most sensitive item it contains. The labels run from lowest to highest: Public, Private, Confidential, Restricted. A board pack holds a Public press release, a Private list of staff names and a Restricted merger valuation. Which label applies to the whole pack?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Public",
+          "correct": false,
+          "rationale": "The pack cannot be Public because it contains items that are not approved for release.",
+          "misconception": "Labels by the lowest or most common item.",
+          "concept": "public-classification"
+        },
+        {
+          "key": "B",
+          "text": "Confidential",
+          "correct": false,
+          "rationale": "Confidential is below Restricted, so it would under-protect the merger valuation.",
+          "misconception": "Settles for a middle label when one item is higher.",
+          "concept": "confidential-classification"
+        },
+        {
+          "key": "C",
+          "text": "Private",
+          "correct": false,
+          "rationale": "Private is the second lowest label and would leave the merger valuation badly under-protected.",
+          "misconception": "Labels by the personal data rather than the highest item.",
+          "concept": "private-classification"
+        },
+        {
+          "key": "D",
+          "text": "Restricted",
+          "correct": true,
+          "rationale": "The pack takes the highest label among its contents, and the merger valuation is Restricted.",
+          "concept": "restricted-classification"
+        }
+      ],
+      "explanation": "Under a highest-label rule, a container is protected at the level of its most sensitive content. The valuation is Restricted, so the whole pack is. The press release and staff names are lower, and any lower label would leave the valuation under-protected.",
+      "teaching_point": "A document or dataset takes the highest classification of anything it contains.",
+      "reinforcement_example": "An engineering firm labels a project folder Restricted because one drawing in it is Restricted, even though the other files in it are Public.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-061",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "data-at-rest",
+      "stem": "A law firm reviews where its client data can be exposed. Which of the following is data at rest?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A call handler's browser displaying a client record on screen",
+          "correct": false,
+          "rationale": "Data open on a screen is being used by an application, which is data in use.",
+          "misconception": "Treats any stored record that is displayed as at rest.",
+          "concept": "data-in-use"
+        },
+        {
+          "key": "B",
+          "text": "An archived mailbox database held on a network file share",
+          "correct": true,
+          "rationale": "Data stored on a share and not being used or moved is data at rest.",
+          "concept": "data-at-rest"
+        },
+        {
+          "key": "C",
+          "text": "A video conference stream between two offices over the internet",
+          "correct": false,
+          "rationale": "A live stream is moving across a network, which is data in transit.",
+          "misconception": "Treats data on a network as stored.",
+          "concept": "data-in-transit"
+        },
+        {
+          "key": "D",
+          "text": "A spreadsheet being recalculated in an analyst's memory",
+          "correct": false,
+          "rationale": "Data being processed in memory is data in use.",
+          "misconception": "Mixes up storage with processing.",
+          "concept": "data-in-use"
+        }
+      ],
+      "explanation": "Data at rest is stored and not being used or moved. An archived mailbox database on a share fits that. A displayed record and a recalculating spreadsheet are in use, and a live stream is in transit.",
+      "teaching_point": "Data at rest is stored. Data in transit is moving, and data in use is being processed.",
+      "reinforcement_example": "A bank's overnight backup tapes sitting in a safe hold data at rest.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-062",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "data-state-control-selection",
+      "stem": "Two veterinary clinics share patient records over a leased line that a third party maintains. The clinics already protect the data that they store. Which control BEST protects the records in transit between the clinics?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Full disk encryption on both clinics' servers",
+          "correct": false,
+          "rationale": "Disk encryption protects stored data. The records are exposed while they cross the leased line.",
+          "misconception": "Applies a data-at-rest control to data in transit.",
+          "concept": "data-at-rest"
+        },
+        {
+          "key": "B",
+          "text": "Column-level encryption in the patient database",
+          "correct": false,
+          "rationale": "Encrypting database columns protects data in storage. It does not protect the connection that carries the records.",
+          "misconception": "Assumes encrypting stored fields secures the link.",
+          "concept": "data-at-rest"
+        },
+        {
+          "key": "C",
+          "text": "Processing the records inside a trusted execution environment",
+          "correct": false,
+          "rationale": "This protects data in use while it is processed, not data crossing a line.",
+          "misconception": "Applies a data-in-use control to data in transit.",
+          "concept": "data-in-use"
+        },
+        {
+          "key": "D",
+          "text": "An encrypted site-to-site tunnel on the routers",
+          "correct": true,
+          "rationale": "A tunnel encrypts everything crossing the line, so a third party maintaining it cannot read the records.",
+          "concept": "data-in-transit"
+        }
+      ],
+      "explanation": "The exposure is on the leased line that a third party maintains, so the records need protecting while they move. An encrypted tunnel between the sites does that. The other options protect data that is stored or being processed.",
+      "teaching_point": "Choose the control that matches the data state: encrypt the link for data in transit.",
+      "reinforcement_example": "A dental group's branches connect to head office through an encrypted tunnel so that appointment data cannot be read between sites.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-063",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "data-sovereignty",
+      "stem": "A start-up in Ireland plans to keep customer records with a cloud provider whose data centres are in Brazil, although all of its customers and staff are in Ireland. Which statement about data sovereignty applies?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The records may be subject to Brazilian law as well as Irish law",
+          "correct": true,
+          "rationale": "Data held in a country can fall under that country's laws, in addition to the laws that apply to the data's owner.",
+          "concept": "data-sovereignty"
+        },
+        {
+          "key": "B",
+          "text": "The records are subject only to Irish law because the start-up owns them",
+          "correct": false,
+          "rationale": "Ownership does not exempt data from the laws of the place where it is stored.",
+          "misconception": "Believes the owner's home law is the only law that applies.",
+          "concept": "data-sovereignty"
+        },
+        {
+          "key": "C",
+          "text": "Encrypting the records removes them from the scope of local law",
+          "correct": false,
+          "rationale": "Encryption protects confidentiality but does not change which jurisdiction's laws apply.",
+          "misconception": "Treats encryption as a legal shield.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "D",
+          "text": "The provider's terms of service decide which laws apply",
+          "correct": false,
+          "rationale": "A contract cannot override the laws of the country where the data is held.",
+          "misconception": "Assumes the contract sets the legal jurisdiction regardless of location.",
+          "concept": "contract-terms"
+        }
+      ],
+      "explanation": "Data sovereignty means that data is subject to the laws of the jurisdiction where it is held. Storing records in Brazil can bring them under Brazilian law as well as the laws that already apply to the start-up. Ownership, encryption and contract terms do not remove that.",
+      "teaching_point": "Data can be subject to the laws of the country where it is stored, whoever owns it.",
+      "reinforcement_example": "A Canadian charity chooses a cloud region in Canada so that its supporter records are held under Canadian law.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-064",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "data-in-use",
+      "stem": "An architect claims that encrypted disks and TLS (Transport Layer Security) links mean no data is ever exposed in the clear while the company's systems are running. Which situation shows the flaw in this claim?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A nightly backup written to an encrypted tape in the data centre",
+          "correct": false,
+          "rationale": "The tape protects stored data, which is data at rest, and it is encrypted.",
+          "misconception": "Assumes backups are always exposed.",
+          "concept": "data-at-rest"
+        },
+        {
+          "key": "B",
+          "text": "A report uploaded to cloud storage through an encrypted connection",
+          "correct": false,
+          "rationale": "The connection protects data in transit, so the report is not exposed on the network.",
+          "misconception": "Assumes an encrypted link leaves the data exposed.",
+          "concept": "data-in-transit"
+        },
+        {
+          "key": "C",
+          "text": "A spreadsheet decrypted by the application on an analyst's screen",
+          "correct": true,
+          "rationale": "To be displayed, the data has been decrypted and sits in memory, so it is in use and exposed in the clear to that session.",
+          "concept": "data-in-use"
+        },
+        {
+          "key": "D",
+          "text": "A database snapshot kept in encrypted object storage in the cloud",
+          "correct": false,
+          "rationale": "The snapshot is stored data protected by encryption at rest.",
+          "misconception": "Assumes stored snapshots are unprotected.",
+          "concept": "data-at-rest"
+        }
+      ],
+      "explanation": "Encrypted disks protect data at rest, and TLS (Transport Layer Security) protects data in transit. Data in use has to be decrypted for an application to work on it, so it is exposed in the clear to anything on that session or host. That is the gap in the claim.",
+      "teaching_point": "Data in use has to be decrypted to be processed, so disk and link encryption do not cover it.",
+      "reinforcement_example": "A finance system holds payroll data in clear memory while a payroll run executes, even though its disks and network links are encrypted.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-065",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "encryption-method",
+      "stem": "Which method transforms readable data into ciphertext that only a holder of the correct key can turn back?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hashing",
+          "correct": false,
+          "rationale": "Hashing is a one-way function. Its output cannot be turned back into the original data.",
+          "misconception": "Believes a hash can be reversed with a key.",
+          "concept": "hashing"
+        },
+        {
+          "key": "B",
+          "text": "Encryption",
+          "correct": true,
+          "rationale": "Encryption converts plaintext to ciphertext using a key, and the key holder can reverse it.",
+          "concept": "encryption-method"
+        },
+        {
+          "key": "C",
+          "text": "Masking",
+          "correct": false,
+          "rationale": "Masking replaces or hides part of the data. It does not use a key to reverse the change.",
+          "misconception": "Treats masking as reversible with a key.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "D",
+          "text": "Tokenization",
+          "correct": false,
+          "rationale": "Tokenization swaps a value for a token and keeps the mapping in a vault. It is not ciphertext made by a key.",
+          "misconception": "Treats a token as ciphertext.",
+          "concept": "tokenisation"
+        }
+      ],
+      "explanation": "Encryption is the only method here that produces ciphertext from plaintext with a key and lets the key holder reverse it. Hashing is one-way, masking hides values, and tokenization uses a vault of mappings.",
+      "teaching_point": "Encryption turns plaintext into ciphertext with a key that allows it to be reversed.",
+      "reinforcement_example": "A clinic encrypts its patient files so that they can be read only by staff whose software holds the right key.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-066",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 2,
+      "concept": "obfuscation",
+      "stem": "Why is obfuscation NOT a substitute for encryption when protecting customer records?",
+      "options": [
+        {
+          "key": "A",
+          "text": "It permanently removes the original values, so authorised staff can never see them again",
+          "correct": false,
+          "rationale": "That describes irreversible methods such as hashing. Obfuscation hides data but the original can often be recovered.",
+          "misconception": "Confuses obfuscation with irreversible destruction of values.",
+          "concept": "hashing"
+        },
+        {
+          "key": "B",
+          "text": "It protects data only while stored on a disk and gives no protection on the network",
+          "correct": false,
+          "rationale": "Whether data is stored or moving is not what separates obfuscation from encryption.",
+          "misconception": "Mixes up obfuscation with a control tied to a data state.",
+          "concept": "data-at-rest"
+        },
+        {
+          "key": "C",
+          "text": "It works only on payment card numbers and cannot be applied to names or addresses",
+          "correct": false,
+          "rationale": "Obfuscation can be applied to many kinds of data. It is not limited to card numbers.",
+          "misconception": "Confuses obfuscation with masking of card numbers.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "D",
+          "text": "It relies on hard-to-follow structure, not a secret key, so it can often be undone",
+          "correct": true,
+          "rationale": "Obfuscation makes data or code harder to understand, but a determined analyst can often reverse it. Encryption depends on a secret key.",
+          "concept": "obfuscation"
+        }
+      ],
+      "explanation": "Obfuscation makes data or code hard to follow without using a secret key, so it deters casual inspection but a determined analyst can often recover the original. Encryption's strength rests on the secrecy of the key, so obfuscation cannot replace it.",
+      "teaching_point": "Obfuscation hides meaning without a secret key, so it is weaker than encryption.",
+      "reinforcement_example": "A software company scrambles variable names in its released app to slow copying, but it still encrypts users' stored data.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-067",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "masking-vs-tokenisation",
+      "stem": "What is the main difference between masking and tokenization?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Masking encrypts a whole database, whereas tokenization encrypts single fields only",
+          "correct": false,
+          "rationale": "Neither method is full encryption. Masking obscures values, and tokenization replaces them with tokens.",
+          "misconception": "Treats both as forms of encryption.",
+          "concept": "encryption-method"
+        },
+        {
+          "key": "B",
+          "text": "Masking can always be reversed with a key, whereas tokenization can never be reversed",
+          "correct": false,
+          "rationale": "This reverses the real position. Masked values are normally not recoverable, but a vault can map tokens back.",
+          "misconception": "Swaps the reversibility of the two methods.",
+          "concept": "encryption-method"
+        },
+        {
+          "key": "C",
+          "text": "Masking hides the real value, whereas tokenization swaps in a token that a vault maps back",
+          "correct": true,
+          "rationale": "Masked data hides the real values, while tokens are replacements that a secured vault can link back to the originals.",
+          "concept": "masking-vs-tokenisation"
+        },
+        {
+          "key": "D",
+          "text": "Masking applies only to stored data, whereas tokenization applies only to data that is in transit",
+          "correct": false,
+          "rationale": "Both methods protect data held in systems. Neither is tied to a data state.",
+          "misconception": "Ties each method to a data state.",
+          "concept": "data-state-control-selection"
+        }
+      ],
+      "explanation": "Masking replaces or hides parts of a value, such as showing only the last four digits, and the original is generally not recoverable from the masked form. Tokenization swaps a value for a token and keeps the mapping in a secured vault, so authorised systems can retrieve the original.",
+      "teaching_point": "Masked values hide the original, while tokens can be mapped back to it through a secured vault.",
+      "reinforcement_example": "A telecoms firm shows agents only the last four digits of a card number (masking) and stores tokens in place of full numbers for later refunds (tokenization).",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-068",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "encryption-method",
+      "stem": "A retailer's architect records how order data moves between components. Which TWO flows leave data readable to anyone who can capture network traffic? (Select TWO.)\n\n```\nFlow  Route                             Link protection  Storage at destination\n1     Browser to web application        Encrypted        Not stored\n2     Web application to order service  None             Encrypted volume\n3     Order service to database         Encrypted        Encrypted volume\n4     Export job to analytics storage   Encrypted        None\n5     Analyst to reporting dashboard    None             Not stored\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Flow 1",
+          "correct": false,
+          "rationale": "The link is encrypted, so captured traffic is unreadable.",
+          "misconception": "Assumes data that is not stored is unprotected.",
+          "concept": "encryption-in-transit"
+        },
+        {
+          "key": "B",
+          "text": "Flow 2",
+          "correct": true,
+          "rationale": "The link has no protection, so anyone who captures the traffic can read it. The encrypted volume at the destination does not help in transit.",
+          "concept": "encryption-in-transit"
+        },
+        {
+          "key": "C",
+          "text": "Flow 3",
+          "correct": false,
+          "rationale": "Both the link and the storage are encrypted.",
+          "misconception": "Assumes any flow touching a database is exposed.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "D",
+          "text": "Flow 4",
+          "correct": false,
+          "rationale": "The link is encrypted. The missing storage encryption is a data-at-rest gap, not an exposure in transit.",
+          "misconception": "Confuses missing encryption at rest with exposure in transit.",
+          "concept": "data-at-rest"
+        },
+        {
+          "key": "E",
+          "text": "Flow 5",
+          "correct": true,
+          "rationale": "The link has no protection, so anyone who captures the traffic can read it.",
+          "concept": "encryption-in-transit"
+        }
+      ],
+      "explanation": "Only the link protection column matters for data in transit. Flows 2 and 5 cross the network with no protection. An encrypted volume protects stored data and does not protect data moving to it, and flow 4 is encrypted in transit even though its destination storage is not.",
+      "teaching_point": "Check encryption separately for each data state. Encrypted storage does not protect data on the wire.",
+      "reinforcement_example": "A bank encrypts its database volumes but finds that a reporting tool still sends results to managers in plain text across the office network.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true,
+      "select": 2
+    },
+    {
+      "id": "3.3-069",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "segmentation",
+      "stem": "A university's research platform stores de-identified datasets used by hundreds of students and a small set of identifiable survey responses on the same server. A flaw in the shared analytics web application, which runs with administrator rights on that server, lets any user run commands. The three researchers who run the survey must still be able to analyse the responses. Which method BEST limits exposure of the identifiable responses?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Move the identifiable responses to a separate system in its own network zone",
+          "correct": true,
+          "rationale": "Segmenting the responses onto another system means a compromised analytics server has no route to them.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Tighten file permissions so only researchers can open the identifiable responses",
+          "correct": false,
+          "rationale": "A process running with administrator rights on the same server can override file permissions, so they do not bind it.",
+          "misconception": "Assumes permissions bind a process that has administrator rights.",
+          "concept": "permission-restrictions"
+        },
+        {
+          "key": "C",
+          "text": "Encrypt the responses with a key stored on the same server",
+          "correct": false,
+          "rationale": "An administrator-level process on that server can read the key as well, so encryption adds little here.",
+          "misconception": "Overlooks that the key sits within reach of the compromised host.",
+          "concept": "encryption-method"
+        },
+        {
+          "key": "D",
+          "text": "Obfuscate the analytics application's code before deployment",
+          "correct": false,
+          "rationale": "Obfuscation makes the code harder to read but does not stop the flaw being exploited or separate the data.",
+          "misconception": "Treats concealing code as protecting data.",
+          "concept": "obfuscation"
+        }
+      ],
+      "explanation": "The application runs as administrator on the same server as the responses, so file permissions and a local key do not hold against it. Moving the responses to a separate system in their own zone removes the attacker's path to them. Obfuscation does not address the flaw at all.",
+      "teaching_point": "Segmentation keeps sensitive data on separate systems, so a compromised host has no path to it.",
+      "reinforcement_example": "A bank keeps its card data on a separate system in its own zone rather than on the web server, so a compromised web server cannot reach it.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-070",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "permission-restrictions",
+      "stem": "A hospital trust's clinical audit reports contain patient-identifiable findings. Only the audit team and the clinical leads may read them. The folder's permissions are shown below. Which change BEST applies permission restrictions?\n\n```\nFolder: /ClinicalAudit/Reports\nGroup              Access\nAudit-Team         Read, write\nClinical-Leads     Read\nAll-Trust-Staff    Read\nContractors-Temp   Read\n```",
+      "options": [
+        {
+          "key": "A",
+          "text": "Remove the All-Trust-Staff entry and give Contractors-Temp a one-week expiry",
+          "correct": false,
+          "rationale": "This still lets the Contractors-Temp group read the reports for a week, which the requirement does not allow.",
+          "misconception": "Limits the contractors' access in time instead of removing it.",
+          "concept": "permission-restrictions"
+        },
+        {
+          "key": "B",
+          "text": "Remove the All-Trust-Staff and Contractors-Temp entries",
+          "correct": true,
+          "rationale": "This leaves access with the audit team and the clinical leads, exactly the groups the requirement permits.",
+          "concept": "permission-restrictions"
+        },
+        {
+          "key": "C",
+          "text": "Move the reports to a folder that only Audit-Team can open",
+          "correct": false,
+          "rationale": "This would stop the clinical leads reading the reports, but the requirement says they may.",
+          "misconception": "Over-restricts and removes access that is required.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "D",
+          "text": "Keep every entry and log each time a report is read",
+          "correct": false,
+          "rationale": "Logging detects reads but does not stop unauthorised staff and contractors from reading the reports.",
+          "misconception": "Treats monitoring as a restriction.",
+          "concept": "monitoring"
+        }
+      ],
+      "explanation": "Permission restrictions limit data to the identities that need it. The folder grants access to two groups that should not have it. Removing both leaves exactly the audit team and clinical leads. Removing only one leaves a gap, restricting to one group over-restricts, and logging does not limit access.",
+      "teaching_point": "Apply permission restrictions so that only the identities with a need can read the data, no more and no fewer.",
+      "reinforcement_example": "A council removes the Everyone and Temporary-Agency entries from its safeguarding folder and leaves the social work team and the safeguarding lead in place.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-071",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "geographic-restrictions",
+      "stem": "A regional airline's crew portal accepts sign-ins only from network addresses that geolocate to the approved country. An attacker in another country holds a stolen crew password. Which action would still let the attacker pass the geographic restriction?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Repeating the sign-in many times from a computer in the attacker's own country",
+          "correct": false,
+          "rationale": "The restriction depends on where the address is located, not on how many attempts are made, so repeating the attempt does not change the result.",
+          "misconception": "Assumes persistence overcomes a location check.",
+          "concept": "brute-force-attack"
+        },
+        {
+          "key": "B",
+          "text": "Using a different web browser on a computer in the attacker's own country",
+          "correct": false,
+          "rationale": "The browser does not change the network address, so the address still geolocates outside the approved country.",
+          "misconception": "Assumes the check depends on the browser.",
+          "concept": "browser-fingerprint"
+        },
+        {
+          "key": "C",
+          "text": "Relaying the sign-in through a rented server inside the approved country",
+          "correct": true,
+          "rationale": "The portal sees the relay's address, which geolocates inside the approved country, so the check is passed. This is a known limit of geographic restrictions.",
+          "concept": "geographic-restrictions"
+        },
+        {
+          "key": "D",
+          "text": "Setting the browser's language to match the approved country",
+          "correct": false,
+          "rationale": "Language settings do not affect the network address that is checked.",
+          "misconception": "Assumes language settings are used to locate users.",
+          "concept": "geolocation"
+        }
+      ],
+      "explanation": "Geographic restrictions use the location of the network address. An attacker who relays the sign-in through a server in the approved country appears to come from there. The restriction is useful but it does not replace strong authentication.",
+      "teaching_point": "Geographic restrictions rely on where an address appears to be, so a relay in the allowed region can bypass them.",
+      "reinforcement_example": "A betting firm limits staff portal access to its home country, but an attacker using a rented server there still appears to come from the allowed place.",
+      "refs": [
+        "official:3.3"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "3.3-pbq04",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types",
+        "3.3.classifications"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "data-classification-scheme",
+      "stem": "A coach operator is labelling its data using the scheme in the exhibit. Match each item to the classification it should carry.",
+      "exhibit": "**Scheme**\n\n- **Public**: approved for release to anyone.\n- **Private**: internal information for staff only. A leak would be embarrassing but cause little harm.\n- **Confidential**: business information shared only with the company and its partners under a non-disclosure agreement.\n- **Restricted**: limited to named individuals. A leak would cause severe harm, and no law sets how it must be handled.\n- **Critical**: data the business cannot operate without.\n- **Regulated**: data whose handling is set by a law or an industry standard. Use this label whatever else would apply.",
+      "categories": [
+        "Public",
+        "Private",
+        "Confidential",
+        "Restricted",
+        "Critical",
+        "Regulated"
+      ],
+      "pairs": [
+        {
+          "item": "The timetable published on the operator's website",
+          "answer": "Public",
+          "rationale": "It is released to everyone, so it carries the lowest classification."
+        },
+        {
+          "item": "The staff canteen rota and internal phone list",
+          "answer": "Private",
+          "rationale": "Only staff should see it, but leaking it would do little harm."
+        },
+        {
+          "item": "A negotiated rate card shared with two partner travel agents under a non-disclosure agreement",
+          "answer": "Confidential",
+          "rationale": "Business information shared only with the company and partners under an agreement is confidential."
+        },
+        {
+          "item": "Draft figures for a takeover bid, visible only to three named directors",
+          "answer": "Restricted",
+          "rationale": "Named individuals only, with severe harm if leaked and no law setting its handling."
+        },
+        {
+          "item": "The live booking database, without which no coach can be dispatched",
+          "answer": "Critical",
+          "rationale": "The business cannot operate without it, and no law is named."
+        },
+        {
+          "item": "Customers' payment card numbers, handled under PCI DSS (Payment Card Industry Data Security Standard)",
+          "answer": "Regulated",
+          "rationale": "An industry standard sets how the data must be handled, so it is regulated whatever else applies."
+        },
+        {
+          "item": "Passenger health declarations collected for assisted travel, protected by data protection law",
+          "answer": "Regulated",
+          "rationale": "A law sets how health data must be handled, so it is regulated rather than restricted."
+        },
+        {
+          "item": "A press release approved for the media on Monday",
+          "answer": "Public",
+          "rationale": "It is approved for release to anyone."
+        }
+      ],
+      "concepts": {
+        "Regulated": "regulated-data"
+      },
+      "explanation": "Apply the scheme as written. Anything released to everyone is public, and internal-only information with a small impact is private. Partner information shared under an agreement is confidential, and named individuals with severe harm and no law is restricted. A system the business cannot run without is critical. Where a law or an industry standard sets the handling, the data is regulated, even if it would also fit restricted or confidential.",
+      "teaching_point": "Classify data by the scheme's definitions, who may see it, how bad a leak would be and whether a law or standard governs it. A legal requirement makes data regulated.",
+      "reinforcement_example": "A university labels its prospectus as public, its staff intranet as private, its research partner data as confidential and its student health records as regulated.",
+      "refs": [
+        "official:3.3"
+      ]
+    },
+    {
+      "id": "3.3-072",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "data-in-use-term",
+      "stem": "An analyst has a spreadsheet open and is editing it in the application's memory. Which data state is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Data at rest",
+          "correct": false,
+          "rationale": "Data at rest is stored on a disk or other media and not being processed; the spreadsheet here is open and being edited.",
+          "misconception": "Treats a file that is stored somewhere as at rest even while it is open.",
+          "concept": "data-at-rest"
+        },
+        {
+          "key": "B",
+          "text": "Data in transit",
+          "correct": false,
+          "rationale": "Data in transit is moving across a network; the stem describes no transfer.",
+          "misconception": "Assumes any data being handled is moving.",
+          "concept": "data-in-transit"
+        },
+        {
+          "key": "C",
+          "text": "Data sovereignty",
+          "correct": false,
+          "rationale": "Data sovereignty concerns which country's laws apply to data; it is not a state of data.",
+          "misconception": "Treats a legal concept as a data state.",
+          "concept": "data-sovereignty"
+        },
+        {
+          "key": "D",
+          "text": "Data in use",
+          "correct": true,
+          "rationale": "Data in use is being processed, such as an open file being edited in memory, where encryption at rest and in transit does not protect it.",
+          "concept": "data-in-use"
+        }
+      ],
+      "explanation": "The three data states are at rest (stored), in transit (moving across a network) and in use (being processed, typically in memory). Data in use is the hardest to protect because it is normally decrypted for processing. Controls include access control, screen locking, endpoint data loss prevention and trusted execution environments.",
+      "teaching_point": "Data in use is data being processed, for example an open file in memory.",
+      "reinforcement_example": "A payroll clerk's decrypted pay spreadsheet, open on screen while totals are recalculated, is data in use even though its file is encrypted on the disk.",
+      "refs": [
+        "official:3.3"
+      ]
+    },
+    {
+      "id": "3.3-073",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications",
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "classification-vs-data-type",
+      "stem": "Which of the following is NOT a data classification label?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Financial information",
+          "correct": true,
+          "rationale": "Financial information is a data type that says what the data is about; it is not a sensitivity label.",
+          "concept": "financial-information"
+        },
+        {
+          "key": "B",
+          "text": "Restricted",
+          "correct": false,
+          "rationale": "Restricted is a classification label for data limited to named individuals.",
+          "misconception": "Thinks Restricted describes a kind of data rather than a label.",
+          "concept": "restricted-classification"
+        },
+        {
+          "key": "C",
+          "text": "Private",
+          "correct": false,
+          "rationale": "Private is a classification label for data about individuals that should be kept internal.",
+          "misconception": "Thinks Private is a data type rather than a label.",
+          "concept": "private-classification"
+        },
+        {
+          "key": "D",
+          "text": "Critical",
+          "correct": false,
+          "rationale": "Critical is a classification label for data whose loss would stop the organisation operating.",
+          "misconception": "Thinks Critical is a data type rather than a label.",
+          "concept": "critical-classification"
+        }
+      ],
+      "explanation": "Data types describe what the data is, such as regulated, trade secret, intellectual property, legal or financial information. Classifications describe how sensitive the data is and how tightly it is controlled, such as public, private, sensitive, confidential, restricted and critical. Financial information could be given any classification label, depending on its content.",
+      "teaching_point": "A data type says what the data is, whereas a classification label says how sensitive it is.",
+      "reinforcement_example": "A supplier's price list is financial information by type, and a company may label it Confidential or Public by classification depending on who may see it.",
+      "refs": [
+        "official:3.3"
+      ]
+    },
+    {
+      "id": "3.3-074",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "tokenisation-lookup",
+      "stem": "Which method is reversible only by consulting a stored lookup table, rather than by applying a key?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Encryption",
+          "correct": false,
+          "rationale": "Encryption is reversed by applying a key to the ciphertext; no lookup table is needed.",
+          "misconception": "Assumes every reversible method relies on a stored table.",
+          "concept": "encryption-method"
+        },
+        {
+          "key": "B",
+          "text": "Tokenization",
+          "correct": true,
+          "rationale": "Tokenization replaces a value with a random token and keeps the original in a protected vault, so recovering it means looking up the token.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "C",
+          "text": "Hashing",
+          "correct": false,
+          "rationale": "Hashing is one-way by design and has no mapping that returns the original value.",
+          "misconception": "Believes a hash can be reversed with a lookup.",
+          "concept": "hashing"
+        },
+        {
+          "key": "D",
+          "text": "Obfuscation",
+          "correct": false,
+          "rationale": "Obfuscation can be undone by analysis or by reversing the scrambling, without a vault or a key.",
+          "misconception": "Assumes scrambled data needs a mapping table to be reversed.",
+          "concept": "obfuscation"
+        }
+      ],
+      "explanation": "Tokenization swaps a sensitive value for a random token that has no mathematical relationship to it, and the real value stays in a secured token vault. Reversal is a controlled lookup, not a calculation. Encryption is reversible with a key, hashing is one-way, and obfuscation only makes data harder to read.",
+      "teaching_point": "Tokenization is reversed by a vault lookup, not by applying a key.",
+      "reinforcement_example": "A shop's database stores a token for each customer's card number, and only the payment provider's vault can return the real number for a refund.",
+      "refs": [
+        "official:3.3"
+      ]
+    },
+    {
+      "id": "3.3-075",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "legal-information",
+      "stem": "A solicitor emails a draft settlement agreement to a client for review. Which data type BEST describes the agreement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Legal information",
+          "correct": true,
+          "rationale": "Contracts, agreements and legal advice are legal information.",
+          "concept": "legal-information"
+        },
+        {
+          "key": "B",
+          "text": "Trade secret",
+          "correct": false,
+          "rationale": "The agreement is not valued as secret know-how that gives a competitive edge.",
+          "misconception": "Treats any confidential document as a trade secret.",
+          "concept": "trade-secret"
+        },
+        {
+          "key": "C",
+          "text": "Regulated",
+          "correct": false,
+          "rationale": "The document is legal in nature, and the scenario does not describe a rule governing how it must be handled.",
+          "misconception": "Assumes that any document touched by law is regulated data.",
+          "concept": "regulated-data"
+        },
+        {
+          "key": "D",
+          "text": "Financial information",
+          "correct": false,
+          "rationale": "A settlement may involve money, but the document is not data about accounts or transactions.",
+          "misconception": "Picks the type that matches a detail rather than the document's nature.",
+          "concept": "financial-information"
+        }
+      ],
+      "explanation": "Legal information covers contracts, agreements, litigation material and legal advice. The clue is the document itself: a draft agreement exchanged between a solicitor and a client. A mention of money does not make it financial information, and confidentiality alone does not make it a trade secret.",
+      "teaching_point": "Contracts, agreements and legal advice are legal information, whatever else they mention.",
+      "reinforcement_example": "A landlord's tenancy agreement with a tenant, and the letters between their solicitors about a dispute over it, are legal information."
+    },
+    {
+      "id": "3.3-076",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "intellectual-property",
+      "stem": "A music publisher owns the copyright on its song catalogue and licenses the recordings to several streaming services in return for royalties, although the songs are freely available to listen to. Which data type BEST describes the catalogue?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trade secret",
+          "correct": false,
+          "rationale": "The catalogue is distributed to the public, so its value does not rest on being kept secret.",
+          "misconception": "Assumes that valuable commercial assets are trade secrets.",
+          "concept": "trade-secret"
+        },
+        {
+          "key": "B",
+          "text": "Intellectual property",
+          "correct": true,
+          "rationale": "Copyright is a legal right over creative works, which is the definition of intellectual property.",
+          "concept": "intellectual-property"
+        },
+        {
+          "key": "C",
+          "text": "Regulated",
+          "correct": false,
+          "rationale": "No rule dictates how the catalogue must be handled in the way personal or payment data is governed.",
+          "misconception": "Treats ownership rights as handling regulation.",
+          "concept": "regulated-data"
+        },
+        {
+          "key": "D",
+          "text": "Financial information",
+          "correct": false,
+          "rationale": "Royalty statements are financial. The catalogue itself is a creative asset.",
+          "misconception": "Confuses what earns money with data about money.",
+          "concept": "financial-information"
+        }
+      ],
+      "explanation": "Intellectual property is protected by legal rights such as copyright, patents and trademarks, and the protection works even when the work is published. A trade secret depends on secrecy, which is the opposite of a licensed catalogue.",
+      "teaching_point": "Intellectual property is protected by legal rights such as copyright, even when the work is public.",
+      "reinforcement_example": "A design agency's registered logo and its photographic portfolio are intellectual property that others may not copy without a licence."
+    },
+    {
+      "id": "3.3-077",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.data-types"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "non-human-readable-data",
+      "stem": "Which of the following is an example of non-human-readable data?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A printed invoice",
+          "correct": false,
+          "rationale": "A person can read it directly.",
+          "misconception": "Assumes that anything stored electronically needs a machine to interpret.",
+          "concept": "non-human-readable-data"
+        },
+        {
+          "key": "B",
+          "text": "A plain-text email",
+          "correct": false,
+          "rationale": "The text can be read directly by a person.",
+          "misconception": "Treats digital form as the same as machine-only form.",
+          "concept": "non-human-readable-data"
+        },
+        {
+          "key": "C",
+          "text": "A barcode on a parcel label",
+          "correct": true,
+          "rationale": "A person cannot interpret the bars without a scanner and software to decode them.",
+          "concept": "non-human-readable-data"
+        },
+        {
+          "key": "D",
+          "text": "A typed policy document",
+          "correct": false,
+          "rationale": "The words are readable by a person with no tools.",
+          "misconception": "Confuses a file format with readability.",
+          "concept": "non-human-readable-data"
+        }
+      ],
+      "explanation": "Human-readable data can be understood by a person directly. Non-human-readable data, such as barcodes, binary files and encoded strings, needs software or a device to interpret it. That affects controls such as content inspection, which can miss data it cannot decode.",
+      "teaching_point": "Non-human-readable data needs a device or software to interpret it, which can also hide it from simple content checks.",
+      "reinforcement_example": "A hospital wristband carries a barcode that nurses cannot read themselves, but a scanner links it to the patient's medication record."
+    },
+    {
+      "id": "3.3-078",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "critical-classification",
+      "stem": "Which classification label is used for data that the organisation cannot operate without?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Restricted",
+          "correct": false,
+          "rationale": "Restricted describes tight limits on who may see the data. It says nothing about operational dependence.",
+          "misconception": "Equates importance with secrecy.",
+          "concept": "restricted-classification"
+        },
+        {
+          "key": "B",
+          "text": "Sensitive",
+          "correct": false,
+          "rationale": "Sensitive data could cause harm if disclosed, but disclosure is not the concern in the question.",
+          "misconception": "Treats every important data set as sensitive.",
+          "concept": "sensitive-classification"
+        },
+        {
+          "key": "C",
+          "text": "Private",
+          "correct": false,
+          "rationale": "Private data concerns individuals' personal information.",
+          "misconception": "Mixes up personal data with operationally vital data.",
+          "concept": "private-classification"
+        },
+        {
+          "key": "D",
+          "text": "Critical",
+          "correct": true,
+          "rationale": "Critical data is data without which the organisation cannot function, so availability and integrity matter most.",
+          "concept": "critical-classification"
+        }
+      ],
+      "explanation": "Critical is the label for data that the business depends on to operate, so the controls it drives are about availability and integrity: redundancy, backups and recovery. Restricted, Sensitive and Private are mainly about who may see data.",
+      "teaching_point": "Critical data is data the organisation cannot operate without.",
+      "reinforcement_example": "A hospital's bed-management and theatre scheduling data is not secret, but wards cannot function if it is lost, so it is labelled critical."
+    },
+    {
+      "id": "3.3-079",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "critical-classification",
+      "stem": "A manufacturer labels its production-scheduling data Critical and its press releases Public. The security team is choosing controls for the scheduling data. Which control follows MOST directly from the Critical label?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Redundancy and frequent tested backups",
+          "correct": true,
+          "rationale": "Critical data must stay available and intact, so it needs resilience and proven recovery.",
+          "concept": "critical-classification"
+        },
+        {
+          "key": "B",
+          "text": "Tokenisation of every field before storage",
+          "correct": false,
+          "rationale": "Tokenisation protects confidentiality, which is not the main concern of a Critical label.",
+          "misconception": "Assumes every label implies confidentiality controls.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "C",
+          "text": "Mandatory full-disk encryption on all laptops",
+          "correct": false,
+          "rationale": "This protects data on lost devices and is not tied to how essential the scheduling data is.",
+          "misconception": "Applies a confidentiality control to an availability label.",
+          "concept": "data-at-rest"
+        },
+        {
+          "key": "D",
+          "text": "Geographic restrictions on all logins",
+          "correct": false,
+          "rationale": "Location rules limit access and are unrelated to whether the data is essential to operations.",
+          "misconception": "Links importance to access location.",
+          "concept": "geographic-restrictions"
+        }
+      ],
+      "explanation": "A label should drive the controls that fit it. Critical means the organisation cannot operate without the data, so the matching controls are resilience controls such as redundancy, frequent backups and tested recovery. Confidentiality controls fit labels such as Confidential or Restricted.",
+      "teaching_point": "Match controls to the label: Critical points to availability and integrity controls, not confidentiality controls.",
+      "reinforcement_example": "A bank that labels its payment-switching data Critical runs it across two sites with continuous replication, and rehearses recovery every quarter."
+    },
+    {
+      "id": "3.3-080",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "public-classification",
+      "stem": "A company's quarterly results are classified Confidential until the stock exchange announcement, after which they are published on its website. The records team asks whether the label should be reviewed at that point. What should happen to the label?",
+      "options": [
+        {
+          "key": "A",
+          "text": "It should stay Confidential permanently",
+          "correct": false,
+          "rationale": "Once the results are published, secrecy no longer serves a purpose, and holding the label causes needless restrictions.",
+          "misconception": "Believes a label never changes.",
+          "concept": "confidential-classification"
+        },
+        {
+          "key": "B",
+          "text": "It should be reclassified as Public once released",
+          "correct": true,
+          "rationale": "Data that has been approved for release to everyone no longer needs confidentiality controls, so the label changes.",
+          "concept": "public-classification"
+        },
+        {
+          "key": "C",
+          "text": "It should become Critical",
+          "correct": false,
+          "rationale": "Critical concerns operational dependence, not publication status.",
+          "misconception": "Confuses importance with release status.",
+          "concept": "critical-classification"
+        },
+        {
+          "key": "D",
+          "text": "It should become Restricted for audit reasons",
+          "correct": false,
+          "rationale": "Restricted is the tightest confidentiality label, which is the opposite of data on a public website.",
+          "misconception": "Assumes audit use calls for the tightest label.",
+          "concept": "restricted-classification"
+        }
+      ],
+      "explanation": "Classification reflects the data's current need for protection, and it can change over its life. Results are confidential before release and public afterwards. Reviewing labels as circumstances change keeps controls proportionate.",
+      "teaching_point": "Classification labels should change when the data's need for protection changes, such as on publication.",
+      "reinforcement_example": "A council's draft budget is labelled Confidential while councillors consider it and is reclassified as Public when it is published for consultation."
+    },
+    {
+      "id": "3.3-081",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "geographic-restrictions",
+      "stem": "A banking app compares a phone's reported position with that of the customer's previous login. A login from a phone placed in another country twenty minutes after one in London is flagged for extra checks, but is not blocked. Which concept does the bank use to raise the flag?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Data sovereignty",
+          "correct": false,
+          "rationale": "Sovereignty concerns which country's laws apply to stored data, not the position of a user's device.",
+          "misconception": "Mixes up where data is held with where a user is.",
+          "concept": "data-sovereignty"
+        },
+        {
+          "key": "B",
+          "text": "Geographic restrictions",
+          "correct": false,
+          "rationale": "These would block or limit access by location. This scenario only flags the login, so the location is being used as a signal.",
+          "misconception": "Treats any use of location as a restriction.",
+          "concept": "geographic-restrictions"
+        },
+        {
+          "key": "C",
+          "text": "Geolocation",
+          "correct": true,
+          "rationale": "Geolocation is the identification of a device's or user's physical position, which the bank is using as a risk signal.",
+          "concept": "geolocation"
+        },
+        {
+          "key": "D",
+          "text": "Data masking",
+          "correct": false,
+          "rationale": "Masking hides part of a value and has nothing to do with where a device is.",
+          "misconception": "Confuses a privacy technique with a location signal.",
+          "concept": "data-masking"
+        }
+      ],
+      "explanation": "Geolocation is information about where a device or user is. It can be used as a signal, for instance to flag an impossible journey, or as the basis for a restriction. Here it only triggers extra checks. A geographic restriction would deny or limit access based on that location.",
+      "teaching_point": "Geolocation is the position information; geographic restrictions are the rules that act on it.",
+      "reinforcement_example": "A retailer's fraud system raises the checks on an order when the card is used in a shop in one country and online from another within the hour."
+    },
+    {
+      "id": "3.3-082",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "type": "multi",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "data-sovereignty",
+      "stem": "A UK law firm holds the files of 300 clients with a cloud provider. The provider replicates nightly backups to a data centre in another country. A client's contract requires its files to stay under UK jurisdiction, and the firm's compliance lead asks what to do about the replication, which runs automatically every night. Which TWO actions BEST address the requirement? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Set the provider's region options so that primary and backup copies remain in UK regions",
+          "correct": true,
+          "rationale": "Keeping every copy in UK regions keeps the data under UK jurisdiction.",
+          "concept": "data-sovereignty"
+        },
+        {
+          "key": "B",
+          "text": "Mask the client names in the replicated backups",
+          "correct": false,
+          "rationale": "Masking hides values but the backups remain stored abroad, subject to that country's laws.",
+          "misconception": "Believes hiding values changes which country's laws apply.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "C",
+          "text": "Require the provider contractually to disclose and limit the locations where backups are held",
+          "correct": true,
+          "rationale": "A clear contractual limit and disclosure of locations lets the firm control and verify where data is held.",
+          "concept": "data-sovereignty"
+        },
+        {
+          "key": "D",
+          "text": "Encrypt the backups and leave them in the other country",
+          "correct": false,
+          "rationale": "Encryption protects confidentiality but the data is still physically held abroad and subject to that country's laws.",
+          "misconception": "Treats encryption as a way to avoid jurisdiction.",
+          "concept": "encryption-method"
+        },
+        {
+          "key": "E",
+          "text": "Accept the provider's global privacy statement as sufficient",
+          "correct": false,
+          "rationale": "A general statement does not commit the provider to keeping data in a given country.",
+          "misconception": "Relies on generic assurances in place of specific commitments.",
+          "concept": "third-party-vendor-risk"
+        }
+      ],
+      "select": 2,
+      "explanation": "Data sovereignty means data is subject to the laws of the country where it is stored. To meet a jurisdiction requirement, the firm must control where copies are held, through region settings, and make the provider commit to that in the contract. Encryption and masking protect confidentiality but do not change where the data sits.",
+      "teaching_point": "To meet a data sovereignty requirement, control and contractually fix where every copy of the data is stored.",
+      "reinforcement_example": "A health trust that must keep patient records inside the UK checks that its provider's disaster-recovery region is also in the UK before it signs."
+    },
+    {
+      "id": "3.3-083",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "data-at-rest",
+      "stem": "A laptop's drive is protected with full-disk encryption, and the laptop is stolen while powered off. Which data state is being protected?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Data sovereignty",
+          "correct": false,
+          "rationale": "Sovereignty is a legal consideration about jurisdiction. It is not a data state.",
+          "misconception": "Confuses a legal concept with a state of data.",
+          "concept": "data-sovereignty"
+        },
+        {
+          "key": "B",
+          "text": "Data in transit",
+          "correct": false,
+          "rationale": "Data in transit is moving across a network. This data is stored on a drive.",
+          "misconception": "Assumes any security control addresses movement.",
+          "concept": "data-in-use"
+        },
+        {
+          "key": "C",
+          "text": "Data in use",
+          "correct": false,
+          "rationale": "Data in use is being processed in memory, and the laptop is powered off.",
+          "misconception": "Overlooks that a powered-off device has nothing in use.",
+          "concept": "data-in-use"
+        },
+        {
+          "key": "D",
+          "text": "Data at rest",
+          "correct": true,
+          "rationale": "Data stored on a drive is data at rest, and full-disk encryption protects it.",
+          "concept": "data-at-rest"
+        }
+      ],
+      "explanation": "Data at rest is stored data, such as the contents of a drive. Full-disk encryption protects it if the device is lost or stolen. Data in transit crosses networks and data in use is being processed, and each needs its own controls.",
+      "teaching_point": "Full-disk encryption protects data at rest.",
+      "reinforcement_example": "A courier company encrypts the storage on its handheld scanners so that a scanner left in a van reveals nothing about customers."
+    },
+    {
+      "id": "3.3-084",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.considerations",
+        "3.3.methods"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "data-state-control-selection",
+      "stem": "A clinic sends patient letters from its server to a cloud print service over a public network. The letters contain names and diagnoses. Which TWO controls protect the letters while they are travelling? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Full-disk encryption on the clinic server",
+          "correct": false,
+          "rationale": "This protects stored data on the server, not letters that are crossing the network.",
+          "misconception": "Applies an at-rest control to data in transit.",
+          "concept": "data-at-rest"
+        },
+        {
+          "key": "B",
+          "text": "TLS (transport layer security) between the server and the service",
+          "correct": true,
+          "rationale": "TLS (transport layer security) encrypts the connection, so the letters cannot be read on the way.",
+          "concept": "data-state-control-selection"
+        },
+        {
+          "key": "C",
+          "text": "Masking the letters in the print queue",
+          "correct": false,
+          "rationale": "Masking changes what is displayed or stored. It does not protect the letters while they cross a network.",
+          "misconception": "Treats a display control as a transport control.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "D",
+          "text": "An IPSec (internet protocol security) VPN (virtual private network) tunnel between the two sites",
+          "correct": true,
+          "rationale": "A VPN (virtual private network) tunnel encrypts traffic between the sites, protecting the letters in transit.",
+          "concept": "data-state-control-selection"
+        },
+        {
+          "key": "E",
+          "text": "Hashing each letter after it is sent",
+          "correct": false,
+          "rationale": "Hashing is one-way and does not protect the content while it is travelling.",
+          "misconception": "Believes hashing hides data from eavesdroppers.",
+          "concept": "hashing"
+        }
+      ],
+      "select": 2,
+      "explanation": "Data in transit is protected by encrypting the connection, for example with TLS (transport layer security) between applications or with a VPN (virtual private network) tunnel between sites. Disk encryption protects data at rest, masking changes what people see and hashing is one-way, so none of them protects a letter on its journey.",
+      "teaching_point": "Protect data in transit by encrypting the connection, using TLS (transport layer security) or a VPN (virtual private network).",
+      "reinforcement_example": "A bank sends its daily transaction file to a card processor over a TLS-protected channel, while the file sits encrypted on disk at both ends."
+    },
+    {
+      "id": "3.3-085",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "data-masking",
+      "stem": "A bank's developers need realistic customer records in a test system. The test data must keep the original format, must not reveal real names or account numbers and must offer no way back to the real values. Which method BEST meets this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Masking",
+          "correct": true,
+          "rationale": "Masking replaces real values with realistic substitutes that keep the format and cannot be reversed to the originals.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "B",
+          "text": "Tokenization",
+          "correct": false,
+          "rationale": "Tokens map back to the real values through a lookup, so a route to the originals exists.",
+          "misconception": "Treats a reversible substitute as irreversible.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "C",
+          "text": "Hashing",
+          "correct": false,
+          "rationale": "Hash output has a fixed, different format and is not realistic test data.",
+          "misconception": "Assumes any one-way function gives usable test data.",
+          "concept": "hashing"
+        },
+        {
+          "key": "D",
+          "text": "Encryption",
+          "correct": false,
+          "rationale": "Ciphertext does not keep the format and can be reversed with the key.",
+          "misconception": "Believes encryption yields realistic, safe test data.",
+          "concept": "encryption-method"
+        }
+      ],
+      "explanation": "Static masking creates a realistic copy of data with sensitive values replaced by plausible ones, so developers can test without seeing real people's details. Tokenisation keeps a mapping back to the original, hashing and encryption change the format, and encryption can be reversed.",
+      "teaching_point": "Use masking to create realistic, irreversible substitutes for test and training data.",
+      "reinforcement_example": "A university gives its software supplier a copy of the student system in which every name, date of birth and address has been replaced with generated values of the same shape."
+    },
+    {
+      "id": "3.3-086",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "permission-restrictions",
+      "stem": "A finance folder is protected by full-disk encryption on the file server, yet a leak shows that any domain user could open the payroll files. Which method BEST prevents a repeat?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Obfuscation",
+          "correct": false,
+          "rationale": "Obfuscation makes data harder to understand but does not decide who may open it.",
+          "misconception": "Treats making content confusing as access control.",
+          "concept": "obfuscation"
+        },
+        {
+          "key": "B",
+          "text": "Permission restrictions",
+          "correct": true,
+          "rationale": "Permissions limit which accounts can open each file, so only authorised staff can reach the payroll data.",
+          "concept": "permission-restrictions"
+        },
+        {
+          "key": "C",
+          "text": "Geographic restrictions",
+          "correct": false,
+          "rationale": "Location rules do not fix a folder that every domain user can read from inside the network.",
+          "misconception": "Assumes location controls solve internal over-permission.",
+          "concept": "geographic-restrictions"
+        },
+        {
+          "key": "D",
+          "text": "Hashing",
+          "correct": false,
+          "rationale": "Hashing is one-way and would make the payroll files unusable.",
+          "misconception": "Applies a one-way function to data that must be read.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "Disk encryption protects data when the device is off or stolen. Once the server is running and a user is signed in, the system decrypts files for any account that has permission. The fix for over-broad access is to restrict permissions so that only authorised accounts can open the files.",
+      "teaching_point": "Use permission restrictions to control who can access data; encryption at rest does not do that.",
+      "reinforcement_example": "A solicitor's firm discovers that a shared drive holding client files is open to every employee, and replaces the blanket access with permissions for each case team."
+    },
+    {
+      "id": "3.3-087",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "geographic-restrictions",
+      "stem": "A SaaS (software as a service) provider blocks administrator logins from countries where it has no staff. Which method is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Segmentation",
+          "correct": false,
+          "rationale": "Segmentation separates systems or data into zones. This rule decides by location.",
+          "misconception": "Treats any blocking rule as segmentation.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "B",
+          "text": "Obfuscation",
+          "correct": false,
+          "rationale": "Obfuscation makes data harder to understand and does not block logins.",
+          "misconception": "Confuses hiding data with restricting access.",
+          "concept": "obfuscation"
+        },
+        {
+          "key": "C",
+          "text": "Geographic restrictions",
+          "correct": true,
+          "rationale": "Access is allowed or denied according to where the request comes from.",
+          "concept": "geographic-restrictions"
+        },
+        {
+          "key": "D",
+          "text": "Permission restrictions",
+          "correct": false,
+          "rationale": "Permissions depend on who the account is. This rule depends on where the login originates.",
+          "misconception": "Assumes every access rule is based on identity.",
+          "concept": "permission-restrictions"
+        }
+      ],
+      "explanation": "Geographic restrictions limit access by location, for example by blocking requests from regions where the organisation has no legitimate users. They reduce exposure but are not complete, because attackers can route through allowed locations.",
+      "teaching_point": "Geographic restrictions allow or deny access based on where a request comes from.",
+      "reinforcement_example": "A council's online payment portal rejects connections from outside the UK, because all of its residents and staff are based there."
+    },
+    {
+      "id": "3.3-088",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "obfuscation",
+      "stem": "A developer replaces readable variable names in a shared script with meaningless ones so that contractors find it harder to understand. Which method is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Encryption",
+          "correct": false,
+          "rationale": "Encryption needs a key to read the content. The script remains readable code, just confusing.",
+          "misconception": "Believes any scrambling of content is encryption.",
+          "concept": "encryption-method"
+        },
+        {
+          "key": "B",
+          "text": "Masking",
+          "correct": false,
+          "rationale": "Masking replaces parts of data values, such as card digits, rather than rewriting code.",
+          "misconception": "Mixes up hiding data values with confusing code.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "C",
+          "text": "Hashing",
+          "correct": false,
+          "rationale": "Hashing produces a one-way digest and would make the script unusable.",
+          "misconception": "Treats one-way functions as a way to disguise code.",
+          "concept": "hashing"
+        },
+        {
+          "key": "D",
+          "text": "Obfuscation",
+          "correct": true,
+          "rationale": "Making the content harder to understand without making it unreadable to the machine is obfuscation.",
+          "concept": "obfuscation"
+        }
+      ],
+      "explanation": "Obfuscation makes something deliberately hard to follow, such as code with meaningless names, while it still works. It slows down a determined reader but is not real protection, so it should not replace encryption or access control.",
+      "teaching_point": "Obfuscation makes data or code harder to understand; it is not a substitute for encryption.",
+      "reinforcement_example": "A mobile app developer runs the release build through a tool that renames classes and methods to meaningless strings, to slow anyone who tries to reverse-engineer it."
+    },
+    {
+      "id": "3.3-089",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "multi",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "data-protection-method-selection",
+      "stem": "A logistics firm's HR database sits on the same network as the warehouse scanners, and 200 staff accounts can read it, although only the five-person HR team needs to. The database holds salary and disciplinary records, and a recent audit rated the exposure as high. The firm wants to reduce exposure without altering the stored values. Which TWO methods BEST achieve this? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hashing every field in the HR database",
+          "correct": false,
+          "rationale": "Hashing is one-way. The HR team could no longer read the data they need.",
+          "misconception": "Applies a one-way function to data that must stay usable.",
+          "concept": "hashing"
+        },
+        {
+          "key": "B",
+          "text": "Moving the HR database into its own segment",
+          "correct": true,
+          "rationale": "A separate segment with controlled access stops devices such as scanners reaching the database.",
+          "concept": "segmentation"
+        },
+        {
+          "key": "C",
+          "text": "Limiting query rights to the HR team",
+          "correct": true,
+          "rationale": "Only accounts that need the data can read it, which removes the exposure from the other staff.",
+          "concept": "permission-restrictions"
+        },
+        {
+          "key": "D",
+          "text": "Obfuscating the table names",
+          "correct": false,
+          "rationale": "Renaming tables slows an attacker but does not control who can read the data.",
+          "misconception": "Treats confusing names as access control.",
+          "concept": "obfuscation"
+        },
+        {
+          "key": "E",
+          "text": "Blocking logins from other countries",
+          "correct": false,
+          "rationale": "Location rules do nothing about staff already inside the network.",
+          "misconception": "Assumes location restrictions fix internal over-exposure.",
+          "concept": "geographic-restrictions"
+        }
+      ],
+      "select": 2,
+      "explanation": "Two exposures exist: the database is reachable from devices that have no reason to touch it, and many accounts can read it. Segmentation addresses the first and permission restrictions the second. Neither changes the stored values, and the other options either break usability or do not control access.",
+      "teaching_point": "Combine segmentation, to limit which systems can reach data, with permission restrictions, to limit which accounts can read it.",
+      "reinforcement_example": "A hospital puts its patient database in a dedicated network zone and limits read access to clinical staff, so that a compromised printer cannot reach it and the finance team cannot browse it."
     }
   ]
 }

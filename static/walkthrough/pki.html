@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificates and PKI, step by step</title>
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="pki.css">
+</head>
+<body>
+<main class="deck" aria-label="Worked example of certificates and public key infrastructure">
+  <header class="bar"><span class="bar-title">Certificates and PKI: a worked example</span><span id="count" class="muted"></span></header>
+
+  <section class="slide" data-id="title">
+    <h1>Certificates and PKI</h1>
+    <p class="lead">A certificate proves which public key belongs to which name.</p>
+    <p data-step="1">Anyone can make a key pair, including a fake site. A visitor needs someone they already trust to say whose public key it is.</p>
+    <p data-step="2">That someone is a <strong>certificate authority (CA)</strong>. <strong>PKI (public key infrastructure)</strong> is the whole system: CAs, certificates, and the checks a browser makes.</p>
+    <p data-step="3" class="muted">The running example is a charity&rsquo;s donation site, donate.example.org. It is made up, not a question from the bank.</p>
+  </section>
+
+  <section class="slide" data-id="keys">
+    <h2>A key pair: one shared, one secret</h2>
+    <div id="keysFlow"></div>
+    <p id="keysNote" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="csr">
+    <h2>The CSR: the request to the CA</h2>
+    <div class="cols">
+      <div class="pki-doc">
+        <h3>CSR (certificate signing request)</h3>
+        <ul class="pki-rows">
+          <li data-step="1"><span class="pki-key pki-public">Public key</span> The server&rsquo;s public key.</li>
+          <li data-step="2"><strong>Identity.</strong> The name donate.example.org (and any other names wanted), plus the organisation.</li>
+          <li data-step="3"><strong>Signature.</strong> Made with the server&rsquo;s private key. It shows the sender holds the matching private key.</li>
+        </ul>
+      </div>
+      <div class="pki-doc pki-not" data-step="4">
+        <h3>Not in the CSR</h3>
+        <ul class="pki-rows">
+          <li><span class="pki-key pki-private">Private key</span> It never leaves the server. The CA has no use for it.</li>
+          <li><strong>The CA&rsquo;s signature.</strong> A CSR is only a request. It is not a certificate, so nobody should trust it yet.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-id="ca">
+    <h2>The CA validates and signs</h2>
+    <div id="caFlow"></div>
+    <div id="caCert"></div>
+    <p id="caNote" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="chain">
+    <h2>The chain of trust</h2>
+    <div class="cols">
+      <div id="chainViz"></div>
+      <div id="chainSide" class="card"></div>
+    </div>
+    <p id="chainNote" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="checks">
+    <h2>What the browser checks</h2>
+    <div id="checksViz"></div>
+    <div id="checksResult"></div>
+    <p id="checksNote" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="revoked">
+    <h2>Revoked, yet inside its dates</h2>
+    <div id="revViz" class="pki-scroll"></div>
+    <ul id="revVerdicts" class="pki-verdicts"></ul>
+    <p id="revNote" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="methods">
+    <h2>CRL, OCSP and OCSP stapling</h2>
+    <div id="methCards"></div>
+    <div id="methBody"></div>
+    <p id="methNote" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="types">
+    <h2>Kinds of certificate</h2>
+    <div class="pki-types">
+      <div class="pki-type" data-step="1">
+        <h3>Self-signed</h3>
+        <dl>
+          <dt>Signed by</dt><dd>Its own private key. No outside party vouches for it.</dd>
+          <dt>Browser</dt><dd>Warns, unless the certificate was added to the trust store.</dd>
+          <dt>Use</dt><dd>Labs and internal tests. Every root certificate is self-signed too; it is trusted only because it is in the trust store.</dd>
+        </dl>
+      </div>
+      <div class="pki-type" data-step="2">
+        <h3>Third-party (public CA)</h3>
+        <dl>
+          <dt>Signed by</dt><dd>A CA outside the charity that browsers already trust.</dd>
+          <dt>Browser</dt><dd>Trusted by default, through a chain to a root in the trust store.</dd>
+          <dt>Use</dt><dd>Public sites such as donate.example.org.</dd>
+        </dl>
+      </div>
+      <div class="pki-type" data-step="3">
+        <h3>Wildcard</h3>
+        <dl>
+          <dt>Name</dt><dd>*.example.org</dd>
+          <dt>Covers</dt><dd>One level only: www.example.org and donate.example.org.</dd>
+          <dt>Does not cover</dt><dd>a.donate.example.org (two levels). It does not match the bare example.org either.</dd>
+          <dt>Risk</dt><dd>One private key covers every name, so one theft hits them all.</dd>
+        </dl>
+      </div>
+      <div class="pki-type" data-step="4">
+        <h3>SAN (subject alternative name)</h3>
+        <dl>
+          <dt>What</dt><dd>A list of names inside one certificate, such as donate.example.org, www.example.org and example.org.</dd>
+          <dt>Browser</dt><dd>Matches the address in the bar against the SAN list.</dd>
+          <dt>Use</dt><dd>Several different names on one certificate.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-id="traps">
+    <h2>Wording clues and traps</h2>
+    <div class="pki-cluehead" aria-hidden="true"><span>If the question says</span><span>Think</span></div>
+    <ul class="pki-clues">
+      <li data-step="1"><span class="pki-q">The certificate is inside its dates but is rejected</span><span><strong>Revoked.</strong> Dates and revocation are separate checks.</span></li>
+      <li data-step="2"><span class="pki-q">The browser trusts the root, but the certificate still fails</span><span>A trusted root only proves who signed the chain. It does <strong>not</strong> undo a revocation.</span></li>
+      <li data-step="3"><span class="pki-q">A list downloaded and refreshed on a schedule</span><span><strong>CRL.</strong> &ldquo;Asks in real time&rdquo; points to <strong>OCSP</strong>.</span></li>
+      <li data-step="4"><span class="pki-q">Visitors should not depend on the CA&rsquo;s responder</span><span><strong>OCSP stapling.</strong> The server attaches the signed answer.</span></li>
+      <li data-step="5"><span class="pki-q">What is sent to the CA to get a certificate</span><span><strong>The CSR:</strong> public key and identity. Never the private key.</span></li>
+      <li data-step="6"><span class="pki-q">What the private key is for</span><span>Signing and decrypting. It <strong>stays with the owner</strong>. If it leaks, revoke and reissue.</span></li>
+      <li data-step="7"><span class="pki-q">Many subdomains, one certificate</span><span><strong>Wildcard</strong>, one level only. <strong>SAN</strong> for a list of different names. <strong>Self-signed</strong> means no outside party vouches.</span></li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="check">
+    <h2>Before the exam</h2>
+    <ul class="checks">
+      <li data-step="1">The CSR carries the public key and identity. The private key never leaves the server.</li>
+      <li data-step="2">The CA signs. The certificate binds the public key to the name.</li>
+      <li data-step="3">Browser checks: chain to a trusted root, name in the SAN list, dates, not revoked.</li>
+      <li data-step="4">Revoked can still be inside its dates. A trusted root does not undo it.</li>
+      <li data-step="5">CRL is a list. OCSP is a live question. Stapling is the server bringing the answer.</li>
+      <li data-step="6">Self-signed has no outside voucher. Wildcard covers one level. SAN lists several names.</li>
+    </ul>
+  </section>
+
+  <footer class="controls">
+    <button id="prev" type="button">Back</button>
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <button id="next" type="button" class="primary">Next</button>
+    <div id="dots" class="dots" aria-hidden="true"></div>
+  </footer>
+  <p id="caption" class="sr-only" aria-live="polite"></p>
+</main>
+<script src="deck.js"></script>
+<script src="pki.js"></script>
+</body>
+</html>

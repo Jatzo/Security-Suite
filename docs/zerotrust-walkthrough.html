@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero Trust, step by step</title>
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --text: #1b2230; --muted: #5b6577; --border: #d5dae3;
+  --accent: #1f5fd1; --accent-ink: #ffffff; --accent-soft: #e3ecfb;
+  --good: #137a3f; --good-soft: #dff3e6; --bad: #b4281f; --bad-soft: #fbe3e1; --warn: #9a6200; --warn-soft: #fdf0d2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161d; --surface: #1a2029; --text: #e7ebf2; --muted: #9aa5b8; --border: #2e3746;
+    --accent: #6ea0ff; --accent-ink: #0c1220; --accent-soft: #1d2c4a;
+    --good: #5fd08a; --good-soft: #14301f; --bad: #ff8b82; --bad-soft: #3a1a18; --warn: #f2bf5b; --warn-soft: #382b10;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--muted); }
+
+.deck { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); height: 100vh; max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.bar { grid-area: 1 / 1; display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+.bar-title { font-weight: 600; }
+
+.slide { grid-area: 2 / 1; overflow: auto; padding: 28px 4px 12px; opacity: 0; visibility: hidden; transform: translateX(14px); transition: opacity .35s, transform .35s, visibility .35s; }
+.slide.active { opacity: 1; visibility: visible; transform: none; }
+.slide h1 { font-size: 2.6rem; line-height: 1.15; margin: 8vh 0 12px; }
+.slide h2 { font-size: 1.9rem; margin: 0 0 14px; }
+.lead { font-size: 1.25rem; color: var(--muted); max-width: 40ch; }
+.note { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin-top: 16px; min-height: 2.6em; }
+.testline { font-weight: 600; margin: 14px 0 0; min-height: 1.6em; }
+
+html.js [data-step] { opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
+html.js [data-step].shown { opacity: 1; transform: none; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.needs, .method { padding-left: 1.3em; margin: 0; }
+.needs li, .method li { margin-bottom: 12px; }
+.needs.small { font-size: .95rem; }
+.needs.small li { padding: 6px 8px; border-radius: 6px; transition: background .3s; }
+.needs.small li.on { background: var(--accent-soft); }
+.points { padding-left: 1.2em; margin-top: 18px; }
+.points li { margin-bottom: 10px; }
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { padding: 8px 0 8px 2em; position: relative; font-size: 1.15rem; }
+.checks li::before { content: ""; position: absolute; left: 0; top: .75em; width: 1.05em; height: 1.05em; border: 2px solid var(--good); border-radius: 4px; }
+.checks li.shown::after { content: ""; position: absolute; left: .3em; top: .85em; width: .35em; height: .7em; border: solid var(--good); border-width: 0 3px 3px 0; transform: rotate(40deg); }
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; font-size: .95rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--bg); }
+tr.scan td { background: var(--accent-soft); }
+tr.hit-allow td { background: var(--good-soft); }
+tr.hit-deny td { background: var(--bad-soft); }
+tr.warn td { background: var(--warn-soft); }
+tr.implicit td { color: var(--muted); font-style: italic; }
+tr.fresh { animation: pop .5s; }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+td.act-allow { color: var(--good); font-weight: 700; }
+td.act-deny { color: var(--bad); font-weight: 700; }
+td.num { color: var(--muted); width: 2.2em; }
+.nets td:first-child { font-weight: 600; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; min-height: 12em; }
+.card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.card dl { display: grid; grid-template-columns: 6.5em 1fr; gap: 4px 10px; margin: 0 0 10px; font-size: .95rem; }
+.card dt { color: var(--muted); }
+.card dd { margin: 0; }
+.chip { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .95rem; }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.wait { background: var(--accent-soft); color: var(--accent); }
+
+.controls { grid-area: 3 / 1; display: flex; align-items: center; gap: 10px; padding: 14px 0 18px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+button { font: inherit; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary, button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+.dots { display: flex; gap: 6px; margin-left: auto; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--border); cursor: pointer; }
+.dots i.on { background: var(--accent); }
+
+@media (max-width: 720px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .slide h1 { font-size: 2rem; margin-top: 3vh; }
+  .slide h2 { font-size: 1.5rem; }
+  .dots { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide, html.js [data-step], tr.fresh { transition: none; animation: none; }
+}
+</style>
+<style>
+/* Zero Trust walkthrough. Every class starts with zt-. Uses the variables from deck.css. */
+
+.zt-card { min-height: 0; }
+.zt-card h3 { font-size: 1.2rem; }
+.zt-card p { margin: 6px 0; }
+.zt-clue { color: var(--muted); font-size: .95rem; }
+.zt-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+
+/* the two planes */
+.zt-plane { background: var(--surface); border: 2px solid var(--border); border-radius: 10px; padding: 8px 14px 14px; transition: box-shadow .3s; }
+.zt-plane.on { box-shadow: 0 0 0 3px var(--accent); border-color: var(--accent); }
+.zt-plane-title { font-weight: 700; margin-bottom: 8px; }
+.zt-line { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+.zt-node { flex: 1 1 11em; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; padding: 8px 12px; transition: box-shadow .3s, background .3s; }
+.zt-node strong { display: block; }
+.zt-node span { display: block; font-size: .9rem; color: var(--muted); }
+.zt-node.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.zt-arrow { align-self: center; font-size: 1.5rem; color: var(--muted); }
+.zt-bridge { text-align: center; padding: 6px 0; color: var(--muted); }
+.zt-bridge.on { font-weight: 700; color: var(--accent); }
+.zt-zone { flex: 1 1 11em; border: 2px dashed var(--warn); border-radius: 10px; padding: 6px 8px 8px; background: var(--warn-soft); transition: box-shadow .3s; }
+.zt-zone.on { box-shadow: 0 0 0 3px var(--warn); }
+.zt-zone-title { font-weight: 700; font-size: .9rem; color: var(--warn); margin-bottom: 4px; }
+
+/* context sources */
+.zt-sources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.zt-src { background: var(--surface); border: 2px solid var(--border); border-radius: 8px; padding: 10px 12px; min-height: 9.5em; transition: box-shadow .3s, background .3s; }
+.zt-src h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.zt-src p { margin: 0; font-size: .92rem; }
+.zt-src.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.zt-engine { margin-top: 12px; padding: 10px 14px; border: 2px solid var(--border); border-radius: 8px; background: var(--surface); text-align: center; }
+.zt-engine.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+
+/* sequence diagram: four actors, eight tracks; an arrow runs from the middle of one actor to the middle of another */
+.zt-actors, .zt-mrow { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.zt-actors { margin-bottom: 4px; }
+.zt-actor { background: var(--surface); border: 2px solid var(--border); border-radius: 8px; padding: 6px 8px; margin: 0 6px; text-align: center; transition: box-shadow .3s, background .3s; }
+.zt-actor strong { display: block; font-size: .95rem; }
+.zt-actor span { display: block; font-size: .8rem; color: var(--muted); }
+.zt-actor em { display: block; font-size: .72rem; font-style: normal; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.zt-actor.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.zt-a0 { grid-column: 1 / span 2; }
+.zt-a1 { grid-column: 3 / span 2; }
+.zt-a2 { grid-column: 5 / span 2; }
+.zt-a3 { grid-column: 7 / span 2; }
+.zt-s01 { grid-column: 2 / 4; }
+.zt-s02 { grid-column: 2 / 6; }
+.zt-s03 { grid-column: 2 / 8; }
+.zt-s12 { grid-column: 4 / 6; }
+.zt-s13 { grid-column: 4 / 8; }
+.zt-s23 { grid-column: 6 / 8; }
+.zt-self0 { grid-column: 1 / span 2; }
+.zt-self1 { grid-column: 3 / span 2; }
+.zt-self2 { grid-column: 5 / span 2; }
+.zt-self3 { grid-column: 7 / span 2; }
+
+.zt-rows {
+  background-image: linear-gradient(var(--border), var(--border)), linear-gradient(var(--border), var(--border)), linear-gradient(var(--border), var(--border)), linear-gradient(var(--border), var(--border));
+  background-size: 2px 100%, 2px 100%, 2px 100%, 2px 100%;
+  background-position: 12.5% 0, 37.5% 0, 62.5% 0, 87.5% 0;
+  background-repeat: no-repeat;
+}
+.zt-mrow { align-items: end; min-height: 3.2em; padding: 4px 0; }
+.zt-mrow.fut { visibility: hidden; }
+.zt-arr { position: relative; text-align: center; padding: 0 2px; }
+.zt-label { display: inline-block; font-size: .88rem; line-height: 1.25; background: var(--bg); padding: 0 6px; margin-bottom: 7px; }
+.zt-ln { display: block; position: relative; height: 0; border-top: 3px solid currentColor; color: var(--muted); }
+.zt-ln::after { content: ""; position: absolute; top: -6px; border-style: solid; border-color: transparent; }
+.zt-r .zt-ln::after { right: -2px; border-width: 5px 0 5px 10px; border-left-color: currentColor; }
+.zt-l .zt-ln::after { left: -2px; border-width: 5px 10px 5px 0; border-right-color: currentColor; }
+.zt-selfbox { background: var(--surface); border: 2px solid var(--border); border-radius: 8px; padding: 4px 8px; margin: 0 6px; font-size: .88rem; line-height: 1.25; text-align: center; }
+.zt-mrow.past .zt-arr, .zt-mrow.past .zt-selfbox { opacity: .7; }
+.zt-mrow.cur .zt-ln { color: var(--accent); }
+.zt-mrow.cur .zt-label { background: var(--accent-soft); font-weight: 700; border-radius: 4px; }
+.zt-mrow.cur .zt-selfbox { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); font-weight: 700; }
+.zt-mrow.cur.fresh .zt-r { animation: zt-wipe-r .7s ease-out; }
+.zt-mrow.cur.fresh .zt-l { animation: zt-wipe-l .7s ease-out; }
+.zt-mrow.cur.fresh .zt-selfbox { animation: zt-pop .5s ease-out; }
+@keyframes zt-wipe-r { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes zt-wipe-l { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes zt-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* verdict slide */
+.zt-ctxtable td, .zt-ctxtable th { white-space: normal; vertical-align: top; }
+.zt-ctxtable td:first-child { font-weight: 700; white-space: nowrap; }
+.zt-verdict { min-height: 11em; }
+
+/* threat scope reduction */
+.zt-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.zt-panel { background: var(--surface); border: 2px solid var(--border); border-radius: 10px; padding: 10px 14px 14px; }
+.zt-panel h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.zt-wall { border: 2px dashed var(--warn); border-radius: 8px; padding: 8px; background: var(--warn-soft); }
+.zt-wall p { margin: 0 0 6px; font-size: .85rem; font-weight: 700; color: var(--warn); }
+.zt-tile { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; margin-bottom: 6px; background: var(--surface); border: 2px solid var(--border); border-radius: 6px; }
+.zt-tile:last-child { margin-bottom: 0; }
+.zt-gated { border-left: 8px solid var(--accent); }
+.zt-gate { font-size: .8rem; color: var(--muted); }
+.zt-badge { font-weight: 700; font-size: .9rem; min-width: 6.5em; text-align: right; }
+.zt-tile.reach { border-color: var(--bad); background: var(--bad-soft); }
+.zt-tile.reach .zt-badge { color: var(--bad); }
+.zt-tile.block { border-color: var(--good); background: var(--good-soft); }
+.zt-tile.block .zt-badge { color: var(--good); }
+
+/* clue table */
+.zt-table td, .zt-table th { white-space: normal; vertical-align: top; }
+.zt-table td:last-child { font-weight: 700; }
+
+@media (max-width: 720px) {
+  .zt-three, .zt-sources, .zt-panels { grid-template-columns: minmax(0, 1fr); }
+  .zt-src { min-height: 0; }
+  .zt-label { font-size: .72rem; padding: 0 2px; }
+  .zt-actor { margin: 0 2px; padding: 4px 2px; }
+  .zt-actor strong { font-size: .8rem; }
+  .zt-actor span, .zt-actor em { display: none; }
+  .zt-selfbox { font-size: .72rem; margin: 0 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zt-mrow.cur.fresh .zt-r, .zt-mrow.cur.fresh .zt-l, .zt-mrow.cur.fresh .zt-selfbox { animation: none; }
+  .zt-plane, .zt-node, .zt-zone, .zt-src, .zt-actor { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="deck" aria-label="Walkthrough of Zero Trust: control plane, data plane and one access request">
+  <header class="bar"><span class="bar-title">Zero Trust: never trust, always verify</span><span id="count" class="muted"></span></header>
+
+  <section class="slide" data-id="title">
+    <h1>Zero Trust</h1>
+    <p class="lead">Never trust, always verify, followed through one loan application.</p>
+    <p data-step="1">Objective 1.2. The running example: Dana, a contractor at a partner firm, asks a bank for the loan application.</p>
+    <p data-step="2" class="muted">Press <strong>Next</strong> or the right arrow key to step through, or press <strong>Play</strong> to watch it run.</p>
+  </section>
+
+  <section class="slide" data-id="perimeter">
+    <h2>From the perimeter to Zero Trust</h2>
+    <div class="cols">
+      <div class="card zt-card" data-step="1">
+        <h3>Perimeter trust</h3>
+        <p>A strong wall, with trust inside it. Once a user is past the firewall or the VPN, they can reach a great deal.</p>
+        <p class="zt-clue">Weakness: one stolen login opens the whole inside.</p>
+      </div>
+      <div class="card zt-card" data-step="2">
+        <h3>Zero Trust</h3>
+        <p>Where you are earns no trust. Every request for every resource is checked, every time. Assume an attacker may already be inside.</p>
+        <p class="zt-clue">Strength: a stolen login reaches little.</p>
+      </div>
+    </div>
+    <p data-step="3" class="note"><strong>Never trust, always verify.</strong> Dana is a contractor, so the bank checks her request even though she has signed in before.</p>
+  </section>
+
+  <section class="slide" data-id="planes">
+    <h2>Two planes</h2>
+    <div class="zt-planes">
+      <div id="zt-control" class="zt-plane">
+        <div class="zt-plane-title">Control plane: decides</div>
+        <div class="zt-line">
+          <div id="zt-engine" class="zt-node"><strong>Policy engine</strong><span>decides: grant, deny or revoke</span></div>
+          <div id="zt-admin" class="zt-node"><strong>Policy administrator</strong><span>instructs the enforcement point</span></div>
+        </div>
+      </div>
+      <div id="zt-bridge" class="zt-bridge">&darr; the instruction goes to the enforcement point</div>
+      <div id="zt-data" class="zt-plane">
+        <div class="zt-plane-title">Data plane: carries the traffic</div>
+        <div class="zt-line">
+          <div id="zt-subject" class="zt-node"><strong>Subject and system</strong><span>the user and their device</span></div>
+          <span class="zt-arrow" aria-hidden="true">&rarr;</span>
+          <div id="zt-pep" class="zt-node"><strong>Policy enforcement point</strong><span>lets the session through or cuts it</span></div>
+          <span class="zt-arrow" aria-hidden="true">&rarr;</span>
+          <div id="zt-zone" class="zt-zone">
+            <div class="zt-zone-title">Implicit trust zone</div>
+            <div id="zt-resource" class="zt-node"><strong>Resource</strong><span>the application or data</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p id="zt-planes-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="ideas">
+    <h2>What the control plane does</h2>
+    <div class="zt-three">
+      <div class="card zt-card" data-step="1">
+        <h3>Adaptive identity</h3>
+        <p>Trust is judged again for each request, using context such as the device, the place and the behaviour. The same user can get different answers.</p>
+        <p class="zt-clue">Clue: trust changes with context.</p>
+      </div>
+      <div class="card zt-card" data-step="2">
+        <h3>Threat scope reduction</h3>
+        <p>Limit how far any one account, device or session can reach, so a breach stays small.</p>
+        <p class="zt-clue">Clue: limit the damage.</p>
+      </div>
+      <div class="card zt-card" data-step="3">
+        <h3>Policy-driven access control</h3>
+        <p>Access follows written policy, which the policy engine applies at each request. It is not decided by where the user sits.</p>
+        <p class="zt-clue">Clue: access follows policy.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-id="context">
+    <h2>What feeds the decision</h2>
+    <div class="zt-sources">
+      <div id="zt-src1" class="zt-src"><h3>Device health</h3><p data-step="1">Dana's laptop is patched, its disk is encrypted and its security agent is running. <strong>Pass.</strong></p></div>
+      <div id="zt-src2" class="zt-src"><h3>Sign-in risk</h3><p data-step="2">Password and MFA (multi-factor authentication) passed. Normal behaviour. <strong>Low risk.</strong></p></div>
+      <div id="zt-src3" class="zt-src"><h3>Location</h3><p data-step="3">The request comes from a country and a time that her contract allows. <strong>Expected.</strong></p></div>
+      <div id="zt-src4" class="zt-src"><h3>Threat intelligence</h3><p data-step="4">The source address is not on any list of known bad sources. <strong>Clean.</strong></p></div>
+    </div>
+    <div id="zt-ctx-engine" class="zt-engine"></div>
+    <p id="zt-context-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="request">
+    <h2>One request, step by step</h2>
+    <div id="zt-request-diagram"></div>
+    <p id="zt-request-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="answers">
+    <h2>When the answer is not yes</h2>
+    <div class="cols">
+      <div class="tablewrap" id="zt-answers-table"></div>
+      <div id="zt-answers-card" class="card zt-verdict"></div>
+    </div>
+  </section>
+
+  <section class="slide" data-id="scope">
+    <h2>Threat scope reduction</h2>
+    <div class="zt-panels">
+      <div class="zt-panel">
+        <h3>Perimeter trust</h3>
+        <div class="zt-wall">
+          <p>Inside the network: trusted</p>
+          <div id="zt-p1" class="zt-tile"><span>Loan application</span><span class="zt-badge"></span></div>
+          <div id="zt-p2" class="zt-tile"><span>Customer records</span><span class="zt-badge"></span></div>
+          <div id="zt-p3" class="zt-tile"><span>HR system</span><span class="zt-badge"></span></div>
+          <div id="zt-p4" class="zt-tile"><span>Payments</span><span class="zt-badge"></span></div>
+        </div>
+      </div>
+      <div class="zt-panel">
+        <h3>Zero Trust</h3>
+        <div id="zt-zlist">
+          <div id="zt-z1" class="zt-tile zt-gated"><span>Loan application <span class="zt-gate">(own gate)</span></span><span class="zt-badge"></span></div>
+          <div id="zt-z2" class="zt-tile zt-gated"><span>Customer records <span class="zt-gate">(own gate)</span></span><span class="zt-badge"></span></div>
+          <div id="zt-z3" class="zt-tile zt-gated"><span>HR system <span class="zt-gate">(own gate)</span></span><span class="zt-badge"></span></div>
+          <div id="zt-z4" class="zt-tile zt-gated"><span>Payments <span class="zt-gate">(own gate)</span></span><span class="zt-badge"></span></div>
+        </div>
+      </div>
+    </div>
+    <p id="zt-scope-note" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="clues">
+    <h2>Exam clue words</h2>
+    <div class="tablewrap">
+      <table class="zt-table" aria-label="Clue words and the Zero Trust term they point to">
+        <thead><tr><th>If the question says</th><th>Think</th></tr></thead>
+        <tbody>
+          <tr data-step="1"><td>Decides whether to grant, deny or revoke access</td><td>Policy engine</td></tr>
+          <tr data-step="2"><td>Tells the gateway to open or close the session</td><td>Policy administrator</td></tr>
+          <tr data-step="3">
+            <td>The point the traffic passes through, which applies the decision</td><td>Policy enforcement point</td></tr>
+          <tr data-step="4"><td>Trust changes with the device, the place and the behaviour</td><td>Adaptive identity</td></tr>
+          <tr data-step="5"><td>Limit how far a compromised account can reach</td><td>Threat scope reduction</td></tr>
+          <tr data-step="6"><td>Access follows written rules, checked at each request</td><td>Policy-driven access control</td></tr>
+          <tr data-step="7"><td>An area where everything inside is trusted</td><td>Implicit trust zone, which Zero Trust shrinks</td></tr>
+          <tr data-step="8"><td>Makes the decisions, carries no user traffic</td><td>Control plane (the data plane carries the traffic)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide" data-id="traps">
+    <h2>Common traps</h2>
+    <ul class="points">
+      <li data-step="1"><strong>The enforcement point does not decide.</strong> It asks the control plane, then does what it is told.</li>
+      <li data-step="2"><strong>The policy engine does not carry the traffic.</strong> It sits in the control plane. The data plane carries the traffic.</li>
+      <li data-step="3"><strong>The engine decides. The administrator instructs.</strong> Do not swap the two jobs.</li>
+      <li data-step="4"><strong>An implicit trust zone is what Zero Trust shrinks.</strong> It is not something to add.</li>
+      <li data-step="5"><strong>Trust is not for ever.</strong> It is given for one session and can be withdrawn. Zero Trust is an approach, not one product.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="check">
+    <h2>Before the exam</h2>
+    <ul class="checks">
+      <li data-step="1">Never trust, always verify. Location earns no trust.</li>
+      <li data-step="2">Control plane: policy engine decides, policy administrator instructs.</li>
+      <li data-step="3">Data plane: subject and system, enforcement point, resource.</li>
+      <li data-step="4">Context feeds the decision: device health, sign-in risk, location, threat intelligence.</li>
+      <li data-step="5">Access is granted to one resource, for one session.</li>
+      <li data-step="6">Zero Trust shrinks the implicit trust zone and limits the damage from a stolen account.</li>
+    </ul>
+  </section>
+
+  <footer class="controls">
+    <button id="prev" type="button">Back</button>
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <button id="next" type="button" class="primary">Next</button>
+    <div id="dots" class="dots" aria-hidden="true"></div>
+  </footer>
+  <p id="caption" class="sr-only" aria-live="polite"></p>
+</main>
+<script>
+// Shared slideshow engine for the walkthrough pages. Plain script, no dependencies.
+//
+// A page has <section class="slide" data-id="..."> elements, buttons #prev #play #next, #count, #dots and #caption.
+// Elements marked data-step="n" appear once the slide reaches step n. A deck can also draw a slide itself:
+//
+//   Deck.start({
+//     steps: { slideId: lastStepNumber, ... },          // slides not listed have no steps
+//     draw:  { slideId: function (step, animate, token, tools) { ... } },  // called on every step; must be a pure
+//                                                      // function of the step. animate is true only going forward
+//     waits: { slideId: function (step) { return ms; } } // optional: how long Play stays on a step
+//   });
+//
+// tools.later(token, ms, fn) runs fn after ms, but only if the learner has not moved on in the meantime.
+(function () {
+  document.documentElement.classList.add("js");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var token = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function later(tok, ms, fn) {
+    if (reduce) { fn(); return; }
+    setTimeout(function () { if (tok === token) fn(); }, ms);
+  }
+
+  function start(cfg) {
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    var ids = slides.map(function (s) { return s.getAttribute("data-id"); });
+    var steps = cfg.steps || {};
+    var draw = cfg.draw || {};
+    var waits = cfg.waits || {};
+    var cur = 0, step = 0, playing = false, timer = null;
+    var dots = $("dots");
+    dots.innerHTML = slides.map(function () { return "<i></i>"; }).join("");
+    Array.prototype.forEach.call(dots.children, function (d, i) { d.addEventListener("click", function () { stop(); go(i, 0, false); }); });
+
+    function maxStep(i) { return steps[ids[i]] || 0; }
+
+    function go(i, s, animate) {
+      token++;
+      cur = i; step = s;
+      slides.forEach(function (el, k) { el.classList.toggle("active", k === i); });
+      var el = slides[i];
+      Array.prototype.forEach.call(el.querySelectorAll("[data-step]"), function (n) {
+        n.classList.toggle("shown", Number(n.getAttribute("data-step")) <= s);
+      });
+      var fn = draw[ids[i]];
+      if (fn) fn(s, animate, token, { later: later, esc: esc, $: $ });
+      Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle("on", k === i); });
+      $("count").textContent = (i + 1) + " of " + slides.length;
+      $("prev").disabled = i === 0 && s === 0;
+      $("next").disabled = i === slides.length - 1 && s >= maxStep(i);
+      var h = el.querySelector("h1, h2");
+      $("caption").textContent = (h ? h.textContent : "") + ", step " + s + " of " + maxStep(i);
+    }
+    function next() {
+      if (step < maxStep(cur)) go(cur, step + 1, true);
+      else if (cur < slides.length - 1) go(cur + 1, 0, true);
+      else stop();
+    }
+    function prev() {
+      if (step > 0) go(cur, step - 1, false);
+      else if (cur > 0) go(cur - 1, maxStep(cur - 1), false);
+    }
+    function stop() { playing = false; clearTimeout(timer); $("play").setAttribute("aria-pressed", "false"); $("play").textContent = "Play"; }
+    function run() {
+      if (!playing) return;
+      if (cur === slides.length - 1 && step >= maxStep(cur)) { stop(); return; }
+      next();
+      var w = waits[ids[cur]];
+      timer = setTimeout(run, w ? w(step) : 4200);
+    }
+    $("next").addEventListener("click", function () { stop(); next(); });
+    $("prev").addEventListener("click", function () { stop(); prev(); });
+    $("play").addEventListener("click", function () {
+      if (playing) { stop(); return; }
+      if (cur === slides.length - 1 && step >= maxStep(cur)) go(0, 0, false);
+      playing = true; $("play").setAttribute("aria-pressed", "true"); $("play").textContent = "Pause";
+      timer = setTimeout(run, 900);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); stop(); next(); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); stop(); prev(); }
+      else if (e.key === "Home") { stop(); go(0, 0, false); }
+      else if (e.key === "p" || e.key === "P") { $("play").click(); }
+    });
+    go(0, 0, false);
+  }
+
+  window.Deck = { start: start, esc: esc };
+})();
+</script>
+<script>
+// Zero Trust walkthrough. Plain script, no dependencies.
+// Static slides use data-step reveals. The animated slides (planes, context, request, answers, scope) are
+// drawn by pure functions of the step: the same step always gives the same page.
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = Deck.esc;
+
+  function setHtml(id, html) { var el = $(id); if (el) el.innerHTML = html; }
+  function toggle(id, cls, on) { var el = $(id); if (el) el.classList.toggle(cls, !!on); }
+  function chip(kind, text) { return '<span class="chip ' + kind + '">' + text + "</span>"; }
+
+  var STEPS = { title: 2, perimeter: 3, planes: 6, ideas: 3, context: 5, request: 6, answers: 3, scope: 3, clues: 8, traps: 5, check: 6 };
+
+  // ---- slide: planes (the page is written in the html; the step only lights parts of it)
+  var PLANE_IDS = ["zt-control", "zt-engine", "zt-admin", "zt-bridge", "zt-data", "zt-pep", "zt-zone"];
+  var PLANE_ON = [[], ["zt-control"], ["zt-engine"], ["zt-admin", "zt-bridge"], ["zt-data"], ["zt-pep"], ["zt-zone"]];
+  var PLANE_NOTES = [
+    "Zero Trust splits the work into two planes. One thinks. The other carries traffic.",
+    "The control plane makes the decisions and sets up access. User traffic does not flow through it.",
+    "The policy engine decides whether to grant, deny or revoke access. It weighs policy and context.",
+    "The policy administrator carries out that decision. It tells the enforcement point to open or close the session. It does not decide.",
+    "The data plane carries the real traffic, from the subject and their system to the resource.",
+    "The policy enforcement point sits on that path. It lets the session through or cuts it. It enforces. It does not decide.",
+    "The implicit trust zone is the area behind the enforcement point where traffic is trusted. Zero Trust keeps it as small as possible."
+  ];
+
+  // ---- slide: context
+  var CTX_NOTES = [
+    "Before it decides, the policy engine collects context. These are four examples.",
+    "Device health. Is the machine patched, encrypted and managed? An unhealthy device is a risk even with the right password.",
+    "Sign-in risk. Was MFA passed? Does this look like Dana, or like someone using her password?",
+    "Location. Is the request from a place and a time that make sense for this person?",
+    "Threat intelligence. Is the source address or the account named in current threat feeds?",
+    "The engine weighs every input against policy and answers: grant, deny or revoke. More context gives a better decision."
+  ];
+
+  // ---- slide: request (sequence diagram, four actors, one message per step)
+  // from and to are actor numbers 0 to 3. A message with self set is a step the actor takes alone.
+  var REQ_ACTORS = [
+    { name: "Contractor", sub: "Dana and her laptop", plane: "data plane" },
+    { name: "Gateway", sub: "policy enforcement point", plane: "data plane" },
+    { name: "Control plane", sub: "policy engine and policy administrator", plane: "control plane" },
+    { name: "Loan application", sub: "the resource", plane: "data plane" }
+  ];
+  var REQ_MSGS = [
+    { from: 0, to: 1, text: "Asks for the loan application" },
+    { from: 1, to: 2, text: "May this go through?" },
+    { self: 2, text: "Engine weighs the context: grant" },
+    { from: 2, to: 1, text: "Administrator: open a session" },
+    { from: 1, to: 3, text: "Session to this one application" },
+    { self: 2, text: "Keeps watching, can revoke" }
+  ];
+  var REQ_NOTES = [
+    "Dana is a contractor at a partner firm. She needs the loan application and nothing else. Follow one request.",
+    "Dana's request reaches the gateway. The gateway is the enforcement point. It cannot decide, so it holds the request.",
+    "The gateway asks the control plane. Nothing reaches the application yet.",
+    "The policy engine weighs the policy and the context: identity, device health, sign-in risk, location, threat intelligence. Here the answer is grant.",
+    "The policy administrator tells the gateway to set up the session for this request.",
+    "The gateway now passes Dana's traffic to the loan application, and only that application. The other systems stay closed to this session.",
+    "Trust is for this session only. If the context changes, the engine can change its answer and the session can be cut."
+  ];
+
+  // ---- slide: answers
+  var PASS = "Pass";
+  var SCENES = [
+    { title: "A normal day", rows: [[PASS, "Patched and encrypted"], [PASS, "MFA passed, normal pattern"], [PASS, "Expected country and hours"], [PASS, "Not on any bad list"]],
+      kind: "good", word: "Grant", text: "The engine grants. The administrator tells the gateway to open a session to the loan application only." },
+    { title: "Scenario A: an unhealthy device", rows: [["Fail", "Patches missing, security agent off"], [PASS, "MFA passed, normal pattern"], [PASS, "Expected country and hours"], [PASS, "Not on any bad list"]],
+      kind: "bad", word: "Deny", text: "The right password is not enough. The engine denies, the administrator tells the gateway to refuse, and no session opens." },
+    { title: "Scenario B: a risky sign-in", rows: [[PASS, "Patched and encrypted"], ["Raised", "Unusual pattern, such as an odd hour"], [PASS, "Expected country and hours"], [PASS, "Not on any bad list"]],
+      kind: "wait", word: "Step up", text: "The engine does not grant yet. Policy asks for a stronger proof first, such as another authentication factor." },
+    { title: "Scenario B, after the extra factor", rows: [[PASS, "Patched and encrypted"], [PASS, "Extra factor completed, risk back to normal"], [PASS, "Expected country and hours"], [PASS, "Not on any bad list"]],
+      kind: "good", word: "Grant", text: "The engine now grants. The session opens to the loan application only." }
+  ];
+  var SOURCES = ["Device health", "Sign-in risk", "Location", "Threat intelligence"];
+
+  // ---- slide: scope
+  var SCOPE_NOTES = [
+    "Dana's job needs one thing: the loan application.",
+    "An attacker steals Dana's password and signs in as her.",
+    "Perimeter trust: the attacker is inside, and inside is trusted. All four systems are reachable.",
+    "Zero Trust: each system has its own gate, and Dana's policy allows only the loan application. The attacker reaches one system, not four. Checks on the device and location may stop even that."
+  ];
+
+  // ---- sequence diagram
+  function seq(actors, msgs, step, animate) {
+    var cur = step >= 1 && step <= msgs.length ? step - 1 : -1;
+    var lit = [];
+    if (cur >= 0) lit = msgs[cur].self !== undefined ? [msgs[cur].self] : [msgs[cur].from, msgs[cur].to];
+    var h = '<div class="zt-actors">';
+    actors.forEach(function (a, i) {
+      h += '<div class="zt-actor zt-a' + i + (lit.indexOf(i) >= 0 ? " on" : "") + '"><em>' + esc(a.plane) + "</em><strong>" + esc(a.name) + "</strong><span>" + esc(a.sub) + "</span></div>";
+    });
+    h += '</div><div class="zt-rows">';
+    msgs.forEach(function (m, i) {
+      var state = i === cur ? "cur" : (i < step ? "past" : "fut");
+      var cls = "zt-mrow " + state + (state === "cur" && animate ? " fresh" : "");
+      if (m.self !== undefined) {
+        h += '<div class="' + cls + '"><div class="zt-selfbox zt-self' + m.self + '"><span class="sr-only">' + esc(actors[m.self].name) + ": </span><b>" + (i + 1) + ".</b> " + esc(m.text) + "</div></div>";
+      } else {
+        var lo = Math.min(m.from, m.to), hi = Math.max(m.from, m.to);
+        h += '<div class="' + cls + '"><div class="zt-arr ' + (m.to > m.from ? "zt-r" : "zt-l") + " zt-s" + lo + hi + '">' +
+          '<span class="zt-label"><span class="sr-only">' + esc(actors[m.from].name) + " to " + esc(actors[m.to].name) + ": </span><b>" + (i + 1) + ".</b> " + esc(m.text) + "</span>" +
+          '<span class="zt-ln"></span></div></div>';
+      }
+    });
+    return h + "</div>";
+  }
+
+  var draw = {
+    planes: function (s) {
+      var on = PLANE_ON[s] || [];
+      PLANE_IDS.forEach(function (id) { toggle(id, "on", on.indexOf(id) >= 0); });
+      setHtml("zt-planes-note", PLANE_NOTES[s] || "");
+    },
+    context: function (s) {
+      for (var i = 1; i <= 4; i++) toggle("zt-src" + i, "on", s === i);
+      toggle("zt-ctx-engine", "on", s >= 5);
+      var e;
+      if (s === 0) e = "<strong>Policy engine</strong>: waiting for context";
+      else if (s < 5) e = "<strong>Policy engine</strong>: weighing the context, " + s + " of 4 inputs read";
+      else e = "<strong>Policy engine</strong>: " + chip("good", "Grant") + " all four inputs agree with policy";
+      setHtml("zt-ctx-engine", e);
+      setHtml("zt-context-note", CTX_NOTES[s] || "");
+    },
+    request: function (s, animate) {
+      setHtml("zt-request-diagram", seq(REQ_ACTORS, REQ_MSGS, s, animate));
+      setHtml("zt-request-note", REQ_NOTES[s] || "");
+    },
+    answers: function (s) {
+      var sc = SCENES[s];
+      if (!sc) return;
+      var t = '<table class="zt-ctxtable"><thead><tr><th>Context</th><th>Result</th><th>Detail</th></tr></thead><tbody>';
+      sc.rows.forEach(function (r, i) {
+        var kind = r[0] === PASS ? "good" : (r[0] === "Fail" ? "bad" : "wait");
+        t += "<tr><td>" + esc(SOURCES[i]) + "</td><td>" + chip(kind, esc(r[0])) + "</td><td>" + esc(r[1]) + "</td></tr>";
+      });
+      setHtml("zt-answers-table", t + "</tbody></table>");
+      setHtml("zt-answers-card", "<h3>" + esc(sc.title) + "</h3><p>The policy engine decides: " + chip(sc.kind, esc(sc.word)) + "</p><p>" + esc(sc.text) + "</p>");
+    },
+    scope: function (s) {
+      for (var i = 1; i <= 4; i++) {
+        var p = $("zt-p" + i), z = $("zt-z" + i);
+        if (p) {
+          p.classList.toggle("reach", s >= 2);
+          p.querySelector(".zt-badge").textContent = s >= 2 ? "Reachable" : "";
+        }
+        if (z) {
+          z.classList.toggle("reach", s >= 3 && i === 1);
+          z.classList.toggle("block", s >= 3 && i !== 1);
+          z.querySelector(".zt-badge").textContent = s >= 3 ? (i === 1 ? "Reachable" : "Blocked") : "";
+        }
+      }
+      setHtml("zt-scope-note", SCOPE_NOTES[s] || "");
+    }
+  };
+
+  function slow() { return 5200; }
+  Deck.start({
+    steps: STEPS,
+    draw: draw,
+    waits: { planes: slow, context: slow, request: slow, answers: function () { return 6200; }, scope: function () { return 5600; } }
+  });
+})();
+</script>
+</body>
+</html>

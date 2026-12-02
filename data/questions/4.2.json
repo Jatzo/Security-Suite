@@ -1162,6 +1162,1813 @@
         "official:4.2"
       ],
       "mock_only": true
+    },
+    {
+      "id": "4.2-022",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "secure-procurement",
+      "stem": "A hospital trust is choosing between three suppliers of a clinical scheduling application. The security team wants to be able to find out quickly which of its installed products contain a newly disclosed vulnerable library. Which requirement should the trust add to the tender?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A right-to-audit clause covering the supplier's premises",
+          "correct": false,
+          "rationale": "A right-to-audit clause lets the customer inspect the supplier's controls, but it does not list the components inside a product.",
+          "misconception": "Assumes inspection rights give visibility of the software components in a product.",
+          "concept": "right-to-audit"
+        },
+        {
+          "key": "B",
+          "text": "A service level agreement for support response times",
+          "correct": false,
+          "rationale": "A service level agreement sets how fast the supplier responds to faults, not what the product contains.",
+          "misconception": "Equates fast support with knowing which components are inside the product.",
+          "concept": "service-level-agreement"
+        },
+        {
+          "key": "C",
+          "text": "A software bill of materials supplied with each release",
+          "correct": true,
+          "rationale": "A software bill of materials lists the components and their versions, so the trust can match them against a newly disclosed vulnerability straight away.",
+          "concept": "secure-procurement"
+        },
+        {
+          "key": "D",
+          "text": "A source code escrow agreement",
+          "correct": false,
+          "rationale": "Escrow protects access to the source code if the supplier fails; the trust would still have to analyse that code itself to find the library.",
+          "misconception": "Mistakes protection against supplier failure for visibility of components.",
+          "concept": "source-code-escrow"
+        }
+      ],
+      "explanation": "Secure procurement sets security requirements before the contract is signed. A software bill of materials is an inventory of the components in a product, with their versions. When a vulnerable library is disclosed, the customer can search the lists it already holds and see which products are affected, instead of waiting for each supplier to investigate. Audit rights, response-time commitments and escrow are all sensible contract terms, but none of them gives that component-level visibility.",
+      "teaching_point": "Asking suppliers for a software bill of materials at purchase gives the customer component-level visibility for later vulnerability response.",
+      "reinforcement_example": "A county council's tender for a new parking app requires a component list with every release, so when a logging library flaw is announced it can see within minutes which of its apps are affected."
+    },
+    {
+      "id": "4.2-023",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "secure-procurement",
+      "stem": "A logistics firm needs 40 managed switches urgently. A broker offers them 30% below list price, unboxed and with no purchase history. The security team is worried about counterfeit or tampered firmware. Which action BEST addresses that worry?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Buying the switches from the vendor's authorised distributor",
+          "correct": true,
+          "rationale": "An authorised channel gives a documented chain of custody, which is the best protection against counterfeit or tampered hardware.",
+          "concept": "secure-procurement"
+        },
+        {
+          "key": "B",
+          "text": "Resetting each switch to factory defaults on arrival",
+          "correct": false,
+          "rationale": "A reset clears the configuration but does not prove the hardware or firmware is genuine; tampered firmware can survive a reset.",
+          "misconception": "Believes a factory reset removes any tampering.",
+          "concept": "configuration-baseline"
+        },
+        {
+          "key": "C",
+          "text": "Placing the switches on an isolated management network segment",
+          "correct": false,
+          "rationale": "Segmentation limits what a compromised switch can reach, but it reduces the impact only; the supply chain risk of suspect equipment remains.",
+          "misconception": "Treats a compensating network control as a substitute for trusted sourcing.",
+          "concept": "network-segmentation"
+        },
+        {
+          "key": "D",
+          "text": "Recording each serial number in the asset register",
+          "correct": false,
+          "rationale": "Recording serial numbers supports tracking, but it does not show that a device is genuine.",
+          "misconception": "Confuses keeping an inventory with verifying authenticity.",
+          "concept": "asset-enumeration"
+        }
+      ],
+      "explanation": "Where hardware comes from is part of the acquisition decision. Unboxed stock with no history, offered well below list price, is a classic supply chain warning sign. Buying through the manufacturer's authorised distributor lets the buyer show where the devices have been and who handled them. The other options are useful after purchase, but none of them removes the doubt about whether the devices are genuine.",
+      "teaching_point": "Buy hardware through authorised channels so that its provenance and chain of custody can be shown.",
+      "reinforcement_example": "A clinic that buys second-hand firewalls from an online marketplace cannot show where the devices have been, whereas a reseller approved by the vendor can supply proof of origin."
+    },
+    {
+      "id": "4.2-024",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "asset-ownership",
+      "stem": "A retailer's loyalty database has a named asset owner and a separate custodian. Which TWO duties belong to the owner rather than the custodian? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Applying security patches to the servers",
+          "correct": false,
+          "rationale": "Patching is routine operation of the system, which the custodian carries out on the owner's behalf.",
+          "misconception": "Thinks accountability for a system includes its technical upkeep.",
+          "concept": "data-custodian"
+        },
+        {
+          "key": "B",
+          "text": "Approving requests for access to the data",
+          "correct": true,
+          "rationale": "Deciding who may access the data is an owner decision; the custodian only implements it.",
+          "concept": "asset-ownership"
+        },
+        {
+          "key": "C",
+          "text": "Restoring the data from backup after a failure",
+          "correct": false,
+          "rationale": "Restoring from backup is an operational task for the custodian.",
+          "misconception": "Assumes the accountable role also performs recovery work.",
+          "concept": "data-custodian"
+        },
+        {
+          "key": "D",
+          "text": "Monitoring the nightly backup job for errors",
+          "correct": false,
+          "rationale": "Monitoring jobs is a custodian task that supports the owner's requirements.",
+          "misconception": "Confuses watching the controls with being accountable for the asset.",
+          "concept": "data-custodian"
+        },
+        {
+          "key": "E",
+          "text": "Deciding the classification level of the data",
+          "correct": true,
+          "rationale": "The owner understands the value and sensitivity of the data and sets its classification.",
+          "concept": "asset-ownership"
+        }
+      ],
+      "explanation": "The owner is the accountable business role. It decides how sensitive the data is, who may have access and what level of risk is acceptable. The custodian is the technical role that carries out those decisions: patching, backing up, restoring and monitoring. When a scenario separates the two, decisions about access and classification point to the owner and operational tasks point to the custodian.",
+      "teaching_point": "The owner decides classification and access; the custodian carries out the technical work that enforces those decisions.",
+      "reinforcement_example": "At an insurer, the head of claims decides who may view the claims archive and how it is labelled, while the storage team backs it up and restores it."
+    },
+    {
+      "id": "4.2-025",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "asset-ownership",
+      "stem": "A council moves the system holding its safeguarding case records to a supplier-hosted platform. The supplier runs the servers, patching and backups under contract. The records office wants one named owner recorded for the system and its data. Which role should be recorded as the accountable business owner?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The supplier's account manager for the contract",
+          "correct": false,
+          "rationale": "The supplier operates the platform as a custodian or processor; accountability for the data stays with the council.",
+          "misconception": "Assumes whoever hosts a system owns it.",
+          "concept": "data-custodian"
+        },
+        {
+          "key": "B",
+          "text": "The council's information security manager",
+          "correct": false,
+          "rationale": "Security sets and checks controls but does not decide who needs the casework or how sensitive it is.",
+          "misconception": "Thinks the function that protects a system is the one that owns it.",
+          "concept": "security-governance"
+        },
+        {
+          "key": "C",
+          "text": "The council's data protection officer",
+          "correct": false,
+          "rationale": "The data protection officer advises on and monitors compliance independently, so the role cannot also be the one deciding how the data is used.",
+          "misconception": "Treats a compliance oversight role as ownership.",
+          "concept": "data-protection-officer"
+        },
+        {
+          "key": "D",
+          "text": "The director whose team uses the data",
+          "correct": true,
+          "rationale": "Ownership stays with the accountable business role even when hosting is outsourced.",
+          "concept": "asset-ownership"
+        }
+      ],
+      "explanation": "Outsourcing the hosting moves the operational work to the supplier but not the accountability. The owner is the senior business role that depends on the data, decides its classification and approves access. The supplier acts as a custodian, security and data protection roles advise and monitor, and neither of those can take over the owner's accountability.",
+      "teaching_point": "Moving a system to a supplier changes the custodian, not the owner.",
+      "reinforcement_example": "A bank that outsources its card processing platform still records its head of payments as the owner, with the supplier named as custodian in the contract."
+    },
+    {
+      "id": "4.2-026",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "asset-classification",
+      "stem": "A hospital trust marks a spreadsheet of patient contact details as Confidential. What does this label mainly determine?",
+      "options": [
+        {
+          "key": "A",
+          "text": "How long the file must be kept for legal reasons",
+          "correct": false,
+          "rationale": "Retention periods come from legal and business requirements in a retention schedule, not from the label.",
+          "misconception": "Mixes up classification with data retention.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "B",
+          "text": "How the file must be stored and disposed of",
+          "correct": true,
+          "rationale": "A classification sets the handling rules for an asset throughout its life, including how it is finally disposed of.",
+          "concept": "asset-classification"
+        },
+        {
+          "key": "C",
+          "text": "Which role is accountable for the file",
+          "correct": false,
+          "rationale": "Accountability comes from ownership; the owner is the person who chooses the label.",
+          "misconception": "Confuses the label with the owner who applies it.",
+          "concept": "asset-ownership"
+        },
+        {
+          "key": "D",
+          "text": "Where the file is listed in the device inventory",
+          "correct": false,
+          "rationale": "The inventory records what assets exist, whatever their sensitivity.",
+          "misconception": "Believes sensitivity decides where an asset is recorded.",
+          "concept": "asset-enumeration"
+        }
+      ],
+      "explanation": "Classification groups assets by the sensitivity of what they hold so that the right controls follow automatically. A Confidential label brings rules for storage, encryption, sharing and disposal. It does not set how long the file is kept, who owns it or whether it appears in the inventory.",
+      "teaching_point": "A classification label drives the handling rules that apply to an asset from creation to disposal.",
+      "reinforcement_example": "A solicitors' firm labels client files Highly Confidential, which means they may only be emailed with encryption and must be shredded under supervision at the end of their life."
+    },
+    {
+      "id": "4.2-027",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "asset-classification",
+      "stem": "A manufacturer rated a bid document Restricted, its highest internal level, while the contract was negotiated. After the award the contract terms were published on the company website, but the file is still stored on encrypted media with limited access. What should the file's owner do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Extend its retention period to match the rating",
+          "correct": false,
+          "rationale": "The rating does not set how long a file is kept; that comes from the retention schedule.",
+          "misconception": "Believes a higher rating means a longer retention period.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "B",
+          "text": "Apply stronger encryption and tighter access controls",
+          "correct": false,
+          "rationale": "The sensitivity has fallen, so more protection is not needed; the controls are already above what the content now requires.",
+          "misconception": "Assumes every change to an asset means adding controls.",
+          "concept": "data-at-rest-encryption"
+        },
+        {
+          "key": "C",
+          "text": "Reassess its sensitivity and reclassify if warranted",
+          "correct": true,
+          "rationale": "Classifications should be reviewed as circumstances change, and a document that has become public can move to a lower level.",
+          "concept": "asset-classification"
+        },
+        {
+          "key": "D",
+          "text": "Sanitise the media now that the file's work is done",
+          "correct": false,
+          "rationale": "Sanitisation belongs to disposal; a change in sensitivity does not mean the media is leaving use.",
+          "misconception": "Treats a fall in sensitivity as a trigger for disposal.",
+          "concept": "media-clearing"
+        }
+      ],
+      "explanation": "A classification reflects the sensitivity of the content at a point in time. When the content changes, for example because information becomes public, the owner should review the rating so that handling costs and restrictions match the real risk. Over-classifying wastes effort and teaches staff to ignore labels. Retention and disposal are separate decisions that follow their own triggers.",
+      "teaching_point": "Classifications are reviewed when the sensitivity of an asset changes, in either direction.",
+      "reinforcement_example": "A council classes draft planning reports as Restricted until the committee meeting, then reclassifies them as Public once the papers are published."
+    },
+    {
+      "id": "4.2-028",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "asset-assignment",
+      "stem": "A school keeps 60 spare tablets in a cupboard for pupils to use. Anyone can take one without any record. After two tablets vanish, the head asks for a control that shows who held a given tablet at any time. Which control BEST meets that need?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A sign-out log naming who holds each tablet",
+          "correct": true,
+          "rationale": "Assignment ties each device to a named person and dates, so it can be said who held it at any moment.",
+          "concept": "asset-assignment"
+        },
+        {
+          "key": "B",
+          "text": "Cable locks that fix the tablets to a shelf",
+          "correct": false,
+          "rationale": "Locks would stop the tablets being used and still record nothing about who held one.",
+          "misconception": "Treats physical restraint as accountability.",
+          "concept": "physical-security"
+        },
+        {
+          "key": "C",
+          "text": "Network access control on the school wireless network",
+          "correct": false,
+          "rationale": "It decides which devices may connect; it says nothing about who is holding a particular tablet.",
+          "misconception": "Believes network admission shows who has a device.",
+          "concept": "network-access-control"
+        },
+        {
+          "key": "D",
+          "text": "Remote wipe capability on every tablet",
+          "correct": false,
+          "rationale": "Remote wipe limits data loss after a tablet is lost but does not show who had it.",
+          "misconception": "Confuses limiting damage after loss with accountability for the device.",
+          "concept": "remote-wipe"
+        }
+      ],
+      "explanation": "Accountability needs a record that links each asset to a person. Without one, a missing tablet cannot be traced and nobody can be asked to explain. A sign-out log, ideally using the asset tag, gives that link. Locks, network controls and remote wipe each protect the asset or its data, but none of them says who held it.",
+      "teaching_point": "Assignment records link every asset to a named holder so that losses can be traced.",
+      "reinforcement_example": "A film crew signs out cameras and memory cards against named people, so a missing card is traced to the last person who held it."
+    },
+    {
+      "id": "4.2-029",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment",
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "asset-assignment",
+      "stem": "A leaver at a logistics company hands back a laptop. The asset tag on the lid matches the record for his laptop, but the serial number on the underside differs from the serial recorded in the asset register. The leaver was one of several staff who recently swapped faulty laptops at the help desk. The technician is about to wipe the laptop and return it to stock. What should happen FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Wipe the laptop and correct the serial number in the register",
+          "correct": false,
+          "rationale": "Treating the mismatch as a typing error destroys evidence and may leave the real laptop unaccounted for.",
+          "misconception": "Assumes a discrepancy is always a data entry mistake.",
+          "concept": "asset-record-accuracy"
+        },
+        {
+          "key": "B",
+          "text": "Close the return as complete because the asset tag matches",
+          "correct": false,
+          "rationale": "A tag can be moved between devices, so it is weaker evidence than the serial number.",
+          "misconception": "Trusts a removable label over the hardware identity.",
+          "concept": "asset-tag"
+        },
+        {
+          "key": "C",
+          "text": "Add the laptop to the register as a new item of stock",
+          "correct": false,
+          "rationale": "That would leave the laptop originally assigned to him unaccounted for, possibly with company data on it.",
+          "misconception": "Assumes an unrecorded device is simply new stock.",
+          "concept": "asset-enumeration"
+        },
+        {
+          "key": "D",
+          "text": "Hold it and check the assignment history for the mismatch",
+          "correct": true,
+          "rationale": "The assignment history shows who held which device and when, so the swap can be reconciled before anything is erased or changed.",
+          "concept": "asset-assignment"
+        }
+      ],
+      "explanation": "An assignment record is only useful if it matches the hardware. A serial number that differs from the register means one device is unaccounted for, and that device may hold data. The first step is to preserve the evidence and use the assignment history to find out what happened. Wiping the machine or editing the record first would remove the trail.",
+      "teaching_point": "A mismatch between an asset record and the hardware is investigated against the assignment history before any record is changed.",
+      "reinforcement_example": "A bank finds that a returned phone has a different serial number from the one issued, and traces it through its sign-out records to a colleague who had swapped handsets."
+    },
+    {
+      "id": "4.2-030",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "asset-tracking",
+      "stem": "A construction firm wants to see automatically which site each power tool and laptop is on, without staff scanning each item. Which technology BEST supports this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A manual barcode stocktake of each site",
+          "correct": false,
+          "rationale": "A stocktake needs a person to scan each item, which is what the firm wants to avoid.",
+          "misconception": "Thinks barcodes report location automatically.",
+          "concept": "barcode-scanning"
+        },
+        {
+          "key": "B",
+          "text": "RFID (Radio Frequency Identifier) tags",
+          "correct": true,
+          "rationale": "Tags are read automatically by readers at site gates and storerooms, so item locations update without manual scanning.",
+          "concept": "asset-tracking"
+        },
+        {
+          "key": "C",
+          "text": "Passive network discovery of connected devices",
+          "correct": false,
+          "rationale": "Discovery finds devices that send traffic on a network; most power tools never do, and it does not give site locations.",
+          "misconception": "Believes network monitoring can see every physical asset.",
+          "concept": "asset-enumeration"
+        },
+        {
+          "key": "D",
+          "text": "A software licence audit of installed programs",
+          "correct": false,
+          "rationale": "A licence audit compares installed software with entitlements; it does not say where hardware is.",
+          "misconception": "Confuses software tracking with physical tracking.",
+          "concept": "software-inventory"
+        }
+      ],
+      "explanation": "Monitoring and tracking assets means knowing what they are and where they are. For physical items that move, tags read by fixed readers give near-automatic location updates. Barcodes need a person with a scanner, network discovery only sees devices that talk on the network, and licence audits cover software.",
+      "teaching_point": "Radio tags let an organisation track the location of physical assets without manual scanning.",
+      "reinforcement_example": "A hospital fits radio tags to wheelchairs and infusion pumps so staff can find the nearest free one on the ward."
+    },
+    {
+      "id": "4.2-031",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "asset-tracking",
+      "stem": "A consultancy's 200 staff work from home. Security needs a continuously updated list of each laptop's operating system version and patch level, wherever it is. Which approach is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A yearly physical stocktake of all laptops",
+          "correct": false,
+          "rationale": "A stocktake is a once-a-year snapshot, and it cannot report patch levels.",
+          "misconception": "Thinks a periodic count gives current configuration data.",
+          "concept": "manual-stocktake"
+        },
+        {
+          "key": "B",
+          "text": "A network scan of the head office subnet",
+          "correct": false,
+          "rationale": "A scan only sees devices on the network it can reach, so staff at home would be missed.",
+          "misconception": "Assumes a central scan covers remote devices.",
+          "concept": "asset-enumeration"
+        },
+        {
+          "key": "C",
+          "text": "An agent on each laptop that reports to a console",
+          "correct": true,
+          "rationale": "An agent checks in over the internet from wherever the laptop is and reports its operating system and patch status continuously.",
+          "concept": "asset-tracking"
+        },
+        {
+          "key": "D",
+          "text": "A spreadsheet that line managers keep up to date daily",
+          "correct": false,
+          "rationale": "Manual lists depend on people remembering and contain no verified patch data.",
+          "misconception": "Trusts self-reported lists as monitoring.",
+          "concept": "asset-inventory"
+        }
+      ],
+      "explanation": "Continuous monitoring needs a source that reports without anyone remembering to do it. An agent on each endpoint sends hardware and software details to a central console wherever the device is. A scan of the office network, an annual count and a manager's spreadsheet all leave gaps for remote devices or go out of date quickly.",
+      "teaching_point": "Agent-based monitoring keeps inventory and configuration data current for devices that are not on the corporate network.",
+      "reinforcement_example": "A charity with volunteers on their own laptops enrolls each device with an agent so the security lead can see operating system versions across the whole estate."
+    },
+    {
+      "id": "4.2-032",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "asset-tracking",
+      "stem": "After a library vulnerability is announced, a bank cannot say which of its servers run the vulnerable release. Its asset register lists each server's hardware and operating system but not the software installed on it. Auditors want the bank to be able to answer this kind of question within hours. Which change BEST achieves that?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An automated software inventory with version data",
+          "correct": true,
+          "rationale": "Automated collection of installed software and versions lets the bank query for the affected version and list every server within minutes.",
+          "concept": "asset-tracking"
+        },
+        {
+          "key": "B",
+          "text": "A vulnerability scan of the internet-facing servers only",
+          "correct": false,
+          "rationale": "Scanning only part of the estate would leave internal servers unchecked, and a scan does not replace an inventory.",
+          "misconception": "Believes scanning a subset gives full coverage.",
+          "concept": "vulnerability-scanning"
+        },
+        {
+          "key": "C",
+          "text": "A stricter change approval process for new software",
+          "correct": false,
+          "rationale": "Approval controls what gets installed in future but does not reveal what is already there.",
+          "misconception": "Treats a preventive process as a way to discover existing assets.",
+          "concept": "change-management"
+        },
+        {
+          "key": "D",
+          "text": "A hardware refresh that puts every server on one model",
+          "correct": false,
+          "rationale": "Standard hardware does not tell anyone which software versions are running.",
+          "misconception": "Confuses hardware standardisation with software visibility.",
+          "concept": "configuration-baseline"
+        }
+      ],
+      "explanation": "An asset register that stops at hardware and operating system cannot answer questions about installed software. Software assets need their own inventory, kept up to date by automatic collection, with versions recorded. With that data, a newly announced vulnerability becomes a query instead of a search across teams. Scanning part of the estate, tightening approvals or standardising hardware does not provide it.",
+      "teaching_point": "Software assets, with their versions, belong in the inventory so that vulnerability announcements can be answered quickly.",
+      "reinforcement_example": "A retailer collects installed package versions from every till server each night, so when a library flaw appears it lists the affected tills before lunch."
+    },
+    {
+      "id": "4.2-033",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "asset-enumeration",
+      "stem": "A developer starts cloud virtual machines without telling anyone, so they never appear in the configuration management database. Which approach would BEST find such resources regularly?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An annual review of the physical server room",
+          "correct": false,
+          "rationale": "Cloud machines are not in the server room, so the review would never see them.",
+          "misconception": "Assumes all assets are physical and on site.",
+          "concept": "manual-stocktake"
+        },
+        {
+          "key": "B",
+          "text": "A quarterly email asking developers to list their servers",
+          "correct": false,
+          "rationale": "It relies on the people who did not declare the machines in the first place.",
+          "misconception": "Trusts self-reporting to find undeclared assets.",
+          "concept": "asset-inventory"
+        },
+        {
+          "key": "C",
+          "text": "Vulnerability scanning of the head office network",
+          "correct": false,
+          "rationale": "The scan only reaches the network it is aimed at, not resources in a separate cloud account.",
+          "misconception": "Believes an internal scan covers cloud accounts.",
+          "concept": "vulnerability-scanning"
+        },
+        {
+          "key": "D",
+          "text": "Scheduled queries of the hosting provider's admin console",
+          "correct": true,
+          "rationale": "Querying the provider lists every resource in the account, including ones nobody declared, so they can be compared with the inventory.",
+          "concept": "asset-enumeration"
+        }
+      ],
+      "explanation": "Enumeration is the process of discovering what is actually there, as opposed to what the inventory says. In the cloud the authoritative source is the provider's own management interface, which can be queried on a schedule and compared with the inventory to expose unrecorded resources. Manual reviews and self-reporting miss undeclared assets, and an office scan does not reach cloud accounts.",
+      "teaching_point": "Enumeration discovers assets from an authoritative source and then reconciles the result with the inventory.",
+      "reinforcement_example": "A university lists the resources in each research group's cloud subscription every night and flags any that its asset register does not know about."
+    },
+    {
+      "id": "4.2-034",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "media-clearing",
+      "stem": "A school moves tablets from its teaching staff to its administration staff. The data on them has the same sensitivity for both groups and the tablets stay on site. Which sanitisation category is the MINIMUM adequate before reuse?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Purge",
+          "correct": false,
+          "rationale": "Purging is stronger than this case needs; it is chosen when media leaves control or holds more sensitive data.",
+          "misconception": "Assumes any reuse needs the strongest method.",
+          "concept": "media-purging"
+        },
+        {
+          "key": "B",
+          "text": "Clear",
+          "correct": true,
+          "rationale": "Clearing protects against simple recovery and is adequate when media is reused inside the organisation at the same sensitivity.",
+          "concept": "media-clearing"
+        },
+        {
+          "key": "C",
+          "text": "Destroy",
+          "correct": false,
+          "rationale": "Destruction would make the tablets unusable, which defeats reuse.",
+          "misconception": "Picks the strongest category without checking the reuse requirement.",
+          "concept": "media-destruction"
+        },
+        {
+          "key": "D",
+          "text": "Delete",
+          "correct": false,
+          "rationale": "Deleting files removes only references to the data, so it is not a sanitisation category.",
+          "misconception": "Believes deleting files counts as sanitising.",
+          "concept": "file-deletion"
+        }
+      ],
+      "explanation": "Media sanitisation guidance from NIST (National Institute of Standards & Technology) describes three categories: clear, purge and destroy. Clear applies logical techniques to remove data from user-addressable storage and suits media that stays in use inside the organisation at the same sensitivity. Purge is used when the risk is higher or media leaves control, and destroy ends the life of the media. Deleting files is not a category at all.",
+      "teaching_point": "Clear is adequate when media is reused inside the organisation at the same level of sensitivity.",
+      "reinforcement_example": "A solicitors' firm clears a laptop before moving it between two partners who handle the same kind of client files, but purges it before donating it."
+    },
+    {
+      "id": "4.2-035",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "media-clearing",
+      "stem": "A technician deletes all user files and runs a quick format on 25 Windows laptops before they are redeployed to a contractor team that is not cleared to see the original data. The drives are ordinary unencrypted hard disks. Weeks later, during a routine audit, a forensic tool restores documents from one of the laptops. Which statement BEST explains why the documents were recoverable?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The laptops should have been degaussed, which works on every type of drive",
+          "correct": false,
+          "rationale": "Degaussing affects only magnetic media and is not needed to make reused drives safe.",
+          "misconception": "Believes degaussing is the universal sanitisation method.",
+          "concept": "degaussing"
+        },
+        {
+          "key": "B",
+          "text": "The quick format overwrote each sector but the tool read the spare areas",
+          "correct": false,
+          "rationale": "A quick format does not overwrite sectors at all; it rewrites file system structures.",
+          "misconception": "Believes a quick format overwrites the stored data.",
+          "concept": "file-deletion"
+        },
+        {
+          "key": "C",
+          "text": "Deletion and a quick format leave the data blocks intact",
+          "correct": true,
+          "rationale": "The documents were never overwritten, so a recovery tool can rebuild them from the blocks that were left behind.",
+          "concept": "media-clearing"
+        },
+        {
+          "key": "D",
+          "text": "Laptops moving to another team always need physical destruction",
+          "correct": false,
+          "rationale": "Reusable drives can be cleared or purged properly; destruction is for media leaving use.",
+          "misconception": "Thinks reuse is never allowed once the next user is not cleared for the data.",
+          "concept": "media-destruction"
+        }
+      ],
+      "explanation": "Deleting files and quick formatting only remove the pointers that let the operating system find the data. The blocks themselves are untouched until something overwrites them, which is why recovery tools work. A proper clear overwrites every user-addressable sector, or uses another technique that makes the data unrecoverable by ordinary means. Destruction would have been unnecessary because the laptops were meant for reuse.",
+      "teaching_point": "Deleting files and quick formatting are not sanitisation because they leave the data blocks intact.",
+      "reinforcement_example": "A clinic sells old desk computers after emptying the recycle bin; the buyer recovers patient letters with a free tool because nothing overwrote the disk."
+    },
+    {
+      "id": "4.2-036",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "media-destruction",
+      "stem": "Which method is classed as media DESTRUCTION rather than clearing or purging?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Incineration",
+          "correct": true,
+          "rationale": "Incineration physically ends the life of the media, which is destruction.",
+          "concept": "media-destruction"
+        },
+        {
+          "key": "B",
+          "text": "Cryptographic erase",
+          "correct": false,
+          "rationale": "Cryptographic erase is a purge technique that destroys the key but leaves the media usable.",
+          "misconception": "Thinks destroying a key counts as destroying the media.",
+          "concept": "cryptographic-erase"
+        },
+        {
+          "key": "C",
+          "text": "Single-pass overwrite",
+          "correct": false,
+          "rationale": "Overwriting is a clear technique and leaves the media working.",
+          "misconception": "Believes any wiping method is destruction.",
+          "concept": "media-clearing"
+        },
+        {
+          "key": "D",
+          "text": "Factory reset",
+          "correct": false,
+          "rationale": "A factory reset is a logical clear on a device that stays in use.",
+          "misconception": "Treats resetting a device as ending the life of its storage.",
+          "concept": "media-clearing"
+        }
+      ],
+      "explanation": "Destruction makes the media physically unusable by methods such as shredding, pulverising, melting or incineration, as set out in media sanitisation guidance from NIST (National Institute of Standards & Technology). Clear and purge both leave the media working; the difference between them is how strongly the data is removed.",
+      "teaching_point": "Destruction physically ruins the media; clear and purge leave it usable.",
+      "reinforcement_example": "A pharmaceutical company sends failed backup drives to a smelter, where melting leaves no part of the platters usable."
+    },
+    {
+      "id": "4.2-037",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "media-destruction",
+      "stem": "A bank's hard drive has had a head crash and no longer responds to commands. It held customer records and will not be returned under warranty. Which sanitisation is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cryptographic erase from the drive controller",
+          "correct": false,
+          "rationale": "It needs a working, encrypted drive to accept the command; a crashed drive will not respond.",
+          "misconception": "Assumes cryptographic erase works on any drive.",
+          "concept": "cryptographic-erase"
+        },
+        {
+          "key": "B",
+          "text": "Overwriting it with a disk-wiping tool",
+          "correct": false,
+          "rationale": "Overwriting depends on being able to read and write every sector, which a failed drive cannot do.",
+          "misconception": "Believes software wiping works on faulty media.",
+          "concept": "media-clearing"
+        },
+        {
+          "key": "C",
+          "text": "Formatting it on a spare machine",
+          "correct": false,
+          "rationale": "A format cannot run on a drive that does not respond, and it would not remove the data if it did.",
+          "misconception": "Thinks a format is sanitisation.",
+          "concept": "file-deletion"
+        },
+        {
+          "key": "D",
+          "text": "Physical destruction by shredding",
+          "correct": true,
+          "rationale": "When software methods cannot reach the data, destroying the media is the dependable choice.",
+          "concept": "media-destruction"
+        }
+      ],
+      "explanation": "Software-based sanitisation needs the drive to answer commands. A crashed drive that cannot be wiped, and that will not be returned, should be physically destroyed so that the platters cannot be read. Some purge methods might also work on a magnetic drive, but destruction is the most conservative choice here. A record of the destruction should be kept.",
+      "teaching_point": "Media that cannot be sanitised by software is destroyed physically.",
+      "reinforcement_example": "A manufacturer keeps a locked bin for dead memory cards, which an accredited contractor shreds each month."
+    },
+    {
+      "id": "4.2-038",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "media-destruction",
+      "stem": "A defence supplier is retiring solid state drives that held its most sensitive design files. Policy says media from its highest classification must be rendered permanently unusable at end of life, and the drives have no resale value. The team prefers the quickest compliant method. Which is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Cryptographic erase of each drive in the batch",
+          "correct": false,
+          "rationale": "It is fast and a valid purge, but the policy requires the media itself to be unusable, so it does not comply.",
+          "misconception": "Picks the fastest purge without checking the policy requirement.",
+          "concept": "cryptographic-erase"
+        },
+        {
+          "key": "B",
+          "text": "Shredding them to the specified particle size",
+          "correct": true,
+          "rationale": "Shredding to the specified particle size ends the life of flash media and meets the policy requirement.",
+          "concept": "media-destruction"
+        },
+        {
+          "key": "C",
+          "text": "Degaussing each drive with an approved degausser",
+          "correct": false,
+          "rationale": "Degaussing has no effect on flash storage, so the data would remain.",
+          "misconception": "Believes degaussing works on all media.",
+          "concept": "degaussing"
+        },
+        {
+          "key": "D",
+          "text": "A three-pass overwrite with a wiping tool",
+          "correct": false,
+          "rationale": "At best this is a clear and it is unreliable on flash media, so it does not meet a destruction requirement.",
+          "misconception": "Applies a hard-disk technique to flash media.",
+          "concept": "media-clearing"
+        }
+      ],
+      "explanation": "The deciding clue is the policy: the highest classification must end up with media that cannot be used again. That rules out every method that leaves a working drive, however fast or strong. Degaussing is irrelevant to flash. Flash chips must be broken up, and standards set the maximum particle size. A record of the destruction should be kept for each drive.",
+      "teaching_point": "Where policy demands destruction at end of life, a strong purge such as cryptographic erase is not enough.",
+      "reinforcement_example": "A bank breaks up the chips of retired payment-card encryption modules in a shredder, because its policy forbids any working hardware leaving the building."
+    },
+    {
+      "id": "4.2-039",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "disposal-certification",
+      "stem": "A bank's compliance team wants every sanitisation record to stand up to an audit. Which TWO items should each record contain? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "The serial number of each sanitised device",
+          "correct": true,
+          "rationale": "The serial number identifies exactly which device was sanitised and links the record to the asset register.",
+          "concept": "disposal-certification"
+        },
+        {
+          "key": "B",
+          "text": "A copy of the erased data held for evidence",
+          "correct": false,
+          "rationale": "Keeping a copy defeats the purpose of sanitising and creates a new exposure.",
+          "misconception": "Thinks proof of erasure requires keeping the data.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "C",
+          "text": "The escrowed encryption key for each drive",
+          "correct": false,
+          "rationale": "Keys are destroyed, not kept, when cryptographic erase is used.",
+          "misconception": "Believes the key must be held to prove erasure.",
+          "concept": "cryptographic-erase"
+        },
+        {
+          "key": "D",
+          "text": "The method used and the date it was carried out",
+          "correct": true,
+          "rationale": "The method and date show how and when the data was made unrecoverable, which is what an auditor checks.",
+          "concept": "disposal-certification"
+        },
+        {
+          "key": "E",
+          "text": "The purchase price of each device",
+          "correct": false,
+          "rationale": "Price matters for accounting but says nothing about whether the media was sanitised.",
+          "misconception": "Mixes financial records with disposal evidence.",
+          "concept": "asset-accounting"
+        }
+      ],
+      "explanation": "A sanitisation record is evidence. It needs to say which device was handled, how, and when, and normally who did it and who verified it. Keeping the erased data or the old key would create the risk the process is meant to remove, and financial details are irrelevant to proof of sanitisation.",
+      "teaching_point": "A sanitisation record identifies the device, the method and the date, so that the disposal can be proved later.",
+      "reinforcement_example": "A university logs each wiped desktop computer with its serial number, wiping tool, date and technician before donating it to a school."
+    },
+    {
+      "id": "4.2-040",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "data-retention",
+      "stem": "A retailer's records schedule requires payroll records to be kept for six years, then destroyed. The payroll system is being replaced this year, but the oldest records are only four years old. What should decide when these records are destroyed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The date the old system is switched off",
+          "correct": false,
+          "rationale": "Switching off the system is a decommissioning event; the records still have to be kept for their required period and moved if needed.",
+          "misconception": "Believes retiring the system ends the need to keep its data.",
+          "concept": "decommissioning"
+        },
+        {
+          "key": "B",
+          "text": "The warranty end date of the old servers",
+          "correct": false,
+          "rationale": "Hardware warranty has no bearing on how long records must be kept.",
+          "misconception": "Links the lifetime of data to the lifetime of hardware.",
+          "concept": "hardware-lifecycle"
+        },
+        {
+          "key": "C",
+          "text": "The end of the retention period",
+          "correct": true,
+          "rationale": "Retention schedules, not the system lifecycle, set when data may be destroyed.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "D",
+          "text": "The date the new system goes live",
+          "correct": false,
+          "rationale": "Go-live is a project milestone and does not change what the schedule requires.",
+          "misconception": "Assumes migration replaces the retention requirement.",
+          "concept": "system-migration"
+        }
+      ],
+      "explanation": "Data has its own lifecycle, separate from the systems that hold it. The schedule says how long records must be kept and when they should be destroyed. When a system is replaced, records still within the period must be migrated or archived, and only those past it are destroyed, with the media sanitised once nothing needed remains.",
+      "teaching_point": "Data is disposed of when its retention period ends, not when the system or hardware that holds it is retired.",
+      "reinforcement_example": "A hotel group replaces its booking platform but keeps guest invoices in an archive until the seven-year period ends."
+    },
+    {
+      "id": "4.2-041",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "data-retention",
+      "stem": "A university's retention schedule requires unsuccessful applicants' records to be deleted two years after each admissions cycle. Every August the registry deletes the qualifying records from the live admissions database and logs the deletion. Auditors have accepted that log. After a courier loses a tape in transit, the university discovers that it holds applicant records dating back six years. What is the MOST likely gap?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Backup copies were not covered by the disposal process",
+          "correct": true,
+          "rationale": "Deleting from the live system leaves older copies on backup media unless those are included in the schedule.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "B",
+          "text": "The live database was not encrypted",
+          "correct": false,
+          "rationale": "Encryption protects data in use, but it does not make over-kept data legitimate.",
+          "misconception": "Assumes encryption replaces deletion at the end of retention.",
+          "concept": "data-at-rest-encryption"
+        },
+        {
+          "key": "C",
+          "text": "The applicant records were classified too low",
+          "correct": false,
+          "rationale": "Classification affects handling; it would not cause old copies to be kept.",
+          "misconception": "Blames classification for data being kept too long.",
+          "concept": "asset-classification"
+        },
+        {
+          "key": "D",
+          "text": "No certificate of destruction was issued for the live database",
+          "correct": false,
+          "rationale": "A certificate documents a disposal that took place; it would not stop copies surviving elsewhere.",
+          "misconception": "Believes paperwork on the primary system covers every copy.",
+          "concept": "disposal-certification"
+        }
+      ],
+      "explanation": "Retention applies to every copy of the data, including backups and archives. A disposal process that only targets the live system leaves older copies that still carry the full risk of a breach, as the lost tape shows. The fix is to expire backup sets on the same schedule or to restrict restoration of records past their date.",
+      "teaching_point": "Retention and disposal must cover backup and archive copies as well as the live system.",
+      "reinforcement_example": "A retailer deletes old customer records from its database each year but keeps monthly backups for a decade, so expired data remains available to an attacker."
+    },
+    {
+      "id": "4.2-042",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 1,
+      "concept": "asset-tracking",
+      "stem": "A haulage firm wants to see on a map, in near real time, where each trailer is anywhere in the country. Which technology BEST meets this need?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A passive RFID (Radio Frequency Identifier) tag",
+          "correct": false,
+          "rationale": "A passive tag is read only when it passes close to a reader, so its position is known only at fixed read points, not anywhere in the country.",
+          "misconception": "Assumes radio tags report position continuously over any distance.",
+          "concept": "rfid-tracking"
+        },
+        {
+          "key": "B",
+          "text": "A GPS (Global Positioning System) tracker",
+          "correct": true,
+          "rationale": "A satellite positioning receiver with a mobile data link reports its own location wherever the trailer travels, which suits an asset that moves widely.",
+          "concept": "asset-tracking"
+        },
+        {
+          "key": "C",
+          "text": "A barcode label scanned at depots",
+          "correct": false,
+          "rationale": "A barcode shows where an asset was last scanned by a person, not where it is now.",
+          "misconception": "Treats an occasional manual scan as continuous tracking.",
+          "concept": "barcode-tracking"
+        },
+        {
+          "key": "D",
+          "text": "An NFC (Near Field Communication) tag",
+          "correct": false,
+          "rationale": "Near-field tags work only over a few centimetres, so they suit tap-to-check-in and not live location.",
+          "misconception": "Confuses very short-range tags with wide-area location.",
+          "concept": "nfc-tag"
+        }
+      ],
+      "explanation": "Pick the tracking method that fits how far and how often the asset moves. A GPS (Global Positioning System) receiver reports its own position over a mobile network, so it suits vehicles and trailers that travel widely. Passive RFID (Radio Frequency Identifier) and NFC (Near Field Communication) tags are read only close to a reader, and barcodes need a person to scan them, so each gives a position only at the moment of a read.",
+      "teaching_point": "Choose the tracking technology that fits how far the asset moves: GPS (Global Positioning System) for wide-area location, RFID (Radio Frequency Identifier) or barcodes for fixed read points.",
+      "reinforcement_example": "A plant hire company fits a GPS (Global Positioning System) tracker to each mini-digger so it can see at once when one leaves the contracted site.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-043",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "sanitisation-method-selection",
+      "stem": "Which sanitisation category makes data recovery infeasible even with laboratory techniques, yet can leave the media reusable?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Clear",
+          "correct": false,
+          "rationale": "Clear uses logical techniques, such as overwriting, that defeat simple recovery tools but not laboratory attacks.",
+          "misconception": "Believes overwriting is enough to stop laboratory-grade recovery.",
+          "concept": "media-clearing"
+        },
+        {
+          "key": "B",
+          "text": "Destroy",
+          "correct": false,
+          "rationale": "Destroy makes the media physically unusable, so it cannot be reused.",
+          "misconception": "Forgets that destruction ends the life of the media.",
+          "concept": "media-destruction"
+        },
+        {
+          "key": "C",
+          "text": "Delete",
+          "correct": false,
+          "rationale": "Deleting removes only the directory entry and leaves the data blocks intact, so it is not a sanitisation category at all.",
+          "misconception": "Treats deleting files as sanitisation.",
+          "concept": "data-deletion"
+        },
+        {
+          "key": "D",
+          "text": "Purge",
+          "correct": true,
+          "rationale": "Purge applies logical or physical techniques, such as cryptographic erase, that make recovery infeasible while the media can often be reused.",
+          "concept": "sanitisation-method-selection"
+        }
+      ],
+      "explanation": "NIST (National Institute of Standards & Technology) SP 800-88 describes three sanitisation categories. Clear protects against simple, non-invasive recovery. Purge protects against laboratory recovery and often leaves the media usable, for example after a cryptographic erase. Destroy makes the media unusable as well as unrecoverable.",
+      "teaching_point": "Clear stops simple recovery, purge stops laboratory recovery and may allow reuse, and destroy ends the life of the media.",
+      "reinforcement_example": "A hospital trust cryptographically erases the self-encrypting drives from retired scanners so they can return to its spares pool: that is a purge, not destruction.",
+      "retired": true
+    },
+    {
+      "id": "4.2-044",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "secure-procurement",
+      "stem": "A dental group is choosing between three suppliers of cloud appointment software. Before any contract is signed, it wants to compare how each supplier handles security, based on what each one declares and can demonstrate. Which step BEST meets this need?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A due diligence questionnaire with supporting documents",
+          "correct": true,
+          "rationale": "A questionnaire answered by each supplier and backed by documents such as certifications and policies lets the group compare suppliers on the same basis before it commits.",
+          "concept": "secure-procurement"
+        },
+        {
+          "key": "B",
+          "text": "A right-to-audit clause written into the final contract",
+          "correct": false,
+          "rationale": "A right-to-audit clause lets the customer inspect the supplier after signing; it does not exist yet and gives nothing to compare beforehand.",
+          "misconception": "Believes audit rights can be used before a contract exists.",
+          "concept": "right-to-audit"
+        },
+        {
+          "key": "C",
+          "text": "A source code escrow agreement with each supplier",
+          "correct": false,
+          "rationale": "Escrow protects access to the source code if a supplier fails; it says nothing about how the supplier handles security today.",
+          "misconception": "Mistakes protection against supplier failure for evidence of security practice.",
+          "concept": "source-code-escrow"
+        },
+        {
+          "key": "D",
+          "text": "A penetration test of each supplier's live service",
+          "correct": false,
+          "rationale": "Testing a supplier's production service is not a normal pre-contract step, and it needs the supplier's written permission.",
+          "misconception": "Assumes a customer may test a supplier's live systems before any contract.",
+          "concept": "penetration-testing"
+        }
+      ],
+      "explanation": "Secure procurement starts before the contract. A due diligence questionnaire, with evidence such as certifications, policies and test summaries, puts the same questions to every supplier so the answers can be compared. Audit rights and escrow are contract terms that matter later, and testing a supplier's live service needs permission the group does not yet have.",
+      "teaching_point": "Supplier due diligence compares security practice on the same evidence before a contract is signed.",
+      "reinforcement_example": "A county council sends the same security questionnaire to every bidder for a waste-collection app and scores the answers before it shortlists anyone.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-045",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "asset-ownership",
+      "stem": "Since its department was dissolved, nobody can decide who may use a utility's meter-data warehouse or how sensitive its contents are, so every access request stalls. Which action BEST resolves this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A newly appointed custodian",
+          "correct": false,
+          "rationale": "A custodian runs and protects the warehouse day to day; it does not have the authority to decide who may use the data or how it is classified.",
+          "misconception": "Confuses the person who operates an asset with the person accountable for it.",
+          "concept": "asset-custodian"
+        },
+        {
+          "key": "B",
+          "text": "A data processor agreement with the hosting provider",
+          "correct": false,
+          "rationale": "A processor agreement governs a supplier acting for the organisation; it does not supply someone inside the organisation to make decisions.",
+          "misconception": "Thinks a contract with a service provider replaces an internal decision-maker.",
+          "concept": "data-processor"
+        },
+        {
+          "key": "C",
+          "text": "A newly appointed asset owner",
+          "correct": true,
+          "rationale": "The owner is accountable for the asset, approves access, sets its classification and is named in the register, so appointing one restores both decisions.",
+          "concept": "asset-ownership"
+        },
+        {
+          "key": "D",
+          "text": "A lower classification for the whole warehouse",
+          "correct": false,
+          "rationale": "Lowering the label weakens protection and still leaves nobody to approve access requests.",
+          "misconception": "Believes lowering the label removes the need for an accountable person.",
+          "concept": "asset-classification"
+        }
+      ],
+      "explanation": "Every asset needs a named owner, normally a senior person in the business, who is accountable for it. The owner decides who may have access and how sensitive the asset is, and the custodian carries those decisions out. When an owner disappears the organisation must assign a new one and update the register. A custodian, a processor contract or a lower label cannot make those decisions.",
+      "teaching_point": "An asset with no owner has nobody able to approve access or set its classification, so a new owner must be named.",
+      "reinforcement_example": "After a restructure a retailer's loyalty database has no owner, so the finance director is named as owner and the register is updated.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-046",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "sanitisation-scope",
+      "stem": "A leasing company will collect 30 multifunction printers from a solicitors' practice. Each keeps copies of scanned client documents on an internal disk. What must the practice do before collection?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Sanitise the media inside each printer",
+          "correct": true,
+          "rationale": "Internal disks keep scans after use, so they must be sanitised by an approved method before the printers leave the practice's control.",
+          "concept": "sanitisation-scope"
+        },
+        {
+          "key": "B",
+          "text": "Clear the print queue on each printer",
+          "correct": false,
+          "rationale": "Clearing the queue cancels waiting jobs; it does not touch documents already stored on the disk.",
+          "misconception": "Thinks removing pending jobs removes stored scans.",
+          "concept": "print-queue"
+        },
+        {
+          "key": "C",
+          "text": "Reset the network settings on each printer",
+          "correct": false,
+          "rationale": "Resetting network settings changes addresses and names and leaves the stored documents in place.",
+          "misconception": "Assumes any kind of reset wipes stored content.",
+          "concept": "device-reset"
+        },
+        {
+          "key": "D",
+          "text": "Update the firmware on each printer",
+          "correct": false,
+          "rationale": "A firmware update patches the device and does not erase stored scans.",
+          "misconception": "Confuses patching with sanitisation.",
+          "concept": "patch-management"
+        }
+      ],
+      "explanation": "Many office devices contain storage that holds copies of whatever passed through them. Before a leased or resold device leaves the organisation, that storage must be sanitised with a method that suits the media and the sensitivity of the data. Clearing a queue, resetting network settings or updating firmware leaves the stored documents untouched.",
+      "teaching_point": "Any device with internal storage, including a printer, needs its media sanitised before it leaves the organisation.",
+      "reinforcement_example": "A school returning leased photocopiers asks the supplier to wipe each copier's disk and to supply a record showing it was done.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-047",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "asset-inventory",
+      "stem": "40 new laptops are delivered to a courier firm and checked against the delivery note. Which action should come FIRST so that none can go missing unrecorded before issue?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Issue each laptop to its user",
+          "correct": false,
+          "rationale": "Issuing before recording means a laptop could leave stock with no record of who holds it.",
+          "misconception": "Believes recording can wait until after issue.",
+          "concept": "asset-assignment"
+        },
+        {
+          "key": "B",
+          "text": "Run a vulnerability scan on each laptop",
+          "correct": false,
+          "rationale": "Scanning is useful once a laptop is built and on the network; it does not record that the laptop exists.",
+          "misconception": "Confuses security testing with accounting for the asset.",
+          "concept": "vulnerability-scanner"
+        },
+        {
+          "key": "C",
+          "text": "Record each laptop in the asset inventory",
+          "correct": true,
+          "rationale": "Entering each laptop, with its serial number, on arrival means it is accounted for from the moment it enters the building.",
+          "concept": "asset-inventory"
+        },
+        {
+          "key": "D",
+          "text": "Join each laptop to the corporate directory",
+          "correct": false,
+          "rationale": "Joining the directory is a build step that comes after recording; an unrecorded laptop could be joined and still be lost.",
+          "misconception": "Thinks being on the network is the same as being on the register.",
+          "concept": "directory-join"
+        }
+      ],
+      "explanation": "An asset must be on the inventory before it is used. Recording each item on arrival, with its serial number, makes it accountable from the start, so any later loss is noticed. Issuing, scanning and building all come afterwards and rely on the record.",
+      "teaching_point": "Record a new asset in the inventory on arrival, before it is issued or built.",
+      "reinforcement_example": "A hospital's goods-in team scans each delivered monitor into the asset register before it is released to a ward.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-048",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.tracking"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "asset-inventory",
+      "stem": "Which TWO benefits does an accurate hardware and software inventory give a security team? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "It encrypts the data on each listed device",
+          "correct": false,
+          "rationale": "An inventory records assets; encryption is a separate control that must be applied to them.",
+          "misconception": "Believes listing an asset protects it.",
+          "concept": "full-disk-encryption"
+        },
+        {
+          "key": "B",
+          "text": "It removes the need to patch listed systems",
+          "correct": false,
+          "rationale": "Patching still has to be done; the inventory only shows what needs it.",
+          "misconception": "Thinks knowing about a system is the same as keeping it patched.",
+          "concept": "patch-management"
+        },
+        {
+          "key": "C",
+          "text": "It stops unlisted devices joining the network",
+          "correct": false,
+          "rationale": "Stopping unlisted devices is network access control; an inventory only helps reveal them.",
+          "misconception": "Confuses visibility with enforcement.",
+          "concept": "network-access-control"
+        },
+        {
+          "key": "D",
+          "text": "It shows which systems run an affected product",
+          "correct": true,
+          "rationale": "With versions recorded, the team can search at once for every system running a product named in an advisory.",
+          "concept": "asset-inventory"
+        },
+        {
+          "key": "E",
+          "text": "It shows which devices are past end of support",
+          "correct": true,
+          "rationale": "Recorded dates show which devices no longer receive vendor fixes, so their replacement can be planned.",
+          "concept": "asset-inventory"
+        }
+      ],
+      "explanation": "An inventory is a record of what the organisation owns, including software versions. Its value is visibility: after an advisory the team can find affected systems quickly, and it can see equipment that no longer receives vendor updates. It does not apply controls itself, such as encryption, patching or network admission.",
+      "teaching_point": "An accurate inventory gives visibility for vulnerability response and lifecycle planning; it does not apply controls itself.",
+      "reinforcement_example": "When a logging library flaw was announced, a retailer's inventory listed every till server running the affected version within minutes.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-049",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment",
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "asset-assignment",
+      "stem": "Two engineers at a water company swap tablets informally. Weeks later, one tablet is found to have been used to browse a malicious site, but the asset register still names the first engineer as its user, and the second engineer denies using it. Which process failure BEST explains why the company cannot show who was responsible?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The tablet's classification had not been reviewed recently",
+          "correct": false,
+          "rationale": "Classification affects how an asset is handled, not the record of who holds it.",
+          "misconception": "Confuses sensitivity labelling with accounting for the holder.",
+          "concept": "asset-classification"
+        },
+        {
+          "key": "B",
+          "text": "Network enumeration did not find the tablet at all",
+          "correct": false,
+          "rationale": "Enumeration finds devices on the network; here the tablet was known and on the register, and the holder shown was wrong.",
+          "misconception": "Thinks a discovery gap explains a wrong holder.",
+          "concept": "asset-enumeration"
+        },
+        {
+          "key": "C",
+          "text": "No certificate of sanitisation was held for the tablet",
+          "correct": false,
+          "rationale": "Certification applies to disposal, and nothing here was disposed of.",
+          "misconception": "Associates audit evidence with every asset problem.",
+          "concept": "disposal-certification"
+        },
+        {
+          "key": "D",
+          "text": "The transfer was never recorded in the assignment log",
+          "correct": true,
+          "rationale": "Assignment accounting links each device to a named holder at each point in time; the swap changed the holder but the record did not.",
+          "concept": "asset-assignment"
+        }
+      ],
+      "explanation": "Assignment and accounting keeps a current record of who holds each asset. When a device changes hands informally the record becomes wrong, and after an incident the organisation cannot attribute use. The remedy is a rule that every transfer is recorded before it happens.",
+      "teaching_point": "Assignment records must be updated on every transfer, or accountability is lost.",
+      "reinforcement_example": "A school's tablet cupboard uses a sign-out sheet, and a pupil may not pass a tablet to another pupil without the teacher updating the sheet.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-050",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "secure-procurement",
+      "stem": "A hospital trust is comparing two infusion-pump suppliers for a tender. Their bids are summarised below.\n\n| Item | Supplier X | Supplier Y |\n|---|---|---|\n| Unit price | £4,100 | £4,700 |\n| Embedded software supported by its maker until | 18 months from now | 6 years from now |\n| Planned years in service | 8 | 8 |\n| Hardware warranty | 5 years | 3 years |\n| Security updates after sale | Not stated | Not stated |\n\nWhich addition to the tender BEST reduces long-term security risk, whichever supplier wins?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A hardware warranty of at least five years from both suppliers",
+          "correct": false,
+          "rationale": "A warranty covers hardware faults; it does not oblige the supplier to fix security flaws in the software.",
+          "misconception": "Mistakes cover for hardware faults for a commitment to security fixes.",
+          "concept": "hardware-warranty"
+        },
+        {
+          "key": "B",
+          "text": "A contractual duty to provide patches for the whole period of use",
+          "correct": true,
+          "rationale": "Neither bid commits to security updates and one maker will end support within the planned eight years, so a written duty to patch for the full service life closes the gap for either supplier.",
+          "concept": "secure-procurement"
+        },
+        {
+          "key": "C",
+          "text": "An escrow agreement holding the firmware source code with a third party",
+          "correct": false,
+          "rationale": "Escrow gives access to the source code if the supplier fails; the trust would still have to write its own fixes.",
+          "misconception": "Mistakes protection against supplier failure for a supply of patches.",
+          "concept": "source-code-escrow"
+        },
+        {
+          "key": "D",
+          "text": "A service level agreement covering engineer call-out times",
+          "correct": false,
+          "rationale": "Call-out times set how fast the supplier responds to faults and say nothing about security patches.",
+          "misconception": "Equates fast support with security updates.",
+          "concept": "service-level-agreement"
+        }
+      ],
+      "explanation": "The table shows that neither bid commits to security updates, and the embedded software in one bid will lose its maker's support well within the planned eight years. Price, warranty and call-out times do not change that. A contractual duty to provide patches for the whole period of use is the term that closes the gap. Escrow would let the trust obtain the source code if the supplier failed, but the trust would still have to write its own fixes.",
+      "teaching_point": "At purchase, require a written commitment to supply security patches for the whole planned service life.",
+      "reinforcement_example": "A manufacturer buying robot controllers requires each bidder to state in the contract how long it will issue security updates and at what cost.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-051",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "data-retention",
+      "stem": "A retailer's records schedule and a notice from its legal team are summarised below.\n\n| Record | Keep for | At the end |\n|---|---|---|\n| Customer complaint emails | 3 years | Delete |\n| Till transaction logs | 1 year | Delete |\n\nNotice, 12 May: \"Preserve every customer complaint email about the faulty-heater recall, including old ones. Proceedings are likely.\"\n\nOn 20 May an automated job is due to delete complaint emails older than three years, including some recall emails from 2021. What should the security team do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Let the job delete every complaint email older than three years, as scheduled",
+          "correct": false,
+          "rationale": "The schedule sets the normal end of life; the notice from the legal team overrides it for the records in scope.",
+          "misconception": "Treats the retention schedule as the final authority.",
+          "concept": "retention-schedule"
+        },
+        {
+          "key": "B",
+          "text": "Let the job delete the recall emails after exporting a summary of each complaint",
+          "correct": false,
+          "rationale": "A summary is not the preserved record; the original emails and their metadata must be kept intact.",
+          "misconception": "Believes a summary satisfies a duty to preserve.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "C",
+          "text": "Stop the job deleting the recall emails until the lawyers say otherwise",
+          "correct": true,
+          "rationale": "A legal hold suspends destruction of the records in scope, so automated deletion must stop for them while other records follow the schedule.",
+          "concept": "data-retention"
+        },
+        {
+          "key": "D",
+          "text": "Let the job delete the recall emails that contain personal data, as privacy law requires",
+          "correct": false,
+          "rationale": "Data protection law allows personal data to be kept where it is needed for legal claims, and the notice requires these emails to be preserved.",
+          "misconception": "Assumes privacy law always overrides a notice to preserve records.",
+          "concept": "privacy-law"
+        }
+      ],
+      "explanation": "A retention schedule says when records are normally destroyed, but a legal hold suspends destruction of the records in scope until the legal team releases it. Automated deletion must therefore be paused for those records, while other records continue to follow the schedule. Destroying material after a notice to preserve it can lead to serious legal penalties.",
+      "teaching_point": "A legal hold overrides the retention schedule for the records it covers, so automated deletion must stop for them.",
+      "reinforcement_example": "A bank freezes the deletion of one customer's call recordings the day its lawyers receive a claim, while other recordings continue to expire on schedule.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-052",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "disposal-certification",
+      "stem": "A council hands 60 retired hard drives to a contractor, who shreds them at a depot two days later. The council wants a record of who held the drives at every stage between its building and the shredder. Which record BEST provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A chain-of-custody log signed at each handover",
+          "correct": true,
+          "rationale": "A chain-of-custody log records each person who took possession, with date and signature, so custody is traceable at every stage.",
+          "concept": "chain-of-custody"
+        },
+        {
+          "key": "B",
+          "text": "A certificate of destruction listing each serial number",
+          "correct": false,
+          "rationale": "A destruction certificate shows what was destroyed and when, but not who held the drives on the way.",
+          "misconception": "Treats evidence of the end state as evidence of what happened before it.",
+          "concept": "disposal-certification"
+        },
+        {
+          "key": "C",
+          "text": "A certificate of sanitisation from the contractor",
+          "correct": false,
+          "rationale": "A sanitisation certificate applies when data is erased and the media is kept; it is not a record of custody.",
+          "misconception": "Confuses erasure evidence with a record of handling.",
+          "concept": "disposal-certification"
+        },
+        {
+          "key": "D",
+          "text": "An asset register entry marking each drive as disposed",
+          "correct": false,
+          "rationale": "A register entry records that the drive has left the register, not who handled it between the two sites.",
+          "misconception": "Thinks updating the register shows how the drive was handled.",
+          "concept": "asset-accounting"
+        }
+      ],
+      "explanation": "Disposal evidence has two parts. A certificate of destruction proves the end state. A chain-of-custody log, signed at every handover, proves who held the media on the way there. When the concern is loss or theft in transit, only the custody log answers it.",
+      "teaching_point": "A chain-of-custody log proves who held the media at each stage; a destruction certificate proves only the end state.",
+      "reinforcement_example": "A bank's courier signs for a locked bin of retired backup tapes at the branch and the shredding plant signs again on receipt, giving an unbroken custody trail.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-053",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "asset-enumeration",
+      "stem": "A hospital's biomedical team needs to find every connected infusion pump, whether or not it carries an asset tag, but the vendor warns that probing the pumps can crash them. Which method BEST finds them without sending them any probes?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An authenticated vulnerability scan of the whole clinical network",
+          "correct": false,
+          "rationale": "A scan sends probes to every address it checks, which is the risk the vendor warned about.",
+          "misconception": "Assumes every discovery method is safe for fragile devices.",
+          "concept": "vulnerability-scanner"
+        },
+        {
+          "key": "B",
+          "text": "Passive monitoring of traffic and address-lease records",
+          "correct": true,
+          "rationale": "Watching existing traffic and address-lease records lists connected devices, tagged or not, without sending them anything.",
+          "concept": "asset-enumeration"
+        },
+        {
+          "key": "C",
+          "text": "A walk-round of each ward checking every asset tag by hand",
+          "correct": false,
+          "rationale": "Checking tags sends no probes but finds only tagged items and cannot show what is actually connected.",
+          "misconception": "Treats a manual stocktake as a view of what is connected.",
+          "concept": "manual-stocktake"
+        },
+        {
+          "key": "D",
+          "text": "A scheduled query of the cloud provider's management console",
+          "correct": false,
+          "rationale": "A cloud console lists only cloud resources, so it cannot show pumps on a hospital network.",
+          "misconception": "Applies a cloud discovery technique to on-premises devices.",
+          "concept": "cloud-enumeration"
+        }
+      ],
+      "explanation": "Enumeration can be active or passive. Active methods such as scanning send packets to devices and can disrupt fragile equipment. Passive discovery watches existing traffic and address-lease records, so it can list connected devices without sending them anything. Manual tag checks and cloud queries do not give an accurate picture of what is actually connected.",
+      "teaching_point": "Passive discovery enumerates devices by observing traffic and lease records, which makes it safe for fragile equipment.",
+      "reinforcement_example": "A factory lists its programmable controllers by listening to its switch traffic, because even a light scan has stopped a production line before.",
+      "mock_only": true
+    },
+    {
+      "id": "4.2-pbq03",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment",
+        "4.2.tracking",
+        "4.2.disposal"
+      ],
+      "type": "pbq_match",
+      "style": "pbq",
+      "difficulty": 2,
+      "concept": "asset-lifecycle-stage",
+      "stem": "A coach operator is reviewing how it manages hardware and data from purchase to disposal. Match each situation to the activity it describes.",
+      "categories": [
+        "Acquisition and procurement",
+        "Assignment and ownership",
+        "Inventory and tracking",
+        "Sanitisation",
+        "Destruction",
+        "Certification",
+        "Data retention"
+      ],
+      "pairs": [
+        {
+          "item": "Before any handheld scanners are bought, security reviews the supplier and the contract terms",
+          "answer": "Acquisition and procurement",
+          "rationale": "Checking the supplier and contract before buying is part of acquisition."
+        },
+        {
+          "item": "Each new server is recorded against a named business owner who is accountable for its security and classification",
+          "answer": "Assignment and ownership",
+          "rationale": "Naming an accountable owner and a classification is assignment."
+        },
+        {
+          "item": "A weekly discovery scan lists every device on the network and the results are compared with the asset register",
+          "answer": "Inventory and tracking",
+          "rationale": "Comparing what is found with what is recorded keeps the inventory accurate."
+        },
+        {
+          "item": "Barcode readers log which depot each handheld scanner is in",
+          "answer": "Inventory and tracking",
+          "rationale": "Following the location of known assets is tracking."
+        },
+        {
+          "item": "Drives from retired laptops are wiped with cryptographic erase so that the laptops can be resold",
+          "answer": "Sanitisation",
+          "rationale": "The media is made unreadable but kept usable, which is sanitisation."
+        },
+        {
+          "item": "A failed drive that cannot be erased is shredded by an approved contractor",
+          "answer": "Destruction",
+          "rationale": "Physically destroying the media is destruction."
+        },
+        {
+          "item": "The contractor supplies a document listing each drive's serial number and the method used",
+          "answer": "Certification",
+          "rationale": "Written proof that disposal took place is certification."
+        },
+        {
+          "item": "The retention schedule says invoices must be kept for six years, so the archive cannot be wiped yet",
+          "answer": "Data retention",
+          "rationale": "The rule about how long data must be kept is data retention."
+        }
+      ],
+      "concepts": {
+        "Destruction": "media-destruction",
+        "Certification": "disposal-certification",
+        "Data retention": "data-retention",
+        "Inventory and tracking": "asset-tracking",
+        "Assignment and ownership": "asset-ownership"
+      },
+      "explanation": "Follow the asset from purchase to disposal. Buying involves checking the supplier and contract. Ownership means a named, accountable person and a classification, and tracking means knowing what exists and where it is. At the end, sanitisation leaves media usable but unreadable, destruction removes the media altogether, certification is the proof, and retention rules decide when data may be removed at all.",
+      "teaching_point": "Asset management covers acquisition, ownership, tracking and disposal. Within disposal, sanitisation keeps the media, destruction removes it, certification proves it, and retention decides when it may happen.",
+      "reinforcement_example": "A school buys tablets from a vetted supplier, assigns each class an owner, tracks them with barcodes, erases them for resale and keeps the erasure certificates.",
+      "refs": [
+        "official:4.2"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.2-054",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "asset-ownership",
+      "stem": "Which role is accountable for decisions about how a system or data set is used and protected?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Custodian",
+          "correct": false,
+          "rationale": "A custodian runs and protects the asset day to day on the owner's behalf, but is not the one accountable for the decisions.",
+          "misconception": "Assumes whoever operates a system is accountable for it.",
+          "concept": "asset-custodian"
+        },
+        {
+          "key": "B",
+          "text": "Owner",
+          "correct": true,
+          "rationale": "The owner is accountable for how the asset is used and protected, including its classification and who may have access.",
+          "concept": "asset-ownership"
+        },
+        {
+          "key": "C",
+          "text": "End user",
+          "correct": false,
+          "rationale": "An end user is allowed to use the asset; using it carries no accountability for how it is protected.",
+          "misconception": "Equates holding or using an asset with being accountable for it.",
+          "concept": "asset-assignment"
+        },
+        {
+          "key": "D",
+          "text": "Administrator",
+          "correct": false,
+          "rationale": "An administrator configures and maintains the technology, which is a technical task and not the accountable decision-maker role.",
+          "misconception": "Believes technical control over a system gives accountability for the data on it.",
+          "concept": "system-administrator"
+        }
+      ],
+      "explanation": "Accountability for an asset sits with its owner, who decides how it may be used, how it is classified and who may have access. A custodian looks after the asset day to day for the owner. An end user only uses it, and an administrator only configures it, so neither of them is accountable for those decisions.",
+      "teaching_point": "The owner is accountable for an asset; the custodian protects it day to day on the owner's behalf.",
+      "reinforcement_example": "At a dental group, the practice manager owns the appointment system and decides who may use it, while the IT supplier acts as custodian and keeps it patched and backed up.",
+      "refs": [
+        "official:4.2"
+      ]
+    },
+    {
+      "id": "4.2-055",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "sanitisation-vs-destruction",
+      "stem": "A council sells 50 working tablets at auction. Which activity makes their data unrecoverable while keeping them usable?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Destruction",
+          "correct": false,
+          "rationale": "Destruction makes the media physically unusable, so there would be no working tablets left to sell.",
+          "misconception": "Assumes the only secure way to remove data is to break the device.",
+          "concept": "media-destruction"
+        },
+        {
+          "key": "B",
+          "text": "Decommissioning",
+          "correct": false,
+          "rationale": "Decommissioning takes the asset out of service and updates the records, but it does not by itself remove the data.",
+          "misconception": "Believes retiring a device from service also wipes it.",
+          "concept": "decommissioning"
+        },
+        {
+          "key": "C",
+          "text": "Certification",
+          "correct": false,
+          "rationale": "Certification documents that sanitisation or destruction took place; it does not remove any data.",
+          "misconception": "Mistakes the evidence of disposal for the act of disposal.",
+          "concept": "disposal-certification"
+        },
+        {
+          "key": "D",
+          "text": "Sanitisation",
+          "correct": true,
+          "rationale": "Sanitisation removes the data so that it cannot be recovered, for example by overwriting or cryptographic erase, and leaves the media reusable.",
+          "concept": "media-sanitisation"
+        }
+      ],
+      "explanation": "Sanitisation removes data so that it cannot be recovered while leaving the media usable, which is what the sale of working devices needs. Destruction would leave nothing to sell. Decommissioning takes the asset out of service and updates the records but does not by itself remove the data, and certification only documents what was done.",
+      "teaching_point": "Sanitisation makes data unrecoverable and keeps the media reusable; destruction makes the media unusable.",
+      "reinforcement_example": "A charity refreshes its volunteers' laptops by sanitising the drives before donating them to a school, and shreds any drive that has failed.",
+      "refs": [
+        "official:4.2"
+      ]
+    },
+    {
+      "id": "4.2-056",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.acquisition-assignment",
+        "4.2.tracking"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "asset-tagging",
+      "stem": "Which physical label, applied by the organisation rather than the manufacturer, links a device to its inventory record?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Asset tag",
+          "correct": true,
+          "rationale": "An asset tag is applied by the organisation and recorded against the device, so reading it leads straight to the inventory entry.",
+          "concept": "asset-tagging"
+        },
+        {
+          "key": "B",
+          "text": "Serial number",
+          "correct": false,
+          "rationale": "The serial number is set by the manufacturer, not applied by the organisation, although the inventory usually records it as well.",
+          "misconception": "Treats the manufacturer's unique identifier as the organisation's own tracking label.",
+          "concept": "device-serial-number"
+        },
+        {
+          "key": "C",
+          "text": "Model number",
+          "correct": false,
+          "rationale": "A model number identifies a product type that many devices share, so it cannot single out one device.",
+          "misconception": "Thinks any identifier printed on the device can tie it to one inventory record.",
+          "concept": "device-model-number"
+        },
+        {
+          "key": "D",
+          "text": "Compliance label",
+          "correct": false,
+          "rationale": "A compliance label is a regulatory or safety mark applied by the manufacturer and says nothing about the organisation's records.",
+          "misconception": "Confuses a regulatory marking with an internal tracking label.",
+          "concept": "compliance-label"
+        }
+      ],
+      "explanation": "An asset tag is a label that the organisation applies and records, so that reading it leads straight to the device's entry in the inventory. A serial number and a model number are set by the manufacturer, and a compliance label is a regulatory mark. None of these was applied by the organisation to link the device to its own record.",
+      "teaching_point": "An asset tag is the organisation's own physical identifier that ties a device to its inventory record.",
+      "reinforcement_example": "A haulage firm puts a numbered tag on every trailer-tracker unit and records it against the unit's serial number, owner and depot.",
+      "refs": [
+        "official:4.2"
+      ]
     }
   ]
 }

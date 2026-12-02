@@ -1,0 +1,2035 @@
+{
+  "questions": [
+    {
+      "id": "1.2-901",
+      "objective_id": "1.2",
+      "topics": [
+        "1.2.zero-trust"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "zero-trust-planes",
+      "stem": "A company is moving to a Zero Trust architecture that separates a control plane from a data plane. A contractor on an unmanaged laptop requests access to the finance application and is refused. Which of the following is NOT a control plane function in this design?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Weighing the request against policy and current risk signals",
+          "correct": false,
+          "rationale": "Evaluating a request against policy is the control plane's decision function, performed by the policy engine.",
+          "misconception": "Thinks decisions about access are made where the traffic flows.",
+          "concept": "policy-engine"
+        },
+        {
+          "key": "B",
+          "text": "Telling the enforcement point to close the contractor's session",
+          "correct": false,
+          "rationale": "Instructing the enforcement point is the control plane's policy administrator role.",
+          "misconception": "Confuses issuing the instruction with carrying it out.",
+          "concept": "policy-administrator"
+        },
+        {
+          "key": "C",
+          "text": "Requiring stronger authentication as the contractor's risk rises",
+          "correct": false,
+          "rationale": "Adapting authentication to risk is an adaptive identity function in the control plane.",
+          "misconception": "Believes authentication strength is fixed and set only at the resource.",
+          "concept": "adaptive-identity"
+        },
+        {
+          "key": "D",
+          "text": "Dropping the contractor's traffic at the boundary of the resource",
+          "correct": true,
+          "rationale": "Blocking traffic at the resource is carried out by the policy enforcement point, which sits in the data plane.",
+          "concept": "policy-enforcement-point"
+        }
+      ],
+      "explanation": "In Zero Trust the control plane decides and the data plane acts. The policy engine weighs each request, the policy administrator tells the enforcement point what to do, and adaptive identity adjusts the demands made of the user as risk changes. The policy enforcement point, which sits in the data plane at the boundary of the resource, is what actually opens, allows or drops the connection. The enforcement of the refusal is therefore the one option that is not a control plane function.",
+      "teaching_point": "In Zero Trust, the control plane decides and instructs, and the data plane enforces at the resource.",
+      "reinforcement_example": "A law firm's remote access gateway blocks a partner's session when a risk score rises. The scoring service decides, a controller sends the order, and the gateway at the document store is the only component that cuts the connection.",
+      "refs": [
+        "official:1.2"
+      ]
+    },
+    {
+      "id": "1.3-901",
+      "objective_id": "1.3",
+      "topics": [
+        "1.3.business-processes"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "emergency-change",
+      "stem": "A bank's change policy requires approval from the weekly change advisory board for every production change. On Thursday evening, its vendor confirms that a flaw in the payment gateway is being exploited against other customers, and the only fix needs a 20-minute restart. The board next meets on Tuesday. The policy also defines a fast-track route for urgent fixes, with a named approver who can be reached by phone. What should the bank do?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Wait for Tuesday's board meeting so that the change goes through the normal approval route",
+          "correct": false,
+          "rationale": "Waiting leaves the gateway exposed to active exploitation for five days, and the policy already provides a faster approved route.",
+          "misconception": "Treats the normal approval path as the only compliant one.",
+          "concept": "waiting-for-normal-approval"
+        },
+        {
+          "key": "B",
+          "text": "Apply the fix at once under the on-call engineer's own authority and document it afterwards",
+          "correct": false,
+          "rationale": "Skipping approval altogether breaks the policy, which names an emergency approver who can be reached.",
+          "misconception": "Assumes urgency removes the need for any authorisation.",
+          "concept": "bypassing-change-control"
+        },
+        {
+          "key": "C",
+          "text": "Use the emergency route with a backout plan, then review the change at the next board",
+          "correct": true,
+          "rationale": "The emergency route gives fast, named approval, the backout plan limits restart risk, and the board reviews the change afterwards.",
+          "concept": "emergency-change-route"
+        },
+        {
+          "key": "D",
+          "text": "Ask the vendor to apply the fix remotely so that it falls under the vendor's change process",
+          "correct": false,
+          "rationale": "Passing the work to the vendor does not remove the bank's responsibility to authorise a change to its own production system.",
+          "misconception": "Believes a supplier's change process replaces the customer's approval.",
+          "concept": "outsourcing-approval"
+        }
+      ],
+      "explanation": "Change management has to balance control with urgency. Here the flaw is under active exploitation, so waiting five days is not acceptable, but the policy provides an emergency route with a named approver, so there is no reason to skip approval. Using that route, with a backout plan for the 20-minute restart and a review at the next board meeting, keeps the change authorised, documented and reversible. Waiting ignores the urgency, acting alone ignores the control, and handing the work to the vendor does not transfer the bank's accountability.",
+      "teaching_point": "Urgent changes follow a defined emergency route with fast approval, a backout plan and a later review, not no process at all.",
+      "reinforcement_example": "A county council's finance system needs a security fix on a Friday evening. The duty director authorises it by phone under the emergency procedure, the team records a rollback step, and the change board reviews it on Monday.",
+      "refs": [
+        "official:1.3"
+      ]
+    },
+    {
+      "id": "1.4-901",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.pki",
+        "1.4.certificates"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "offline-revocation-list",
+      "stem": "A manufacturer runs an internal certificate authority. The private key for a certificate on a plant-floor gateway has been exposed, so the certificate was revoked. The plant network cannot reach the corporate network, where the authority and its online status responder sit, but files can be carried across by an approved transfer host. The gateway's clients must refuse the revoked certificate. Which approach is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enable stapling so the gateway presents a fresh status response from the online responder",
+          "correct": false,
+          "rationale": "The gateway cannot reach the responder from the plant network, and the holder of an exposed key should not be trusted to relay status.",
+          "misconception": "Assumes stapling works without a route to the responder.",
+          "concept": "ocsp-stapling-unreachable"
+        },
+        {
+          "key": "B",
+          "text": "Configure clients to query the corporate status responder before every connection",
+          "correct": false,
+          "rationale": "The plant network has no route to the corporate network, so every query would fail.",
+          "misconception": "Overlooks the network isolation stated in the scenario.",
+          "concept": "online-status-check-unreachable"
+        },
+        {
+          "key": "C",
+          "text": "Let the certificate run to its expiry date, since clients will then refuse it",
+          "correct": false,
+          "rationale": "The exposed key could be abused until expiry, so waiting leaves the gateway open to impersonation.",
+          "misconception": "Treats expiry as an acceptable substitute for revocation.",
+          "concept": "waiting-for-expiry"
+        },
+        {
+          "key": "D",
+          "text": "Issue an updated revocation list and copy it to a distribution point the clients check",
+          "correct": true,
+          "rationale": "A revocation list is a file, so it can be carried across and published inside the plant network without any live connection to the authority.",
+          "concept": "crl-distribution-point"
+        }
+      ],
+      "explanation": "Revocation needs a method that clients can reach. An online status check, or stapling that relies on one, needs a route to the responder, which the plant network does not have. A CRL (certificate revocation list) is simply a signed file, so the authority can issue an updated list, the transfer host can carry it across, and a distribution point inside the plant can serve it to clients configured to check it. Compare OCSP (online certificate status protocol), which needs live connectivity to the responder. Waiting for expiry leaves the exposed key usable in the meantime.",
+      "teaching_point": "When clients cannot reach an online status responder, publish a revocation list as a file to a distribution point they can reach.",
+      "reinforcement_example": "A shipping line's vessels have only intermittent connectivity. It publishes a fresh revocation list to each ship's local server whenever the vessel docks, so the ship's systems still reject revoked certificates between connections.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "1.4-902",
+      "objective_id": "1.4",
+      "topics": [
+        "1.4.signatures",
+        "1.4.hashing"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "signature-vs-hash",
+      "stem": "A software vendor's download page lists a published hash of each installer beside the download link. After an attack on the vendor's web server, customers fear that a tampered installer could be served together with a matching hash. The vendor wants customers to be able to confirm both that an installer is unaltered and that the vendor produced it. Which measure is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Publish a stronger hash with a longer digest on the vendor's download page",
+          "correct": false,
+          "rationale": "A longer digest is still stored beside the file, so an attacker who controls the server can replace both.",
+          "misconception": "Believes a stronger algorithm fixes a trust problem.",
+          "concept": "stronger-hash-same-channel"
+        },
+        {
+          "key": "B",
+          "text": "Digitally sign each installer and let customers verify it with the vendor's public certificate",
+          "correct": true,
+          "rationale": "Only the holder of the vendor's private key can produce a valid signature, so verification proves both integrity and origin.",
+          "concept": "digital-signature"
+        },
+        {
+          "key": "C",
+          "text": "Add a keyed hash and give every customer the vendor's shared key to check it",
+          "correct": false,
+          "rationale": "Anyone holding the shared key could forge a valid value, so it cannot prove that the vendor produced the file.",
+          "misconception": "Assumes a shared secret gives the same assurance as a signature.",
+          "concept": "keyed-hash-shared-secret"
+        },
+        {
+          "key": "D",
+          "text": "Serve the vendor's page and installers only over TLS (transport layer security) 1.3",
+          "correct": false,
+          "rationale": "Transport security protects the connection, not the files, so a tampered installer on a compromised server is still delivered intact.",
+          "misconception": "Believes an encrypted connection proves the file itself is genuine.",
+          "concept": "transport-security-only"
+        }
+      ],
+      "explanation": "The vendor needs two assurances: integrity and authenticity. A hash beside the file, however strong, provides integrity only against accidental damage, because an attacker who controls the server can swap both. A digital signature made with the vendor's private key and checked against the vendor's public certificate proves the file is unaltered and that the key holder produced it. A keyed hash with a shared secret cannot prove who produced the file, because every customer holds the key, and TLS (transport layer security) protects only the connection.",
+      "teaching_point": "A digital signature proves both integrity and origin, whereas a hash published next to the file proves neither against an attacker who controls the server.",
+      "reinforcement_example": "A firmware supplier signs each update with its private key, and the devices verify the signature with an embedded public key before installing, so a modified update from a compromised mirror is rejected.",
+      "refs": [
+        "official:1.4"
+      ]
+    },
+    {
+      "id": "2.3-901",
+      "objective_id": "2.3",
+      "topics": [
+        "2.3.application"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "race-condition",
+      "stem": "A retailer's voucher service reads a voucher's balance, then deducts it in a second step after the order is built. During testing, two checkout requests sent within the same few milliseconds both redeemed a £50 voucher in full. Which TWO statements about this flaw are accurate? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "It is a race condition, because the result depends on the timing of two overlapping requests",
+          "correct": true,
+          "rationale": "The balance check and the deduction are separate steps, so two requests can both pass the check before either deducts.",
+          "concept": "race-condition"
+        },
+        {
+          "key": "B",
+          "text": "It is a buffer overflow, because the second request writes past the end of the balance field",
+          "correct": false,
+          "rationale": "A buffer overflow involves writing beyond allocated memory, which the scenario does not describe.",
+          "misconception": "Reads any unexpected result from two requests as memory corruption.",
+          "concept": "buffer-overflow"
+        },
+        {
+          "key": "C",
+          "text": "Limiting each client address to one request per second would remove the flaw",
+          "correct": false,
+          "rationale": "Rate limiting can reduce the chance of simultaneous requests but cannot remove the gap between check and deduction, and an attacker can use several addresses.",
+          "misconception": "Believes throttling fixes a logic and timing flaw.",
+          "concept": "rate-limiting-not-a-fix"
+        },
+        {
+          "key": "D",
+          "text": "Making the check and the deduction one atomic operation would remove it",
+          "correct": true,
+          "rationale": "An atomic operation, such as a single transaction with locking, leaves no gap between the check and the deduction for a second request to use.",
+          "concept": "atomic-operation"
+        },
+        {
+          "key": "E",
+          "text": "It is improper input validation, and rejecting oddly formatted voucher codes would remove it",
+          "correct": false,
+          "rationale": "Both requests carry a valid voucher code, so tighter validation of the code format would change nothing.",
+          "misconception": "Assumes every application flaw is an input validation problem.",
+          "concept": "input-validation"
+        }
+      ],
+      "explanation": "The service checks the balance and deducts it in separate steps, and two requests arriving together can both pass the check before either deduction happens. That timing dependence is a race condition, a time-of-check to time-of-use flaw. The root cause is removed by making the check and deduction a single atomic operation, such as one database transaction with locking. Rate limiting only makes the timing harder to hit, and neither memory corruption nor input validation is involved, because both requests are well formed.",
+      "teaching_point": "A race condition arises when a check and the action that relies on it are separate steps, and it is fixed by making them atomic.",
+      "reinforcement_example": "A ticketing site lets two buyers purchase the last seat because it confirms availability and then reserves the seat in two steps. The developers change the reservation to a single locked database update.",
+      "refs": [
+        "official:2.3"
+      ]
+    },
+    {
+      "id": "2.4-901",
+      "objective_id": "2.4",
+      "topics": [
+        "2.4.password",
+        "2.4.indicators"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "password-spraying",
+      "stem": "The identity team reviews the sign-in log below. The directory locks an account after five failed attempts in 30 minutes. The logging pipeline records a short, non-reversible fingerprint (pwfp) of the secret each attempt submits, so the team can tell whether submitted secrets match without seeing them.\n\n```\n09:00:04 fail     user=a.adeyemi  src=203.0.113.50  pwfp=3b9c\n09:03:07 fail     user=b.baker    src=203.0.113.50  pwfp=3b9c\n09:06:11 fail     user=c.chen     src=203.0.113.50  pwfp=3b9c\n09:09:12 success  user=d.dubois   src=203.0.113.50  pwfp=3b9c\n09:12:15 fail     user=e.evans    src=203.0.113.50  pwfp=3b9c\n```\n\nWhich attack does the log BEST indicate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Password spraying",
+          "correct": true,
+          "rationale": "One secret is tried once against each of many accounts, spaced out to stay below the lockout limit, and it has already succeeded on one account.",
+          "concept": "password-spraying"
+        },
+        {
+          "key": "B",
+          "text": "Credential stuffing",
+          "correct": false,
+          "rationale": "Credential stuffing replays different stolen username and secret pairs, so each account would show its own fingerprint.",
+          "misconception": "Treats any run of failures across many accounts as stolen-pair replay.",
+          "concept": "credential-stuffing"
+        },
+        {
+          "key": "C",
+          "text": "Brute force",
+          "correct": false,
+          "rationale": "Brute force tries many different secrets against one account, which would show many fingerprints and trigger lockout.",
+          "misconception": "Assumes any guessing attack is brute force against one account.",
+          "concept": "brute-force"
+        },
+        {
+          "key": "D",
+          "text": "Dictionary attack",
+          "correct": false,
+          "rationale": "A dictionary attack works through a word list against an account, so the fingerprints would change from one attempt to the next.",
+          "misconception": "Assumes any attack using common secrets is a dictionary attack.",
+          "concept": "dictionary-attack"
+        }
+      ],
+      "explanation": "The fingerprint is the deciding detail. The same value appears on every attempt, so a single guess is being tried once against each of many different accounts, roughly three minutes apart and from one address. That pattern keeps each account below the lockout threshold and is password spraying. Credential stuffing would show a different fingerprint per account, and brute force and dictionary attacks would show many different fingerprints against one account. The success for d.dubois means that account should be treated as compromised, its sessions revoked and its secret reset.",
+      "teaching_point": "Password spraying tries one common secret against many accounts, slowly, to stay under lockout thresholds.",
+      "reinforcement_example": "A hospital's mail gateway log shows 200 mailboxes each receiving one sign-in attempt overnight with an identical submitted secret. The security team recognises a spray, resets the one account that succeeded and blocks the source.",
+      "refs": [
+        "official:2.4"
+      ]
+    },
+    {
+      "id": "2.5-901",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.segmentation-isolation"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "lateral-movement-isolation",
+      "stem": "Ransomware that reached one office workstation spread to 60 others by connecting to their file-sharing service. Users never share files directly between desks, but every workstation must keep reaching the file servers and printers. The company needs to stop this spread, not merely detect it. Which TWO changes are BEST? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Deploy a network sensor on the user subnet to alert on file-sharing traffic between desks",
+          "correct": false,
+          "rationale": "A sensor only detects, and the requirement is to stop the spread.",
+          "misconception": "Treats detection as a form of prevention.",
+          "concept": "detection-only"
+        },
+        {
+          "key": "B",
+          "text": "Block inbound file-sharing connections from peer machines with each host's own firewall",
+          "correct": true,
+          "rationale": "Each desk then refuses peer connections, so the ransomware cannot use the file-sharing service to move sideways while the servers stay reachable.",
+          "concept": "host-firewall-peer-block"
+        },
+        {
+          "key": "C",
+          "text": "Enable port isolation on the access switches so each desk can talk only to the uplink",
+          "correct": true,
+          "rationale": "Port isolation lets each desk talk only to the uplink, which keeps the servers and printers reachable and removes the desk-to-desk path.",
+          "concept": "port-isolation"
+        },
+        {
+          "key": "D",
+          "text": "Turn off the file-sharing service on the file servers",
+          "correct": false,
+          "rationale": "Every workstation must keep reaching the file servers, so this breaks the requirement.",
+          "misconception": "Removes a service the business needs instead of blocking the unneeded path.",
+          "concept": "disable-required-service"
+        },
+        {
+          "key": "E",
+          "text": "Run signature updates on the file servers every hour",
+          "correct": false,
+          "rationale": "Updated signatures do not stop a workstation from connecting to other workstations.",
+          "misconception": "Believes frequent antivirus updates prevent lateral movement.",
+          "concept": "signature-updates"
+        }
+      ],
+      "explanation": "The attack travelled sideways between workstations, a path the business does not need, so the fix is to remove that path while keeping the paths it does need. A host firewall rule on each workstation that refuses peer file-sharing connections does this on the host, and port isolation on the access switches does it in the network, so the two layers reinforce each other. A sensor only alerts, disabling the servers' sharing breaks the stated requirement, and server signature updates do not affect workstation-to-workstation traffic.",
+      "teaching_point": "Stop lateral movement by removing the peer-to-peer path that the business does not need, at both the host and the network layer.",
+      "reinforcement_example": "A school's classroom computers only ever need the teacher's server and the printer. The network team enables port isolation on the classroom switches and a firewall rule on each machine, so malware on one pupil's computer cannot reach the next.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "2.5-902",
+      "objective_id": "2.5",
+      "topics": [
+        "2.5.access-control"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "allow-list-publisher-rule",
+      "stem": "A manufacturer's shop-floor terminals run a fixed set of six applications. The vendor releases signed updates every fortnight, and some components install into per-user folders that users can write to. The IT team cannot maintain a list of file hashes for each release. The goal is to stop unknown programs from running. Which application allow list rule type is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "File path rules covering the vendor's folders, including the per-user ones",
+          "correct": false,
+          "rationale": "Path rules would also allow anything a user or an attacker places in the writable per-user folders.",
+          "misconception": "Assumes a trusted location is safe even when users can write to it.",
+          "concept": "path-rule-writable-folder"
+        },
+        {
+          "key": "B",
+          "text": "File hash rules generated from the current installation",
+          "correct": false,
+          "rationale": "Hash rules are the strictest, but every fortnightly update changes the hashes, and the team cannot maintain them.",
+          "misconception": "Chooses the strictest option without weighing the maintenance the scenario rules out.",
+          "concept": "hash-rule-maintenance"
+        },
+        {
+          "key": "C",
+          "text": "Publisher rules that trust the vendor's code-signing certificate",
+          "correct": true,
+          "rationale": "Signed updates keep running without any list changes, while unsigned or differently signed programs are refused, wherever they are stored.",
+          "concept": "publisher-rule"
+        },
+        {
+          "key": "D",
+          "text": "Block list rules covering known malicious programs and file types",
+          "correct": false,
+          "rationale": "A block list stops only what is already known, so a new unknown program would still run.",
+          "misconception": "Confuses blocking known bad with permitting only known good.",
+          "concept": "block-list-vs-allow-list"
+        }
+      ],
+      "explanation": "An allow list must permit the vendor's software, survive fortnightly updates and refuse everything else. Publisher rules based on the vendor's code-signing certificate do all three: signed updates continue to run, unsigned programs are refused, and the location of the file does not matter. Hash rules are the strictest but break at every release, path rules fail because users can write to some of the allowed folders, and a block list only stops programs that are already known to be bad.",
+      "teaching_point": "When software changes often, an allow list based on the publisher's signing certificate keeps control without maintaining hashes.",
+      "reinforcement_example": "A dental practice runs a small set of clinical applications that update monthly. It allows software signed by the clinical vendor and by the operating system supplier, so updates install cleanly while a downloaded tool from an unknown publisher is refused.",
+      "refs": [
+        "official:2.5"
+      ]
+    },
+    {
+      "id": "3.1-901",
+      "objective_id": "3.1",
+      "topics": [
+        "3.1.iac-serverless-microservices"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "serverless-shared-responsibility",
+      "stem": "A retailer moves its order-confirmation process to a serverless function platform operated by a cloud provider. The functions call a customer database and an external payment service. Under the shared responsibility model, which of the following would NOT be the retailer's responsibility?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Patching the operating system of the servers that run the functions",
+          "correct": true,
+          "rationale": "The provider owns the servers and their operating system in a serverless model, so the retailer does not patch them.",
+          "concept": "provider-managed-layers"
+        },
+        {
+          "key": "B",
+          "text": "Restricting each function's permissions to only the resources it needs",
+          "correct": false,
+          "rationale": "This is the retailer's job. The provider supplies the permission system, but the retailer decides what each function may access.",
+          "misconception": "Assumes the provider configures access for the customer's functions.",
+          "concept": "least-privilege-functions"
+        },
+        {
+          "key": "C",
+          "text": "Updating third-party libraries bundled into the function code",
+          "correct": false,
+          "rationale": "The code and its dependencies are the retailer's, so a vulnerable library is the retailer's problem.",
+          "misconception": "Thinks a managed platform patches the customer's own code dependencies.",
+          "concept": "dependency-management"
+        },
+        {
+          "key": "D",
+          "text": "Protecting the keys and credentials the functions use to call other services",
+          "correct": false,
+          "rationale": "Secrets used by the retailer's code remain the retailer's responsibility, for example by storing them in a secrets manager rather than in the code.",
+          "misconception": "Believes the platform manages secrets on the customer's behalf.",
+          "concept": "secrets-management"
+        }
+      ],
+      "explanation": "In a serverless model the provider manages the infrastructure, hosts and operating systems, so patching the underlying servers is not the retailer's task. The retailer still owns its code and bundled libraries, the permissions assigned to each function, and the secrets the functions use. The mistake to avoid is concluding that 'serverless' means the provider handles everything that touches the function.",
+      "teaching_point": "With serverless, the provider secures the platform and hosts, while the customer secures its code, dependencies, permissions and secrets.",
+      "reinforcement_example": "A charity runs its donation-receipt generator as a serverless function. Its developers update a vulnerable PDF library and review the function's permissions each quarter, while the provider patches the underlying hosts."
+    },
+    {
+      "id": "3.2-901",
+      "objective_id": "3.2",
+      "topics": [
+        "3.2.failure-modes-attributes"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "fail-open-safety-critical",
+      "stem": "A hospital places a single inline security appliance between its bedside patient monitors and the central nursing station. It must block known-malicious traffic while healthy, and the station must never lose the monitors' feed for more than a few seconds. There is no budget for a second appliance. Which configuration is BEST if the appliance crashes or loses power?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Fail closed, so no uninspected traffic reaches the nursing station",
+          "correct": false,
+          "rationale": "Fail closed is the secure default for many systems, but here it would cut the vital-sign feed, which the stem says must not happen.",
+          "misconception": "Assumes the secure default always wins.",
+          "concept": "fail-closed"
+        },
+        {
+          "key": "B",
+          "text": "Fail open, passing traffic uninspected and raising an alert to the network team",
+          "correct": true,
+          "rationale": "The feed continues, so patient safety is protected, and the alert prompts urgent repair of the lost inspection.",
+          "concept": "fail-open"
+        },
+        {
+          "key": "C",
+          "text": "Replace it with a passive sensor on a mirrored port, which cannot affect traffic",
+          "correct": false,
+          "rationale": "A passive sensor cannot block traffic, but the stem requires the device to block known-malicious traffic while healthy.",
+          "misconception": "Chooses a safer deployment that drops a stated requirement.",
+          "concept": "passive-monitoring"
+        },
+        {
+          "key": "D",
+          "text": "Fail closed, with a runbook to bypass the appliance by hand within 30 minutes",
+          "correct": false,
+          "rationale": "A 30-minute manual bypass would leave the station without the feed for far longer than a few seconds.",
+          "misconception": "Relies on a human process where the requirement is seconds.",
+          "concept": "manual-bypass"
+        }
+      ],
+      "explanation": "The deciding constraints are that the feed must not be lost for more than a few seconds, that the device must block malicious traffic when healthy, and that only one appliance is affordable. Fail closed puts the monitors out of contact when the appliance fails, and a manual bypass is too slow. A passive sensor cannot block anything. Fail open keeps the feed alive, accepts a short period without inspection, and an alert drives rapid repair. The choice is a safety-versus-security judgement, and here safety wins.",
+      "teaching_point": "Choose fail open when losing availability would endanger life or safety, and fail closed when exposure is the greater harm.",
+      "reinforcement_example": "A railway signalling firm's network gateway is set to pass traffic if it fails, because stopping signals would be unsafe, while its payroll gateway is set to block traffic if it fails."
+    },
+    {
+      "id": "3.3-901",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.methods"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "tokenisation-vs-encryption",
+      "stem": "A retailer's analytics team must count repeat purchases by card number across several systems, so each card must map to the same stand-in value every time. The analytics platform must hold only stand-in values with no mathematical relationship to the real numbers, but the payments team must still be able to retrieve the original number when handling a chargeback. Which method BEST meets these needs?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Masking each number so that only the last four digits of the original are shown",
+          "correct": false,
+          "rationale": "Masked values are not unique per card and cannot be reversed, so repeat purchases cannot be counted and originals cannot be retrieved.",
+          "misconception": "Treats masking as a general-purpose substitute for the original value.",
+          "concept": "data-masking"
+        },
+        {
+          "key": "B",
+          "text": "Tokenisation, with the original numbers kept in a separate, protected vault",
+          "correct": true,
+          "rationale": "Each card gets a consistent token with no mathematical link to the number, and the vault lets authorised staff retrieve the original.",
+          "concept": "tokenisation"
+        },
+        {
+          "key": "C",
+          "text": "Encrypting each original number with a key held only by the payments team",
+          "correct": false,
+          "rationale": "Ciphertext is mathematically derived from the number, which the stem rules out for the analytics platform, even if the key is kept elsewhere.",
+          "misconception": "Assumes any reversible protection is equivalent to substitution.",
+          "concept": "encryption"
+        },
+        {
+          "key": "D",
+          "text": "Hashing each number with a secret salt",
+          "correct": false,
+          "rationale": "Consistent hashes would allow counting, but hashing is one-way, so the payments team could not retrieve the original number.",
+          "misconception": "Treats a hash as a reversible stand-in.",
+          "concept": "hashing"
+        }
+      ],
+      "explanation": "Three requirements decide it: a consistent stand-in for counting, no mathematical relationship between the stand-in and the real value, and retrieval of the original by the payments team. Tokenisation delivers all three, because tokens are random substitutes and the mapping sits in a separate vault. Encryption fails the second requirement and hashing fails the third. Masking fails the first and third.",
+      "teaching_point": "Tokenisation replaces a value with an unrelated stand-in and keeps the mapping in a protected vault, so the original stays retrievable.",
+      "reinforcement_example": "A pharmacy chain gives each loyalty-card holder an unrelated token for its marketing database, while only the loyalty team's vault can map a token back to the person for a prize draw."
+    },
+    {
+      "id": "3.3-902",
+      "objective_id": "3.3",
+      "topics": [
+        "3.3.classifications"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "classification-most-sensitive-component",
+      "stem": "An analyst exports a spreadsheet that joins a public price list, internal sales totals and a column of unmasked customer email addresses, which the firm's four-level scheme (public, internal, confidential, restricted) classes as confidential. The external agency that will receive it needs only the price list and sales totals. Which handling is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Share it as internal, the average sensitivity of its three components, without removing anything",
+          "correct": false,
+          "rationale": "Classification follows the most sensitive content, not an average, and the sheet still contains the confidential column.",
+          "misconception": "Averages sensitivity across components.",
+          "concept": "average-classification"
+        },
+        {
+          "key": "B",
+          "text": "Keep the email column, classify the sheet confidential and share it under a non-disclosure agreement",
+          "correct": false,
+          "rationale": "The classification is correct for that content, but the agency does not need the column, so sharing it breaks the principle of limiting data to what is needed.",
+          "misconception": "Relies on an agreement instead of removing unnecessary data.",
+          "concept": "data-minimisation"
+        },
+        {
+          "key": "C",
+          "text": "Remove the email column, then classify the sheet by its most sensitive remaining content, internal",
+          "correct": true,
+          "rationale": "The agency needs only the other data, so removing the confidential column and then classifying by the most sensitive remaining content is correct.",
+          "concept": "classification-most-sensitive-component"
+        },
+        {
+          "key": "D",
+          "text": "Classify the sheet restricted, because combining datasets always raises the level by one full tier",
+          "correct": false,
+          "rationale": "Combining data can raise sensitivity in some cases, but there is no automatic one-tier rule, and the label does not remove the unneeded column.",
+          "misconception": "Applies a rule of thumb that the scheme does not contain.",
+          "concept": "aggregation-uplift"
+        }
+      ],
+      "explanation": "Two principles apply. First, a combined dataset takes the classification of its most sensitive component, not an average. Second, data should be limited to what the recipient needs. Because the agency needs only the price list and sales totals, the email column should be removed before sharing, and the remaining sheet is classified by its most sensitive remaining content, internal. Sharing the confidential column under an agreement is good practice in general but unnecessary here.",
+      "teaching_point": "Classify a combined dataset by its most sensitive component, and remove data the recipient does not need before sharing.",
+      "reinforcement_example": "A housing association builds a report for a contractor from repair costs (internal) and tenants' health notes (restricted). The contractor needs only the costs, so the health column is dropped and the remaining report is labelled internal."
+    },
+    {
+      "id": "3.4-901",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.sites"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "warm-site-selection",
+      "stem": "A wholesaler must resume order processing within 48 hours of losing its main site, which sits on a river flood plain. Equipment ordered from its supplier takes about three weeks to arrive, and the budget does not cover duplicate live systems. Which recovery arrangement is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A hot site in another region running live duplicate systems with real-time data replication",
+          "correct": false,
+          "rationale": "A hot site would meet the time target, but it means paying for duplicate live systems, which the budget does not cover.",
+          "misconception": "Picks the fastest option without checking cost.",
+          "concept": "hot-site"
+        },
+        {
+          "key": "B",
+          "text": "A cold site in another region with power and network links but no equipment installed",
+          "correct": false,
+          "rationale": "Equipment takes about three weeks to arrive, far beyond the 48-hour target.",
+          "misconception": "Picks the cheapest option without checking recovery time.",
+          "concept": "cold-site"
+        },
+        {
+          "key": "C",
+          "text": "A warm site in another region with hardware installed and data restored from offsite backups",
+          "correct": true,
+          "rationale": "Hardware is already in place, so recovery is a matter of restoring data within the 48 hours, at a lower cost than duplicate live systems.",
+          "concept": "warm-site"
+        },
+        {
+          "key": "D",
+          "text": "A second server room in the same building on a separate power circuit and network link",
+          "correct": false,
+          "rationale": "It is cheap and fast, but it shares the flood risk with the main site, so one flood could take out both.",
+          "misconception": "Treats a separate circuit as protection against site-wide events.",
+          "concept": "geographic-dispersion"
+        }
+      ],
+      "explanation": "Three constraints separate the options: a 48-hour recovery window, a three-week equipment lead time, and no budget for duplicate live systems. The hot site fails on cost, the cold site on equipment lead time, and the second room in the same building on geographic dispersion, since the flood affects the whole site. A warm site holds installed hardware but needs data restored, which fits the 48-hour window at moderate cost.",
+      "teaching_point": "Choose a recovery site by weighing recovery time, equipment readiness, cost and distance from the hazard together.",
+      "reinforcement_example": "A county library service must restore its lending system within three days after a fire. It rents space with racked servers in another town and restores from last night's offsite backup, rather than paying for a mirrored live system."
+    },
+    {
+      "id": "3.4-902",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.backups"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "ransomware-resilient-backups",
+      "stem": "A solicitors' firm writes nightly backups of its file server to a network share that the backup service account can read and write. A ransomware attack using stolen administrator credentials encrypted the server and the share, so the firm cannot restore. It wants backup copies that a compromised administrator account cannot encrypt or delete. Which TWO measures BEST meet this need? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Replicate the backups synchronously to a second site, mirroring every write",
+          "correct": false,
+          "rationale": "Synchronous replication copies whatever is written, including encrypted or deleted files, so the second site is damaged at the same time.",
+          "misconception": "Treats replication as protection against malicious change.",
+          "concept": "replication"
+        },
+        {
+          "key": "B",
+          "text": "Encrypt the backup files at rest, with the key held by the backup service account",
+          "correct": false,
+          "rationale": "Encryption protects confidentiality. It does not stop an attacker with write access from overwriting or deleting the files.",
+          "misconception": "Assumes encrypting backups protects their availability.",
+          "concept": "backup-encryption"
+        },
+        {
+          "key": "C",
+          "text": "Keep a copy on immutable, write-once storage with a retention lock",
+          "correct": true,
+          "rationale": "Once written, the copy cannot be changed or deleted before the lock expires, even by an administrator.",
+          "concept": "immutable-backup"
+        },
+        {
+          "key": "D",
+          "text": "Take hourly snapshots on the same storage array, managed with the same administrator credentials",
+          "correct": false,
+          "rationale": "The snapshots share the array and its management credentials, so a compromised administrator can delete them.",
+          "misconception": "Believes more frequent copies on the same platform give independence.",
+          "concept": "snapshot"
+        },
+        {
+          "key": "E",
+          "text": "Keep a copy offline or in a separate account whose credentials production never holds",
+          "correct": true,
+          "rationale": "Credentials stolen from the production environment cannot reach a copy that is disconnected or governed by a separate account.",
+          "concept": "offline-backup"
+        }
+      ],
+      "select": 2,
+      "explanation": "The requirement is a copy that a compromised administrator account cannot encrypt or delete. Two measures achieve it: immutable, write-once storage with a retention lock, and an offline or separately governed copy whose credentials production never holds. Synchronous replication and same-array snapshots stay within reach of the stolen credentials or copy the damage. Encryption of the backups protects confidentiality but does nothing to stop deletion or overwriting.",
+      "teaching_point": "Backups survive ransomware only when an attacker holding production credentials cannot reach them: use immutable or offline, separately controlled copies.",
+      "reinforcement_example": "A dental group stores a weekly copy of patient records on tapes kept in a safe and a monthly copy in a locked object store, so an attacker on the practice network cannot touch either."
+    },
+    {
+      "id": "3.4-903",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.testing"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "parallel-processing-test",
+      "stem": "A card-payments processor must show its regulator that its standby site can handle real transaction volumes. The regulator forbids any test that diverts live customer traffic or risks disruption of service. Which resilience test BEST meets both requirements?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A tabletop exercise in which managers talk through a site-loss scenario",
+          "correct": false,
+          "rationale": "A tabletop tests decisions and communication, but no systems run, so it cannot show the standby site handles real volumes.",
+          "misconception": "Treats discussion as proof of technical capacity.",
+          "concept": "tabletop-exercise"
+        },
+        {
+          "key": "B",
+          "text": "A full failover, switching live production traffic to the standby site overnight",
+          "correct": false,
+          "rationale": "It would prove capacity, but it diverts live traffic, which the regulator forbids, and it risks disruption.",
+          "misconception": "Picks the most realistic test without checking the restrictions.",
+          "concept": "failover-test"
+        },
+        {
+          "key": "C",
+          "text": "A simulation in which staff act out the recovery steps against a small set of test transactions",
+          "correct": false,
+          "rationale": "A simulation tests people and procedures, but a small data set does not show the site copes with real volumes.",
+          "misconception": "Assumes a scripted run proves capacity at scale.",
+          "concept": "simulation-test"
+        },
+        {
+          "key": "D",
+          "text": "Parallel processing, with the standby site handling a copy of the live transaction feed alongside production",
+          "correct": true,
+          "rationale": "The standby processes real volumes in parallel while production continues untouched, so customers are not affected.",
+          "concept": "parallel-processing"
+        }
+      ],
+      "explanation": "The two constraints are proof of capacity at real volumes and no effect on live customer traffic. Parallel processing meets both because the standby site works on a copy of live data while production carries on. A tabletop exercise involves no systems, a simulation with a small data set does not show volume handling, and a full failover proves capacity but breaks the rule against diverting live traffic.",
+      "teaching_point": "Parallel processing proves a standby site's capacity on real data without moving live traffic, which a failover test would do.",
+      "reinforcement_example": "A building society tests its backup mortgage platform by feeding it a copy of each day's applications for a week, comparing outputs with production without letting the backup send anything to customers."
+    },
+    {
+      "id": "3.4-904",
+      "objective_id": "3.4",
+      "topics": [
+        "3.4.power"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "single-point-of-failure-power",
+      "stem": "A rack holds servers with dual power supplies, connected to two separate power distribution units. Both units are fed from the same uninterruptible power supply, which has a standby generator behind it. Last month the uninterruptible power supply suffered an internal fault and the rack lost power, although mains and the generator were healthy. Which change BEST removes this single point of failure?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Feed the second distribution unit from a separate, independent uninterruptible power supply",
+          "correct": true,
+          "rationale": "The failed component was the shared supply, so each power path needs its own supply for either side to survive the loss of the other.",
+          "concept": "redundant-power-paths"
+        },
+        {
+          "key": "B",
+          "text": "Install a second standby generator on a separate fuel supply with automatic start",
+          "correct": false,
+          "rationale": "The generator was healthy. Another generator sits behind the same failed supply and does not give the rack a second path.",
+          "misconception": "Adds redundancy at a layer that did not fail.",
+          "concept": "generator"
+        },
+        {
+          "key": "C",
+          "text": "Replace the uninterruptible power supply with a larger unit that offers a longer battery runtime",
+          "correct": false,
+          "rationale": "Capacity and runtime were not the problem, and a single larger unit is still a single point of failure.",
+          "misconception": "Treats a bigger component as a more reliable one.",
+          "concept": "ups-capacity"
+        },
+        {
+          "key": "D",
+          "text": "Add a third power supply to each server, wired to the existing distribution units",
+          "correct": false,
+          "rationale": "Extra supplies inside each server still depend on the same distribution units and the same upstream supply.",
+          "misconception": "Assumes more redundancy inside the device removes dependencies upstream.",
+          "concept": "component-redundancy"
+        }
+      ],
+      "explanation": "The dual power supplies and two distribution units look redundant, but both paths join at one uninterruptible power supply, so its internal fault took out everything. The fix must break that shared dependency by giving the second path its own supply, ideally on a separate circuit. A second generator, a larger battery or extra supplies in the servers all add redundancy at layers that were not the failure point.",
+      "teaching_point": "Redundancy only helps if the paths are independent all the way back to the source; check where the two paths first share a component.",
+      "reinforcement_example": "A university's server room has two network switches in each rack, but both are plugged into one patch panel circuit breaker. After a breaker trip, it moves one switch to a separate circuit so a single fault cannot cut both."
+    },
+    {
+      "id": "4.2-901",
+      "objective_id": "4.2",
+      "topics": [
+        "4.2.disposal"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "cryptographic-erase-leased-media",
+      "stem": "A regional council leases 200 laptops with self-encrypting solid-state drives, and drive encryption has been enforced since each laptop was first issued. The lease says every laptop must go back to the lessor intact, so the drives cannot be destroyed. The council's data protection officer wants documented evidence that the personal data is unrecoverable. Which sanitisation method is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Shred each drive and collect a certificate of destruction from the contractor",
+          "correct": false,
+          "rationale": "Shredding is the usual high-assurance choice, but the lease requires the laptops to be returned intact, so destruction is not allowed here.",
+          "misconception": "Assumes physical destruction is always available and always the strongest answer.",
+          "concept": "physical-destruction"
+        },
+        {
+          "key": "B",
+          "text": "Cryptographically erase each drive, then verify and log it by serial number",
+          "correct": true,
+          "rationale": "Because the drives have been encrypted since first issue, erasing the key leaves only unreadable ciphertext, and the log gives the officer the evidence needed.",
+          "concept": "cryptographic-erase"
+        },
+        {
+          "key": "C",
+          "text": "Degauss each drive with a certified degausser and record the serial numbers",
+          "correct": false,
+          "rationale": "Degaussing works on magnetic platters, not on flash memory, so the data would remain readable.",
+          "misconception": "Treats a solid-state drive as if it were a magnetic disk.",
+          "concept": "degaussing"
+        },
+        {
+          "key": "D",
+          "text": "Overwrite each drive with one pass of zeros using a standard wiping utility",
+          "correct": false,
+          "rationale": "A single overwrite pass can miss blocks that wear levelling has remapped, so recoverable data may remain on flash storage.",
+          "misconception": "Assumes overwriting reaches every storage cell on a solid-state drive.",
+          "concept": "overwrite-wiping"
+        }
+      ],
+      "explanation": "The deciding constraint is that the laptops must be returned intact, which rules out shredding, the usual high-assurance choice. Because the drives have been encrypted since the day they were issued, destroying the media encryption key (cryptographic erase) leaves only unreadable ciphertext, and recognised media sanitisation guidance accepts it for flash storage. Verifying the result and logging each serial number gives the data protection officer the documented evidence they asked for. Degaussing has no effect on flash memory, and one overwrite pass can miss remapped blocks.",
+      "teaching_point": "When physical destruction is not allowed, cryptographic erase of a drive that has always been encrypted is a valid, evidenced way to sanitise it.",
+      "reinforcement_example": "A software firm returns leased phones with hardware-encrypted storage at the end of the contract. It runs the vendor's factory reset, which discards the storage key, and keeps the device list with the confirmation for each handset.",
+      "refs": [
+        "official:4.2"
+      ]
+    },
+    {
+      "id": "4.3-901",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.analysis"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "risk-based-prioritisation",
+      "stem": "A retailer's weekly scan produces the findings below. Policy says remediation order must reflect real-world risk, not the base score alone. This week's maintenance window fits only one change, and a patch exists for all four findings.\n\n```\nfinding  score  asset                       exposure  exploit status\nF-101    9.8    hr-archive (staff records)  internal  none known; only 2 admin hosts can connect\nF-102    8.1    shop-web-02 (web server)    external  exploited in the wild\nF-103    7.5    build-agent-4               internal  public proof of concept\nF-104    9.1    printer-fw-17               internal  none known\n```\n\nWhich finding should be remediated FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The highest-scoring finding, because its impact would be greatest",
+          "correct": false,
+          "rationale": "The score reflects potential impact, but the database is reachable from only two admin hosts and has no known exploit, so the chance of attack this week is low.",
+          "misconception": "Ranks by the base score alone and ignores exposure and exploit evidence.",
+          "concept": "base-score-only"
+        },
+        {
+          "key": "B",
+          "text": "The second highest-scoring finding, because printer firmware is rarely monitored",
+          "correct": false,
+          "rationale": "Poor monitoring adds some concern, but the printer is internal with no known exploit, so it is less urgent than a flaw under active attack.",
+          "misconception": "Lets a secondary factor outweigh exposure and exploitation.",
+          "concept": "minor-factor-over-exposure"
+        },
+        {
+          "key": "C",
+          "text": "The finding that attackers are already using, because it is exposed externally",
+          "correct": true,
+          "rationale": "It is the only finding that is both exposed to the internet and being exploited, so attack is likely now and the patch is ready.",
+          "concept": "exploited-and-exposed"
+        },
+        {
+          "key": "D",
+          "text": "The finding with a public proof of concept, because exploitation is likely soon",
+          "correct": false,
+          "rationale": "A proof of concept raises the likelihood of attack, but the build agent is internal, so it ranks below a flaw already exploited from the internet.",
+          "misconception": "Treats a published proof of concept as equal to active exploitation.",
+          "concept": "proof-of-concept-vs-active-exploitation"
+        }
+      ],
+      "explanation": "Prioritisation combines severity with exposure, exploit evidence and the value of the asset. F-102 is the only finding that is both reachable from the internet and exploited in the wild, so the likelihood of attack is highest and a patch is ready. F-101 has the highest score, but it is reachable from only two admin hosts and has no known exploit, so it belongs in the next window. F-103 has a public proof of concept but sits on the internal network, and F-104 has neither exposure nor an exploit.",
+      "teaching_point": "Rank vulnerabilities by exploitation and exposure as well as base score: active exploitation of an internet-facing asset outranks a higher score on an isolated one.",
+      "reinforcement_example": "A university finds a 9.0 flaw on a lab server that sits on an isolated network and a 7.2 flaw in its public admissions portal that attackers are already using. It patches the portal first and schedules the lab server for the following week.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.3-902",
+      "objective_id": "4.3",
+      "topics": [
+        "4.3.response"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "vulnerability-exception",
+      "stem": "A hospital's pharmacy dispensing cabinet controller runs an operating system that the manufacturer forbids patching, because any change would void the device's regulatory approval. A funded replacement is 14 months away. The scanner reports a critical finding on the controller every week, and the service manager asks for the finding to be closed. Which action is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Document a time-limited exception with compensating controls, approved by the risk owner",
+          "correct": true,
+          "rationale": "The flaw is real and cannot be fixed yet, so a formal exception records who accepts the risk, what reduces it and when it will be reviewed.",
+          "concept": "formal-exception"
+        },
+        {
+          "key": "B",
+          "text": "Close the finding as remediated after moving the controller to an isolated segment",
+          "correct": false,
+          "rationale": "Isolation is a useful compensating control, but it reduces the risk without removing the flaw, so closing the finding would hide a live weakness.",
+          "misconception": "Treats a mitigation as if it were a fix.",
+          "concept": "mitigation-is-not-remediation"
+        },
+        {
+          "key": "C",
+          "text": "Patch the controller in a maintenance window and keep a rollback image ready",
+          "correct": false,
+          "rationale": "The manufacturer and the regulatory approval forbid any change, so patching breaks a stated constraint even with a rollback image.",
+          "misconception": "Assumes technical security always outweighs vendor and regulatory limits.",
+          "concept": "patch-despite-constraint"
+        },
+        {
+          "key": "D",
+          "text": "Reclassify the finding as a false positive so it leaves the weekly report",
+          "correct": false,
+          "rationale": "The finding is accurate, so calling it a false positive would make the register untrue and remove the pressure to replace the device.",
+          "misconception": "Uses false-positive status to suppress a genuine finding.",
+          "concept": "false-positive-misuse"
+        }
+      ],
+      "explanation": "The finding is genuine and cannot be remediated within the stated constraints, so the correct route is a formal exception. It names the risk owner who accepts the risk, lists the compensating controls such as isolation and monitoring, and expires on a set date so it is reviewed, ideally well before the replacement arrives. Isolation alone does not remediate the flaw, so closing the finding would mislead the register. Patching conflicts with the regulatory approval, and a false-positive label would be untrue.",
+      "teaching_point": "A vulnerability that cannot be fixed is recorded as an expiring exception with an owner and compensating controls, not closed or hidden.",
+      "reinforcement_example": "A manufacturer's milling machine runs an unsupported operating system that the vendor will not change. The plant records an exception that expires each quarter, restricts the machine's network access and has the production director re-approve it at every review.",
+      "refs": [
+        "official:4.3"
+      ]
+    },
+    {
+      "id": "4.4-901",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "alert-tuning",
+      "stem": "A SIEM (security information and event management) rule alerts when one source address fails 10 sign-ins in five minutes. The nightly vulnerability scanner trips it about 400 times, and analysts have begun ignoring the queue. The team must cut the noise without opening a blind spot for genuine password-guessing. Which change is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Raise the threshold to 100 failed sign-ins in five minutes for every source",
+          "correct": false,
+          "rationale": "A blanket rise also hides slower real guessing, which creates the blind spot the team must avoid.",
+          "misconception": "Treats a global threshold increase as free noise reduction.",
+          "concept": "global-threshold-rise"
+        },
+        {
+          "key": "B",
+          "text": "Disable the rule between midnight and 04:00, when the scanner runs",
+          "correct": false,
+          "rationale": "Real attackers can use the same hours, so detection disappears completely during the window.",
+          "misconception": "Assumes suppressing a time window is harmless.",
+          "concept": "time-window-suppression"
+        },
+        {
+          "key": "C",
+          "text": "Suppress the rule for every address in the internal range",
+          "correct": false,
+          "rationale": "A compromised internal host guessing passwords would then go unseen.",
+          "misconception": "Assumes internal sources are always trusted.",
+          "concept": "internal-trust"
+        },
+        {
+          "key": "D",
+          "text": "Exclude the scanner's fixed address from the rule and keep recording its activity",
+          "correct": true,
+          "rationale": "The noise has one known, fixed cause, so excluding only that source removes it while the rule still covers every other source and the scanner's activity stays searchable.",
+          "concept": "targeted-exclusion"
+        }
+      ],
+      "explanation": "Good tuning removes a known, specific cause of noise and leaves the rest of the detection intact. Excluding the scanner's fixed address cuts the alerts, while the rule continues to watch every other source, and logging the scanner's events keeps them available for audit and for spotting misuse of that address. A global threshold rise, a time-based suppression and a blanket internal exclusion all remove noise by also removing real detections, which the team explicitly cannot accept.",
+      "teaching_point": "Tune a noisy detection by excluding its specific, known cause, not by lowering the sensitivity of the whole rule.",
+      "reinforcement_example": "A bank's endpoint alerts fire whenever its backup agent reads thousands of files. The team adds the agent's signed binary to the rule's exceptions but leaves the rule active for every other process.",
+      "refs": [
+        "official:4.4"
+      ]
+    },
+    {
+      "id": "4.5-901",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.firewall"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "firewall-rule-order",
+      "stem": "A firewall evaluates rules from the top and stops at the first match. Staff in the finance subnet report that they cannot reach the reconciliation server on port 8443, although rule 20 was added for exactly that purpose. Policy requires every other user subnet to stay denied access to the server subnet.\n\n```\nrule  action  source         destination   protocol  port\n10    deny    10.20.0.0/16   10.30.5.0/24  any       any\n20    allow   10.20.4.0/24   10.30.5.10    tcp       8443\n30    allow   10.20.0.0/16   any           tcp       443\n40    deny    any            any           any       any\n```\n\nWhich change is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Delete rule 10 so that rule 30 alone governs access to the server subnet",
+          "correct": false,
+          "rationale": "Rule 30 would then let every user subnet reach the server subnet on port 443, which the policy forbids.",
+          "misconception": "Removes a deny rule without checking what the remaining allow rules then permit.",
+          "concept": "removing-deny-rule"
+        },
+        {
+          "key": "B",
+          "text": "Move rule 20 above rule 10 so that it matches first",
+          "correct": true,
+          "rationale": "Rule 20 then applies to the finance subnet only, and rule 10 still denies every other user subnet.",
+          "concept": "rule-order-first-match"
+        },
+        {
+          "key": "C",
+          "text": "Insert an allow rule above rule 10 for all of 10.20.0.0/16 to 10.30.5.10 on tcp 8443",
+          "correct": false,
+          "rationale": "This would work technically, but it opens the reconciliation server to every user subnet instead of only finance.",
+          "misconception": "Fixes the symptom with a wider rule than the policy permits.",
+          "concept": "overbroad-allow"
+        },
+        {
+          "key": "D",
+          "text": "Add a copy of rule 20 below rule 10 so that either copy can match",
+          "correct": false,
+          "rationale": "Rule 10 still matches first and stops evaluation, so a copy placed below it is never reached.",
+          "misconception": "Believes duplicating a rule lower down gives it another chance to match.",
+          "concept": "shadowed-rule"
+        }
+      ],
+      "explanation": "Rules are checked in order and the first match wins. Rule 10 matches all traffic from the user ranges to the server subnet, including the finance hosts, so rule 20 is shadowed and never reached. Moving rule 20 above rule 10 gives finance a narrow exception and leaves the deny in place for everyone else. A broader allow above rule 10 would also work but breaches the policy, deleting rule 10 lets rule 30 open the server subnet to every user, and a copy below rule 10 is still shadowed.",
+      "teaching_point": "In a first-match rule set, a specific allow must sit above the broader deny it is meant to override.",
+      "reinforcement_example": "A council's guest wireless network has a deny rule for all internal addresses at the top, and a later allow for the visitor printing server never works. The administrator moves the printing allow above the deny and limits it to one address and port.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.5-902",
+      "objective_id": "4.5",
+      "topics": [
+        "4.5.email-security"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 3,
+      "concept": "dmarc-monitor-first",
+      "stem": "A logistics firm has been spoofed in invoice fraud and wants to deploy DMARC (domain message authentication reporting and conformance). Marketing, payroll and a ticketing service all send mail using the firm's domain, and nobody holds a complete list of those senders. Mail from legitimate senders must not be blocked or sent to spam. Which step should the firm take FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Publish an SPF (sender policy framework) hard-fail record that lists only the firm's own mail servers",
+          "correct": false,
+          "rationale": "A strict record naming only the firm's own servers would make unlisted third-party senders fail, so legitimate mail would be filtered.",
+          "misconception": "Believes tightening the sender list is safe before every sender is known.",
+          "concept": "strict-sender-list-early"
+        },
+        {
+          "key": "B",
+          "text": "Set the policy to reject so that every spoofed message is blocked from the first day",
+          "correct": false,
+          "rationale": "Reject would also stop mail from the unknown legitimate senders, which the firm has said must not happen.",
+          "misconception": "Assumes the strongest policy is the right first step.",
+          "concept": "reject-too-early"
+        },
+        {
+          "key": "C",
+          "text": "Publish a monitoring-only policy, collect the aggregate feedback and review which senders appear",
+          "correct": true,
+          "rationale": "A monitoring-only policy changes no mail handling, and the aggregate reports list every system sending as the domain, so the sender list can be built before enforcing.",
+          "concept": "monitor-mode-reporting"
+        },
+        {
+          "key": "D",
+          "text": "Set the policy to quarantine for 10% of mail, then raise the share as complaints allow",
+          "correct": false,
+          "rationale": "Even a small share would send legitimate mail from unlisted senders to spam, which breaks the stated requirement.",
+          "misconception": "Treats gradual enforcement as safe before the senders are known.",
+          "concept": "gradual-enforcement"
+        }
+      ],
+      "explanation": "The deciding constraints are the unknown senders and the rule that legitimate mail must not be blocked. A DMARC (domain message authentication reporting and conformance) policy of none enforces nothing, but it switches on aggregate reports that show every system sending as the domain and whether each passes SPF (sender policy framework) or DKIM (domainkeys identified mail) with alignment. Once every legitimate sender passes, the firm can move to quarantine and then reject. Starting with enforcement of any kind, whether a strict sender record, a reject policy or partial quarantine, risks harming real mail.",
+      "teaching_point": "Start email authentication in monitoring mode, use the reports to find every legitimate sender, and only then enforce.",
+      "reinforcement_example": "A charity finds that its donation platform and its newsletter tool both send as its domain. It publishes a monitoring-only policy for a month, fixes the two senders that fail, and then moves to quarantine.",
+      "refs": [
+        "official:4.5"
+      ]
+    },
+    {
+      "id": "4.6-901",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "federated-session-revocation",
+      "stem": "A university lets staff sign in to a cloud payroll application through the university's identity provider, using SAML (security assertions markup language). The identity provider enforces multifactor authentication, the payroll application stores no passwords for these users, and no single logout or back-channel session revocation is configured. A member of staff leaves, and the account is disabled at the identity provider at 09:00. Which statement about what happens next is NOT accurate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The application ends the leaver's open sessions at 09:00 by checking the directory",
+          "correct": true,
+          "rationale": "The application never queries the university directory. It trusts assertions it received earlier, so a session can outlive the account until its own timeout or a logout message ends it.",
+          "concept": "session-outlives-account"
+        },
+        {
+          "key": "B",
+          "text": "The leaver cannot obtain a new assertion once the account is disabled at the provider",
+          "correct": false,
+          "rationale": "This is accurate: the provider will no longer authenticate the account, so no fresh assertion is issued.",
+          "misconception": "Thinks a disabled account can still obtain assertions from the provider.",
+          "concept": "assertion-issuance"
+        },
+        {
+          "key": "C",
+          "text": "A session already open in the application can continue until its own timeout",
+          "correct": false,
+          "rationale": "This is accurate: the application manages its own session lifetime and has no revocation message to act on.",
+          "misconception": "Believes disabling an account instantly ends every session already issued.",
+          "concept": "service-provider-session"
+        },
+        {
+          "key": "D",
+          "text": "The application accepts assertions because they are signed with a key it has been set to trust",
+          "correct": false,
+          "rationale": "This is accurate: federation trust rests on the provider's signing key, configured in advance, and not on any shared password.",
+          "misconception": "Believes the application checks each user's password with the provider at every sign-in.",
+          "concept": "signed-assertion-trust"
+        }
+      ],
+      "explanation": "In federation the application, acting as the service provider, trusts a signed assertion from the identity provider and then runs its own session. Disabling the account at the provider stops any new assertion being issued, but it does not reach into sessions the application has already created, especially when single logout or back-channel revocation is not configured. A session can therefore continue until its own timeout, so deprovisioning a leaver also needs short session lifetimes or an explicit revocation step. The statement that the application checks the directory is the only inaccurate one.",
+      "teaching_point": "Disabling a federated account stops new sign-ins, but existing sessions at the service provider last until they expire or are revoked explicitly.",
+      "reinforcement_example": "A retailer's warehouse staff sign in to a cloud rota tool through the company's identity provider. When a temporary worker is dismissed, IT also revokes the tool's sessions, because the provider alone cannot end them.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-902",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.pam"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "just-in-time-privileged-access",
+      "stem": "An external database consultancy needs administrator access to a production database server for about two hours each month. The security team wants no standing administrator rights and a trail showing exactly what each individual consultant did. Which TWO controls should the team implement? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "A shared administrator account whose password is changed each month",
+          "correct": false,
+          "rationale": "A shared account hides which consultant acted, and its rights stand permanently, so both requirements fail.",
+          "misconception": "Believes regular password changes make a shared privileged account accountable.",
+          "concept": "shared-privileged-account"
+        },
+        {
+          "key": "B",
+          "text": "Elevation approved for each request that expires after a set time",
+          "correct": true,
+          "rationale": "Time-limited elevation removes standing rights, so the access exists only for the hours it is needed.",
+          "concept": "just-in-time-elevation"
+        },
+        {
+          "key": "C",
+          "text": "Permanent membership of the database administrators group, protected by multifactor authentication",
+          "correct": false,
+          "rationale": "Strong sign-in does not remove permanent rights, and it records nothing about what the consultant does.",
+          "misconception": "Treats stronger authentication as a substitute for removing standing privilege.",
+          "concept": "standing-privilege"
+        },
+        {
+          "key": "D",
+          "text": "A named personal account for each consultant, with administrator rights granted permanently",
+          "correct": false,
+          "rationale": "A named account gives attribution, but permanent rights are the standing access the team wants removed.",
+          "misconception": "Thinks individual accounts alone satisfy least privilege.",
+          "concept": "named-account-standing-rights"
+        },
+        {
+          "key": "E",
+          "text": "Session recording that ties every command to a named consultant",
+          "correct": true,
+          "rationale": "Recording each session against the consultant's own identity makes every command attributable and reviewable.",
+          "concept": "privileged-session-recording"
+        }
+      ],
+      "explanation": "Two separate requirements need two controls. Just-in-time elevation, approved per request and expiring automatically, removes standing administrator rights. Session recording tied to each consultant's own identity provides attribution and a reviewable record. A shared account fails both tests, permanent group membership fails the standing-rights test whatever authentication protects it, and a permanent named account provides attribution but leaves the standing access in place.",
+      "teaching_point": "Privileged access management combines time-limited elevation, which removes standing rights, with individually attributed session recording, which provides accountability.",
+      "reinforcement_example": "A software house lets its payment-platform engineers request production access through a ticket that grants it for 90 minutes. A gateway records each session against the engineer's own login, and the access lapses without any manual clean-up.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.7-901",
+      "objective_id": "4.7",
+      "topics": [
+        "4.7.benefits-considerations"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "automation-guardrails",
+      "stem": "A security operations team wants to automate its response to impossible-travel sign-in alerts: a playbook would disable the account and revoke its sessions. About one alert in four is a false positive caused by VPN (virtual private network) egress points, but the helpdesk can unlock a user within minutes. Service accounts run payroll batch jobs whose failure costs a day. Nobody is on shift between 22:00 and 06:00, when most real attacks arrive. Which design is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Run the playbook in alert-only mode for every account until the false positives stop",
+          "correct": false,
+          "rationale": "Alert-only mode gives no containment overnight, when nobody is on shift and most real attacks arrive.",
+          "misconception": "Believes waiting for a perfect false-positive rate is the safest way to automate.",
+          "concept": "alert-only-mode"
+        },
+        {
+          "key": "B",
+          "text": "Require an analyst to approve every disable action before the playbook runs",
+          "correct": false,
+          "rationale": "Nobody is on shift overnight, so approval would hold up containment during the hours that matter most.",
+          "misconception": "Assumes human approval on every action is always the safe design.",
+          "concept": "approval-for-everything"
+        },
+        {
+          "key": "C",
+          "text": "Disable all accounts automatically, service accounts included, and review the false positives each morning",
+          "correct": false,
+          "rationale": "A false positive on a service account would stop payroll batch jobs for a day, which the team wants to avoid.",
+          "misconception": "Overlooks that one class of account carries a much higher cost of error.",
+          "concept": "automation-without-exceptions"
+        },
+        {
+          "key": "D",
+          "text": "Act automatically on ordinary user accounts and queue service-account actions for analyst approval",
+          "correct": true,
+          "rationale": "Ordinary users get overnight containment, and a false positive costs only a quick unlock, while the costly service accounts keep a human decision.",
+          "concept": "tiered-automation"
+        }
+      ],
+      "explanation": "Automation should match the cost of being wrong. For ordinary users, a false positive means a short lockout that the helpdesk can fix in minutes, while a missed overnight attack is far more costly, so automatic action is justified. Service accounts carry a day's loss if they are wrongly disabled, so those actions go to an analyst. Alert-only mode and approval for everything both leave the unstaffed hours uncovered, and disabling every account blindly accepts the payroll risk.",
+      "teaching_point": "Automate fully where an error is cheap to reverse, and keep a human approval step where an error is costly.",
+      "reinforcement_example": "A retailer's playbook isolates a laptop at once when ransomware behaviour is detected, but it asks the on-call engineer to approve before isolating a point-of-sale server, because an outage there stops all trading.",
+      "refs": [
+        "official:4.7"
+      ]
+    },
+    {
+      "id": "4.8-901",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.process"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "eradication-before-recovery",
+      "stem": "An online retailer's incident team has contained a compromised order server, removed the web shell, patched the exploited flaw and rebuilt the server from a clean image. Logs show that the attacker read the application's configuration file, which holds the database login and the key for a payment gateway's API (application programming interface). Management wants trading to resume within the hour. What should the team do NEXT?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Return the rebuilt server to service and add extra monitoring on its connections",
+          "correct": false,
+          "rationale": "Monitoring would only detect the attacker returning with the stolen secrets, and the secrets would still work.",
+          "misconception": "Believes a clean rebuild alone ends the attacker's access.",
+          "concept": "recovery-before-credential-reset"
+        },
+        {
+          "key": "B",
+          "text": "Rotate both exposed credentials, then return the server to service",
+          "correct": true,
+          "rationale": "The attacker holds valid secrets, so eradication is not finished until they are replaced; only then is recovery safe.",
+          "concept": "rotate-exposed-credentials"
+        },
+        {
+          "key": "C",
+          "text": "Restore the order database from the latest backup before reconnecting the server",
+          "correct": false,
+          "rationale": "Restoring data first does nothing about the stolen secrets, which would still let the attacker back in.",
+          "misconception": "Treats data restoration as the next step in every incident.",
+          "concept": "restore-first"
+        },
+        {
+          "key": "D",
+          "text": "Hold the lessons-learned review now, while the details are fresh, before reconnecting the server",
+          "correct": false,
+          "rationale": "Lessons learned follows recovery, and delaying reconnection would not remove the stolen secrets.",
+          "misconception": "Moves the review phase ahead of eradication and recovery.",
+          "concept": "lessons-learned-timing"
+        }
+      ],
+      "explanation": "The response phases run in order: containment, eradication, recovery and then lessons learned. Removing the web shell and rebuilding the server is not the whole of eradication when logs show the attacker read the secrets that the server holds. Anyone with the database login and the gateway key can use them from elsewhere, so they must be replaced before the server goes back into service. Extra monitoring only detects re-entry, restoring data does not change the secrets, and the review comes after recovery.",
+      "teaching_point": "Eradication includes replacing every credential the attacker could have read, and it must finish before recovery begins.",
+      "reinforcement_example": "A charity's finance system is rebuilt after a breach in which the attacker copied a service account's key file. The team issues a new key to the integration partner before reconnecting the system to the payment network.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.8-902",
+      "objective_id": "4.8",
+      "topics": [
+        "4.8.forensics"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "live-acquisition-encrypted-disk",
+      "stem": "An examiner is called to a suspected data theft. The suspect's laptop is powered on and unlocked, with full-disk encryption whose key is held only in memory, and the organisation holds no recovery key. The evidence may be used in disciplinary proceedings. Which action should the examiner NOT take?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Record the date, time and screen contents before touching the keyboard",
+          "correct": false,
+          "rationale": "Documenting the scene first is sound practice and supports the chain of custody.",
+          "misconception": "Thinks any step taken before imaging is unnecessary delay.",
+          "concept": "scene-documentation"
+        },
+        {
+          "key": "B",
+          "text": "Capture a memory image to external media and log its hash in the custody record",
+          "correct": false,
+          "rationale": "Memory is the most volatile evidence and holds the encryption key, so capturing and hashing it is correct.",
+          "misconception": "Believes memory should be captured only after the disk has been imaged.",
+          "concept": "memory-capture"
+        },
+        {
+          "key": "C",
+          "text": "Shut the machine down cleanly, then image its drive behind a write blocker",
+          "correct": true,
+          "rationale": "Shutting down discards memory and with it the only copy of the encryption key, so the drive could never be read.",
+          "concept": "shutdown-destroys-key"
+        },
+        {
+          "key": "D",
+          "text": "List running processes and network connections using trusted tools on external media",
+          "correct": false,
+          "rationale": "Live response with trusted tools collects volatile data that disappears at shutdown and is acceptable once memory is captured.",
+          "misconception": "Believes any action on a live system invalidates the evidence.",
+          "concept": "live-response"
+        }
+      ],
+      "explanation": "The order of volatility says to collect the most volatile evidence first. With full-disk encryption and no recovery key, the key exists only in memory on this running, unlocked laptop. A clean shutdown, the standard step for a powered-off laptop, destroys the key, so the drive image would be unreadable ciphertext. Documenting the scene, capturing and hashing memory, and recording volatile state with trusted tools are all consistent with evidence handling. The shutdown is the one action that must not be taken.",
+      "teaching_point": "When the encryption key exists only in memory, capture volatile evidence from the running system before any shutdown.",
+      "reinforcement_example": "A bank's examiner finds a manager's workstation logged in with an encrypted drive. She photographs the screen, takes a memory image onto write-protected media and logs its hash, and only then arranges for the drive to be imaged.",
+      "refs": [
+        "official:4.8"
+      ]
+    },
+    {
+      "id": "4.9-901",
+      "objective_id": "4.9",
+      "topics": [
+        "4.9.data-sources"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "flow-records-metadata",
+      "stem": "Finance reports that, about 30 days ago, a file server may have sent a large volume of data to an unfamiliar cloud storage provider. The traffic was encrypted, no packet capture was running, and the server's own file-access logs were overwritten after seven days. A collector holds 90 days of connection summaries exported from the perimeter. The investigator must establish when it happened, where the data went and roughly how much. Which data source is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Flow records showing the addresses, ports and byte counts of each connection",
+          "correct": true,
+          "rationale": "Flow records hold the times, destination addresses and volumes of past connections, and they do not depend on reading encrypted content.",
+          "concept": "flow-records"
+        },
+        {
+          "key": "B",
+          "text": "Full packet captures of each connection at the file server's switch port",
+          "correct": false,
+          "rationale": "No capture was running 30 days ago, and the payload would be encrypted anyway.",
+          "misconception": "Assumes packet capture can be applied to past traffic.",
+          "concept": "packet-capture-retrospective"
+        },
+        {
+          "key": "C",
+          "text": "The file server's operating system access logs",
+          "correct": false,
+          "rationale": "Those logs were overwritten after seven days, so they no longer cover the period.",
+          "misconception": "Overlooks the retention limit that the scenario states.",
+          "concept": "overwritten-host-logs"
+        },
+        {
+          "key": "D",
+          "text": "Antivirus detection history from the file server",
+          "correct": false,
+          "rationale": "Antivirus history records detections of malicious files, not the volume or destination of outbound transfers.",
+          "misconception": "Treats malware detection data as a record of data movement.",
+          "concept": "antivirus-history"
+        }
+      ],
+      "explanation": "The investigator needs timing, destination and volume for a period that is already 30 days old. Flow records are metadata, held for 90 days at the collector, and they show when connections occurred, where they went and how many bytes moved, which is exactly the question. Packet capture was never running and the content would be encrypted, the host logs have been overwritten, and antivirus history does not describe outbound transfers.",
+      "teaching_point": "Network flow records are metadata that answer when, where and how much about past traffic, even when the payload is encrypted and was never captured.",
+      "reinforcement_example": "A manufacturer suspects a design archive left its network last month. With no captures available, it uses router flow data to find a large upload to an unfamiliar address late at night on one date.",
+      "refs": [
+        "official:4.9"
+      ]
+    },
+    {
+      "id": "5.1-901",
+      "objective_id": "5.1",
+      "topics": [
+        "5.1.documents"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "standard-vs-policy-vs-procedure",
+      "stem": "A firm's board has approved an information security policy stating that remote access must use strong multi-factor authentication. The security committee wants the list of approved authentication methods and their minimum settings to be mandatory and measurable, yet changeable by the committee as technology moves on, without going back to the board each time. Where should that list BEST be recorded?",
+      "options": [
+        {
+          "key": "A",
+          "text": "In a guideline, because methods change often and staff should keep some room to choose between them",
+          "correct": false,
+          "rationale": "Guidelines are advisory, so the methods would be neither mandatory nor measurable, and the committee requires both.",
+          "misconception": "Treats flexibility for staff as a reason to make a requirement optional.",
+          "concept": "guideline"
+        },
+        {
+          "key": "B",
+          "text": "In the policy itself, because only wording approved by the board can make the methods mandatory",
+          "correct": false,
+          "rationale": "Writing the list into the policy would make it mandatory, but every change would then need board approval, which the committee wants to avoid.",
+          "misconception": "Believes a requirement is binding only when it sits in the board-approved policy.",
+          "concept": "policy"
+        },
+        {
+          "key": "C",
+          "text": "In a standard, which sets mandatory detail beneath the policy and can be revised by its owner",
+          "correct": true,
+          "rationale": "A standard states mandatory, measurable requirements that support the policy, and its owner can update it without reopening the policy.",
+          "concept": "standard"
+        },
+        {
+          "key": "D",
+          "text": "In a procedure, because it records the exact steps staff follow to enrol and then sign in each day",
+          "correct": false,
+          "rationale": "A procedure gives step-by-step instructions for carrying out a task. It does not say which methods are approved or what their minimum settings are.",
+          "misconception": "Treats any detailed, operational document as a procedure.",
+          "concept": "procedure"
+        }
+      ],
+      "explanation": "The deciding constraints are that the list must be mandatory and measurable, and that the committee must be able to change it without the board. Policies are high level and board-approved, so detail placed in them inherits slow change. Standards sit beneath the policy and set the specific, mandatory requirements, such as approved methods and minimum settings, and can be owned by a committee. Guidelines are advisory, so they fail the mandatory test. Procedures describe how to carry out a task step by step, which is a different job from saying which methods are approved.",
+      "teaching_point": "Policies state what and why, standards set the mandatory specifics, procedures give the steps and guidelines only advise.",
+      "reinforcement_example": "A hospital trust's data protection policy says that portable media must be encrypted. A separate standard lists the approved algorithms and key lengths, so the information security group can update it when an algorithm is withdrawn without reopening the policy."
+    },
+    {
+      "id": "5.2-901",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.analysis"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "annual-loss-cost-benefit",
+      "stem": "A hospital trust values its imaging archive at £800,000. A ransomware event would destroy about 30% of that value, and the trust expects one such event every four years. A vendor offers immutable backup storage for £55,000 a year, which would cut the loss from an event to 5% of the archive's value without changing how often events occur. Judged only on the annual loss figures, which conclusion is correct?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Buy it, because the £55,000 annual cost is below the current annual loss of £60,000",
+          "correct": false,
+          "rationale": "This compares the cost with the whole current loss. The control removes only £50,000 of that loss, so the comparison overstates the benefit.",
+          "misconception": "Compares the control's cost with the original annual loss instead of with the reduction it buys.",
+          "concept": "control-cost-benefit"
+        },
+        {
+          "key": "B",
+          "text": "Do not buy it, because it reduces annual loss by £50,000 against a £55,000 cost",
+          "correct": true,
+          "rationale": "The annual loss falls from £60,000 to £10,000, a saving of £50,000, which is less than the £55,000 annual cost.",
+          "concept": "control-cost-benefit"
+        },
+        {
+          "key": "C",
+          "text": "Buy it, because a single ransomware event would cost £240,000, far more than £55,000",
+          "correct": false,
+          "rationale": "A single-event loss is not an annual figure. Events are expected once in four years, so the annual loss is a quarter of it.",
+          "misconception": "Compares an annual cost with an unspread single-event loss and ignores the rate of occurrence.",
+          "concept": "single-loss-expectancy"
+        },
+        {
+          "key": "D",
+          "text": "Do not buy it, because the residual annual loss of £10,000 is lower than the £55,000 cost",
+          "correct": false,
+          "rationale": "The residual figure is what remains after the control. The benefit is the reduction, not the remainder, so this reaches the right verdict by the wrong test.",
+          "misconception": "Compares the control's cost with the residual loss instead of with the reduction.",
+          "concept": "residual-risk"
+        }
+      ],
+      "explanation": "Work through the figures. SLE (single loss expectancy) is £800,000 x 30% = £240,000. With one event every four years, ARO (annualised rate of occurrence) is 0.25, so ALE (annualised loss expectancy) is £240,000 x 0.25 = £60,000. After the control, SLE is £800,000 x 5% = £40,000 and ALE is £10,000. The benefit is the reduction, £60,000 minus £10,000 = £50,000 a year, which is less than the £55,000 annual cost. The deciding constraint is 'judged only on the annual loss figures'. Comparing the cost with the whole current loss, or with one event, makes the control look worthwhile when it is not. Non-financial factors could still justify it, but the question rules them out.",
+      "teaching_point": "A control is worth its cost on loss figures only when the annual reduction in ALE (annualised loss expectancy) exceeds its annual cost.",
+      "reinforcement_example": "A council's finance team considers a £9,000 a year flood barrier for its records store. It cuts the expected annual loss from £14,000 to £6,000, so the £8,000 saving is below the cost and the barrier fails on the numbers alone."
+    },
+    {
+      "id": "5.2-902",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.strategies"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "risk-transfer-residual",
+      "stem": "A charity buys cyber insurance covering ransomware recovery costs up to £1 million. The policy excludes regulatory fines and requires the charity to hold offline backups. The trustees' summary now says the ransomware risk has been 'transferred' and can be removed from the risk register. Which action is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Keep the entry, re-score the residual risk and record a partial transfer",
+          "correct": true,
+          "rationale": "The cover is capped and excludes fines, and it does nothing about likelihood, disruption or reputation, so risk remains and needs a residual score.",
+          "concept": "residual-risk-register"
+        },
+        {
+          "key": "B",
+          "text": "Close the entry, because the insurer now carries the cost of any ransomware event",
+          "correct": false,
+          "rationale": "The insurer carries only capped recovery costs. Fines, service disruption and reputational harm stay with the charity.",
+          "misconception": "Believes insurance moves every consequence of the risk to the insurer.",
+          "concept": "risk-transfer"
+        },
+        {
+          "key": "C",
+          "text": "Reclassify the entry as avoided, because the policy removes the financial consequence",
+          "correct": false,
+          "rationale": "Avoidance means stopping the activity that creates the risk. The charity still runs the same systems, and the policy changes only who pays some of the cost.",
+          "misconception": "Confuses removing a cost with removing the activity that causes the risk.",
+          "concept": "risk-avoidance"
+        },
+        {
+          "key": "D",
+          "text": "Reclassify the entry as mitigated and close it, because offline backups remove the likelihood",
+          "correct": false,
+          "rationale": "Offline backups reduce the impact of ransomware and speed recovery, but they do not stop attacks, so the risk is reduced rather than removed.",
+          "misconception": "Treats a mitigating control as if it eliminated the risk.",
+          "concept": "risk-mitigation"
+        }
+      ],
+      "explanation": "The policy has two features that matter: a cap and an exclusion for regulatory fines. Together they make this a partial transfer of the financial impact, not of the risk itself. Likelihood, operational disruption, regulatory exposure and reputation all remain with the charity, and the insurer's backup condition is a new control to maintain. The right treatment is to keep the entry, re-score it for the residual risk and record the transfer. Closing it, or relabelling it as avoided or mitigated, hides a risk the trustees still own.",
+      "teaching_point": "Transferring risk moves some of the financial impact to a third party; it does not remove the risk, so a residual risk remains on the register.",
+      "reinforcement_example": "A café chain outsources its card payments to a processor under a contract that caps the processor's liability. The chain still records the residual risk of outages and chargebacks, because the contract shifts only part of the loss."
+    },
+    {
+      "id": "5.2-903",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.register-appetite"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "tolerance-within-appetite",
+      "stem": "A regional airline's board approves a risk appetite of 'moderate operational risk to support route expansion' and, in the same paper, a tolerance of at least 85% on-time performance during the expansion. In the third month, performance falls to 83%. Which statement is NOT supported by this scenario?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The appetite statement is broad and does not itself say when a result must be escalated",
+          "correct": false,
+          "rationale": "This is supported. Appetite is a high-level statement of the risk the board will take, and the tolerance supplies the specific limit.",
+          "misconception": "Expects the appetite statement to carry measurable triggers.",
+          "concept": "risk-appetite"
+        },
+        {
+          "key": "B",
+          "text": "The 85% figure is a tolerance, the acceptable deviation from the on-time performance target",
+          "correct": false,
+          "rationale": "This is supported. A tolerance sets how far a measure may move from its target before action is needed.",
+          "misconception": "Mixes up tolerance with appetite.",
+          "concept": "risk-tolerance"
+        },
+        {
+          "key": "C",
+          "text": "The 83% result breaches tolerance, so it must be escalated although the appetite statement stands",
+          "correct": false,
+          "rationale": "This is supported. A breach of tolerance prompts escalation without the board having to withdraw its appetite for expansion.",
+          "misconception": "Thinks a breach of tolerance cancels the appetite.",
+          "concept": "tolerance-breach"
+        },
+        {
+          "key": "D",
+          "text": "Management may lower the 85% limit itself, because appetite is only a guide",
+          "correct": true,
+          "rationale": "This is not supported. The board approved the tolerance, so changing it is the board's decision, and lowering it after a breach would defeat its purpose.",
+          "concept": "risk-governance"
+        }
+      ],
+      "explanation": "Three statements are consistent with the scenario: appetite is a broad board position, 85% is a tolerance for one objective, and 83% is a breach that needs escalating without ending the expansion strategy. The deciding constraint is who owns the decision. The board approved both the appetite and the tolerance, so management cannot move the limit on its own, least of all after the limit has been breached. Appetite is not merely advisory: it frames the tolerances that sit under it.",
+      "teaching_point": "Appetite is the board's broad position on risk; tolerance is the approved limit of acceptable deviation, and only the approving body should change it.",
+      "reinforcement_example": "A bank's board accepts a conservative appetite for conduct risk and approves a limit of no more than five customer complaints per thousand accounts. When complaints reach seven, the compliance head escalates instead of quietly raising the limit."
+    },
+    {
+      "id": "5.2-904",
+      "objective_id": "5.2",
+      "topics": [
+        "5.2.bia"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "rto-includes-detection",
+      "stem": "A BIA (business impact analysis) sets an RTO (recovery time objective) of 4 hours and an RPO (recovery point objective) of 15 minutes for a ticket-booking system. Its database is snapshotted every 30 minutes. A restore takes 3 hours once started, but it takes about 90 minutes from a failure for staff to notice, escalate and begin. The platform's MTBF (mean time between failures) is 2,000 hours. Which TWO statements are correct? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "The recovery time objective is met, because the 3-hour restore is shorter than the 4-hour target",
+          "correct": false,
+          "rationale": "The restore alone fits, but the objective is measured from the failure, so the 90 minutes before the restore starts count against it.",
+          "misconception": "Measures the objective from the start of the restore instead of from the failure.",
+          "concept": "recovery-time-objective"
+        },
+        {
+          "key": "B",
+          "text": "The recovery point objective is not met, because 30-minute snapshots can lose up to 30 minutes of data",
+          "correct": true,
+          "rationale": "The objective limits tolerable data loss to 15 minutes, and a 30-minute snapshot interval can lose up to twice that.",
+          "concept": "recovery-point-objective"
+        },
+        {
+          "key": "C",
+          "text": "The recovery point objective is not met, because a 3-hour restore means up to 3 hours of transactions are lost",
+          "correct": false,
+          "rationale": "Restore duration affects downtime, not the age of the data restored. Data loss depends on how recent the last copy is.",
+          "misconception": "Confuses time to restore with the amount of data lost.",
+          "concept": "recovery-point-objective"
+        },
+        {
+          "key": "D",
+          "text": "The recovery time objective is not met, because 90 minutes of delay plus a 3-hour restore totals 4.5 hours",
+          "correct": true,
+          "rationale": "The objective runs from the failure, so detection, escalation and restoration together take 4.5 hours against a 4-hour target.",
+          "concept": "recovery-time-objective"
+        },
+        {
+          "key": "E",
+          "text": "Neither objective is at risk, because the mean time between failures suggests a fault only every 2,000 hours",
+          "correct": false,
+          "rationale": "The mean time between failures predicts how often failures happen. It says nothing about how quickly the system recovers or how much data is lost.",
+          "misconception": "Uses reliability as a substitute for meeting recovery targets.",
+          "concept": "mean-time-between-failures"
+        }
+      ],
+      "select": 2,
+      "explanation": "Two separate gaps exist. For the RPO (recovery point objective), snapshots every 30 minutes mean up to 30 minutes of data could be lost, double the 15-minute objective. For the RTO (recovery time objective), the clock starts at the failure, so 90 minutes of detection and escalation plus a 3-hour restore, which is the MTTR (mean time to recover) once work starts, gives 4.5 hours against 4. The deciding constraint is when the RTO clock starts. Restore duration does not set data loss, and the MTBF (mean time between failures) only predicts how often failures occur, so neither rescues the design.",
+      "teaching_point": "The RTO (recovery time objective) runs from the moment of failure, so detection and escalation time count, and the RPO (recovery point objective) is set by how recent the last copy is.",
+      "reinforcement_example": "A payroll bureau targets a 6-hour recovery time objective. Its tape restore takes 4 hours, but the on-call engineer needs 3 hours to be reached and arrive, so the target is missed even though the restore itself fits."
+    },
+    {
+      "id": "5.3-901",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.assessment"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "independent-assurance-multi-tenant",
+      "stem": "A health-technology firm will process patient messages on a multi-tenant software-as-a-service platform. The vendor's contract does not allow customer-run penetration tests, because other tenants share the infrastructure, but it offers an independent auditor's report on its controls, tested over the last 12 months, and a summary of its latest third-party penetration test. Signature is due in two weeks. Which approach BEST gives assurance before signing?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Insist on an on-site inspection of the vendor's data centres and processes before signing the contract",
+          "correct": false,
+          "rationale": "Direct inspection of shared facilities within two weeks is impractical, and the vendor has already offered independent evidence covering the same controls.",
+          "misconception": "Believes direct inspection is always stronger than independent evidence.",
+          "concept": "on-site-inspection"
+        },
+        {
+          "key": "B",
+          "text": "Run a limited penetration test against the live platform during quiet hours to confirm the summary's findings",
+          "correct": false,
+          "rationale": "The contract forbids customer-run testing, and testing shared infrastructure without authorisation puts other tenants at risk.",
+          "misconception": "Assumes a customer may test any service it plans to buy.",
+          "concept": "unauthorised-testing"
+        },
+        {
+          "key": "C",
+          "text": "Accept the vendor's signed security questionnaire in place of the independent report, because a senior officer completed it",
+          "correct": false,
+          "rationale": "A questionnaire is self-reported. It can support the review but is not independent evidence when independent reports are on offer.",
+          "misconception": "Treats a signed self-assessment as equal to independent verification.",
+          "concept": "self-assessment"
+        },
+        {
+          "key": "D",
+          "text": "Review the independent report and test summary, checking their scope covers the services to be used",
+          "correct": true,
+          "rationale": "Independent evidence is available and the contract rules out customer testing, so the work is to read it and confirm it covers the relevant services and period.",
+          "concept": "independent-assurance"
+        }
+      ],
+      "explanation": "Two constraints decide this: the contract forbids customer-run testing, and independent evidence has already been offered. The best use of the two weeks is to read the independent report and the penetration test summary, checking that their scope covers the services and period the firm will actually use, and following up any exceptions. A questionnaire alone is self-reported, an unauthorised test breaks the contract and endangers other tenants, and an on-site inspection is slow and adds little over independent evidence.",
+      "teaching_point": "Where a vendor cannot be tested directly, independent reports are the strongest available assurance, provided their scope matches the service being bought.",
+      "reinforcement_example": "A council choosing a cloud housing-records system cannot test the supplier's shared platform, so it reads the supplier's independent audit report and checks the audited services include the modules it will use."
+    },
+    {
+      "id": "5.3-902",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.agreements"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "sow-under-master-agreement",
+      "stem": "A retailer already holds a signed master service agreement with a managed security provider covering liability, confidentiality, data protection and payment terms. It now wants the same provider to run a one-off penetration test of a new payment application, with named deliverables, dates and a fixed fee. Which document BEST records this work?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A SOW (statement of work) issued under the existing master service agreement for this project",
+          "correct": true,
+          "rationale": "A statement of work defines the scope, deliverables, schedule and price of a specific piece of work, while the master agreement already supplies the general terms.",
+          "concept": "statement-of-work"
+        },
+        {
+          "key": "B",
+          "text": "A new MSA (master service agreement) that restates the liability and data protection terms for this project",
+          "correct": false,
+          "rationale": "The existing agreement already covers those terms. A second one would duplicate or conflict with it and still would not define deliverables.",
+          "misconception": "Thinks every new project needs a fresh master agreement.",
+          "concept": "master-service-agreement"
+        },
+        {
+          "key": "C",
+          "text": "An SLA (service-level agreement) that sets response and resolution times for the penetration test",
+          "correct": false,
+          "rationale": "A service-level agreement measures the ongoing performance of a service. A one-off test with named deliverables needs a statement of its work instead.",
+          "misconception": "Treats any measurable deliverable as a service level.",
+          "concept": "service-level-agreement"
+        },
+        {
+          "key": "D",
+          "text": "An NDA (non-disclosure agreement) covering the application's design and the test findings",
+          "correct": false,
+          "rationale": "Confidentiality is already covered by the master agreement, and a non-disclosure agreement does not define deliverables, dates or fees.",
+          "misconception": "Assumes sensitive findings call for a separate confidentiality document.",
+          "concept": "non-disclosure-agreement"
+        }
+      ],
+      "explanation": "The deciding constraint is that the general terms are already signed. What is missing is a document describing this one project: what will be tested, what will be delivered, when and for how much. That is a statement of work, issued under the existing master service agreement so that it inherits liability, confidentiality and data protection terms. An SLA (service-level agreement) suits ongoing service performance, a second master agreement would duplicate terms, and an NDA (non-disclosure agreement) covers only confidentiality.",
+      "teaching_point": "A master agreement sets the general terms once; a statement of work defines the scope, deliverables, schedule and price of each piece of work under it.",
+      "reinforcement_example": "A university has a framework contract with an audit firm. For its annual review of the student records system, it issues a short work order naming the review's scope, report date and fee, rather than renegotiating the framework terms."
+    },
+    {
+      "id": "5.3-903",
+      "objective_id": "5.3",
+      "topics": [
+        "5.3.monitoring"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "outside-in-vendor-monitoring",
+      "stem": "A bank reviews its critical suppliers once a year using a questionnaire. Between reviews it wants ongoing visibility of changes in a supplier's risk, based on evidence the supplier does not write itself, and with no extra work for the supplier. The contracts give the bank no right to test the supplier's systems. Which TWO measures BEST meet this need? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Continuous outside-in monitoring of the supplier's internet-facing services and certificates",
+          "correct": true,
+          "rationale": "It uses evidence gathered by the bank, needs nothing from the supplier and requires no access to the supplier's systems.",
+          "concept": "external-monitoring"
+        },
+        {
+          "key": "B",
+          "text": "A questionnaire every quarter in place of the annual one",
+          "correct": false,
+          "rationale": "Answers are still written by the supplier and each round adds work for it, which fails two of the stated needs.",
+          "misconception": "Assumes more frequent self-reporting equals better visibility.",
+          "concept": "vendor-questionnaire"
+        },
+        {
+          "key": "C",
+          "text": "Tracking public breach reports and regulator notices about the supplier",
+          "correct": true,
+          "rationale": "These sources are independent of the supplier, cost it nothing and reveal changes between reviews.",
+          "concept": "public-source-monitoring"
+        },
+        {
+          "key": "D",
+          "text": "An unannounced penetration test of the supplier's production systems",
+          "correct": false,
+          "rationale": "The contracts give no right to test, so this would be unauthorised and could disrupt the supplier and its other customers.",
+          "misconception": "Treats testing as available simply because the supplier is critical.",
+          "concept": "unauthorised-testing"
+        },
+        {
+          "key": "E",
+          "text": "A second annual on-site visit by the bank's procurement team",
+          "correct": false,
+          "rationale": "A visit is periodic rather than continuous, needs supplier effort, and mostly shows what the supplier chooses to present.",
+          "misconception": "Believes a human visit gives more objective evidence than independent monitoring.",
+          "concept": "on-site-visit"
+        }
+      ],
+      "select": 2,
+      "explanation": "The question sets three tests: evidence the supplier does not write, no extra effort for the supplier, and no right to test. Continuous outside-in monitoring and tracking of public breach and regulator information pass all three. More frequent questionnaires stay self-reported and burden the supplier, an unannounced penetration test is unauthorised, and a second on-site visit is periodic, effortful for the supplier and supplier-led.",
+      "teaching_point": "Between formal reviews, independent outside-in monitoring and public-source tracking give vendor risk visibility without the supplier's effort or any right to test.",
+      "reinforcement_example": "A university monitors its cloud timetable supplier by watching for expired certificates on the supplier's public sites and for any regulator notices naming it, instead of sending the supplier extra forms."
+    },
+    {
+      "id": "5.4-901",
+      "objective_id": "5.4",
+      "topics": [
+        "5.4.privacy"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "processor-breach-notification",
+      "stem": "A council (the controller) uses a payroll bureau (the processor). At 09:00 on a Friday the bureau tells the council that it found unauthorised access to payroll files on the previous Wednesday afternoon. Staff names, addresses and bank details are affected. Which statement about the council's duty to notify the regulator is MOST accurate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The 72 hours began on Wednesday, because the bureau was aware and acts on the council's behalf",
+          "correct": false,
+          "rationale": "Regulators' guidance treats the controller as aware once its processor has informed it. The bureau's delay is a separate failing of the bureau.",
+          "misconception": "Treats the processor's awareness as the controller's awareness.",
+          "concept": "breach-clock-start"
+        },
+        {
+          "key": "B",
+          "text": "The bureau must notify the regulator itself, because it held the data when it was accessed",
+          "correct": false,
+          "rationale": "The processor's duty is to tell the controller without undue delay. The controller decides on and makes the notification to the regulator.",
+          "misconception": "Assumes whoever held the data at the time carries the notification duty.",
+          "concept": "processor-duties"
+        },
+        {
+          "key": "C",
+          "text": "The council's 72 hours run from the bureau's report, so it must notify by Monday at 09:00",
+          "correct": true,
+          "rationale": "As controller, the council notifies the regulator within 72 hours of becoming aware, which it did when the bureau reported the breach.",
+          "concept": "controller-notification"
+        },
+        {
+          "key": "D",
+          "text": "The council may wait until it has confirmed exactly which payroll records were accessed, and then notify",
+          "correct": false,
+          "rationale": "Notification may be made in phases, so missing detail does not extend the 72 hours. The council can add information later.",
+          "misconception": "Believes notification can wait for a complete investigation.",
+          "concept": "phased-notification"
+        }
+      ],
+      "explanation": "Under UK GDPR (UK General Data Protection Regulation) and its EU equivalent, a processor must inform the controller without undue delay, and the controller must notify the regulator within 72 hours of becoming aware unless the breach is unlikely to risk individuals. Bank details make a risk likely, so the exemption does not help. Guidance treats the controller as aware once the processor has informed it, so the clock starts on Friday. The deciding constraint is the roles: the duty to notify the regulator sits with the council, not the bureau, and missing detail does not stop the clock because notification can be phased. The bureau's two-day delay is its own problem.",
+      "teaching_point": "The controller notifies the regulator within 72 hours of becoming aware, which is when its processor tells it, and a processor must tell the controller without undue delay.",
+      "reinforcement_example": "A clinic (controller) uses a cloud appointment system (processor). The supplier reports a breach at 16:00 on a Tuesday, so the clinic's 72-hour period for notifying the regulator ends at 16:00 on the Friday."
+    },
+    {
+      "id": "5.4-902",
+      "objective_id": "5.4",
+      "topics": [
+        "5.4.monitoring"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 3,
+      "concept": "due-care-evidence",
+      "stem": "After a breach, a regulator asks a financial adviser to show it exercised due care over its policy that critical patches be applied within 14 days. Which of the following would NOT, on its own, show that the policy was actually operated?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Scanner-generated reports showing the age of missing patches on critical systems over twelve months",
+          "correct": false,
+          "rationale": "These show operation. They record how long critical patches stayed missing across the period.",
+          "misconception": "Expects only management paperwork to count as evidence.",
+          "concept": "operational-evidence"
+        },
+        {
+          "key": "B",
+          "text": "Annual staff acknowledgements confirming that each person has read and understood the policy",
+          "correct": true,
+          "rationale": "Acknowledgements show the policy was communicated and accepted. They do not show that any patch was applied within 14 days.",
+          "concept": "policy-acknowledgement"
+        },
+        {
+          "key": "C",
+          "text": "Change records showing when each critical patch required by the policy was approved and applied",
+          "correct": false,
+          "rationale": "These show operation directly, with dates that can be compared with the 14-day rule.",
+          "misconception": "Thinks change records are administrative rather than compliance evidence.",
+          "concept": "operational-evidence"
+        },
+        {
+          "key": "D",
+          "text": "Minutes of monthly meetings at which overdue patches were escalated and tracked to closure",
+          "correct": false,
+          "rationale": "These show active oversight and follow-up, which is evidence that the policy was being run.",
+          "misconception": "Treats meeting minutes as weaker than technical output.",
+          "concept": "management-oversight"
+        }
+      ],
+      "explanation": "Due care is about acting as a reasonable organisation would, which here means operating the policy, not merely having one. The deciding phrase is 'actually operated'. Scanner reports, change records and meeting minutes each record real activity against the 14-day rule. Staff acknowledgements record awareness and acceptance, which is useful attestation but would be in place even if no patch were ever applied on time.",
+      "teaching_point": "Evidence of due care shows a control being operated; acknowledgements and signed policies show only that the rule exists and was communicated.",
+      "reinforcement_example": "A school trust is asked to show it enforces its rule that leavers lose access within one day. Account-closure logs and exit checklists prove operation, but the staff handbook acknowledgement does not."
+    },
+    {
+      "id": "5.5-901",
+      "objective_id": "5.5",
+      "topics": [
+        "5.5.external"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "independent-third-party-audit",
+      "stem": "A manufacturer's largest customer requires evidence, before a renewal in six weeks, that the manufacturer's security controls meet an agreed standard. The evidence must come from someone independent of the manufacturer. The internal audit team could finish a thorough review in three weeks, and the audit committee trusts its results. Which approach BEST satisfies the customer's requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An internal audit, independent of management, reporting directly to the audit committee and the board of directors",
+          "correct": false,
+          "rationale": "Internal audit is independent of management but not of the manufacturer, and the customer requires independence from the manufacturer itself.",
+          "misconception": "Treats independence from management as independence from the organisation.",
+          "concept": "internal-audit"
+        },
+        {
+          "key": "B",
+          "text": "A self-assessment against the agreed standard, signed by the chief information security officer",
+          "correct": false,
+          "rationale": "A self-assessment is written by the organisation under review, so it cannot meet an independence requirement.",
+          "misconception": "Believes a senior signature substitutes for independence.",
+          "concept": "self-assessment"
+        },
+        {
+          "key": "C",
+          "text": "A regulatory examination requested from the sector regulator, because regulators carry the strongest authority",
+          "correct": false,
+          "rationale": "Regulators examine for their own supervisory purposes and cannot be commissioned to produce evidence for a customer.",
+          "misconception": "Assumes a regulator will certify compliance on a customer's behalf.",
+          "concept": "regulatory-examination"
+        },
+        {
+          "key": "D",
+          "text": "An independent third-party audit against the agreed standard, with the report given to the customer",
+          "correct": true,
+          "rationale": "An external auditor with no stake in the manufacturer provides the independent evidence the customer requires, within the available six weeks.",
+          "concept": "independent-third-party-audit"
+        }
+      ],
+      "explanation": "The deciding constraint is the customer's requirement for independence from the manufacturer. Internal audit and self-assessment are both performed by the organisation, however well run, so they fail it despite being faster and better informed. A regulatory examination is not something a customer can commission. An external, independent audit against the agreed standard, with its report shared, meets the requirement and fits the six weeks.",
+      "teaching_point": "When a counterparty requires independent evidence, only an external audit by a party with no stake in the organisation satisfies it.",
+      "reinforcement_example": "A fintech's bank partner will not accept its internal review of anti-fraud controls and asks for an assessment by an unconnected firm, which the fintech then commissions and shares."
+    },
+    {
+      "id": "5.6-901",
+      "objective_id": "5.6",
+      "topics": [
+        "5.6.programme"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "reporting-rate-over-click-rate",
+      "stem": "A logistics firm's quarterly phishing simulations show the click rate falling from 18% to 6% in a year, but only 3% of recipients report the simulated emails. The security team relies mainly on staff reports to find phishing campaigns that get past its email filter. Which change to the awareness programme is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Add a one-click report button and track the report rate as the main measure of progress",
+          "correct": true,
+          "rationale": "The team depends on reports to find campaigns that evade the filter, so raising the report rate serves the actual detection need.",
+          "concept": "phishing-reporting"
+        },
+        {
+          "key": "B",
+          "text": "Run the simulations monthly instead of quarterly so that the click rate falls further",
+          "correct": false,
+          "rationale": "A lower click rate helps, but it does not make staff report, and reporting is what the team depends on.",
+          "misconception": "Assumes a falling click rate is the only measure that matters.",
+          "concept": "simulation-frequency"
+        },
+        {
+          "key": "C",
+          "text": "Require anyone who clicks a simulated link to report to their manager and repeat the full training course",
+          "correct": false,
+          "rationale": "Penalising clicks discourages staff from admitting mistakes and does nothing to raise reporting.",
+          "misconception": "Believes punishment improves behaviour.",
+          "concept": "punitive-training"
+        },
+        {
+          "key": "D",
+          "text": "Publish a league table naming the departments with the highest click rates to encourage improvement",
+          "correct": false,
+          "rationale": "Naming departments builds blame and fear, which reduces reporting of both simulated and real emails.",
+          "misconception": "Thinks public comparison motivates staff to report.",
+          "concept": "blame-culture"
+        }
+      ],
+      "explanation": "The click rate has already improved, so the weak measure is reporting, and the stem says the team relies on reports to find campaigns that bypass the filter. The programme should make reporting easy and normal, and should measure it. More frequent simulations, retraining for clickers and league tables all focus on clicking or blame, and the last two actively discourage staff from reporting.",
+      "teaching_point": "A healthy awareness programme measures and rewards reporting, because staff reports are a detection source when technical filters miss an attack.",
+      "reinforcement_example": "A solicitors' practice finds that staff who spot a suspicious invoice email often just delete it. It adds a report button and thanks every reporter, and its security team starts blocking senders much sooner."
+    }
+  ]
+}

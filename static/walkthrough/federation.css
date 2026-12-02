@@ -1,0 +1,82 @@
+/* Single sign-on and federation walkthrough. Every class starts with fed-. Uses the variables from deck.css. */
+
+.fed-card { min-height: 0; }
+.fed-card h3 { font-size: 1.2rem; }
+
+/* three actor cards */
+.fed-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+.fed-role { min-height: 14em; border-width: 2px; transition: box-shadow .3s, opacity .3s; }
+.fed-role.fed-dim { opacity: .55; }
+.fed-role.on { box-shadow: 0 0 0 3px var(--accent); background: var(--accent-soft); }
+.fed-role h3 { margin-bottom: 2px; }
+.fed-role p { margin: 6px 0; font-size: .95rem; }
+.fed-trust { margin-top: 12px; padding: 8px 12px; border: 2px dashed var(--accent); border-radius: 8px; text-align: center; font-weight: 600; }
+.fed-trust.on { background: var(--accent-soft); }
+.fed-hide { visibility: hidden; }
+
+/* sequence diagram: three actors, six tracks, an arrow runs from the middle of one actor to the middle of another */
+.fed-actors, .fed-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.fed-actors { margin-bottom: 4px; }
+.fed-actor { background: var(--surface); border: 2px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 0 8px; text-align: center; transition: box-shadow .3s, background .3s; }
+.fed-actor strong { display: block; }
+.fed-actor span { display: block; font-size: .85rem; color: var(--muted); }
+.fed-actor.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.fed-c1 { grid-column: 1 / span 2; }
+.fed-c2 { grid-column: 3 / span 2; }
+.fed-c3 { grid-column: 5 / span 2; }
+.fed-s01 { grid-column: 2 / 4; }
+.fed-s12 { grid-column: 4 / 6; }
+.fed-s02 { grid-column: 2 / 6; }
+
+.fed-rows {
+  background-image: linear-gradient(var(--border), var(--border)), linear-gradient(var(--border), var(--border)), linear-gradient(var(--border), var(--border));
+  background-size: 2px 100%, 2px 100%, 2px 100%;
+  background-position: 16.666% 0, 50% 0, 83.333% 0;
+  background-repeat: no-repeat;
+}
+.fed-row { align-items: end; min-height: 3.4em; padding: 4px 0; }
+.fed-row.fut { visibility: hidden; }
+.fed-arrow { position: relative; padding: 0 2px; text-align: center; }
+.fed-label { display: inline-block; font-size: .9rem; line-height: 1.25; background: var(--bg); padding: 0 6px; margin-bottom: 7px; }
+.fed-line { display: block; position: relative; height: 0; border-top: 3px solid currentColor; color: var(--muted); }
+.fed-line::after { content: ""; position: absolute; top: -6px; border-style: solid; border-color: transparent; }
+.fed-r .fed-line::after { right: -2px; border-width: 5px 0 5px 10px; border-left-color: currentColor; }
+.fed-l .fed-line::after { left: -2px; border-width: 5px 10px 5px 0; border-right-color: currentColor; }
+.fed-row.past .fed-arrow { opacity: .7; }
+.fed-row.cur .fed-line { color: var(--accent); }
+.fed-row.cur .fed-label { background: var(--accent-soft); font-weight: 700; border-radius: 4px; }
+.fed-row.cur.fresh .fed-r { animation: fed-wipe-r .7s ease-out; }
+.fed-row.cur.fresh .fed-l { animation: fed-wipe-l .7s ease-out; }
+@keyframes fed-wipe-r { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes fed-wipe-l { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+
+/* the assertion card */
+.fed-assert { max-width: 36em; background: var(--surface); border: 2px solid var(--border); border-radius: 8px; padding: 6px 14px; margin-top: 6px; }
+.fed-assert dl { margin: 0; }
+.fed-field { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 10px; padding: 7px 8px; margin: 3px 0; border-radius: 6px; border: 2px solid transparent; transition: background .3s; }
+.fed-field dt { color: var(--muted); }
+.fed-field dd { margin: 0; }
+.fed-field.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+
+/* the OpenID Connect stack */
+.fed-stack { max-width: 36em; margin-top: 14px; }
+.fed-layer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 14px; background: var(--surface); border: 2px solid var(--border); border-radius: 6px; margin-bottom: 4px; }
+.fed-layer span { color: var(--muted); }
+.fed-layer.fed-top { background: var(--accent-soft); border-color: var(--accent); }
+
+/* the comparison table */
+.fed-table td, .fed-table th { white-space: normal; vertical-align: top; }
+.fed-table td:first-child { font-weight: 700; white-space: nowrap; }
+.fed-table { min-width: 44em; }
+
+@media (max-width: 720px) {
+  .fed-roles { grid-template-columns: minmax(0, 1fr); }
+  .fed-role { min-height: 0; }
+  .fed-label { font-size: .78rem; padding: 0 3px; }
+  .fed-actor { margin: 0 3px; padding: 6px 4px; font-size: .85rem; }
+  .fed-actor span { font-size: .72rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fed-row.cur.fresh .fed-r, .fed-row.cur.fresh .fed-l { animation: none; }
+  .fed-role, .fed-actor, .fed-field { transition: none; }
+}

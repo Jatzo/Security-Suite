@@ -2216,6 +2216,2876 @@
       "refs": [
         "official:4.6"
       ]
+    },
+    {
+      "id": "4.6-040",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "ldap-ldaps",
+      "stem": "An internal print-release application must read each user's department and manager from the company's user store when a job is submitted. No browser redirect or sign-in page is involved. Which standard is designed for this lookup?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SAML (Security Assertion Markup Language)",
+          "correct": false,
+          "rationale": "SAML (Security Assertion Markup Language) carries signed assertions from an identity provider to a service provider during browser sign-in; it is not a general query protocol.",
+          "misconception": "Thinks any identity protocol can read directory attributes on demand.",
+          "concept": "saml-sso"
+        },
+        {
+          "key": "B",
+          "text": "OAuth (open authorisation)",
+          "correct": false,
+          "rationale": "OAuth (open authorisation) lets an app act with limited permissions on a user's behalf; it does not query a directory.",
+          "misconception": "Confuses delegated access with reading user attributes.",
+          "concept": "oauth-delegation"
+        },
+        {
+          "key": "C",
+          "text": "LDAP (Lightweight Directory Access Protocol)",
+          "correct": true,
+          "rationale": "LDAP (Lightweight Directory Access Protocol) is the standard way for applications to search and read entries and attributes in a directory.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "D",
+          "text": "RADIUS (Remote Authentication Dial-in User Service)",
+          "correct": false,
+          "rationale": "RADIUS (Remote Authentication Dial-in User Service) authenticates network access requests such as Wi-Fi sign-ins; it is not meant for reading user attributes.",
+          "misconception": "Assumes an authentication service also serves as a directory lookup.",
+          "concept": "port-security"
+        }
+      ],
+      "explanation": "**LDAP (Lightweight Directory Access Protocol)** is used by applications to query a directory for entries and attributes, such as department or manager. **SAML (Security Assertion Markup Language)** passes a signed statement about an authenticated user from an identity provider to a service provider during browser sign-in. **OAuth (open authorisation)** gives an application limited, delegated access to resources. Nothing in the scenario involves sign-in redirects or delegation, only a lookup.",
+      "teaching_point": "LDAP (Lightweight Directory Access Protocol) reads and searches directory entries, SAML (Security Assertion Markup Language) asserts who signed in, and OAuth (open authorisation) delegates limited access.",
+      "reinforcement_example": "A university's room-booking system looks up a lecturer's school and email address from the staff directory each time a booking is made, without the lecturer signing in again.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-041",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "oauth-delegation",
+      "stem": "A security architect lists three protocols: 1 is OAuth (open authorisation), 2 is SAML (Security Assertion Markup Language) and 3 is LDAP (Lightweight Directory Access Protocol). Which option describes the main job of each protocol correctly?",
+      "options": [
+        {
+          "key": "A",
+          "text": "1 grants an app delegated access; 2 carries a signed statement of who authenticated; 3 queries a directory",
+          "correct": true,
+          "rationale": "Protocol 1 delegates limited access, protocol 2 asserts who authenticated and protocol 3 queries a directory, which is the correct match.",
+          "concept": "oauth-delegation"
+        },
+        {
+          "key": "B",
+          "text": "1 carries a signed statement of who authenticated; 2 queries a directory; 3 grants an app delegated access",
+          "correct": false,
+          "rationale": "Protocol 1 is the delegation protocol, not the one that carries signed statements, and protocol 3 queries the directory rather than delegating access.",
+          "misconception": "Mixes up delegation with authentication assertions.",
+          "concept": "saml-sso"
+        },
+        {
+          "key": "C",
+          "text": "1 queries a directory; 2 grants an app delegated access; 3 carries a signed statement of who authenticated",
+          "correct": false,
+          "rationale": "Protocol 2 carries the signed statement of who authenticated, and protocol 3 queries a directory, so both are placed wrongly.",
+          "misconception": "Thinks the sign-in assertion protocol grants delegated access.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "D",
+          "text": "1 grants an app delegated access; 2 queries a directory; 3 carries a signed statement of who authenticated",
+          "correct": false,
+          "rationale": "Only the first match is right: protocol 2 carries the signed statement and protocol 3 queries the directory, the reverse of this option.",
+          "misconception": "Swaps the sign-in assertion protocol with the directory protocol.",
+          "concept": "federation-vs-sso"
+        }
+      ],
+      "explanation": "**OAuth (open authorisation)** delegates limited access to an application without sharing the user's password. **SAML (Security Assertion Markup Language)** carries a signed assertion of who authenticated from an identity provider to a service provider. **LDAP (Lightweight Directory Access Protocol)** queries and updates entries in a directory. The three often appear together in one design, but each has a different main job.",
+      "teaching_point": "OAuth (open authorisation) delegates access, SAML (Security Assertion Markup Language) asserts identity between organisations, and LDAP (Lightweight Directory Access Protocol) looks things up in a directory.",
+      "reinforcement_example": "A retailer lets staff sign in to a supplier portal with a signed assertion from its own identity provider, lets a stock app read staff calendars through delegated tokens, and keeps staff records in a directory that internal tools query.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-042",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "access-control-model-selection",
+      "stem": "A hospital's records system blocks every remote sign-in between midnight and 06:00 for all users, whatever their job, and allows pharmacy data to be opened only from ward network addresses. No classification labels or clearances are used, and administrators cannot override these conditions for individuals. Which access control model does this describe?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Role-based access control",
+          "correct": false,
+          "rationale": "Role-based access control grants permissions by job function; here the same conditions apply to everyone, whatever their job.",
+          "misconception": "Confuses rule and role because both sound like policy.",
+          "concept": "rbac"
+        },
+        {
+          "key": "B",
+          "text": "Rule-based access control",
+          "correct": true,
+          "rationale": "Rule-based access control applies conditions set by the system, such as time of day and source network, to every request.",
+          "concept": "rule-based-access"
+        },
+        {
+          "key": "C",
+          "text": "Mandatory access control",
+          "correct": false,
+          "rationale": "Mandatory access control depends on classification labels and clearances, and the scenario says there are none.",
+          "misconception": "Treats any central, non-overridable control as mandatory access control.",
+          "concept": "mac"
+        },
+        {
+          "key": "D",
+          "text": "Discretionary access control",
+          "correct": false,
+          "rationale": "Discretionary access control lets resource owners decide who gets access; here the conditions are fixed centrally.",
+          "misconception": "Mixes up fixed system conditions with owner-granted permissions.",
+          "concept": "dac"
+        }
+      ],
+      "explanation": "**Rule-based access control** evaluates predefined conditions, such as time of day or source network, and applies them to everyone. **Role-based** access depends on job function, **mandatory** access depends on labels and clearances, and **discretionary** access leaves the choice to the resource owner. The clue is that the same conditions apply whatever the person's job and that no labels exist.",
+      "teaching_point": "Rule-based access control applies fixed conditions, such as time or location, to every user, whereas role-based access control depends on job function.",
+      "reinforcement_example": "A bank's online portal refuses transfers from outside approved countries and after midnight for every customer alike, regardless of account type.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-043",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls",
+        "4.6.lifecycle"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "access-control-model-selection",
+      "stem": "A bank's trading platform grants permissions to job titles such as trader, risk analyst and auditor. When a trader moves to the risk team, an administrator simply swaps the person's title, and the permissions follow. Files have no classification labels, staff have no clearances, and document owners cannot share files themselves. Central administrators set every permission. Which access control model BEST describes this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mandatory access control",
+          "correct": false,
+          "rationale": "Mandatory access control relies on classification labels and clearances, and the scenario says there are none.",
+          "misconception": "Treats central administration alone as mandatory access control.",
+          "concept": "mac"
+        },
+        {
+          "key": "B",
+          "text": "Discretionary access control",
+          "correct": false,
+          "rationale": "Discretionary access control lets owners share what they own, and here owners cannot share files.",
+          "misconception": "Overlooks that owners have no control over permissions.",
+          "concept": "dac"
+        },
+        {
+          "key": "C",
+          "text": "Rule-based access control",
+          "correct": false,
+          "rationale": "Rule-based access control applies conditions such as time or location to everyone; here permissions come from job titles.",
+          "misconception": "Confuses rule and role because both sound like policy.",
+          "concept": "rule-based-access"
+        },
+        {
+          "key": "D",
+          "text": "Role-based access control",
+          "correct": true,
+          "rationale": "Permissions attach to job titles and move with the person when the title changes, with central administrators in charge, which is role-based access control.",
+          "concept": "rbac"
+        }
+      ],
+      "explanation": "**Role-based access control** attaches permissions to roles such as job titles and gives users the roles they hold, so a move between teams means changing the role. **Mandatory** control needs labels and clearances, **discretionary** control lets owners decide, and **rule-based** control applies conditions such as time or location to everyone. Central administrators setting permissions could suggest mandatory control, but without labels and clearances the job titles are the deciding clue.",
+      "teaching_point": "Role-based access control ties permissions to job functions, so changing a person's role changes their access.",
+      "reinforcement_example": "A housing association gives rent officers, repairs coordinators and finance clerks different permissions through their job roles, and a clerk who becomes a rent officer simply receives the new role.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-044",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "negative",
+      "difficulty": 2,
+      "concept": "nist-password-guidance",
+      "stem": "A company is rewriting its password policy to follow current NIST (National Institute of Standards & Technology) SP 800-63B guidance. Which requirement should it NOT include?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Screening new passwords against a list of known breached passwords",
+          "correct": false,
+          "rationale": "The guidance recommends checking new passwords against lists of known compromised values.",
+          "misconception": "Thinks screening is optional hardening rather than recommended practice.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "B",
+          "text": "Allowing users to paste into the password field",
+          "correct": false,
+          "rationale": "The guidance recommends permitting paste, which lets password managers fill in long unique passwords.",
+          "misconception": "Believes blocking paste improves security.",
+          "concept": "password-managers"
+        },
+        {
+          "key": "C",
+          "text": "Accepting passphrases of at least 64 characters",
+          "correct": false,
+          "rationale": "The guidance recommends allowing long passphrases, because length adds more protection than complexity rules.",
+          "misconception": "Thinks a short maximum length improves security.",
+          "concept": "password-length"
+        },
+        {
+          "key": "D",
+          "text": "Requiring a mix of upper case, lower case, digits and symbols",
+          "correct": true,
+          "rationale": "The guidance advises against composition rules, because they push users towards predictable patterns without making passwords much harder to guess.",
+          "concept": "password-complexity"
+        }
+      ],
+      "explanation": "Current NIST (National Institute of Standards & Technology) guidance favours **length and screening** over **composition rules**. It recommends allowing long passphrases and pasting, and blocking passwords that appear in breach lists, while advising against forced character mixes and routine expiry. Complexity rules tend to produce predictable substitutions such as a capital at the start and a digit at the end.",
+      "teaching_point": "NIST (National Institute of Standards & Technology) advises against composition rules and favours length, breached-password screening and allowing paste.",
+      "reinforcement_example": "A university replaces its rule that every password must hold a symbol and a digit with a 12-character minimum, a breach-list check and permission to paste from password managers.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-045",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "saml-sso",
+      "stem": "In SAML (Security Assertion Markup Language) single sign-on, which party consumes the signed assertion and then decides whether to give the user access to the application?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Service provider",
+          "correct": true,
+          "rationale": "The service provider is the application that validates the assertion and decides whether to grant access.",
+          "concept": "saml-sso"
+        },
+        {
+          "key": "B",
+          "text": "Identity provider",
+          "correct": false,
+          "rationale": "The identity provider authenticates the user and issues the assertion; it does not decide access to the application.",
+          "misconception": "Confuses the issuer of the assertion with the party that relies on it.",
+          "concept": "saml-sso"
+        },
+        {
+          "key": "C",
+          "text": "Certificate authority",
+          "correct": false,
+          "rationale": "A certificate authority issues certificates that may be used to sign assertions, but it does not consume assertions to grant access.",
+          "misconception": "Treats the party that supplies trust material as the party that decides access.",
+          "concept": "certificate-authority"
+        },
+        {
+          "key": "D",
+          "text": "Domain controller",
+          "correct": false,
+          "rationale": "A domain controller authenticates users inside a Windows domain; it is not the application that relies on an assertion.",
+          "misconception": "Treats the directory server as the relying party.",
+          "concept": "kerberos"
+        }
+      ],
+      "explanation": "In SAML (Security Assertion Markup Language) single sign-on the **identity provider** authenticates the user and issues a signed assertion. The **service provider**, which is the application, validates the assertion and decides whether to grant access. The browser carries the user between the two.",
+      "teaching_point": "In SAML (Security Assertion Markup Language), the identity provider issues the assertion and the service provider consumes it to grant access.",
+      "reinforcement_example": "A staff member opens an online training portal, is sent to the council's identity provider to sign in, and returns to the portal, which accepts the signed assertion and opens the course list.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-046",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "oauth-delegation",
+      "stem": "A start-up builds a mobile app that lets users sign in with an existing social identity account. The app must learn who the user is, not just receive permission to call the provider's services. Which standard adds this identity layer on top of OAuth (open authorisation) 2.0?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SAML (Security Assertion Markup Language) 2.0",
+          "correct": false,
+          "rationale": "SAML (Security Assertion Markup Language) carries signed XML (Extensible Markup Language) assertions, usually for browser single sign-on to web applications. It is a separate standard, not an extension of OAuth.",
+          "misconception": "Assumes every identity standard is built on top of OAuth.",
+          "concept": "saml-sso"
+        },
+        {
+          "key": "B",
+          "text": "LDAP (Lightweight Directory Access Protocol)",
+          "correct": false,
+          "rationale": "LDAP (Lightweight Directory Access Protocol) queries and updates a directory. It does not give an app a signed statement about who has signed in.",
+          "misconception": "Treats a directory protocol as a sign-in standard for apps.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "C",
+          "text": "OpenID Connect",
+          "correct": true,
+          "rationale": "OpenID Connect adds an ID token to OAuth (open authorisation) 2.0, so the app learns who authenticated and how.",
+          "concept": "openid-connect"
+        },
+        {
+          "key": "D",
+          "text": "Kerberos",
+          "correct": false,
+          "rationale": "Kerberos uses tickets inside a managed realm and is not layered on OAuth.",
+          "misconception": "Picks a ticket-based protocol for internet-facing apps.",
+          "concept": "kerberos"
+        }
+      ],
+      "explanation": "**OAuth (open authorisation) 2.0** delegates access to resources, and on its own it does not tell an app who the user is. **OpenID Connect** is a thin identity layer on top of it that adds an ID token and a standard way to learn who authenticated. SAML (Security Assertion Markup Language) also conveys identity, but it is a separate XML (Extensible Markup Language) based standard, and LDAP (Lightweight Directory Access Protocol) is a directory protocol, not a sign-in standard for apps.",
+      "teaching_point": "OAuth (open authorisation) delegates access; OpenID Connect, built on it, tells the app who the user is.",
+      "reinforcement_example": "A podcast app offers sign-in with a user's existing email account, and the app receives a signed ID token that names the user, so it never handles that account's password.",
+      "refs": [
+        "official:4.6"
+      ],
+      "retired": true
+    },
+    {
+      "id": "4.6-047",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "saml-sso",
+      "stem": "A service provider receives a SAML (Security Assertion Markup Language) assertion that reached it through the user's browser. Which feature lets the service provider trust that the identity provider issued the assertion and that nobody altered it on the way?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The identity provider's signature on the assertion, checked with its certificate",
+          "correct": true,
+          "rationale": "Only the identity provider can produce a valid signature, and the service provider can verify it with the certificate it already holds. Any change breaks the signature.",
+          "concept": "saml-sso"
+        },
+        {
+          "key": "B",
+          "text": "The TLS (Transport Layer Security) session between the browser and the identity provider",
+          "correct": false,
+          "rationale": "TLS (Transport Layer Security) protects one connection at a time. The assertion passes through the user's browser, which could change it before it reaches the service provider.",
+          "misconception": "Assumes transport encryption proves who issued a message and that it is unaltered end to end.",
+          "concept": "transport-encryption"
+        },
+        {
+          "key": "C",
+          "text": "A session cookie set by the service provider before the assertion arrived",
+          "correct": false,
+          "rationale": "A cookie identifies a browser session. It says nothing about who issued the assertion or whether it was changed.",
+          "misconception": "Treats a session identifier as proof of the assertion's origin.",
+          "concept": "session-management"
+        },
+        {
+          "key": "D",
+          "text": "The user's source address, which both providers record in their logs",
+          "correct": false,
+          "rationale": "Addresses can be shared or spoofed, and logging them proves nothing about where the assertion came from.",
+          "misconception": "Believes a matching IP (Internet Protocol) address authenticates a message.",
+          "concept": "network-address-trust"
+        }
+      ],
+      "explanation": "In SAML (Security Assertion Markup Language) single sign-on, the identity provider signs the assertion with its private key. The service provider holds the matching certificate and verifies the signature, which shows the assertion came from the trusted identity provider and was not altered while passing through the browser. Transport encryption on one link, cookies and addresses cannot give that guarantee.",
+      "teaching_point": "A SAML (Security Assertion Markup Language) service provider trusts an assertion because it carries the identity provider's valid signature.",
+      "reinforcement_example": "A hospital's rota application only opens a session after checking that the sign-in message from the trust's identity provider carries a valid signature from the provider's known certificate.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-048",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "ldap-ldaps",
+      "stem": "A developer proposes using LDAP (Lightweight Directory Access Protocol) for single sign-on to three SaaS (Software as a Service) web applications run by different vendors. Why is LDAP a poor fit?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A directory can hold usernames but cannot store passwords in any form",
+          "correct": false,
+          "rationale": "Directories routinely hold password hashes. Storage is not the problem.",
+          "misconception": "Believes a directory cannot hold credential data.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "B",
+          "text": "It is a Microsoft-only protocol, so other vendors' web applications cannot support it",
+          "correct": false,
+          "rationale": "LDAP (Lightweight Directory Access Protocol) is an open standard that many vendors support.",
+          "misconception": "Confuses an open directory protocol with a single vendor's product.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "C",
+          "text": "It cannot be encrypted, so it can never leave a local network",
+          "correct": false,
+          "rationale": "LDAP (Lightweight Directory Access Protocol) can be protected with LDAPS or StartTLS. The problem is its role, not its encryption.",
+          "misconception": "Thinks LDAP (Lightweight Directory Access Protocol) has no secure form.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "D",
+          "text": "It queries a directory but issues no signed assertion for outside applications",
+          "correct": true,
+          "rationale": "LDAP (Lightweight Directory Access Protocol) binds and searches a directory, normally inside one organisation. Web single sign-on across vendors needs a signed assertion or token, as SAML (Security Assertion Markup Language) or OpenID Connect provide.",
+          "concept": "saml-sso"
+        }
+      ],
+      "explanation": "LDAP (Lightweight Directory Access Protocol) is used to read and authenticate against a directory, usually inside one organisation. Single sign-on to external web applications is a federation problem: the applications need a signed assertion or token from an identity provider, such as SAML (Security Assertion Markup Language) or OpenID Connect. The directory can sit behind the identity provider, but it is not the protocol the applications use.",
+      "teaching_point": "LDAP (Lightweight Directory Access Protocol) looks things up in a directory; federated single sign-on needs signed assertions or tokens.",
+      "reinforcement_example": "A company keeps its staff in a directory read over LDAP (Lightweight Directory Access Protocol) by internal tools, and puts an identity provider in front of it so that outside SaaS (Software as a Service) vendors receive signed assertions instead.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-049",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "discretionary-access-control",
+      "stem": "On a company file share, the creator of a folder decides which colleagues may open it and can change those permissions at any time. Which access control model is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mandatory access control",
+          "correct": false,
+          "rationale": "Under mandatory control the system enforces labels and clearances, and owners cannot grant access outside them.",
+          "misconception": "Believes any strict access system is mandatory.",
+          "concept": "mac"
+        },
+        {
+          "key": "B",
+          "text": "Discretionary access control",
+          "correct": true,
+          "rationale": "The owner of the object decides who may access it, which is the defining feature of discretionary control.",
+          "concept": "discretionary-access-control"
+        },
+        {
+          "key": "C",
+          "text": "Role-based access control",
+          "correct": false,
+          "rationale": "Role-based control grants permissions through job functions, not through the choice of an object's creator.",
+          "misconception": "Confuses owner-granted access with access granted through a role.",
+          "concept": "role-based-access-control"
+        },
+        {
+          "key": "D",
+          "text": "Attribute-based access control",
+          "correct": false,
+          "rationale": "Attribute-based control evaluates attributes of the user, the resource and the context at request time, not just an owner's decision.",
+          "misconception": "Confuses owner decisions with attribute-driven policy.",
+          "concept": "abac"
+        }
+      ],
+      "explanation": "In **discretionary access control** the owner of a resource decides who may access it and can pass that decision on, as with file shares where a creator shares a folder with colleagues. It is flexible but depends on owners choosing well. Mandatory control removes that choice from owners, role-based control grants through roles, and attribute-based control evaluates attributes at request time.",
+      "teaching_point": "In discretionary access control the owner of an object chooses who may access it.",
+      "reinforcement_example": "On a shared cloud drive, the person who creates a folder can share it with any colleague or outside partner and can withdraw that access later.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-050",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "access-control-model-selection",
+      "stem": "Which statement correctly pairs an access control model with how it decides access?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Mandatory: the owner of each object chooses who may open it",
+          "correct": false,
+          "rationale": "That describes discretionary control. Mandatory control enforces labels and clearances, and owners cannot override them.",
+          "misconception": "Swaps mandatory and discretionary control.",
+          "concept": "mac"
+        },
+        {
+          "key": "B",
+          "text": "Role-based: users receive permissions through the job function they hold",
+          "correct": true,
+          "rationale": "Permissions attach to roles, and users get them by holding the role, which makes joiners, movers and leavers simple to handle.",
+          "concept": "role-based-access-control"
+        },
+        {
+          "key": "C",
+          "text": "Attribute-based: one fixed list of allow and deny rules applies to every user alike",
+          "correct": false,
+          "rationale": "That describes rule-based control. Attribute-based decisions weigh attributes of the user, the resource and the context.",
+          "misconception": "Swaps attribute-based and rule-based control.",
+          "concept": "abac"
+        },
+        {
+          "key": "D",
+          "text": "Rule-based: a user's clearance is compared with the label on each object",
+          "correct": false,
+          "rationale": "That describes mandatory control. Rule-based control applies administrator-set rules to everyone, for example by time or network.",
+          "misconception": "Swaps rule-based and mandatory control.",
+          "concept": "mac"
+        }
+      ],
+      "explanation": "The four models answer different questions. Mandatory control compares a clearance with an object label and cannot be overridden by owners. Discretionary control lets owners decide. Role-based control grants through job functions. Rule-based control applies fixed administrator rules to all users, and attribute-based control evaluates many attributes of the user, the resource and the context at request time.",
+      "teaching_point": "Match each model to its deciding factor: label and clearance, owner choice, job function, fixed rules, or attributes.",
+      "reinforcement_example": "A hospital grants a new nurse everything attached to the nurse role on her first day, instead of selecting permissions one at a time, and removes them all by taking the role away when she leaves.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-051",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "nist-password-guidance",
+      "stem": "A verifier follows NIST (National Institute of Standards & Technology) guidance and screens new passwords against lists of common and breached values. All four candidates meet the organisation's twelve-character minimum. Which one would the verifier reject?",
+      "options": [
+        {
+          "key": "A",
+          "text": "tin-river-clock-velvet-harvest",
+          "correct": false,
+          "rationale": "It is long, random and not on any list, so it is accepted. NIST (National Institute of Standards & Technology) favours length over composition rules.",
+          "misconception": "Thinks a password without digits or capitals must be weak.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "B",
+          "text": "Kq7-vM2xLp9z",
+          "correct": false,
+          "rationale": "It is random and absent from common and breached lists, so it is accepted.",
+          "misconception": "Assumes only passwords that look simple can be rejected.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "C",
+          "text": "Password2026#",
+          "correct": true,
+          "rationale": "It satisfies composition rules, but it is a predictable pattern that appears in lists of common and breached passwords.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "D",
+          "text": "autumn lantern seven pebble",
+          "correct": false,
+          "rationale": "Spaces are permitted and the phrase is not a listed value, so it is accepted.",
+          "misconception": "Believes spaces and plain words are not allowed in passwords.",
+          "concept": "nist-password-guidance"
+        }
+      ],
+      "explanation": "NIST (National Institute of Standards & Technology) guidance in SP 800-63B favours checking candidate passwords against lists of common, expected and breached values instead of forcing composition rules. A password such as Password2026# meets upper case, digit and symbol rules yet is exactly the pattern attackers try first. Long random strings and passphrases, including ones with spaces, are acceptable if they are not on the lists.",
+      "teaching_point": "Screen new passwords against common and breached lists; do not rely on composition rules to judge strength.",
+      "reinforcement_example": "A bank's sign-in service rejects Summer2026# on the grounds that variants of it appear in a breach list, while accepting a longer four-word phrase with no symbols.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-052",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "nist-password-guidance",
+      "stem": "An organisation's sign-in page blocks pasting into the password field, believing this stops users reusing passwords from elsewhere. Staff say the block stops their password managers from filling the field. How does current NIST (National Institute of Standards & Technology) guidance treat such a block?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Remove the block, because paste makes long, unique passwords practical",
+          "correct": true,
+          "rationale": "NIST (National Institute of Standards & Technology) says verifiers should allow paste, because it lets password managers fill long random passwords.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "B",
+          "text": "Keep the block, because pasting is the main route by which passwords leak",
+          "correct": false,
+          "rationale": "Clipboard use is not the main leak route, and blocking it discourages the password managers that reduce reuse.",
+          "misconception": "Treats clipboard use as the main password risk.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "C",
+          "text": "Keep the block and add a 90-day expiry to offset it",
+          "correct": false,
+          "rationale": "Forced expiry is itself discouraged, and it does not compensate for blocking password managers.",
+          "misconception": "Believes expiry rules compensate for blocking helpful tools.",
+          "concept": "password-age-history"
+        },
+        {
+          "key": "D",
+          "text": "Replace the block with a rule requiring a symbol in every password",
+          "correct": false,
+          "rationale": "Composition rules are discouraged, and they do nothing to help users manage many unique passwords.",
+          "misconception": "Treats composition rules as the fix for password reuse.",
+          "concept": "nist-password-guidance"
+        }
+      ],
+      "explanation": "NIST (National Institute of Standards & Technology) guidance recommends that verifiers permit paste and long passwords of at least 64 characters, so that password managers can generate and fill strong, unique passwords. Blocking paste pushes users towards shorter, memorable and reused passwords. The guidance also discourages forced expiry and composition rules.",
+      "teaching_point": "Allow pasting into password fields so that password managers can supply long, unique passwords.",
+      "reinforcement_example": "A university removes the paste block from its student portal, after which more students use password managers and help-desk resets for forgotten passwords fall.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-053",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.pam"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "ephemeral-credentials",
+      "select": 2,
+      "stem": "A SaaS (Software as a Service) operator's support engineers sometimes need to read a customer database. Policy now says engineers hold no standing access and no shared passwords. Each request is approved when it is raised, then a unique database account with a random password is created for that session and deleted one hour later. Which TWO privileged access management tools does this describe? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Password vaulting",
+          "correct": false,
+          "rationale": "A vault stores and rotates existing credentials. Here no stored credential exists, because each account is created for its session.",
+          "misconception": "Treats any handling of credentials as vaulting.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "B",
+          "text": "Just-in-time permissions",
+          "correct": true,
+          "rationale": "Access is requested and approved only when needed, so no engineer holds standing access.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "C",
+          "text": "Time-of-day restrictions",
+          "correct": false,
+          "rationale": "These limit when accounts may be used. They do not control how access is requested or created.",
+          "misconception": "Reads the one-hour limit as a daily time window.",
+          "concept": "time-of-day-least-privilege"
+        },
+        {
+          "key": "D",
+          "text": "Ephemeral credentials",
+          "correct": true,
+          "rationale": "A unique account and password is created for the session and deleted automatically, so nothing is left to steal or reuse.",
+          "concept": "ephemeral-credentials"
+        },
+        {
+          "key": "E",
+          "text": "Attestation of user access",
+          "correct": false,
+          "rationale": "Attestation is a periodic review of who holds access. It does not grant or remove access for a session.",
+          "misconception": "Confuses reviewing access with granting it.",
+          "concept": "attestation"
+        }
+      ],
+      "explanation": "**Just-in-time permissions** grant access only when it is requested and approved, and take it away afterwards, so there is no standing privilege. **Ephemeral credentials** are created for a task or session and expire or are deleted automatically. This scenario uses both: approval when needed, and a throwaway account. **Password vaulting** is different, because it stores long-lived credentials, releases them on check-out and rotates them.",
+      "teaching_point": "Just-in-time permissions remove standing access; ephemeral credentials exist only for the task; vaulting stores and rotates long-lived credentials.",
+      "reinforcement_example": "A hosting firm lets an engineer request production database access for a ticket, and the platform issues a one-off login that disappears when the ticket's access window closes.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-054",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.pam"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "jit-vs-vaulting",
+      "stem": "Which privileged access management tool stores administrator passwords in a protected repository, releases them only after authorisation and records each use?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Password history enforcement",
+          "correct": false,
+          "rationale": "Password history stops users reusing old passwords. It does not store or release privileged credentials.",
+          "misconception": "Confuses a password rule with a credential store.",
+          "concept": "password-age-history"
+        },
+        {
+          "key": "B",
+          "text": "Just-in-time permissions",
+          "correct": false,
+          "rationale": "These grant elevated rights for a limited time. They do not hold passwords in a repository.",
+          "misconception": "Confuses time-limited rights with stored credentials.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "C",
+          "text": "Ephemeral credentials",
+          "correct": false,
+          "rationale": "These are created for a task and then expire. They are not kept in a repository for later check-out.",
+          "misconception": "Confuses throwaway credentials with stored ones.",
+          "concept": "ephemeral-credentials"
+        },
+        {
+          "key": "D",
+          "text": "Password vaulting",
+          "correct": true,
+          "rationale": "A vault holds privileged credentials, releases them after authorisation, logs each use, and can rotate them afterwards.",
+          "concept": "jit-vs-vaulting"
+        }
+      ],
+      "explanation": "**Password vaulting** keeps privileged credentials in a protected store. Engineers check a credential out after authorisation, the use is logged, and the vault can rotate the password afterwards. That removes shared spreadsheets and unknown passwords, and it gives an audit trail of who used which account.",
+      "teaching_point": "A password vault stores privileged credentials, releases them under control, and records each use.",
+      "reinforcement_example": "A managed service provider keeps customers' firewall administrator passwords in a vault, and engineers must check one out with a ticket number before they can log in.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-055",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.pam"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "ephemeral-credentials",
+      "stem": "An external auditor needs read-only access to a payroll database for five working days. The company wants no account left behind once the engagement finishes, and no manual clean-up. Which approach is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Issue ephemeral credentials that expire automatically after the fifth day",
+          "correct": true,
+          "rationale": "The credentials exist only for the engagement and disappear by themselves, so no account remains and no one has to remember to remove it.",
+          "concept": "ephemeral-credentials"
+        },
+        {
+          "key": "B",
+          "text": "Give the auditor a vaulted shared account and rotate its password afterwards",
+          "correct": false,
+          "rationale": "Rotation changes the password but the account still exists, and someone must still remove it.",
+          "misconception": "Treats rotating a password as removing an account.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "C",
+          "text": "Add the auditor to the permanent read-only role and remove the entry by ticket",
+          "correct": false,
+          "rationale": "This relies on a manual ticket, which is exactly the clean-up the company wants to avoid.",
+          "misconception": "Accepts manual removal as adequate for temporary access.",
+          "concept": "role-based-provisioning"
+        },
+        {
+          "key": "D",
+          "text": "Grant just-in-time admin elevation on a standing auditor account",
+          "correct": false,
+          "rationale": "The account would remain, and administrator rights exceed the read-only need.",
+          "misconception": "Treats elevation as a way to make an account expire.",
+          "concept": "least-privilege"
+        }
+      ],
+      "explanation": "The two requirements, nothing left behind and no manual clean-up, point to credentials that expire by themselves. Ephemeral credentials are created for a defined period or task and then disappear, so access is time-limited, there is no standing account, and no one has to remember to revoke it. Vaulting, permanent roles and elevation of a standing account all leave something to remove.",
+      "teaching_point": "Ephemeral credentials suit temporary access because they expire without anyone having to clean them up.",
+      "reinforcement_example": "A pharmacy chain gives a software contractor a database login that is created for a two-week project and deleted automatically on the final day.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-056",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.lifecycle"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "identity-proofing",
+      "stem": "A county council opens an online service for care-home managers. Before it creates an account, which action BEST illustrates identity proofing rather than authentication?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Entering a password and a code at each later sign-in",
+          "correct": false,
+          "rationale": "This is authentication: it checks a returning user against an existing account, after the account has been created.",
+          "misconception": "Treats every identity check as proofing.",
+          "concept": "authentication"
+        },
+        {
+          "key": "B",
+          "text": "Matching a passport and a live selfie to the claimed name",
+          "correct": true,
+          "rationale": "Identity proofing establishes that a person really is who they claim to be before an account is issued, using evidence such as an identity document.",
+          "concept": "identity-proofing"
+        },
+        {
+          "key": "C",
+          "text": "Scanning a badge at the door of the records office",
+          "correct": false,
+          "rationale": "A badge scan is physical authentication of someone who already holds a credential.",
+          "misconception": "Confuses holding a credential with proving identity to get one.",
+          "concept": "physical-authentication"
+        },
+        {
+          "key": "D",
+          "text": "Approving a push notification on a registered phone each time",
+          "correct": false,
+          "rationale": "A push approval is a second authentication factor for an existing account.",
+          "misconception": "Mistakes a sign-in factor for enrolment evidence.",
+          "concept": "mfa-factors"
+        }
+      ],
+      "explanation": "Identity proofing happens at enrolment: the organisation gathers and checks evidence that the applicant is the real person they claim to be. Authentication happens later, each time a user proves they hold the credentials issued to that account. A passport and a live selfie are enrolment evidence.",
+      "teaching_point": "Identity proofing verifies who someone is before the account exists; authentication checks them afterwards.",
+      "reinforcement_example": "A building society asks new online customers to photograph a driving licence and record a short video before it opens their savings account.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-057",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.lifecycle"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "least-privilege",
+      "stem": "A hospital's backup software runs under a service account that is a domain administrator, although it only has to read files and write to the backup store. The server holding the software is reachable from several departments and runs an older operating system that is patched quarterly. An external audit has flagged the account. Which change BEST reduces the risk if the backup server is compromised?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Force the account's password to change every 30 days",
+          "correct": false,
+          "rationale": "Expiry does not limit what the account can do while its current password is known to an attacker.",
+          "misconception": "Treats password rotation as a substitute for limiting rights.",
+          "concept": "password-expiration"
+        },
+        {
+          "key": "B",
+          "text": "Require the account to sign in with MFA (multifactor authentication) for each backup job",
+          "correct": false,
+          "rationale": "A service account running unattended jobs cannot complete an interactive second factor, and it would not reduce the rights it holds.",
+          "misconception": "Applies a human sign-in control to an automated account.",
+          "concept": "mfa-factors"
+        },
+        {
+          "key": "C",
+          "text": "Replace its rights with only the backup permissions the jobs require",
+          "correct": true,
+          "rationale": "Least privilege means a compromise of the account gives an attacker only backup rights, not control of the whole domain.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "D",
+          "text": "Rename the account so that attackers cannot recognise it",
+          "correct": false,
+          "rationale": "Obscurity does not change what the account is allowed to do once it is found, and its name is easy to discover.",
+          "misconception": "Relies on hiding an account rather than limiting it.",
+          "concept": "security-through-obscurity"
+        }
+      ],
+      "explanation": "The risk comes from the size of the permissions, not from how the password is managed. If the backup server is compromised, an attacker inherits the service account's rights. Reducing those to the backup permissions the software needs means the compromise stays contained.",
+      "teaching_point": "Give each account only the permissions its function requires, so that a compromise is contained.",
+      "reinforcement_example": "A school's printing service ran as a local administrator on every server. Moving it to an account that can only manage print queues means a hijacked print server no longer hands over the network.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-058",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.lifecycle"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "provisioning",
+      "stem": "Which stage of the account lifecycle creates a new user's account and assigns the initial access rights?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Provisioning",
+          "correct": true,
+          "rationale": "Provisioning creates the account and grants the access that the user's role requires.",
+          "concept": "provisioning"
+        },
+        {
+          "key": "B",
+          "text": "Attestation",
+          "correct": false,
+          "rationale": "Attestation is a periodic confirmation that existing access is still appropriate.",
+          "misconception": "Confuses a review of existing access with creating it.",
+          "concept": "attestation"
+        },
+        {
+          "key": "C",
+          "text": "Identity proofing",
+          "correct": false,
+          "rationale": "Identity proofing verifies who the person is and usually happens before the account is created.",
+          "misconception": "Treats verification of identity as the creation of the account.",
+          "concept": "identity-proofing"
+        },
+        {
+          "key": "D",
+          "text": "De-provisioning",
+          "correct": false,
+          "rationale": "De-provisioning removes or disables access when a person leaves or no longer needs it.",
+          "misconception": "Mixes up the start and the end of the lifecycle.",
+          "concept": "deprovisioning"
+        }
+      ],
+      "explanation": "The account lifecycle runs from proofing and provisioning, through periodic attestation, to de-provisioning. Provisioning is the step that creates the account and assigns the initial rights.",
+      "teaching_point": "Provisioning creates the account and its initial access; de-provisioning removes it.",
+      "reinforcement_example": "On a new starter's first morning, a hospital's identity system creates the nurse's account and grants access to the ward rota.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-059",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "federation-vs-sso",
+      "stem": "Which statement correctly distinguishes single sign-on from federation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Single sign-on keeps a separate password for each application, while federation uses one password everywhere",
+          "correct": false,
+          "rationale": "This describes the opposite: single sign-on exists to avoid separate sign-ins to each application.",
+          "misconception": "Misunderstands single sign-on as separate credentials per application.",
+          "concept": "single-sign-on"
+        },
+        {
+          "key": "B",
+          "text": "Federation works inside a single organisation only, while single sign-on works between organisations",
+          "correct": false,
+          "rationale": "The scopes are reversed: federation is what crosses organisational boundaries.",
+          "misconception": "Reverses the scope of the two terms.",
+          "concept": "federation-scope"
+        },
+        {
+          "key": "C",
+          "text": "Single sign-on applies only to web applications, while federation applies only to desktop software",
+          "correct": false,
+          "rationale": "Both can cover many application types; the difference is the boundary of trust, not the application type.",
+          "misconception": "Splits the terms by application type instead of by trust boundary.",
+          "concept": "application-types"
+        },
+        {
+          "key": "D",
+          "text": "Single sign-on gives one sign-in to many applications, while federation extends trust between organisations",
+          "correct": true,
+          "rationale": "Single sign-on is one authentication for many applications; federation carries that trust across separate organisations.",
+          "concept": "federation-vs-sso"
+        }
+      ],
+      "explanation": "Single sign-on lets a user authenticate once and reach many applications. Federation extends the same idea across separate organisations, which agree to trust each other's identity providers, so that a user from one organisation can sign in to a service of another.",
+      "teaching_point": "Single sign-on is about one login for many applications; federation is about trust between organisations.",
+      "reinforcement_example": "Staff of a regional ambulance service sign in once to reach rota, email and payroll. Through federation, the same staff can reach a partner trust's training portal with their own credentials.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-060",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "federation-interoperability",
+      "stem": "A council connects its identity provider to a new SaaS (Software as a Service) case-management system using SAML (Security Assertions Markup Language). Users authenticate successfully, and the assertions are correctly signed, but the service answers 'no matching account'. The service matches accounts on a field named emailAddress, but the council's assertions deliver the address under a field named mail. Which fix BEST resolves the problem?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Replace SAML (Security Assertions Markup Language) with LDAP (Lightweight Directory Access Protocol) lookups by the service",
+          "correct": false,
+          "rationale": "Moving to directory lookups is a large change that exposes the directory to the service and does not address a mismatch in field names.",
+          "misconception": "Swaps the whole protocol to fix a simple naming difference.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "B",
+          "text": "Configure a mapping on the identity provider so the assertion uses the name the service expects",
+          "correct": true,
+          "rationale": "Interoperability between independently built systems often needs attribute mapping, so each side reads the same value under the name it expects.",
+          "concept": "federation-interoperability"
+        },
+        {
+          "key": "C",
+          "text": "Disable signature checking on the assertions so that the service accepts them",
+          "correct": false,
+          "rationale": "Authentication already succeeded; the problem is the field name. Removing signature checks would let forged assertions in.",
+          "misconception": "Weakens a security check to work around a configuration mismatch.",
+          "concept": "saml-sso"
+        },
+        {
+          "key": "D",
+          "text": "Reset every user's password at the identity provider",
+          "correct": false,
+          "rationale": "Users already sign in successfully, so passwords are not the problem.",
+          "misconception": "Treats a failed account match as an authentication failure.",
+          "concept": "password-reset"
+        }
+      ],
+      "explanation": "The sign-in succeeds, so authentication and trust are working. The service cannot find an account because it looks in a field with a different name from the one the identity provider sends. Interoperable standards still need matching configuration, and mapping the attribute on the identity provider fixes the mismatch without weakening security.",
+      "teaching_point": "Federated systems built to the same standard may still need attribute mapping to interoperate.",
+      "reinforcement_example": "A university's new library system reads a staff ID from a field called employeeNumber, while the university's directory sends it as staffId. A mapping on the identity provider resolves the mismatch.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-061",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "oauth-delegation",
+      "stem": "A user clicks Allow on a consent screen so that a photo-printing app can read her albums. Which party then issues the access token to the app?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The resource owner who clicked Allow",
+          "correct": false,
+          "rationale": "The resource owner is the user who grants consent; the user does not issue the token.",
+          "misconception": "Confuses the person giving consent with the system issuing the token.",
+          "concept": "oauth-roles"
+        },
+        {
+          "key": "B",
+          "text": "The resource server holding the albums",
+          "correct": false,
+          "rationale": "The resource server holds the albums and accepts the token; it does not issue it.",
+          "misconception": "Confuses the service that accepts a token with the one that creates it.",
+          "concept": "oauth-roles"
+        },
+        {
+          "key": "C",
+          "text": "The client application that is printing",
+          "correct": false,
+          "rationale": "The client is the photo-printing app that receives and presents the token.",
+          "misconception": "Thinks the app issues its own permission.",
+          "concept": "oauth-roles"
+        },
+        {
+          "key": "D",
+          "text": "The authorisation server",
+          "correct": true,
+          "rationale": "After the user consents, the authorisation server issues the access token that the app presents to the resource server.",
+          "concept": "oauth-delegation"
+        }
+      ],
+      "explanation": "In OAuth (open authorisation), the resource owner grants consent, the authorisation server issues a scoped access token to the client application, and the client presents that token to the resource server that holds the data. The token delegates limited access without sharing the user's password.",
+      "teaching_point": "The authorisation server issues OAuth (open authorisation) access tokens after the resource owner consents.",
+      "reinforcement_example": "A fitness app asks permission to read a user's calendar. The calendar provider's authorisation server issues a read-only token once the user clicks Allow.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-062",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "discretionary-access-control",
+      "stem": "At an architecture practice, any staff member who creates a project folder can decide who else may open it, without asking IT. Which weakness does this model have compared with mandatory access control?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Every permission change needs approval from a security administrator first",
+          "correct": false,
+          "rationale": "That is a feature of mandatory access control, not a weakness of owner-controlled sharing.",
+          "misconception": "Describes the stricter model as if it were the weakness.",
+          "concept": "mac"
+        },
+        {
+          "key": "B",
+          "text": "Users can only read data labelled at or below their own clearance level",
+          "correct": false,
+          "rationale": "Label-based clearance is how mandatory access control works; it is not how owner-controlled sharing works.",
+          "misconception": "Mixes up the two models.",
+          "concept": "mac"
+        },
+        {
+          "key": "C",
+          "text": "Owners can share onward, so access can spread beyond what policy intends",
+          "correct": true,
+          "rationale": "In discretionary access control the owner decides, so access can be passed on to anyone the owner chooses, whether or not the policy would allow it.",
+          "concept": "discretionary-access-control"
+        },
+        {
+          "key": "D",
+          "text": "Permissions follow the job role and cannot be varied for one individual",
+          "correct": false,
+          "rationale": "That describes role-based access control, not owner-controlled sharing.",
+          "misconception": "Confuses discretionary with role-based models.",
+          "concept": "role-based-access-control"
+        }
+      ],
+      "explanation": "In discretionary access control the owner of a resource decides who may access it. That is flexible, but access can spread beyond what the organisation intends, because owners can grant it to anyone. Mandatory access control avoids this by enforcing labels centrally that owners cannot change.",
+      "teaching_point": "Discretionary access control lets owners share freely, so access can spread beyond policy.",
+      "reinforcement_example": "A marketing team lead shares a client brief folder with a freelancer, who forwards access to a colleague at another agency, and the firm never learns of it.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-063",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "time-of-day-least-privilege",
+      "stem": "A warehouse stock system must refuse sign-ins by agency staff outside their rostered hours, even when the password is correct, because earlier misuse by temporary staff happened overnight. Which control BEST achieves this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Time-of-day restrictions",
+          "correct": true,
+          "rationale": "A time-of-day restriction denies sign-in outside permitted hours regardless of whether the credentials are correct.",
+          "concept": "time-of-day-least-privilege"
+        },
+        {
+          "key": "B",
+          "text": "Account lockout thresholds",
+          "correct": false,
+          "rationale": "Lockout reacts to repeated failed attempts; a correct password at the wrong hour would still succeed.",
+          "misconception": "Confuses limiting failed attempts with limiting when access is allowed.",
+          "concept": "account-lockout"
+        },
+        {
+          "key": "C",
+          "text": "Password age limits",
+          "correct": false,
+          "rationale": "Age limits control how long a password lasts, not when it can be used.",
+          "misconception": "Mixes up credential lifetime with hours of access.",
+          "concept": "password-age"
+        },
+        {
+          "key": "D",
+          "text": "Location-based sign-in rules",
+          "correct": false,
+          "rationale": "These restrict where a user may sign in from, not the hours at which they may do so.",
+          "misconception": "Confuses somewhere you are with a time condition.",
+          "concept": "location-restriction"
+        }
+      ],
+      "explanation": "Time-of-day restrictions bind access to permitted hours. They apply even when the password is right, which is why they suit agency or shift staff whose access should exist only while they work.",
+      "teaching_point": "Time-of-day restrictions deny access outside permitted hours, whatever credentials are presented.",
+      "reinforcement_example": "A call centre blocks trainee accounts from signing in after 18:00, so a stolen password cannot be used overnight.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-064",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "multi",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "mac",
+      "stem": "Which TWO statements about mandatory access control are correct? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "The owner of each file decides which colleagues may open it, as on a shared drive",
+          "correct": false,
+          "rationale": "Owner-controlled sharing is discretionary access control.",
+          "misconception": "Mixes up mandatory and discretionary models.",
+          "concept": "discretionary-access-control"
+        },
+        {
+          "key": "B",
+          "text": "The system or an administrator assigns labels that owners cannot change",
+          "correct": true,
+          "rationale": "In mandatory access control, labels are applied centrally and users, including owners, cannot alter them.",
+          "concept": "mac"
+        },
+        {
+          "key": "C",
+          "text": "Permissions are granted according to job titles such as analyst or manager",
+          "correct": false,
+          "rationale": "Granting by job title is role-based access control.",
+          "misconception": "Confuses label-based and role-based models.",
+          "concept": "role-based-access-control"
+        },
+        {
+          "key": "D",
+          "text": "Access compares the subject's clearance with the object's classification",
+          "correct": true,
+          "rationale": "A mandatory model decides access by comparing the clearance of the subject with the classification label of the object.",
+          "concept": "mac"
+        },
+        {
+          "key": "E",
+          "text": "Access is permitted only between certain hours of the working day",
+          "correct": false,
+          "rationale": "Hours of access are a time-of-day restriction, which can be used with any model but does not define this one.",
+          "misconception": "Treats a time condition as the defining feature of a model.",
+          "concept": "time-of-day-least-privilege"
+        }
+      ],
+      "explanation": "Mandatory access control relies on central labels. Subjects have clearances, objects have classifications, and the system compares them. Owners cannot change labels or share around the rule. Job titles point to role-based access control, owner sharing to discretionary access control, and set hours to time-of-day restrictions.",
+      "teaching_point": "Mandatory access control enforces central labels that users cannot change, comparing clearance with classification.",
+      "reinforcement_example": "A defence supplier's document system refuses to let an author share a restricted drawing with a colleague whose clearance is lower, even though the author created the file.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true,
+      "select": 2
+    },
+    {
+      "id": "4.6-065",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "first",
+      "difficulty": 2,
+      "concept": "hard-token-loss",
+      "stem": "An engineer at a utility reports that the key fob generating his VPN (virtual private network) codes was lost on a train. Nothing suggests his password is known to anyone else. What should the help desk do FIRST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Force a password reset for the engineer's account on all systems",
+          "correct": false,
+          "rationale": "The password is not suspected; the lost item is the possession factor, and it is still valid until revoked.",
+          "misconception": "Treats a lost second factor as a password problem.",
+          "concept": "password-reset"
+        },
+        {
+          "key": "B",
+          "text": "Revoke the fob's registration so its codes stop being accepted",
+          "correct": true,
+          "rationale": "Revoking the registration stops anyone who finds the fob from using it as a second factor, which is the immediate risk.",
+          "concept": "hard-token-loss"
+        },
+        {
+          "key": "C",
+          "text": "Issue a replacement fob without cancelling the old one",
+          "correct": false,
+          "rationale": "Both fobs would then remain valid, leaving the lost one usable by a finder.",
+          "misconception": "Thinks issuing a new token cancels the old one.",
+          "concept": "token-replacement"
+        },
+        {
+          "key": "D",
+          "text": "Wait for the fob's codes to expire after a few days",
+          "correct": false,
+          "rationale": "A hardware token keeps generating valid codes for as long as it stays registered, so waiting changes nothing.",
+          "misconception": "Assumes hardware token codes stop working on their own.",
+          "concept": "hotp-vs-totp"
+        }
+      ],
+      "explanation": "A hardware token is a something-you-have factor. If it is lost, the first priority is to stop it working, by revoking its registration. The password does not need to change unless it is suspected, and issuing a replacement before revoking the old fob leaves two valid tokens.",
+      "teaching_point": "Revoke a lost hardware token first, then verify identity and issue a replacement.",
+      "reinforcement_example": "A bank clerk loses a smart card on a bus. Security cancels the card's certificate at once, then issues a new card after checking the clerk's identity.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-066",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "mfa-factor-classification",
+      "stem": "A laptop at a legal practice unlocks with either a fingerprint or, if the reader fails, a six-digit PIN. Is this multifactor authentication?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Yes, because it uses two different factor types",
+          "correct": false,
+          "rationale": "Two factor types are available, but each works alone, so no second check is ever required.",
+          "misconception": "Counts the factor types offered instead of those required together.",
+          "concept": "mfa-factors"
+        },
+        {
+          "key": "B",
+          "text": "No, because a fingerprint is not accepted as an authentication factor",
+          "correct": false,
+          "rationale": "A fingerprint is a recognised something-you-are factor; the weakness is how it is combined with the PIN.",
+          "misconception": "Doubts that biometrics count as a factor.",
+          "concept": "biometrics"
+        },
+        {
+          "key": "C",
+          "text": "No, because one method on its own is enough to open the laptop",
+          "correct": true,
+          "rationale": "Multifactor authentication needs two or more factors together. Offering one factor or an alternative does not meet that.",
+          "concept": "mfa-factor-classification"
+        },
+        {
+          "key": "D",
+          "text": "Yes, because the PIN is protected by the laptop's TPM (Trusted Platform Module)",
+          "correct": false,
+          "rationale": "Hardware protection of the PIN makes it stronger but does not make a second factor required.",
+          "misconception": "Equates stronger storage of one factor with an additional factor.",
+          "concept": "tpm"
+        }
+      ],
+      "explanation": "Multifactor authentication means two or more different factors must be presented together. Here the fingerprint or the PIN is enough alone, so the laptop uses single-factor authentication with a fallback, however many factor types are available.",
+      "teaching_point": "MFA (multifactor authentication) requires factors to be combined, not offered as alternatives.",
+      "reinforcement_example": "A bank's app lets customers unlock with a face scan or a passcode. It is two ways to give one factor each time, so it does not count as multifactor authentication.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-067",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "password-manager",
+      "stem": "Staff at a law firm say their password manager refused to supply the password on a convincing fake sign-in page, yet supplied it on the real one. Which property of the password manager protected them?",
+      "options": [
+        {
+          "key": "A",
+          "text": "It generates a long random password for every site, so reuse is avoided",
+          "correct": false,
+          "rationale": "Unique passwords limit damage from reuse but do not explain why it declined to fill in the fake page.",
+          "misconception": "Credits password generation for a decision about where to fill.",
+          "concept": "password-reuse"
+        },
+        {
+          "key": "B",
+          "text": "It requires a strong master password before the vault will unlock",
+          "correct": false,
+          "rationale": "A strong master password protects the vault; it does not decide where credentials are supplied.",
+          "misconception": "Confuses protecting the vault with checking the website.",
+          "concept": "master-password"
+        },
+        {
+          "key": "C",
+          "text": "It encrypts every stored entry with a key derived from the master password",
+          "correct": false,
+          "rationale": "Encryption protects stored entries at rest; it does not check the site that asks for them.",
+          "misconception": "Treats encryption of stored data as a check on the destination.",
+          "concept": "encryption-at-rest"
+        },
+        {
+          "key": "D",
+          "text": "It matches each entry to the exact domain it was saved for",
+          "correct": true,
+          "rationale": "The manager offers credentials only on the domain saved with the entry, so a lookalike domain gets nothing.",
+          "concept": "password-manager"
+        }
+      ],
+      "explanation": "A password manager stores credentials against the domain they belong to. When a page on another domain asks, even one that looks identical, the manager has no matching entry and supplies nothing. This is a common defence against phishing and is a reason to prefer managers to typing passwords by hand.",
+      "teaching_point": "A password manager supplies credentials only to the exact domain saved with an entry, which defeats lookalike sites.",
+      "reinforcement_example": "A charity's volunteer notices that the password manager stays blank on an email link that looks like the donation portal, and reports it as phishing.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-068",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "nist-password-guidance",
+      "stem": "A charity is choosing which password to recommend to staff. None of the following appears in any list of breached passwords, and the system accepts all of them. Which would current NIST (National Institute of Standards & Technology) guidance favour as the strongest choice?",
+      "options": [
+        {
+          "key": "A",
+          "text": "pewter-lantern-orbit-quill",
+          "correct": true,
+          "rationale": "Length is the main strength factor, and random, unrelated words give a long password that is easy to type and hard to guess.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "B",
+          "text": "Summer-Pa$$w0rd-2026-Autumn",
+          "correct": false,
+          "rationale": "It meets composition rules but follows a predictable pattern of a word, a common substitution and a year.",
+          "misconception": "Believes symbols and digits make a password strong whatever the pattern.",
+          "concept": "password-complexity"
+        },
+        {
+          "key": "C",
+          "text": "Welcome1Welcome1Welcome1Welcome1",
+          "correct": false,
+          "rationale": "A repeated, guessable word is quickly cracked despite its length.",
+          "misconception": "Thinks length alone is enough even when the content is predictable.",
+          "concept": "password-length"
+        },
+        {
+          "key": "D",
+          "text": "Kx9#mQ2%vL4$Rt",
+          "correct": false,
+          "rationale": "It is random but short and hard to remember, so it is typically written down or reused.",
+          "misconception": "Prefers short complex strings to long passphrases.",
+          "concept": "password-complexity"
+        }
+      ],
+      "explanation": "Current guidance favours length and unpredictability over composition rules. A long passphrase of random, unrelated words is strong and usable. Predictable patterns, repeated words and short strings of symbols are weaker or less practical.",
+      "teaching_point": "Favour long, unpredictable passwords or passphrases over composition rules.",
+      "reinforcement_example": "A GP surgery's policy moves from 'eight characters with a symbol' to 'at least fifteen characters, checked against a breached list', and staff adopt memorable multi-word passphrases.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-069",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.pam"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "password-vaulting",
+      "stem": "Three network engineers at an insurer check out a shared firewall administrator password from a vault. Auditors ask how the company knows the password is useless to anyone who saw it once the session ends. Which vault behaviour answers this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The vault forces a password change every 90 days as routine",
+          "correct": false,
+          "rationale": "A 90-day cycle leaves a seen password valid for weeks after the session ends.",
+          "misconception": "Treats scheduled expiry as protection after each use.",
+          "concept": "password-expiration"
+        },
+        {
+          "key": "B",
+          "text": "The vault grants rights only inside an approved window",
+          "correct": false,
+          "rationale": "That describes just-in-time access, which limits when privileges are active; it does not change a password that was seen.",
+          "misconception": "Confuses time-limited rights with a changed password.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "C",
+          "text": "The vault resets the password when it is checked back in",
+          "correct": true,
+          "rationale": "Rotation on check-in means the value the engineer saw no longer works once the session is over.",
+          "concept": "password-vaulting"
+        },
+        {
+          "key": "D",
+          "text": "The vault issues a token that expires after the session",
+          "correct": false,
+          "rationale": "That describes ephemeral credentials, which replace the shared password; the question is about the password already checked out.",
+          "misconception": "Mixes up ephemeral credentials with vault rotation.",
+          "concept": "ephemeral-credentials"
+        }
+      ],
+      "explanation": "A privileged access vault controls a shared password by checking it out for a session and then rotating it when it is checked back in. The password the engineer saw becomes useless straight away, and the next engineer receives a new one. Scheduled expiry is too slow, time windows control privileges rather than passwords, and ephemeral credentials are a different tool.",
+      "teaching_point": "A vault that rotates a privileged password at check-in makes any copy seen during a session worthless.",
+      "reinforcement_example": "A hospital's vault gives a contractor the switch administrator password for an hour and changes it automatically when the contractor finishes.",
+      "refs": [
+        "official:4.6"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.6-070",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "password-age-history",
+      "stem": "Which setting stops users reusing an earlier credential when they next change it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Minimum age",
+          "correct": false,
+          "rationale": "Minimum age stops a user changing a password again straight away; it does not remember earlier passwords.",
+          "misconception": "Confuses a delay between changes with a record of earlier passwords.",
+          "concept": "minimum-password-age"
+        },
+        {
+          "key": "B",
+          "text": "Password history",
+          "correct": true,
+          "rationale": "Password history remembers a set number of earlier passwords and refuses to accept any of them again.",
+          "concept": "password-history"
+        },
+        {
+          "key": "C",
+          "text": "Maximum age",
+          "correct": false,
+          "rationale": "Maximum age forces a change after a set period; it does not compare the new password with earlier ones.",
+          "misconception": "Thinks forced change dates prevent reuse.",
+          "concept": "maximum-password-age"
+        },
+        {
+          "key": "D",
+          "text": "Complexity rules",
+          "correct": false,
+          "rationale": "Complexity rules control what a password must contain, not whether it was used before.",
+          "misconception": "Believes a composition rule stops the same password returning.",
+          "concept": "password-complexity"
+        }
+      ],
+      "explanation": "Password history remembers a set number of previous passwords and refuses to accept any of them again. Minimum age stops a user changing a password again immediately, which prevents cycling through the history. Maximum age forces a change after a set time, and complexity rules govern what a password contains.",
+      "teaching_point": "Password history blocks reuse of earlier passwords; minimum age stops users cycling past it.",
+      "reinforcement_example": "A council keeps the last 12 passwords for each account, so a user who changes a password cannot go straight back to the old one.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-071",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa",
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 2,
+      "concept": "hotp-vs-totp",
+      "stem": "Which type of single-use passcode expires after a short fixed window, such as 30 seconds?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Counter-based",
+          "correct": false,
+          "rationale": "A counter-based code stays valid until it is used or the counter moves on, not for a fixed time.",
+          "misconception": "Assumes every one-time code is time-limited.",
+          "concept": "counter-based-otp"
+        },
+        {
+          "key": "B",
+          "text": "Challenge-response",
+          "correct": false,
+          "rationale": "In challenge-response the server sends a challenge and the token answers it; the code is not defined by a fixed window.",
+          "misconception": "Mixes up how a code is requested with how long it lasts.",
+          "concept": "challenge-response"
+        },
+        {
+          "key": "C",
+          "text": "Push-based",
+          "correct": false,
+          "rationale": "A push approval is a prompt the user accepts, with no code that expires on a timer.",
+          "misconception": "Treats an approval prompt as a typed one-time code.",
+          "concept": "push-authentication"
+        },
+        {
+          "key": "D",
+          "text": "Time-based",
+          "correct": true,
+          "rationale": "A time-based code is derived from a shared secret and the current time, so each code stops working after its short window.",
+          "concept": "time-based-otp"
+        }
+      ],
+      "explanation": "A time-based one-time password, known as TOTP (Time-based One-time Password), is derived from a shared secret and the current time, so each code stops working after its short window. A counter-based code changes only when its counter advances, challenge-response answers a server-supplied challenge, and push-based approval has no code to type.",
+      "teaching_point": "Time-based one-time passwords expire on a clock; counter-based ones change only when a counter advances.",
+      "reinforcement_example": "An authenticator app at a charity shows a six-digit code that refreshes every 30 seconds, and the server accepts only the code for the current window.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-072",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "least-privilege",
+      "stem": "A support analyst's account can read every HR file, though she only needs ticket data. Which principle was ignored?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Least privilege",
+          "correct": true,
+          "rationale": "Least privilege gives an account only the access its job needs, and reading every HR file goes well beyond ticket data.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "B",
+          "text": "Separation of duties",
+          "correct": false,
+          "rationale": "Separation of duties splits a sensitive task between people so that one person cannot complete it alone; this scenario is about excess access.",
+          "misconception": "Treats too much access as a split-task problem.",
+          "concept": "separation-of-duties"
+        },
+        {
+          "key": "C",
+          "text": "Defence in depth",
+          "correct": false,
+          "rationale": "Defence in depth layers several controls so that one failure does not expose the asset; it does not size an account's permissions.",
+          "misconception": "Confuses layering controls with narrowing rights.",
+          "concept": "defence-in-depth"
+        },
+        {
+          "key": "D",
+          "text": "Non-repudiation",
+          "correct": false,
+          "rationale": "Non-repudiation stops a person denying an action, using logs or signatures; the issue here is the breadth of access.",
+          "misconception": "Thinks evidence of who did what limits what an account can do.",
+          "concept": "non-repudiation"
+        }
+      ],
+      "explanation": "Least privilege means giving an account only the access its job needs. Reading every HR file when only ticket data is needed ignores that. Separation of duties splits critical tasks between people, defence in depth layers controls, and non-repudiation stops a person denying an action.",
+      "teaching_point": "Least privilege grants only the permissions a role needs to do its job.",
+      "reinforcement_example": "A housing association limits a repairs coordinator to job-scheduling data and denies access to tenants' financial records.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-073",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.lifecycle"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "permission-creep",
+      "stem": "Which term describes a user gradually accumulating permissions after moving between several departments?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Privilege escalation",
+          "correct": false,
+          "rationale": "Privilege escalation is gaining higher rights, usually by exploiting a flaw; here the rights were granted legitimately and simply never removed.",
+          "misconception": "Treats legitimate accumulation as an attack technique.",
+          "concept": "privilege-escalation"
+        },
+        {
+          "key": "B",
+          "text": "Role explosion",
+          "correct": false,
+          "rationale": "Role explosion is having too many roles defined in a role-based model, which is a design problem and not a person's accumulated access.",
+          "misconception": "Confuses too many roles with too many permissions for one person.",
+          "concept": "role-explosion"
+        },
+        {
+          "key": "C",
+          "text": "Privilege creep",
+          "correct": true,
+          "rationale": "Privilege creep, also called permission creep, is the slow build-up of access as a person changes roles without losing earlier permissions.",
+          "concept": "privilege-creep"
+        },
+        {
+          "key": "D",
+          "text": "Orphaned account",
+          "correct": false,
+          "rationale": "An orphaned account has no valid owner, for example after someone has left, whereas this user is still employed.",
+          "misconception": "Applies a leaver problem to someone who has moved roles.",
+          "concept": "orphaned-account"
+        }
+      ],
+      "explanation": "Privilege creep, also called permission creep, is the slow build-up of access as a person changes roles without losing earlier permissions. Privilege escalation is gaining higher rights, usually by exploiting a flaw, and role explosion is having too many roles defined. An orphaned account has no valid owner.",
+      "teaching_point": "Privilege creep is permissions accumulating as users change roles; regular access reviews and role-based provisioning limit it.",
+      "reinforcement_example": "A hospital porter who became a ward clerk and then a records assistant still holds access to all three systems until a manager reviews it.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-074",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "biometric-error-rates",
+      "stem": "A palm-vein reader keeps refusing enrolled staff who are entitled to enter. Which error rate is too high?",
+      "options": [
+        {
+          "key": "A",
+          "text": "False acceptance rate",
+          "correct": false,
+          "rationale": "The false acceptance rate counts impostors wrongly admitted; the problem here is legitimate staff being refused.",
+          "misconception": "Mixes up wrongly admitting with wrongly refusing.",
+          "concept": "false-acceptance-rate"
+        },
+        {
+          "key": "B",
+          "text": "False rejection rate",
+          "correct": true,
+          "rationale": "The false rejection rate measures how often legitimate, enrolled users are wrongly refused, which is what is happening here.",
+          "concept": "false-rejection-rate"
+        },
+        {
+          "key": "C",
+          "text": "Crossover error rate",
+          "correct": false,
+          "rationale": "The crossover error rate is the point where false acceptance and false rejection are equal; it compares systems and does not name a fault.",
+          "misconception": "Treats the balance point as a fault to be reduced in one direction.",
+          "concept": "crossover-error-rate"
+        },
+        {
+          "key": "D",
+          "text": "Enrolment failure rate",
+          "correct": false,
+          "rationale": "The enrolment failure rate covers people who cannot register a template at all, not refusals of people already enrolled.",
+          "misconception": "Confuses a registration problem with an everyday sign-in problem.",
+          "concept": "enrolment-failure-rate"
+        }
+      ],
+      "explanation": "The false rejection rate measures how often legitimate, enrolled users are wrongly refused. The false acceptance rate measures how often impostors are wrongly admitted. The crossover error rate is the point where the two are equal, and the enrolment failure rate measures people who cannot register a template at all.",
+      "teaching_point": "A high false rejection rate means legitimate users are refused; a high false acceptance rate means impostors are admitted.",
+      "reinforcement_example": "A bank's fingerprint readers turn away branch staff with dry hands, so the bank adjusts the matching threshold and offers a backup factor.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-075",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "saml-sso",
+      "stem": "Which standard lets an identity provider send signed statements about a user to a third-party application, so the user signs in without another password?",
+      "options": [
+        {
+          "key": "A",
+          "text": "OAuth (open authorisation)",
+          "correct": false,
+          "rationale": "OAuth (open authorisation) delegates limited access to resources through tokens; it is not a sign-in statement format.",
+          "misconception": "Treats any token standard as a sign-on mechanism.",
+          "concept": "oauth-delegation"
+        },
+        {
+          "key": "B",
+          "text": "Kerberos",
+          "correct": false,
+          "rationale": "Kerberos issues tickets within one realm and does not pass signed statements to third-party web applications.",
+          "misconception": "Assumes an internal ticketing protocol federates with outside applications.",
+          "concept": "kerberos"
+        },
+        {
+          "key": "C",
+          "text": "LDAP (Lightweight Directory Access Protocol)",
+          "correct": false,
+          "rationale": "LDAP (Lightweight Directory Access Protocol) queries and binds to a directory; it is not a federated sign-in mechanism.",
+          "misconception": "Mixes up a directory protocol with browser-based sign-on.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "D",
+          "text": "SAML (Security Assertion Markup Language)",
+          "correct": true,
+          "rationale": "A SAML (Security Assertion Markup Language) assertion is a signed statement from the identity provider about who the user is, which the service provider trusts for sign-in.",
+          "concept": "saml-sso"
+        }
+      ],
+      "explanation": "In SAML (Security Assertion Markup Language) federation the identity provider authenticates the user and sends the service provider a signed assertion containing who the user is and any attributes. The service provider trusts the signature, so it needs no separate password for that user. OAuth (open authorisation), LDAP (Lightweight Directory Access Protocol) and Kerberos solve different problems.",
+      "teaching_point": "SAML (Security Assertion Markup Language) carries signed identity assertions from an identity provider to a service provider for federated single sign-on.",
+      "reinforcement_example": "A university staff member signs in once at the university's portal and then opens an external timetabling service with no further password prompt, because the portal vouches for her.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-076",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "oauth-delegation",
+      "stem": "A budgeting app needs to read a customer's transaction list at a bank, and the customer must be able to withdraw that permission later without changing their bank password. The app must never see the password. Which technology provides this delegated access?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A SAML (Security Assertion Markup Language) assertion proving who the customer is",
+          "correct": false,
+          "rationale": "SAML (Security Assertion Markup Language) conveys identity for sign-in; it does not give a third-party app scoped permission to bank data.",
+          "misconception": "Treats a sign-in statement as a grant of resource access.",
+          "concept": "saml-sso"
+        },
+        {
+          "key": "B",
+          "text": "OAuth (open authorisation) with a scoped access token",
+          "correct": true,
+          "rationale": "The customer approves the specific access at the bank, and the app receives a limited token instead of the password.",
+          "concept": "oauth-delegation"
+        },
+        {
+          "key": "C",
+          "text": "An LDAP (Lightweight Directory Access Protocol) bind using the customer's credentials",
+          "correct": false,
+          "rationale": "This would require the app to handle the customer's password, which is exactly what must be avoided.",
+          "misconception": "Overlooks that the app must not receive the password.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "D",
+          "text": "A single API (application programming interface) key shared by every customer of the app",
+          "correct": false,
+          "rationale": "One shared key identifies the app but not the customer, and cannot be limited or revoked per customer.",
+          "misconception": "Confuses an application key with authorisation granted by the user.",
+          "concept": "api-keys"
+        }
+      ],
+      "explanation": "OAuth (open authorisation) is a delegation framework. The customer authenticates at the bank and approves a defined scope, such as reading transactions. The bank issues the app a token for just that scope, which can expire or be revoked, and the app never sees the password.",
+      "teaching_point": "OAuth (open authorisation) lets a user grant an app limited, revocable access to their resources without sharing their password.",
+      "reinforcement_example": "A photo-printing website is allowed to read one album from a user's cloud storage through a token that only covers that album.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-077",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "oauth-delegation",
+      "stem": "A developer says that holding a valid OAuth (open authorisation) access token proves which person is using the application, so the application skips its own sign-in step. A reviewer disagrees. Which statement BEST supports the reviewer?",
+      "options": [
+        {
+          "key": "A",
+          "text": "OAuth (open authorisation) grants a client permission to use resources and does not by itself state who the user is",
+          "correct": true,
+          "rationale": "An access token expresses what the holder may do, so it cannot be relied on as an assertion of the user's identity.",
+          "concept": "oauth-delegation"
+        },
+        {
+          "key": "B",
+          "text": "OAuth (open authorisation) always requires the user to give the client their password",
+          "correct": false,
+          "rationale": "OAuth (open authorisation) exists so that the client never receives the password; the user authenticates at the provider.",
+          "misconception": "Reverses the point of delegation.",
+          "concept": "oauth-delegation"
+        },
+        {
+          "key": "C",
+          "text": "OAuth (open authorisation) encrypts the user's whole session with the provider",
+          "correct": false,
+          "rationale": "OAuth (open authorisation) is an authorisation framework; encryption of the session comes from the transport protocol.",
+          "misconception": "Credits the framework with transport protection.",
+          "concept": "transport-method"
+        },
+        {
+          "key": "D",
+          "text": "OAuth (open authorisation) tokens are digitally signed markup documents",
+          "correct": false,
+          "rationale": "Signed markup documents describe SAML (Security Assertion Markup Language) assertions; OAuth (open authorisation) tokens are normally compact strings.",
+          "misconception": "Confuses OAuth (open authorisation) tokens with SAML (Security Assertion Markup Language) assertions.",
+          "concept": "saml-sso"
+        }
+      ],
+      "explanation": "OAuth (open authorisation) answers the question of what an application may do on a user's behalf. It does not define a way of asserting who the user is. Where login is needed, a layer such as OpenID Connect adds an identity token on top of OAuth, or a SAML (Security Assertion Markup Language) assertion is used.",
+      "teaching_point": "OAuth (open authorisation) delegates authorisation; proving identity needs an authentication layer or assertion on top of it.",
+      "reinforcement_example": "A fitness app that only holds a token to read a user's step count should not treat that token as proof of who is at the keyboard.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-078",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "federation-interoperability",
+      "stem": "After a merger, about 1,200 staff of company B must use company A's SaaS (software as a service) portal with their existing company B credentials. Company B keeps its own identity provider and directory, and company A's portal supports standard federation protocols. Company A does not want to create or maintain accounts for these users. Which approach is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Create accounts for each company B user in company A's identity provider and copy their passwords across",
+          "correct": false,
+          "rationale": "Copying passwords duplicates secrets, and company A would then be maintaining the accounts it wanted to avoid.",
+          "misconception": "Treats duplicating accounts as equivalent to federation.",
+          "concept": "federation-vs-sso"
+        },
+        {
+          "key": "B",
+          "text": "Give company B staff one shared administrator login",
+          "correct": false,
+          "rationale": "A shared account removes accountability and grants excessive privilege.",
+          "misconception": "Trades security for convenience.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "C",
+          "text": "Federate the two identity providers using SAML (Security Assertion Markup Language)",
+          "correct": true,
+          "rationale": "Company A trusts assertions from company B's identity provider, so B's staff sign in with their own credentials and A holds no passwords for them.",
+          "concept": "federation-interoperability"
+        },
+        {
+          "key": "D",
+          "text": "Replicate company B's directory into company A using LDAP (Lightweight Directory Access Protocol)",
+          "correct": false,
+          "rationale": "Replication moves identity data and still leaves company A administering accounts and credentials; it is not a trust relationship.",
+          "misconception": "Confuses directory synchronisation with a trust between identity providers.",
+          "concept": "ldap-ldaps"
+        }
+      ],
+      "explanation": "Federation extends trust between separate identity systems. Company A accepts signed assertions from company B's identity provider, using a standard both support, so users keep one set of credentials and each company keeps control of its own accounts. Interoperability depends on both sides using the same standard, such as SAML (Security Assertion Markup Language).",
+      "teaching_point": "Federation lets one organisation's users access another's services using their home credentials, through a standard both sides support.",
+      "reinforcement_example": "A group of universities lets students sign in to a shared library catalogue with their own university logins.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-079",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "attestation",
+      "stem": "A hospital's auditor asks for evidence that managers periodically confirm that their staff still need the access they hold, with a record of what was kept or removed. Which IAM (identity and access management) activity produces this evidence?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Identity proofing",
+          "correct": false,
+          "rationale": "Identity proofing verifies who a person is at enrolment; it does not review ongoing entitlements.",
+          "misconception": "Confuses verifying a person with reviewing their access.",
+          "concept": "identity-proofing"
+        },
+        {
+          "key": "B",
+          "text": "Access attestation",
+          "correct": true,
+          "rationale": "Managers review and sign off each person's entitlements, and the signed record becomes the evidence of review.",
+          "concept": "attestation"
+        },
+        {
+          "key": "C",
+          "text": "Just-in-time elevation",
+          "correct": false,
+          "rationale": "Just-in-time elevation grants rights for a limited window and says nothing about periodic review.",
+          "misconception": "Treats time-limited access as a review process.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "D",
+          "text": "Credential rotation",
+          "correct": false,
+          "rationale": "Rotation changes secrets on a schedule and does not show that rights are still needed.",
+          "misconception": "Thinks changing credentials proves the access is still justified.",
+          "concept": "password-age-history"
+        }
+      ],
+      "explanation": "Attestation, also called access recertification, is the periodic confirmation by an owner or manager that each person's access is still appropriate. It catches permission creep and leavers, and the signed outcome is evidence for auditors.",
+      "teaching_point": "Access attestation is the periodic, evidenced confirmation by managers that access is still needed.",
+      "reinforcement_example": "Every quarter a council's department heads receive a list of staff and their finance-system roles and must keep or remove each one.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-080",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.federation-sso"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "ldap-ldaps",
+      "stem": "An application binds to the corporate directory on port 389 using a service account, and a capture shows the account's password in clear text. Which change BEST protects the bind?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Use LDAPS (Lightweight Directory Access Protocol Secure) on port 636",
+          "correct": true,
+          "rationale": "LDAPS (Lightweight Directory Access Protocol Secure) wraps the directory connection in TLS (Transport Layer Security), so the bind and the data are encrypted.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "B",
+          "text": "Allow anonymous binds so that no password is sent",
+          "correct": false,
+          "rationale": "Anonymous binds give unauthenticated access and cannot serve an application that needs the account's rights.",
+          "misconception": "Removes the credential instead of protecting it.",
+          "concept": "ldap-ldaps"
+        },
+        {
+          "key": "C",
+          "text": "Send the bind through RADIUS (Remote Authentication Dial-in User Service)",
+          "correct": false,
+          "rationale": "RADIUS (Remote Authentication Dial-in User Service) authenticates network access requests and is not a way to protect a directory bind.",
+          "misconception": "Confuses a network access protocol with directory protection.",
+          "concept": "radius"
+        },
+        {
+          "key": "D",
+          "text": "Move the same directory connection to a non-standard port",
+          "correct": false,
+          "rationale": "A different port hides nothing; the bind would still be readable in a capture.",
+          "misconception": "Treats a port change as encryption.",
+          "concept": "port-selection"
+        }
+      ],
+      "explanation": "Plain LDAP (Lightweight Directory Access Protocol) on port 389 sends simple-bind passwords in clear. LDAPS (Lightweight Directory Access Protocol Secure) on port 636, or upgrading the port 389 connection to TLS (Transport Layer Security), encrypts the session. Changing ports or removing the password does not protect it, and RADIUS (Remote Authentication Dial-in User Service) is for network access authentication.",
+      "teaching_point": "LDAP (Lightweight Directory Access Protocol) should be protected with TLS (Transport Layer Security), either as LDAPS (Lightweight Directory Access Protocol Secure) on port 636 or by upgrading the connection, so bind credentials are not sent in clear.",
+      "reinforcement_example": "A school's learning platform is moved to LDAPS (Lightweight Directory Access Protocol Secure) so that student and staff directory lookups no longer cross the network unencrypted.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-081",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.lifecycle"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "identity-proofing",
+      "stem": "A bank opens accounts online by comparing a customer's live selfie with the photograph on a passport and checking the issuing authority's records. Which process is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Identity proofing",
+          "correct": true,
+          "rationale": "The person's real-world identity is verified against trusted evidence before an account is created.",
+          "concept": "identity-proofing"
+        },
+        {
+          "key": "B",
+          "text": "Provisioning",
+          "correct": false,
+          "rationale": "Provisioning creates accounts and grants access after identity has been established.",
+          "misconception": "Treats creating an account as verifying the person.",
+          "concept": "provisioning"
+        },
+        {
+          "key": "C",
+          "text": "Federation",
+          "correct": false,
+          "rationale": "Federation lets one organisation accept another's authentication; nothing is being accepted from another provider here.",
+          "misconception": "Confuses verifying a person with trusting another provider.",
+          "concept": "federation-vs-sso"
+        },
+        {
+          "key": "D",
+          "text": "Attestation",
+          "correct": false,
+          "rationale": "Attestation reviews whether existing access is still needed.",
+          "misconception": "Confuses enrolment checks with periodic reviews.",
+          "concept": "attestation"
+        }
+      ],
+      "explanation": "Identity proofing establishes that a person is who they claim to be, using trusted documents, databases or biometrics, before credentials are issued. Provisioning follows it.",
+      "teaching_point": "Identity proofing verifies a person against trusted evidence before an account is created.",
+      "reinforcement_example": "A council checks a new starter's passport and right-to-work records before the systems team creates their account.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-082",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.lifecycle"
+      ],
+      "type": "multi",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "deprovisioning",
+      "stem": "An audit finds 23 active accounts belonging to people who left months ago, and three service accounts that no one owns. The team wants to stop this recurring without a manual monthly clean-up. Which TWO actions are BEST? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Require longer passwords on all accounts",
+          "correct": false,
+          "rationale": "Password length does not remove accounts that should no longer exist.",
+          "misconception": "Applies a credential control to a lifecycle problem.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "B",
+          "text": "Enable MFA (multifactor authentication) for every account",
+          "correct": false,
+          "rationale": "MFA (multifactor authentication) strengthens sign-in, but a leaver's account that is still active remains usable by anyone holding its factors.",
+          "misconception": "Thinks stronger sign-in makes a stale account harmless.",
+          "concept": "mfa-factors"
+        },
+        {
+          "key": "C",
+          "text": "Disable accounts automatically from the human resources leaver record",
+          "correct": true,
+          "rationale": "Linking account closure to the leaver event removes access promptly without relying on a manual request.",
+          "concept": "deprovisioning"
+        },
+        {
+          "key": "D",
+          "text": "Move dormant accounts into a separate organisational unit",
+          "correct": false,
+          "rationale": "Relocating accounts neither disables nor deletes them.",
+          "misconception": "Treats tidying a directory as deprovisioning.",
+          "concept": "deprovisioning"
+        },
+        {
+          "key": "E",
+          "text": "Record a named owner and review date for every service account",
+          "correct": true,
+          "rationale": "An owner and a review date stop service accounts becoming orphaned and make them part of regular review.",
+          "concept": "deprovisioning"
+        }
+      ],
+      "explanation": "Both problems are lifecycle failures. Leavers stay active because closure depends on someone remembering to ask, so it should be triggered by the human resources record. Service accounts become orphaned because nobody owns them, so every one needs a named owner and a review date. Stronger passwords, MFA (multifactor authentication) or moving accounts do not remove the accounts.",
+      "teaching_point": "Tie deprovisioning to the leaver event and give every service account an owner and a review date.",
+      "reinforcement_example": "A retailer's identity system disables a store manager's accounts at the moment the payroll system records their leaving date, and flags any service account without an owner each quarter.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-083",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "abac",
+      "stem": "A pharmaceutical company protects a trial dataset of unpublished patient results, and auditors have asked how access is decided. The policy is shown below, and a job role alone cannot express it.\n\n```\nRule 1: permit read on the trial dataset when user.department = Oncology\n        and device.managed = true and request.country = United Kingdom\nRule 2: deny every other request\n```\n\nWhich access control model is in use?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Role-based access control",
+          "correct": false,
+          "rationale": "Roles group permissions by job function and cannot evaluate device state or location at the time of the request.",
+          "misconception": "Assumes every access decision comes down to a role.",
+          "concept": "rbac"
+        },
+        {
+          "key": "B",
+          "text": "Rule-based access control",
+          "correct": false,
+          "rationale": "Rule-based control applies fixed administrator rules such as time windows or lists, and does not weigh several user, device and environment attributes in one policy.",
+          "misconception": "Treats any policy with conditions as rule-based.",
+          "concept": "rule-based-access"
+        },
+        {
+          "key": "C",
+          "text": "Attribute-based access control",
+          "correct": true,
+          "rationale": "The decision combines attributes of the user, the device and the situation at the moment of the request.",
+          "concept": "abac"
+        },
+        {
+          "key": "D",
+          "text": "Mandatory access control",
+          "correct": false,
+          "rationale": "Mandatory control compares classification labels with clearances, and the policy here depends on attributes instead.",
+          "misconception": "Thinks any strict, system-enforced policy is mandatory control.",
+          "concept": "mac"
+        }
+      ],
+      "explanation": "Attribute-based access control evaluates a policy against attributes: who the user is (department), what device is used (managed) and the context (location, time). That flexibility is what a plain role cannot offer.",
+      "teaching_point": "ABAC (attribute-based access control) grants access by evaluating user, device and environment attributes against a policy at request time.",
+      "reinforcement_example": "A bank allows a trader to approve a payment only if her department is trading, the amount is under her limit and the request comes from the dealing floor.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-084",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "mac",
+      "stem": "On a Linux server, SELinux (Security-enhanced Linux) blocks a web process from reading files labelled for a database, even when the ordinary file permissions would allow it. Which access control model does this enforcement represent?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Discretionary access control",
+          "correct": false,
+          "rationale": "Discretionary control lets owners set permissions, which is what the ordinary file permissions are, and the policy here overrides them.",
+          "misconception": "Treats ordinary file permissions as the only access control.",
+          "concept": "dac"
+        },
+        {
+          "key": "B",
+          "text": "Mandatory access control",
+          "correct": true,
+          "rationale": "The system enforces a central policy of labels that neither the process nor the file's owner can override.",
+          "concept": "mac"
+        },
+        {
+          "key": "C",
+          "text": "Role-based access control",
+          "correct": false,
+          "rationale": "The decision rests on labels attached to the process and the file, not on a job role.",
+          "misconception": "Treats any enforced policy as role-based.",
+          "concept": "rbac"
+        },
+        {
+          "key": "D",
+          "text": "Rule-based access control",
+          "correct": false,
+          "rationale": "Rule-based control applies administrator rules such as times or lists; SELinux (Security-enhanced Linux) applies a label-based policy.",
+          "misconception": "Confuses a rule list with a label policy.",
+          "concept": "rule-based-access"
+        }
+      ],
+      "explanation": "Mandatory access control is enforced by the system from labels and a central policy that users and owners cannot change. SELinux (Security-enhanced Linux) gives every process and file a label, and the policy decides which labels may interact, overriding permissive discretionary permissions.",
+      "teaching_point": "SELinux (Security-enhanced Linux) is an implementation of mandatory access control: labels and a central policy that owners cannot override.",
+      "reinforcement_example": "A defence contractor's document system refuses to let a user share a classified file with a colleague whose clearance is lower, even though the user created the file.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-085",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.access-controls"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "time-of-day-least-privilege",
+      "stem": "A payroll bureau's staff work 08:00 to 18:00 on weekdays. Which control would stop a stolen bureau credential being used at 02:00?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Time-of-day restrictions",
+          "correct": true,
+          "rationale": "Sign-ins outside the permitted hours are refused, so the stolen credential fails at 02:00.",
+          "concept": "time-of-day-least-privilege"
+        },
+        {
+          "key": "B",
+          "text": "Maximum password age",
+          "correct": false,
+          "rationale": "An age limit forces periodic changes, but a stolen credential works until the change date.",
+          "misconception": "Thinks forced password changes block misuse at unusual hours.",
+          "concept": "password-age-history"
+        },
+        {
+          "key": "C",
+          "text": "Role-based provisioning",
+          "correct": false,
+          "rationale": "Provisioning grants a role's permissions but does not limit the hours when they can be used.",
+          "misconception": "Confuses what access is granted with when it can be used.",
+          "concept": "role-based-provisioning"
+        },
+        {
+          "key": "D",
+          "text": "Mandatory access labels",
+          "correct": false,
+          "rationale": "Labels govern access by classification and clearance, not by the time of the request.",
+          "misconception": "Thinks classification controls cover time.",
+          "concept": "mac"
+        }
+      ],
+      "explanation": "Time-of-day restrictions limit when an account may sign in or use a resource. They support least privilege by removing access outside business need and shrink the window in which a stolen credential is useful.",
+      "teaching_point": "Time-of-day restrictions limit when access is allowed and so reduce the window for misuse of a credential.",
+      "reinforcement_example": "A warehouse system lets agency pickers log on only during their booked shift.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-086",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "phishing-resistant-mfa",
+      "stem": "Staff at a solicitors' firm are being tricked by a proxy page that relays their password and six-digit code to the real site in real time. Which authenticator BEST resists this attack?",
+      "options": [
+        {
+          "key": "A",
+          "text": "SMS (short message service) one-time code",
+          "correct": false,
+          "rationale": "A code typed into a proxy page can be relayed to the real site within its validity period.",
+          "misconception": "Assumes a second factor is automatically phishing-resistant.",
+          "concept": "phishing-resistant-mfa"
+        },
+        {
+          "key": "B",
+          "text": "App-based time code",
+          "correct": false,
+          "rationale": "A time-based code is relayed just as easily as a text message.",
+          "misconception": "Treats a better one-time code as immune to relay.",
+          "concept": "hotp-vs-totp"
+        },
+        {
+          "key": "C",
+          "text": "Hardware security key",
+          "correct": true,
+          "rationale": "The key signs a challenge tied to the genuine site's address, so a response captured on a lookalike page is useless.",
+          "concept": "phishing-resistant-mfa"
+        },
+        {
+          "key": "D",
+          "text": "Push approval prompt",
+          "correct": false,
+          "rationale": "A push approval can be triggered by the attacker's relayed sign-in, and a user may approve it.",
+          "misconception": "Assumes approving on a phone proves the site is genuine.",
+          "concept": "phishing-resistant-mfa"
+        }
+      ],
+      "explanation": "Real-time proxy attacks capture whatever the user types and replay it at once. Codes and approvals can be replayed. A hardware security key using public-key credentials checks the site's origin as part of the challenge, so nothing useful can be relayed from a lookalike site.",
+      "teaching_point": "Origin-bound credentials such as hardware security keys resist phishing proxies, whereas typed codes and approvals can be relayed.",
+      "reinforcement_example": "A bank issues keys to its administrators because a lookalike sign-in page cannot make a key respond for the real bank's address.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-087",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "multi",
+      "style": "comparison",
+      "difficulty": 2,
+      "concept": "mfa-factor-classification",
+      "stem": "Which TWO combinations count as genuine multifactor authentication? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Smart card and a PIN (personal identification number)",
+          "correct": true,
+          "rationale": "The card is something you have and the PIN (personal identification number) is something you know.",
+          "concept": "mfa-factor-classification"
+        },
+        {
+          "key": "B",
+          "text": "Password and a security question answer",
+          "correct": false,
+          "rationale": "Both are something you know, so this is two checks of one factor.",
+          "misconception": "Treats two checks as two factors.",
+          "concept": "mfa-factor-classification"
+        },
+        {
+          "key": "C",
+          "text": "Password and a code from a hardware token",
+          "correct": true,
+          "rationale": "The password is something you know and the token is something you have.",
+          "concept": "mfa-factor-classification"
+        },
+        {
+          "key": "D",
+          "text": "Fingerprint and facial scan",
+          "correct": false,
+          "rationale": "Both are something you are, so this is one factor used twice.",
+          "misconception": "Assumes two biometrics make two factors.",
+          "concept": "mfa-factor-classification"
+        },
+        {
+          "key": "E",
+          "text": "PIN (personal identification number) and a memorised passphrase",
+          "correct": false,
+          "rationale": "Both are something you know.",
+          "misconception": "Assumes different secrets are different factors.",
+          "concept": "mfa-factor-classification"
+        }
+      ],
+      "explanation": "Multifactor authentication needs factors from at least two different categories: something you know, something you have, something you are, or somewhere you are. A card plus a PIN (personal identification number), or a password plus a hardware token, meets that. Two items from the same category, however strong, is still single-factor.",
+      "teaching_point": "Genuine MFA (multifactor authentication) combines different categories of factor, not several checks of the same one.",
+      "reinforcement_example": "A building society asks for a password and a code generated on a keyfob, but it would not count a password plus a mother's maiden name as two factors.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-088",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.mfa"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "mfa-factors",
+      "stem": "A cloud console accepts sign-ins only from the company's office address range, in addition to a password. How is the location check classified?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Something you have",
+          "correct": false,
+          "rationale": "A possession is an item the user holds, such as a token or phone.",
+          "misconception": "Treats a network location as an object the user carries.",
+          "concept": "mfa-factors"
+        },
+        {
+          "key": "B",
+          "text": "Something you know",
+          "correct": false,
+          "rationale": "A knowledge factor is a secret the user remembers, such as a password or PIN (personal identification number).",
+          "misconception": "Treats any extra check as a secret.",
+          "concept": "mfa-factors"
+        },
+        {
+          "key": "C",
+          "text": "Something you are",
+          "correct": false,
+          "rationale": "An inherence factor is a biometric trait of the person, not a place.",
+          "misconception": "Confuses a location with a personal trait.",
+          "concept": "mfa-factors"
+        },
+        {
+          "key": "D",
+          "text": "Somewhere you are",
+          "correct": true,
+          "rationale": "A location condition tests where the request originates, which is its own factor category.",
+          "concept": "mfa-factors"
+        }
+      ],
+      "explanation": "The four factor categories are something you know, have and are, and somewhere you are. Restricting sign-in to an office address range tests the user's location. It is weak on its own, because addresses can be shared or spoofed, so it is added to other factors.",
+      "teaching_point": "Location-based checks are the somewhere you are factor.",
+      "reinforcement_example": "A bank blocks sign-ins from outside the country unless the customer completes an extra check.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-089",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "nist-password-guidance",
+      "stem": "A council currently makes users choose short passwords with forced symbols and change them every 60 days. It is rewriting the policy to follow current guidance from NIST (National Institute of Standards and Technology). Which TWO measures fit that guidance? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Force every user to change their password every 60 days",
+          "correct": false,
+          "rationale": "Current guidance advises against forced periodic changes unless there is evidence of compromise.",
+          "misconception": "Believes frequent changes always improve security.",
+          "concept": "password-age-history"
+        },
+        {
+          "key": "B",
+          "text": "Screen new passwords against lists of known breached passwords",
+          "correct": true,
+          "rationale": "Rejecting passwords already seen in breaches blocks the choices attackers try first.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "C",
+          "text": "Require at least one capital letter, number and symbol",
+          "correct": false,
+          "rationale": "Composition rules lead to predictable substitutions, and guidance prefers length and screening.",
+          "misconception": "Believes complexity rules are the best protection.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "D",
+          "text": "Disable pasting into the password field",
+          "correct": false,
+          "rationale": "Guidance says to allow pasting so that password managers can be used.",
+          "misconception": "Thinks blocking paste prevents password theft.",
+          "concept": "password-manager"
+        },
+        {
+          "key": "E",
+          "text": "Allow long passphrases, including spaces, up to at least 64 characters",
+          "correct": true,
+          "rationale": "Allowing long passphrases lets users choose memorable, strong secrets.",
+          "concept": "nist-password-guidance"
+        }
+      ],
+      "explanation": "Current NIST (National Institute of Standards and Technology) guidance favours length and screening over complexity and rotation. Passwords should be checked against breached lists, long passphrases should be allowed, forced periodic changes and composition rules should be dropped, and pasting should be allowed so password managers work.",
+      "teaching_point": "Modern guidance favours long passphrases and breached-password screening over complexity rules and forced expiry.",
+      "reinforcement_example": "A retailer drops its 90-day expiry and symbol requirement and instead blocks any new password found in a breach list.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-090",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "password-age-history",
+      "stem": "Users forced to change passwords every 90 days change them five times in a row to flush the history and return to their favourite. Which setting stops this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Maximum password age",
+          "correct": false,
+          "rationale": "The maximum age forces the 90-day change that triggered the behaviour.",
+          "misconception": "Thinks a shorter forced change reduces reuse.",
+          "concept": "password-age-history"
+        },
+        {
+          "key": "B",
+          "text": "Minimum password age",
+          "correct": true,
+          "rationale": "A minimum age prevents another change soon after the last one, so users cannot cycle quickly through the history.",
+          "concept": "password-age-history"
+        },
+        {
+          "key": "C",
+          "text": "Password complexity",
+          "correct": false,
+          "rationale": "Complexity rules change what a password must contain, not how soon it can be changed again.",
+          "misconception": "Confuses composition with change timing.",
+          "concept": "nist-password-guidance"
+        },
+        {
+          "key": "D",
+          "text": "Account lockout threshold",
+          "correct": false,
+          "rationale": "Lockout limits failed sign-ins and does not govern voluntary changes.",
+          "misconception": "Confuses guessing protection with change rules.",
+          "concept": "brute-force"
+        }
+      ],
+      "explanation": "History stops reuse of recent passwords, and a user who can change repeatedly can push the old one out of the history. A minimum age forces a wait between changes, so the history cannot be flushed.",
+      "teaching_point": "A minimum password age stops users cycling through the password history to return to an old password.",
+      "reinforcement_example": "A bank sets a one-day minimum age so staff cannot change their password ten times in a minute and reuse the original.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-091",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.passwords"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "passwordless",
+      "stem": "A hospital replaces passwords with passkeys that users unlock on their phone with a fingerprint. Which statement about this arrangement is accurate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "The server stores a public key and the private key stays on the device",
+          "correct": true,
+          "rationale": "The device proves possession of the private key by signing a challenge, and the server verifies it with the public key.",
+          "concept": "passwordless"
+        },
+        {
+          "key": "B",
+          "text": "The fingerprint image is sent to the server for matching",
+          "correct": false,
+          "rationale": "The biometric unlocks the key locally and is not transmitted.",
+          "misconception": "Assumes biometric data is verified remotely.",
+          "concept": "biometric-error-rates"
+        },
+        {
+          "key": "C",
+          "text": "The server stores a hash of the user's PIN (personal identification number)",
+          "correct": false,
+          "rationale": "There is no shared secret such as a PIN (personal identification number) for the server to store.",
+          "misconception": "Assumes passwordless still stores a secret on the server.",
+          "concept": "passwordless"
+        },
+        {
+          "key": "D",
+          "text": "A shared secret is held by both the server and the device",
+          "correct": false,
+          "rationale": "Passkeys use asymmetric keys, so there is no shared secret to steal from the server.",
+          "misconception": "Treats passkeys as a form of symmetric secret.",
+          "concept": "passwordless"
+        }
+      ],
+      "explanation": "Passkeys use public-key cryptography. During enrolment the device creates a key pair and gives the server only the public key. The fingerprint or PIN (personal identification number) simply unlocks the private key on the device. A breach of the server therefore yields no secret that can be replayed.",
+      "teaching_point": "Passwordless credentials use key pairs: the server holds a public key and the private key never leaves the device.",
+      "reinforcement_example": "A building society lets customers sign in with a passkey held on their phone, so nothing reusable is stored on its servers.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-092",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.pam"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "jit-vs-vaulting",
+      "stem": "A hospital's legacy backup appliance supports only one built-in local administrator account and cannot use federated, temporary or individual accounts. A vendor technician visits twice a year for approved maintenance, and the audit team wants to know who held the administrator login and when. The team wants that secret stored securely, issued only on approval and changed after use. Which privileged access management capability is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Just-in-time permissions",
+          "correct": false,
+          "rationale": "Just-in-time elevation raises a person's own account for a window, and the appliance has no separate account to elevate.",
+          "misconception": "Assumes an individual account exists to be elevated.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "B",
+          "text": "Ephemeral credentials",
+          "correct": false,
+          "rationale": "Ephemeral credentials are created for one session and expire, which the appliance cannot accept.",
+          "misconception": "Overlooks that the appliance cannot take temporary accounts.",
+          "concept": "ephemeral-credentials"
+        },
+        {
+          "key": "C",
+          "text": "Attribute-based access control",
+          "correct": false,
+          "rationale": "It decides access from attributes at request time but does not store or rotate the appliance's password.",
+          "misconception": "Thinks a policy model manages the secret itself.",
+          "concept": "abac"
+        },
+        {
+          "key": "D",
+          "text": "Password vaulting",
+          "correct": true,
+          "rationale": "The vault holds the static account's password, releases it on approval through check-out and rotates it afterwards.",
+          "concept": "password-vaulting"
+        }
+      ],
+      "explanation": "The appliance forces a single long-lived account, so the secret has to be protected rather than avoided. A vault stores it, releases it to an approved person for a limited time, records who used it and changes it afterwards. Just-in-time and ephemeral approaches need the target to support separate or temporary accounts.",
+      "teaching_point": "Password vaulting protects and rotates a static shared credential when the target cannot use temporary accounts.",
+      "reinforcement_example": "A council keeps the root password for an old firewall in a vault, and each use needs approval and ends with the password being changed.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-093",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.pam"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "ephemeral-credentials",
+      "stem": "A deployment pipeline pushes to a cloud account several times a day. Security wants no durable secret stored in the pipeline, and a leaked credential should be useless within minutes. Which approach is BEST?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A stored access key rotated every quarter",
+          "correct": false,
+          "rationale": "A key valid for months is still useful to anyone who steals it, and quarterly rotation is far slower than minutes.",
+          "misconception": "Treats occasional rotation as equivalent to expiry.",
+          "concept": "password-vaulting"
+        },
+        {
+          "key": "B",
+          "text": "A permanent administrator role for the pipeline",
+          "correct": false,
+          "rationale": "Permanent rights are standing privilege and keep any leaked secret valuable.",
+          "misconception": "Prefers convenience over time-limited rights.",
+          "concept": "least-privilege"
+        },
+        {
+          "key": "C",
+          "text": "Short-lived tokens issued for each pipeline run",
+          "correct": true,
+          "rationale": "A token created for one run expires within minutes, so a leaked copy soon becomes worthless and nothing durable is stored.",
+          "concept": "ephemeral-credentials"
+        },
+        {
+          "key": "D",
+          "text": "One service account key shared by all pipelines",
+          "correct": false,
+          "rationale": "A shared long-lived key widens exposure and cannot be revoked for one pipeline alone.",
+          "misconception": "Treats sharing as simplifying risk.",
+          "concept": "least-privilege"
+        }
+      ],
+      "explanation": "Ephemeral credentials are generated on demand for a single task or session and expire automatically. A stolen copy is useful only for minutes, and nothing long-lived has to be stored. Rotation helps but still leaves a secret valid for weeks or months.",
+      "teaching_point": "Ephemeral credentials expire quickly, so even a leaked one has little value.",
+      "reinforcement_example": "A build system requests a ten-minute database login each time it runs its tests and never stores any password.",
+      "refs": [
+        "official:4.6"
+      ]
+    },
+    {
+      "id": "4.6-094",
+      "objective_id": "4.6",
+      "topics": [
+        "4.6.pam"
+      ],
+      "type": "multi",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "jit-vs-vaulting",
+      "stem": "A software firm adopts just-in-time permissions for production administration. Which TWO outcomes does this directly deliver? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "The administrator password is changed after every check-out",
+          "correct": false,
+          "rationale": "That is password vaulting with rotation, which protects a credential rather than limiting when rights exist.",
+          "misconception": "Mixes up vaulting with time-limited rights.",
+          "concept": "password-vaulting"
+        },
+        {
+          "key": "B",
+          "text": "Credentials are generated for one session and never stored",
+          "correct": false,
+          "rationale": "That describes ephemeral credentials, which concern how a credential is made, not when rights exist.",
+          "misconception": "Mixes up credential lifetime with permission lifetime.",
+          "concept": "ephemeral-credentials"
+        },
+        {
+          "key": "C",
+          "text": "Each engineer's identity is verified before the account is created",
+          "correct": false,
+          "rationale": "That is identity proofing at enrolment.",
+          "misconception": "Mixes up enrolment checks with elevation.",
+          "concept": "identity-proofing"
+        },
+        {
+          "key": "D",
+          "text": "Engineers hold no standing administrator rights between approved tasks",
+          "correct": true,
+          "rationale": "Rights exist only while approved work is in progress.",
+          "concept": "jit-vs-vaulting"
+        },
+        {
+          "key": "E",
+          "text": "Elevated rights expire automatically when the approved window ends",
+          "correct": true,
+          "rationale": "Automatic expiry removes the need to remember to take rights away.",
+          "concept": "jit-vs-vaulting"
+        }
+      ],
+      "explanation": "Just-in-time permissions are about when privilege exists. Rights are granted for approved work and removed when the window closes, so nobody holds standing administrator access. Rotating a password, generating single-use credentials and proving identity at enrolment are related controls but different ones.",
+      "teaching_point": "Just-in-time permissions remove standing privilege and expire rights automatically.",
+      "reinforcement_example": "A hospital's database administrators request a two-hour production role through a ticket, and it disappears at the end of the window without anyone removing it.",
+      "refs": [
+        "official:4.6"
+      ]
     }
   ]
 }

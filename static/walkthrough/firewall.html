@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firewall rules, step by step</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<main class="deck" aria-label="Worked example of a firewall performance-based question">
+  <header class="bar"><span class="bar-title">Firewall performance-based question: a worked example</span><span id="count" class="muted"></span></header>
+
+  <section class="slide" data-id="title">
+    <h1>Firewall rules, step by step</h1>
+    <p class="lead">A worked example of the firewall performance-based question, from the sentence to a tested ruleset.</p>
+    <p data-step="1">Press <strong>Next</strong> or the right arrow key to step through, or press <strong>Play</strong> to watch it run.</p>
+    <p data-step="2" class="muted">This is a made-up example, not a question from the bank.</p>
+  </section>
+
+  <section class="slide" data-id="task">
+    <h2>The task</h2>
+    <p>A small library has staff PCs, guest Wi-Fi, a catalogue server and an admin PC. Write the rules.</p>
+    <div class="cols">
+      <ol class="needs">
+        <li data-step="1">Staff PCs use the catalogue over HTTPS (TCP 443).</li>
+        <li data-step="2">The admin PC manages the catalogue over SSH (TCP 22).</li>
+        <li data-step="3">Guests on Wi-Fi may browse the web (ports 80 and 443), but must <strong>never</strong> reach the catalogue.</li>
+      </ol>
+      <table class="nets" aria-label="Networks">
+        <thead><tr><th>Network</th><th>Address</th></tr></thead>
+        <tbody>
+          <tr><td>Staff PCs</td><td>10.20.1.0/24</td></tr>
+          <tr><td>Guest Wi-Fi</td><td>10.20.50.0/24</td></tr>
+          <tr><td>Catalogue server</td><td>10.20.10.5</td></tr>
+          <tr><td>Admin PC</td><td>10.20.99.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p data-step="4" class="note">Allow only what is asked for. Return traffic is allowed automatically, so you never write a rule for the reply.</p>
+  </section>
+
+  <section class="slide" data-id="anatomy">
+    <h2>How a rule reads</h2>
+    <div id="anatomy" class="tablewrap"></div>
+    <ul class="points">
+      <li data-step="1">Five cells: <strong>who sends</strong>, <strong>who receives</strong>, <strong>protocol</strong>, <strong>port</strong>, <strong>allow or deny</strong>. &ldquo;Any&rdquo; matches everything in that cell.</li>
+      <li data-step="2">The firewall reads from the <strong>top</strong>. The <strong>first rule that matches</strong> decides, and it stops there.</li>
+      <li data-step="3">If nothing matches, the <strong>implicit deny</strong> at the bottom blocks it. You do not write that rule.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="method">
+    <h2>Four steps, every time</h2>
+    <ol class="method">
+      <li data-step="1"><strong>One line per need.</strong> Who, to what, over which protocol and port, allow or deny.</li>
+      <li data-step="2"><strong>Spot the exceptions.</strong> The words &ldquo;never&rdquo;, &ldquo;except&rdquo; and &ldquo;must not&rdquo; each mean a Deny rule.</li>
+      <li data-step="3"><strong>Order them.</strong> Specific rules go above general ones, so the exception is not swallowed.</li>
+      <li data-step="4"><strong>Test every case.</strong> Run each traffic case down your rules, top to bottom, until one matches.</li>
+    </ol>
+  </section>
+
+  <section class="slide" data-id="build">
+    <h2>Turn each need into a rule</h2>
+    <div class="cols build">
+      <ol class="needs small">
+        <li id="n1">Staff PCs use the catalogue over HTTPS (TCP 443).</li>
+        <li id="n2">The admin PC manages the catalogue over SSH (TCP 22).</li>
+        <li id="n3">Guests may browse the web (80 and 443), but never reach the catalogue.</li>
+      </ol>
+      <div id="buildTable" class="tablewrap"></div>
+    </div>
+    <p id="buildNote" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="order">
+    <h2>The trap: order</h2>
+    <div id="orderTable" class="tablewrap"></div>
+    <p id="orderTest" class="testline"></p>
+    <p id="orderNote" class="note"></p>
+  </section>
+
+  <section class="slide" data-id="final">
+    <h2>The finished ruleset</h2>
+    <div id="finalTable" class="tablewrap"></div>
+    <ul class="points">
+      <li data-step="1">The <strong>exception</strong> (the Deny) sits at the top.</li>
+      <li data-step="2">Then the <strong>general allows</strong> that it would otherwise cut across.</li>
+      <li data-step="3">Last, the <strong>implicit deny</strong> catches everything nobody asked for.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="tests">
+    <h2>Test every case</h2>
+    <div class="cols tests">
+      <div id="testTable" class="tablewrap"></div>
+      <div id="testCard" class="card"></div>
+    </div>
+  </section>
+
+  <section class="slide" data-id="slips">
+    <h2>Where marks are lost</h2>
+    <ul class="points">
+      <li data-step="1">Source and destination <strong>the wrong way round</strong>.</li>
+      <li data-step="2">A broad Allow (such as Any to Any) <strong>above</strong> a narrow Deny. It matches first.</li>
+      <li data-step="3">Adding Allow rules <strong>nobody asked for</strong>.</li>
+      <li data-step="4">Forgetting that a &ldquo;never&rdquo; needs <strong>its own Deny</strong>.</li>
+      <li data-step="5">Ping (ICMP) has <strong>no port</strong>, so the port must be Any.</li>
+      <li data-step="6">The score counts allowed and blocked traffic <strong>equally</strong>. An empty ruleset, or one Allow Any to Any, scores only half.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="check">
+    <h2>Before you submit</h2>
+    <ul class="checks">
+      <li data-step="1">One rule per need, in the right direction.</li>
+      <li data-step="2">Every &ldquo;never&rdquo; or &ldquo;except&rdquo; has its own Deny.</li>
+      <li data-step="3">Specific above general.</li>
+      <li data-step="4">No extra Allow rules.</li>
+      <li data-step="5">Ping and ESP: port Any.</li>
+      <li data-step="6">Each traffic case run down the list, top to bottom.</li>
+    </ul>
+  </section>
+
+  <footer class="controls">
+    <button id="prev" type="button">Back</button>
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <button id="next" type="button" class="primary">Next</button>
+    <div id="dots" class="dots" aria-hidden="true"></div>
+  </footer>
+  <p id="caption" class="sr-only" aria-live="polite"></p>
+</main>
+<script src="deck.js"></script>
+<script src="firewall.js"></script>
+</body>
+</html>

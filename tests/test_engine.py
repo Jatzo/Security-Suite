@@ -578,6 +578,250 @@ def test_a_running_mock_cannot_be_challenged(client, tutor):
     tutor.abandon(sid)
 
 
+# ------------------------------------------------------------------ weak areas
+def _answer_n(t: Tutor, objective: str, n: int, right: bool) -> None:
+    sid = t.start_practice(objectives=[objective], n=n)
+    for _ in range(n):
+        answer_current(t, sid, right)
+        t.advance(sid)
+
+
+def test_weak_areas_on_an_empty_database(tutor):
+    w = tutor.weak_areas()
+    assert len(w["objectives"]) == len(tutor.b.objectives_by_id)
+    assert {o["state"] for o in w["objectives"]} == {"not_started"}
+    assert w["pbq"] == []
+
+
+def test_weak_areas_ranks_weakest_first_and_keeps_thin_samples_out(tutor):
+    _answer_n(tutor, "1.1", 3, False)
+    _answer_n(tutor, "1.2", 3, True)
+    _answer_n(tutor, "1.3", 3, False)
+    _answer_n(tutor, "1.4", 3, True)
+    sid = tutor.start_practice(objectives=["2.1"], n=3)
+    answer_current(tutor, sid, False)
+    by_id = {o["id"]: o for o in tutor.weak_areas()["objectives"]}
+    assert by_id["1.1"]["state"] == "weak" and by_id["1.2"]["state"] == "ok"
+    assert by_id["2.1"]["state"] == "thin" and by_id["2.2"]["state"] == "not_started"
+    order = [o["id"] for o in tutor.weak_areas()["objectives"]]
+    assert set(order[:2]) == {"1.1", "1.3"} and order[-1] != "1.1"
+    assert by_id["1.1"]["weak_topics"] and by_id["1.1"]["lessons"]
+
+
+def test_weak_areas_counts_first_attempts_only(tutor):
+    _answer_n(tutor, "1.1", 3, False)
+    # Wrong answers add follow-up questions, so take the questions actually answered from the log.
+    qids = [r["question_id"] for r in tutor.conn.execute("SELECT question_id FROM attempts")]
+    before = {o["id"]: o for o in tutor.weak_areas()["objectives"]}["1.1"]
+    for qid in qids:
+        again = tutor.create_session("practice", [qid], "repeat")
+        answer_current(tutor, again, True)
+    after = {o["id"]: o for o in tutor.weak_areas()["objectives"]}["1.1"]
+    assert before["first_attempts"] == len(qids) >= 3 and before["accuracy"] == 0
+    assert after["first_attempts"] == before["first_attempts"] and after["accuracy"] == 0
+
+
+def test_weak_areas_leaks_no_answers(client, tutor):
+    _answer_n(tutor, "1.1", 3, False)
+    body = client.get("/api/weak-areas").get_json()
+    assert not SECRET_KEYS & set(_walk_keys(body))
+    assert "qid" not in json.dumps(body) and "question_id" not in json.dumps(body)
+
+
+def test_contrast_drill_can_be_started_from_an_unordered_pair(tutor):
+    for _ in range(2):
+        sid = tutor.start_practice(topics=["1.1.categories"], n=3)
+        answer_current(tutor, sid, False)
+    pair = tutor.confusion_pairs()[0]
+    cid = tutor.start_contrast(tags=[pair["correct"], pair["chosen"]])
+    assert tutor.session_state(cid)["kind"] == "contrast"
+    with pytest.raises(TutorError):
+        tutor.start_contrast(tags=["no-such-concept", "other-concept"])
+
+
+def test_merged_pairs_ignore_direction_and_keep_the_biggest_first():
+    rows = [{"chosen": "a", "correct": "b", "count": 3}, {"chosen": "b", "correct": "a", "count": 2},
+            {"chosen": "c", "correct": "d", "count": 4}]
+    out = Tutor._merged_pairs(rows)
+    assert out == [{"count": 5, "tags": ["a", "b"]}, {"count": 4, "tags": ["c", "d"]}]
+
+
+def test_contrast_tags_must_be_a_list_of_text(tutor):
+    for bad in (5, {"a": 1}, [1, 2]):
+        with pytest.raises(TutorError):
+            tutor.start_contrast(tags=bad)
+
+
+# ------------------------------------------------------------------ unseen questions
+def test_unseen_summary_counts_only_practice_questions_never_answered(tutor):
+    before = tutor.unseen_summary()
+    assert before["unseen"] == before["total"] > 0
+    sid = tutor.start_practice(objectives=["1.1"], n=3)
+    answer_current(tutor, sid, True)
+    after = tutor.unseen_summary()
+    row = next(o for o in after["objectives"] if o["id"] == "1.1")
+    old = next(o for o in before["objectives"] if o["id"] == "1.1")
+    assert row["unseen"] == old["unseen"] - 1 and row["total"] == old["total"]
+    mock_only = {q["id"] for q in tutor.b.questions if q.get("mock_only")}
+    practice = {q["id"] for q in tutor.b.practice_questions}
+    assert not mock_only & practice
+
+
+def test_unseen_only_practice_never_repeats_an_answered_question(tutor):
+    sid = tutor.start_practice(objectives=["1.1"], n=4)
+    for _ in range(2):
+        answer_current(tutor, sid, True)
+        tutor.advance(sid)
+    answered = {r["question_id"] for r in tutor.conn.execute("SELECT question_id FROM attempts")}
+    new = tutor.start_practice(objectives=["1.1"], n=10, unseen_only=True)
+    ids = {i["qid"] for i in json.loads(tutor._session(new)["items_json"])}
+    assert ids and not ids & answered
+
+
+def test_unseen_only_practice_refuses_when_nothing_is_left(tutor):
+    for q in tutor.b.practice_questions:
+        if q["objective_id"] == "1.1" and q["type"] in ("single", "multi"):
+            sid = tutor.create_session("practice", [q["id"]], "x")
+            answer_current(tutor, sid, True)
+    with pytest.raises(TutorError):
+        tutor.start_practice(objectives=["1.1"], unseen_only=True)
+
+
+def test_unseen_api_leaks_nothing_and_only_true_means_unseen_only(client, tutor):
+    body = client.get("/api/unseen").get_json()
+    assert not SECRET_KEYS & set(_walk_keys(body))
+    assert "stem" not in json.dumps(body) and "qid" not in json.dumps(body)
+    def title(flag):
+        r = client.post("/api/sessions", json={"kind": "practice", "objectives": ["1.1"], "n": 3, "unseen_only": flag},
+                        headers=HDR)
+        assert r.status_code == 200
+        return tutor.session_state(r.get_json()["session_id"])["title"]
+    assert title(True).endswith("(unseen questions)")
+    assert not title("yes").endswith("(unseen questions)")
+
+
+# ------------------------------------------------------------------ quick recall
+def _q(stem, options, qtype="single"):
+    return {"type": qtype, "stem": stem, "options": [{"text": t} for t in options]}
+
+
+def test_quick_recall_is_short_single_answer_without_an_exhibit():
+    short = ["Hot site", "Cold site", "Warm site", "Mobile site"]
+    assert Tutor._is_quick_recall(_q("Which site type is ready to run now?", short))
+    assert not Tutor._is_quick_recall(_q("Which site type is ready to run now?", short, qtype="multi"))
+    assert not Tutor._is_quick_recall(_q("Read the log.\n```\nline 1\n```\nWhich host is infected?", short))
+    assert not Tutor._is_quick_recall(_q("Which site type is ready to run now?", short[:3] + ["A site that holds copies of every file"]))
+    assert not Tutor._is_quick_recall(_q("word " * 40, short))
+
+
+def test_quick_recall_ignores_bracketed_acronym_expansions():
+    options = ["SAE (Simultaneous Authentication of Equals)", "EAP (Extensible Authentication Protocol)", "WEP", "WPS"]
+    assert Tutor._is_quick_recall(_q("Which protocol replaced the four-way handshake?", options))
+
+
+def test_quick_recall_practice_draws_only_matching_questions(tutor, monkeypatch):
+    chosen = {q["id"] for q in tutor.b.practice_questions if q["type"] == "single"}
+    keep = set(sorted(chosen)[:6])
+    monkeypatch.setattr(Tutor, "_is_quick_recall", staticmethod(lambda q: q["id"] in keep))
+    sid = tutor.start_practice(n=10, quick_recall=True)
+    ids = {i["qid"] for i in json.loads(tutor._session(sid)["items_json"])}
+    assert ids and ids <= keep
+    assert tutor.session_state(sid)["title"].endswith("(quick recall)")
+
+
+def test_quick_recall_refuses_when_nothing_matches(tutor):
+    # The synthetic content has long options, so nothing counts as quick recall.
+    with pytest.raises(TutorError):
+        tutor.start_practice(n=5, quick_recall=True)
+
+
+def test_api_only_true_turns_quick_recall_on(client, tutor, monkeypatch):
+    keep = {q["id"] for q in tutor.b.practice_questions if q["type"] == "single"}
+    monkeypatch.setattr(Tutor, "_is_quick_recall", staticmethod(lambda q: q["id"] in keep))
+
+    def title(flag):
+        r = client.post("/api/sessions", json={"kind": "practice", "n": 3, "quick_recall": flag}, headers=HDR)
+        assert r.status_code == 200
+        return tutor.session_state(r.get_json()["session_id"])["title"]
+    assert title(True).endswith("(quick recall)")
+    assert not title("yes").endswith("(quick recall)")
+
+
+# ------------------------------------------------------------------ exam day sheet and acronym study
+def test_acronym_study_orders_by_how_often_an_acronym_is_met():
+    from types import SimpleNamespace
+    questions = {
+        "a": {"stem": "A SIEM (security information and event management) alert fires.", "options": [{"text": "EDR"}, {"text": "IPS"}]},
+        "b": {"stem": "Which SIEM rule is best?", "options": [{"text": "SIEM"}, {"text": "WAF"}]},
+        "c": {"stem": "A SIEM feeds the SOC.", "options": [{"text": "EDR"}]},
+        "d": {"stem": "Retired question about DLP.", "retired": True, "options": []},
+    }
+    acronyms = [{"acronym": "DLP", "expansion": "Data Loss Prevention"}, {"acronym": "EDR", "expansion": "Endpoint Detection\n and Response"},
+                {"acronym": "SIEM", "expansion": "Security Information and Event Management"},
+                {"acronym": "WAF", "expansion": "Web Application Firewall"}, {"acronym": "SOC", "expansion": "Security Operations Center"}]
+    out = Tutor.acronym_study(SimpleNamespace(b=SimpleNamespace(acronyms=acronyms, questions_by_id=questions)))
+    order = [(r["acronym"], r["questions"], r["tier"]) for r in out["rows"]]
+    # SIEM is in three questions (tier 1, counted once per question); the bracketed expansion is ignored.
+    assert order == [("SIEM", 3, 1), ("EDR", 2, 2), ("SOC", 1, 2), ("WAF", 1, 2), ("DLP", 0, 3)]
+    assert out["tiers"] == {1: 1, 2: 3, 3: 1}
+    assert next(r for r in out["rows"] if r["acronym"] == "EDR")["expansion"] == "Endpoint Detection and Response"
+
+
+def test_acronym_study_lists_every_official_acronym_once(tutor):
+    out = tutor.acronym_study()
+    assert len(out["rows"]) == len(tutor.b.acronyms)
+    assert sum(out["tiers"].values()) == len(out["rows"])
+    assert [r["tier"] for r in out["rows"]] == sorted(r["tier"] for r in out["rows"])
+
+
+def test_exam_day_sheet_and_acronym_api(client):
+    sheet = client.get("/api/exam-day-sheet").get_json()["html"]
+    assert "mix-ups" in sheet
+    assert "—" not in sheet and "<script" not in sheet
+    body = client.get("/api/acronym-study").get_json()
+    assert not SECRET_KEYS & set(_walk_keys(body))
+    assert set(body["tiers"]) == {"1", "2", "3"}
+
+
+def test_analytics_first_try_ignores_repeats(tutor):
+    qid = next(q["id"] for q in tutor.b.practice_questions if q["objective_id"] == "1.1" and q["type"] == "single")
+    topic = tutor.b.questions_by_id[qid]["topics"][0]
+
+    def first_try():
+        obj = next(o for o in tutor.analytics()["objectives"] if o["id"] == "1.1")
+        return obj["first_try"], next(t for t in obj["topics"] if t["id"] == topic)["first_try"]
+
+    assert first_try()[0] == {"accuracy": None, "n": 0}
+    answer_current(tutor, tutor.create_session("practice", [qid], "x"), False)
+    assert first_try()[0] == {"accuracy": 0.0, "n": 1}
+    answer_current(tutor, tutor.create_session("practice", [qid], "x"), True)
+    obj_first, topic_first = first_try()
+    assert obj_first == {"accuracy": 0.0, "n": 1} and topic_first == {"accuracy": 0.0, "n": 1}
+
+
+def test_unseen_only_mock_never_includes_an_answered_question(tutor):
+    for q in tutor.b.practice_questions[:12]:
+        answer_current(tutor, tutor.create_session("practice", [q["id"]], "x"), True)
+    seen = tutor._answered_ids()
+    sid = tutor.start_mock("half", unseen_only=True)
+    ids = [i["qid"] for i in json.loads(tutor._session(sid)["items_json"])]
+    assert len(ids) == 45 and not set(ids) & seen
+
+
+def test_unseen_only_mock_refuses_instead_of_falling_back_to_repeats(client, tutor):
+    left = {q["id"] for q in tutor.b.questions[:5]}
+    for q in tutor.b.questions:
+        if q["id"] not in left:
+            answer_current(tutor, tutor.create_session("practice", [q["id"]], "x"), True)
+    with pytest.raises(TutorError) as e:
+        tutor.start_mock("half", unseen_only=True)
+    assert e.value.status == 409 and "unseen" in str(e.value)
+    r = client.post("/api/sessions", json={"kind": "mock", "length": "half", "unseen_only": True}, headers=HDR)
+    assert r.status_code == 409
+    r = client.post("/api/sessions", json={"kind": "mock", "length": "half", "unseen_only": "yes"}, headers=HDR)
+    assert r.status_code == 200
+
+
 def test_the_page_keeps_the_built_by_jatzo_credit_and_licence_notice(client):
     page = client.get("/").get_data(as_text=True)
     assert "Built by Jatzo" in page and 'href="https://jatzo.co.uk/' in page
@@ -585,3 +829,7 @@ def test_the_page_keeps_the_built_by_jatzo_credit_and_licence_notice(client):
     assert client.get("/static/brand/jatzo-48.png").status_code == 200
     notice = client.get("/notice")
     assert notice.status_code == 200 and "section 7(b)" in notice.get_data(as_text=True)
+
+
+def test_acronym_study_says_when_the_official_list_is_ready(tutor):
+    assert tutor.acronym_study()["official_ready"] is True

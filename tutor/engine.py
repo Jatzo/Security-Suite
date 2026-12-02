@@ -14,6 +14,7 @@ import secrets
 import sqlite3
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Callable
 
 from . import db as dbm
@@ -45,7 +46,10 @@ SESSION_LABELS = {
 MAX_REVIEW_QUESTIONS = 30
 # How many of the 10 end-of-day quiz questions go to topics that are due for review.
 DAILY_QUIZ_REVIEW_QUESTIONS = 5
-MANUAL_ACTIVITIES = {"recall", "exam_technique", "mock_review"}
+MANUAL_ACTIVITIES = {"recall", "exam_technique", "mock_review", "slideshows", "challenge"}
+# A hand-written plan for the last days before the exam (data/final_days.json). It replaces what the generated plan
+# had for those dates, and is ignored if the exam date it was written for has changed.
+FINAL_DAYS_FILE = Path(__file__).resolve().parent.parent / "data" / "final_days.json"
 PBQ_TYPES = {t for t in QUESTION_TYPES if t.startswith("pbq")}
 # An attempt at a question never answered before. Repeats score about 20 points higher than first
 # attempts, so scores that should predict the real exam count first attempts only.
@@ -53,6 +57,20 @@ FIRST_ATTEMPT = "NOT EXISTS (SELECT 1 FROM attempts p WHERE p.question_id = a.qu
 # Heuristic: below this many first attempts a measure is too noisy (about plus or minus 9 points at 30)
 # and readiness falls back to all attempts, saying so.
 FIRST_ATTEMPT_MIN = 30
+# Weak areas tab heuristic: an objective is weak when its first-attempt accuracy, pulled towards the
+# line by WEAK_PRIOR_N imaginary answers at the line, falls below it. With under WEAK_MIN_N first
+# answers it is listed as too thin to judge rather than weak or fine.
+WEAK_LINE = 0.75
+WEAK_PRIOR_N = 3
+WEAK_MIN_N = 3
+# Quick recall practice: the short, term-style questions CompTIA's public samples lean towards. A question
+# counts when it is single answer, has no exhibit, and its stem and every option are short. Words inside
+# brackets (acronym expansions) are not counted, so a bracketed expansion never makes a term look long.
+RECALL_MAX_STEM_WORDS = 35
+RECALL_MAX_OPTION_WORDS = 4
+# Acronym study order: an acronym that appears in this many questions or more is "met often" (tier 1),
+# in at least one is tier 2, and in none is tier 3.
+ACRONYM_OFTEN = 3
 
 
 class TutorError(Exception):
@@ -207,10 +225,41 @@ class Tutor:
             return self.regenerate_plan("rebalanced: " + ", ".join(parts))
         return plan
 
+    def _with_final_days(self, plan: dict) -> dict:
+        """Lay the hand-written final-days plan over the generated one. Read-only: nothing is stored."""
+        try:
+            data = json.loads(FINAL_DAYS_FILE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return plan
+        if not isinstance(data, dict) or data.get("exam_date") != plan.get("exam_date"):
+            return plan
+        days = list(plan["days"])
+        by_date = {d["date"]: i for i, d in enumerate(days)}
+        for entry in data.get("days", []):
+            try:
+                acts = [{"kind": str(a["kind"]), "label": str(a["label"]), "minutes": int(a.get("minutes", 0)),
+                         "ref": a.get("ref")} for a in entry["activities"]]
+                base = days[by_date[entry["date"]]] if entry["date"] in by_date else {
+                    "day": days[-1]["day"] + 1, "date": entry["date"], "type": "final", "lessons": [], "warnings": []}
+                merged = {**base, "title": str(entry["title"]), "activities": acts, "lessons": [],
+                          "objectives": list(entry.get("objectives", [])), "warnings": list(entry.get("warnings", [])),
+                          "completion_criteria": list(entry.get("completion_criteria", [])),
+                          "est_minutes": sum(a["minutes"] for a in acts)}
+            except (KeyError, TypeError, ValueError):
+                continue
+            if entry["date"] in by_date:
+                days[by_date[entry["date"]]] = merged
+            else:
+                by_date[entry["date"]] = len(days)
+                days.append(merged)
+        days.sort(key=lambda d: d["date"])
+        return {**plan, "days": days, "total_days": max(plan.get("total_days", 0), len(days))}
+
     def plan_with_status(self) -> dict | None:
         plan = self.ensure_plan_current()
         if plan is None:
             return None
+        plan = self._with_final_days(plan)
         today = self.today()
         done_lessons = self.completed_lessons()
         # A session belongs to the study day of its last answer (same clock as everything else).
@@ -220,9 +269,12 @@ class Tutor:
         by_day_kind: dict[tuple[str, str], int] = defaultdict(int)
         domain_quiz_done: set[str] = set()
         mocks_done = 0
+        unseen_mock_days: set[str] = set()
         for s in sessions:
             day = s["answered_day"] or _local_day(s["completed_at"])
             by_day_kind[(day, s["kind"])] += 1
+            if s["kind"] == "mock" and json.loads(s["config_json"] or "{}").get("unseen_only"):
+                unseen_mock_days.add(day)
             if s["kind"] == "domain_quiz":
                 domain_quiz_done.add(str(json.loads(s["config_json"]).get("domain")))
             if s["kind"] == "mock":
@@ -258,6 +310,8 @@ class Tutor:
                 elif k == "mock":
                     mock_counter += 1
                     ok = mocks_done >= mock_counter
+                elif k == "unseen_mock":
+                    ok = dd in unseen_mock_days
                 elif k in MANUAL_ACTIVITIES:
                     ok = (dd, f"manual:{k}") in manual
                 else:
@@ -406,6 +460,9 @@ class Tutor:
             out[r["question_id"]] = selector.QuestionHistory(r["n"], date.fromisoformat(last["answered_on"]),
                                                              bool(last["correct"]))
         return out
+
+    def _answered_ids(self) -> set[str]:
+        return {r["question_id"] for r in self.conn.execute("SELECT DISTINCT question_id FROM attempts")}
 
     def concept_history(self) -> dict[str, int]:
         """Times each concept has been answered, across every question that tests it."""
@@ -1071,33 +1128,143 @@ class Tutor:
         qids = selector.diagnostic_set(self.b.practice_questions, self.objective_ids, self.rng())
         return self.create_session("diagnostic", qids, "Diagnostic assessment")
 
-    def start_mock(self, length: str = "full") -> int:
+    def challenge_set(self) -> dict:
+        """The challenge questions as the learner first sees them: no answers, no objective, shuffled options.
+        Nothing is read from or written to the progress database."""
+        rng = self.rng()
+        out = []
+        for q in self.b.challenge_questions:
+            keys = [o["key"] for o in q["options"]]
+            rng.shuffle(keys)
+            out.append(self.public_question(q, {"order": keys}))
+        rng.shuffle(out)
+        return {"total": len(out), "questions": out}
+
+    def challenge_check(self, qid: str, choices: Any) -> dict:
+        """Mark one challenge answer and explain it. Stateless: nothing is stored and no score is affected."""
+        q = next((c for c in self.b.challenge_questions if c["id"] == qid), None)
+        if q is None:
+            raise TutorError("No such challenge question.", 404)
+        if not isinstance(choices, list) or not all(isinstance(c, str) for c in choices):
+            raise TutorError("Choose an answer first.")
+        keys = {o["key"] for o in q["options"]}
+        chosen = sorted(set(choices))
+        need = q.get("select", 1)
+        if not chosen or not set(chosen) <= keys or len(chosen) != need:
+            raise TutorError(f"Choose exactly {need} answer{'s' if need != 1 else ''}.")
+        right = sorted(o["key"] for o in q["options"] if o["correct"])
+        return {"correct": chosen == right, "chosen": chosen, "correct_keys": right,
+                "options": [{"key": o["key"], "correct": o["correct"], "rationale_html": render(o["rationale"])}
+                            for o in q["options"]],
+                "explanation_html": render(q["explanation"]), "teaching_point": q["teaching_point"],
+                "objective_id": q["objective_id"],
+                "objective_title": self.b.objectives_by_id[q["objective_id"]]["title"]}
+
+    def start_mock(self, length: str = "full", unseen_only: bool = False) -> int:
         total, minutes = (90, 90) if length == "full" else (45, 45)
-        qids = selector.mock_set(self.b.questions, self.question_history(), self.today(), self.rng(), total,
-                                 pbq_count=4 if length == "full" else 2, concept_history=self.concept_history())
+        pbq_count = 4 if length == "full" else 2
+        pool = self.b.questions
+        if unseen_only:
+            # Only questions never answered in any session. Refuse rather than quietly fall back to repeats.
+            seen = self._answered_ids()
+            pool = [q for q in pool if q["id"] not in seen]
+        qids = selector.mock_set(pool, self.question_history(), self.today(), self.rng(), total,
+                                 pbq_count=pbq_count, concept_history=self.concept_history())
+        if unseen_only:
+            pbqs = sum(1 for qid in qids if self.b.questions_by_id[qid]["type"].startswith("pbq"))
+            if len(qids) < total or pbqs < pbq_count:
+                raise TutorError(f"Not enough unseen questions for a {length} mock: found {len(qids)} of {total}, "
+                                 f"with {pbqs} of {pbq_count} performance-based questions. "
+                                 "Start the ordinary mock instead.", 409)
         return self.create_session("mock", qids, f"Mock exam ({'full' if length == 'full' else 'half'} length)",
-                                   config={"length": length}, time_limit_sec=minutes * 60)
+                                   config={"length": length, "unseen_only": unseen_only}, time_limit_sec=minutes * 60)
 
     def _pick(self, n: int, **kw: Any) -> list[str]:
         return selector.choose(self.b.practice_questions, self.question_history(), self.topic_levels(), self.today(), n,
                                self.rng(), concept_history=self.concept_history(), **kw)
 
     def start_practice(self, objectives: list[str] | None = None, domains: list[str] | None = None,
-                       topics: list[str] | None = None, n: int = 10, difficulty: int | None = None) -> int:
+                       topics: list[str] | None = None, n: int = 10, difficulty: int | None = None,
+                       unseen_only: bool = False, quick_recall: bool = False) -> int:
         n = max(3, min(int(n), 40))
         for o in objectives or []:
             if o not in self.b.objectives_by_id:
                 raise TutorError(f"Unknown objective {o}.")
+        # Questions never answered before; a session may be shorter than n when fewer are left.
+        seen = self._answered_ids() if unseen_only else None
+        if quick_recall:
+            seen = (seen or set()) | {q["id"] for q in self.b.practice_questions if not self._is_quick_recall(q)}
         qids = self._pick(n, objectives=set(objectives) if objectives else None,
                           domains=set(domains) if domains else None, topics=set(topics) if topics else None,
-                          types={"single", "multi"}, desired_difficulty=difficulty)
+                          types={"single", "multi"}, desired_difficulty=difficulty, exclude=seen)
+        if (unseen_only or quick_recall) and not qids:
+            raise TutorError("No questions of that kind are left there." if quick_recall
+                             else "No unseen questions are left there.", 409)
         if objectives:
             label = "Practice: " + ", ".join(objectives)
         elif domains:
             label = "Practice: Domain " + ", ".join(domains)
         else:
             label = "Practice: mixed"
+        if unseen_only:
+            label += " (unseen questions)"
+        if quick_recall:
+            label += " (quick recall)"
         return self.create_session("practice", qids, label, config={"objectives": objectives, "domains": domains})
+
+    @staticmethod
+    def _is_quick_recall(q: dict) -> bool:
+        """Short term-style question: single answer, no exhibit, short stem, short options."""
+        def words(text: str) -> int:
+            return len(re.sub(r"\([^)]*\)", " ", text).split())
+        return (q["type"] == "single" and "```" not in q["stem"] and words(q["stem"]) <= RECALL_MAX_STEM_WORDS
+                and all(words(o["text"]) <= RECALL_MAX_OPTION_WORDS for o in q["options"]))
+
+    def acronym_study(self) -> dict:
+        """The official acronym list in the order worth learning it: those met most in questions first.
+        Counts questions (stem and options, bracketed expansions ignored) and carries no answers."""
+        used: dict[str, int] = {}
+        for q in self.b.questions_by_id.values():
+            if q.get("retired"):
+                continue
+            found: set[str] = set()
+            for text in [q["stem"]] + [o["text"] for o in q.get("options", [])]:
+                found.update(re.findall(r"\b[A-Z][A-Z0-9]{1,}\b", re.sub(r"\([^)]*\)", " ", text)))
+            for a in found:
+                used[a] = used.get(a, 0) + 1
+        rows = []
+        for a in self.b.acronyms:
+            n = used.get(a["acronym"], 0)
+            rows.append({"acronym": a["acronym"], "expansion": " ".join(a["expansion"].split()), "questions": n,
+                         "tier": 1 if n >= ACRONYM_OFTEN else 2 if n else 3})
+        rows.sort(key=lambda r: (r["tier"], -r["questions"], r["acronym"]))
+        # official_ready is false until the official list has been downloaded (tutor/official.py); the page then
+        # shows how to fetch it, and the acronym quiz never starts with an empty list.
+        return {"rows": rows, "tiers": {t: sum(1 for r in rows if r["tier"] == t) for t in (1, 2, 3)},
+                "official_ready": bool(rows)}
+
+    def unseen_summary(self) -> dict:
+        """How many practice questions have never been answered, per objective. Counts only: no ids,
+        stems or answers. Mock-only questions are held back for mocks and are not counted."""
+        seen = self._answered_ids()
+        per: dict[str, list[int]] = {}
+        pbq = [0, 0]
+        for q in self.b.practice_questions:
+            if q["type"] in ("single", "multi"):
+                c = per.setdefault(q["objective_id"], [0, 0])
+                c[0] += 1
+                c[1] += q["id"] not in seen
+            elif q["type"] in PBQ_TYPES:
+                pbq[0] += 1
+                pbq[1] += q["id"] not in seen
+        rows = []
+        for d in self.b.objectives["domains"]:
+            for o in d["objectives"]:
+                total, unseen = per.get(o["id"], [0, 0])
+                rows.append({"id": o["id"], "title": o["title"], "domain_id": d["id"], "total": total,
+                             "unseen": unseen})
+        return {"objectives": rows, "total": sum(r["total"] for r in rows),
+                "unseen": sum(r["unseen"] for r in rows), "pbq": {"total": pbq[0], "unseen": pbq[1]}}
 
     def start_review(self, n: int | None = None) -> int:
         """One question per due topic, most overdue first. The session is sized to what is due (up to
@@ -1223,10 +1390,16 @@ class Tutor:
         tags = {p["chosen"] for p in self.confusion_pairs()} | {p["correct"] for p in self.confusion_pairs()}
         return {t for q in self.b.practice_questions if q["concept"] in tags for t in q["topics"]}
 
-    def start_contrast(self, chosen: str | None = None, correct: str | None = None) -> int:
+    def start_contrast(self, chosen: str | None = None, correct: str | None = None,
+                       tags: list[str] | None = None) -> int:
         pairs = [p for p in self.confusion_pairs() if p["pending"]] or self.confusion_pairs()
         if chosen and correct:
             pairs = [p for p in pairs if p["chosen"] == chosen and p["correct"] == correct]
+        elif tags:
+            if not (isinstance(tags, list) and all(isinstance(t, str) for t in tags)):
+                raise TutorError("Tags must be a list of concept names.")
+            # Order-free match, so a caller can name a pair without saying which side was the mistake.
+            pairs = [p for p in self.confusion_pairs() if {p["chosen"], p["correct"]} == set(tags)]
         if not pairs:
             raise TutorError("No repeated confusions recorded yet.", 409)
         pair = pairs[0]
@@ -1484,7 +1657,7 @@ class Tutor:
                         return {"kind": "lesson", "lesson_id": l["id"], "label": f"Start lesson {l['id']}: {l['title']}",
                                 "reason": f"Day {day['day']} of your plan."}
                 if k in ("domain_quiz", "cumulative_quiz", "daily_quiz", "mock", "remediation", "pbq_practice",
-                         "contrast"):
+                         "contrast", "unseen_mock", "slideshows", "challenge"):
                     return {"kind": k, "ref": a["ref"], "label": a["label"], "reason": f"Day {day['day']} of your plan."}
         pending = [p for p in self.confusion_pairs() if p["pending"]]
         if pending:
@@ -1669,12 +1842,92 @@ class Tutor:
                  "level": lvl, "label": mm.LEVELS[lvl], "accuracy": round(a, 3), "attempts": cnt}
                 for lvl, a, _, t, cnt in cands[:n] if lvl < mm.PROFICIENT]
 
+    @staticmethod
+    def _merged_pairs(pairs: list[dict], limit: int = 3) -> list[dict]:
+        """Confusion pairs without direction: A-for-B and B-for-A are one pair, so the tab never says
+        which side was the learner's mistake. Most frequent first."""
+        merged: dict[tuple, int] = {}
+        for p in pairs:
+            key = tuple(sorted((p["chosen"], p["correct"])))
+            merged[key] = merged.get(key, 0) + p["count"]
+        top = sorted(merged.items(), key=lambda kv: -kv[1])[:limit]
+        return [{"count": c, "tags": list(k)} for k, c in top]
+
+    def weak_areas(self) -> dict:
+        """Every official objective ranked by first-attempt accuracy, weakest first. Read-only, and it
+        carries counts and names only: no answers, rationales or question ids."""
+        levels = self.topic_levels()
+        by_obj = {r["objective_id"]: (r["n"], r["total"]) for r in self.conn.execute(
+            f"SELECT a.objective_id, COUNT(*) AS n, SUM(a.score) AS total FROM attempts a "
+            f"WHERE {FIRST_ATTEMPT} GROUP BY a.objective_id")}
+        by_topic = {r["topic_id"]: (r["n"], r["total"]) for r in self.conn.execute(
+            f"SELECT t.topic_id, COUNT(*) AS n, SUM(a.score) AS total FROM attempts a JOIN attempt_topics t "
+            f"ON t.attempt_id=a.id WHERE {FIRST_ATTEMPT} GROUP BY t.topic_id")}
+        lapses = {r["topic_id"]: r["lapses"] for r in self.conn.execute("SELECT topic_id, lapses FROM topic_state")}
+        pairs = self.confusion_pairs()
+        pair_tags = {t for p in pairs for t in (p["chosen"], p["correct"])}
+        tag_objectives: dict[str, set[str]] = {}
+        for q in self.b.questions_by_id.values():
+            if q["concept"] in pair_tags:
+                tag_objectives.setdefault(q["concept"], set()).add(q["objective_id"])
+        mock = None
+        for r in self.conn.execute("SELECT id, completed_at, config_json, result_json FROM sessions "
+                                   "WHERE kind='mock' AND status='completed' ORDER BY id DESC"):
+            if json.loads(r["config_json"] or "{}").get("length") == "full" and r["result_json"]:
+                mock = {"completed_at": r["completed_at"],
+                        "by_objective": json.loads(r["result_json"]).get("by_objective", {})}
+                break
+        rows = []
+        for d in self.b.objectives["domains"]:
+            for o in d["objectives"]:
+                n, total = by_obj.get(o["id"], (0, 0.0))
+                shrunk = ((total or 0.0) + WEAK_PRIOR_N * WEAK_LINE) / (n + WEAK_PRIOR_N)
+                topics = []
+                for t in o["topics"]:
+                    tn, tt = by_topic.get(t["id"], (0, 0.0))
+                    acc = tt / tn if tn else None
+                    if tn and (levels[t["id"]] < mm.PRACTISING or (acc is not None and acc < WEAK_LINE)):
+                        topics.append({"id": t["id"], "name": t["name"], "attempts": tn,
+                                       "accuracy": round(acc, 3), "label": mm.LEVELS[levels[t["id"]]],
+                                       "lapses": lapses.get(t["id"], 0)})
+                topics.sort(key=lambda x: x["accuracy"])
+                state = ("not_started" if n == 0 else "thin" if n < WEAK_MIN_N
+                         else "weak" if shrunk < WEAK_LINE else "ok")
+                m = (mock or {}).get("by_objective", {}).get(o["id"])
+                rows.append({
+                    "id": o["id"], "title": o["title"], "domain_id": d["id"], "state": state,
+                    "first_attempts": n, "accuracy": round(total / n, 3) if n else None,
+                    "score": round(shrunk, 3),
+                    "lapses": sum(lapses.get(t["id"], 0) for t in o["topics"]),
+                    "weak_topics": topics,
+                    "lessons": [l["id"] for l in self.b.lessons if l["objective_id"] == o["id"]],
+                    "mock": {"percent": m["percent"], "n": m["n"]} if m else None,
+                    "confusions": self._merged_pairs([p for p in pairs if o["id"] in tag_objectives.get(
+                        p["chosen"], set()) | tag_objectives.get(p["correct"], set())])})
+        weight = {d["id"]: d["weight"] for d in self.b.objectives["domains"]}
+        rows.sort(key=lambda r: ({"weak": 0, "ok": 1, "thin": 2, "not_started": 3}[r["state"]],
+                                 r["score"] if r["state"] == "weak" else 0, -weight[r["domain_id"]],
+                                 tuple(map(int, r["id"].split(".")))))
+        pbq = [{"qtype": r["qtype"], "first_attempts": r["n"], "accuracy": round(r["acc"], 3)}
+               for r in self.conn.execute(
+                   f"SELECT a.qtype, COUNT(*) AS n, AVG(a.score) AS acc FROM attempts a "
+                   f"WHERE a.qtype LIKE 'pbq%' AND {FIRST_ATTEMPT} GROUP BY a.qtype ORDER BY a.qtype")]
+        return {"objectives": rows, "pbq": pbq, "weak_line": WEAK_LINE, "prior_n": WEAK_PRIOR_N, "min_n": WEAK_MIN_N,
+                "mock_date": (mock or {}).get("completed_at")}
+
     def analytics(self) -> dict:
         levels = self.topic_levels()
         obj_levels = self.objective_levels(levels)
         per_topic = {r["topic_id"]: dict(r) for r in self.conn.execute(
             "SELECT t.topic_id, COUNT(*) AS n, AVG(a.score) AS acc, MAX(a.answered_on) AS last FROM attempts a "
             "JOIN attempt_topics t ON t.attempt_id=a.id GROUP BY t.topic_id")}
+        # First tries only: a repeat is partly remembered, so it flatters a topic that a mastery label may call ready.
+        first_topic = {r["topic_id"]: dict(r) for r in self.conn.execute(
+            "SELECT t.topic_id, COUNT(*) AS n, AVG(a.score) AS acc FROM attempts a "
+            f"JOIN attempt_topics t ON t.attempt_id=a.id WHERE {FIRST_ATTEMPT} GROUP BY t.topic_id")}
+        first_obj = {r["objective_id"]: dict(r) for r in self.conn.execute(
+            f"SELECT a.objective_id, COUNT(*) AS n, AVG(a.score) AS acc FROM attempts a WHERE {FIRST_ATTEMPT} "
+            "GROUP BY a.objective_id")}
         state = {r["topic_id"]: dict(r) for r in self.conn.execute("SELECT * FROM topic_state")}
         objectives = []
         for d in self.b.objectives["domains"]:
@@ -1685,10 +1938,12 @@ class Tutor:
                     "id": o["id"], "title": o["title"], "domain_id": d["id"], "level": obj_levels[o["id"]],
                     "label": mm.LEVELS[obj_levels[o["id"]]], "attempts": accs["n"],
                     "accuracy": round(accs["acc"], 3) if accs["acc"] is not None else None,
+                    "first_try": _first_try(first_obj.get(o["id"])),
                     "topics": [{"id": t["id"], "name": t["name"], "level": levels[t["id"]],
                                 "label": mm.LEVELS[levels[t["id"]]],
                                 "attempts": per_topic.get(t["id"], {}).get("n", 0),
                                 "accuracy": round(per_topic[t["id"]]["acc"], 3) if t["id"] in per_topic else None,
+                                "first_try": _first_try(first_topic.get(t["id"])),
                                 "last": per_topic.get(t["id"], {}).get("last"),
                                 "next_review": state.get(t["id"], {}).get("srs_due"),
                                 "lapses": state.get(t["id"], {}).get("lapses", 0)} for t in o["topics"]],
@@ -1716,6 +1971,13 @@ class Tutor:
                 "history": history, "daily": daily, "mistakes": mistakes, "confusions": self.confusion_pairs(1),
                 "readiness": self.readiness(), "levels": mm.LEVELS, "criteria": mm.CRITERIA,
                 "domain_accuracy": self.domain_accuracy()}
+
+
+def _first_try(row: dict | None) -> dict:
+    """Accuracy and count over questions answered for the first time; accuracy is None with no first tries."""
+    if not row or not row["n"]:
+        return {"accuracy": None, "n": 0}
+    return {"accuracy": round(row["acc"], 3), "n": row["n"]}
 
 
 def _local_day(utc_iso: str | None) -> str:

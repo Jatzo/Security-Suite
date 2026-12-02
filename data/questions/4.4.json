@@ -1295,6 +1295,1886 @@
         "official:4.4"
       ],
       "mock_only": true
+    },
+    {
+      "id": "4.4-pbq02",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities",
+        "4.4.tools"
+      ],
+      "type": "pbq_log",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "siem-alert-triage",
+      "stem": "A SIEM has grouped events from several sources into one morning timeline after an analyst was alerted to unusual behaviour on a finance PC. Click the lines that belong to the incident, then answer the questions.",
+      "log_source": "SIEM event timeline (mail gateway, proxy, endpoint, firewall, authentication)",
+      "log": [
+        "2026-10-27T08:41:12Z auth     LOGIN_OK   user=l.hughes host=FIN-PC-014 src=10.8.2.14 mfa=approved",
+        "2026-10-27T08:55:30Z proxy    ALLOW      user=l.hughes url=https://intranet.corp.example/news cat=Business bytes=18211",
+        "2026-10-27T09:12:04Z mailgw   DELIVER    to=l.hughes@corp.example from=billing@invoices-secure.example subj=\"Overdue invoice\" attach=Invoice_4471.docm spf=fail",
+        "2026-10-27T09:12:09Z mailgw   DELIVER    to=r.shah@corp.example from=newsletter@tradenews.example subj=\"Weekly digest\" attach=none spf=pass",
+        "2026-10-27T09:20:41Z proxy    ALLOW      user=r.shah url=https://tradenews.example/digest cat=News bytes=40122",
+        "2026-10-27T09:26:17Z endpoint PROC_START host=FIN-PC-014 parent=WINWORD.EXE child=powershell.exe args=\"-nop -w hidden -enc JABjAD0A...\"",
+        "2026-10-27T09:26:21Z proxy    ALLOW      user=l.hughes url=http://198.51.100.77/stage2.bin cat=Uncategorised bytes=482304",
+        "2026-10-27T09:27:00Z fw       ALLOW      src=10.8.3.5 dst=203.0.113.40 dport=443 app=ssl bytes=22810",
+        "2026-10-27T09:27:45Z endpoint SCHTASK_CREATE host=FIN-PC-014 name=\"OneDrive Sync Check\" cmd=\"powershell.exe -w hidden -f C:\\Users\\Public\\u.ps1\"",
+        "2026-10-27T09:30:12Z auth     LOGIN_OK   user=d.price host=HR-PC-003 src=10.8.4.31 mfa=approved",
+        "2026-10-27T09:31:02Z fw       ALLOW      src=10.8.2.14 dst=198.51.100.77 dport=443 app=unknown bytes=612",
+        "2026-10-27T09:36:03Z fw       ALLOW      src=10.8.2.14 dst=198.51.100.77 dport=443 app=unknown bytes=608",
+        "2026-10-27T09:41:02Z fw       ALLOW      src=10.8.2.14 dst=198.51.100.77 dport=443 app=unknown bytes=611",
+        "2026-10-27T09:44:10Z endpoint AV_SCAN_OK host=HR-PC-003 result=clean",
+        "2026-10-27T09:52:33Z auth     LOGIN_FAIL user=j.owen host=SALES-PC-021 src=10.8.6.12 reason=BadPassword",
+        "2026-10-27T09:52:41Z auth     LOGIN_OK   user=j.owen host=SALES-PC-021 src=10.8.6.12 mfa=approved"
+      ],
+      "flag_lines": [
+        2,
+        5,
+        6,
+        8,
+        10,
+        11,
+        12
+      ],
+      "optional_lines": [],
+      "fields": [
+        {
+          "prompt": "What sequence do the flagged lines show?",
+          "options": [
+            "Credential stuffing followed by lateral movement",
+            "A ransomware encryption run",
+            "A document that ran a hidden script, fetched a second stage and set up persistence",
+            "An insider copying files to a personal cloud account",
+            "A routine software update"
+          ],
+          "answer": "A document that ran a hidden script, fetched a second stage and set up persistence",
+          "rationale": "A macro-enabled attachment from a failing sender opened a hidden PowerShell process, which downloaded a file, created a scheduled task and then made regular small connections to the same outside address.",
+          "misconceptions": {
+            "Credential stuffing followed by lateral movement": "Stuffing appears as many failed sign-ins across accounts. The only failure here is a single typo that succeeds on retry.",
+            "A ransomware encryption run": "Nothing in the lines shows files being encrypted or renamed, only the early foothold stages.",
+            "An insider copying files to a personal cloud account": "The activity starts from an inbound email with a macro attachment, not from a user choosing to upload data.",
+            "A routine software update": "Updates do not start from a document spawning a hidden script, and they do not create hidden scheduled tasks."
+          }
+        },
+        {
+          "prompt": "What should the analyst do FIRST for FIN-PC-014?",
+          "options": [
+            "Wipe and reimage it straight away",
+            "Isolate it from the network while keeping it powered on",
+            "Reset every password in the company",
+            "Block the sender domain and close the ticket",
+            "Wait for the next antivirus scan"
+          ],
+          "answer": "Isolate it from the network while keeping it powered on",
+          "rationale": "Containment stops the beaconing and further spread, and keeping the machine on preserves volatile evidence for the investigation.",
+          "misconceptions": {
+            "Wipe and reimage it straight away": "Reimaging destroys evidence and comes after containment and investigation, not before.",
+            "Reset every password in the company": "Only the affected user's credentials are in doubt so far. A company-wide reset is disruptive and does not stop the infected host.",
+            "Block the sender domain and close the ticket": "Blocking the sender is useful, but the host is still compromised and still beaconing.",
+            "Wait for the next antivirus scan": "Waiting leaves a live foothold in place. The scan may not detect a fresh payload."
+          }
+        },
+        {
+          "prompt": "Which control would MOST likely have stopped the first flagged event?",
+          "options": [
+            "Enforcing MFA on the VPN",
+            "Encrypting the laptop disk",
+            "Blocking macro-enabled attachments from external senders at the mail gateway",
+            "Placing the finance servers in a screened subnet",
+            "Rotating the proxy certificate"
+          ],
+          "answer": "Blocking macro-enabled attachments from external senders at the mail gateway",
+          "rationale": "The attack began with an external email carrying a .docm attachment, so filtering that file type at the gateway removes the delivery step.",
+          "misconceptions": {
+            "Enforcing MFA on the VPN": "No VPN sign-in is involved. The attacker never needed to authenticate.",
+            "Encrypting the laptop disk": "Disk encryption protects data if the device is lost. It does not stop a running script.",
+            "Placing the finance servers in a screened subnet": "Server placement does not affect how a user's PC receives and opens an attachment.",
+            "Rotating the proxy certificate": "The certificate has no bearing on whether a malicious attachment is delivered."
+          }
+        }
+      ],
+      "explanation": "Lines 3, 6, 7, 9 and 11 to 13 form one chain on FIN-PC-014: an external invoice with a macro-enabled attachment failing its SPF check, Word starting a hidden PowerShell process, a download of a second-stage file, a scheduled task for persistence and then regular small connections to the same outside address. The other lines are normal sign-ins, mail and web use. Contain the host first, then investigate.",
+      "teaching_point": "A document spawning a hidden script, followed by a download, a scheduled task and regular outbound check-ins, is a foothold being established. Contain before you clean.",
+      "reinforcement_example": "At a legal firm a SIEM correlates a mail gateway event, an endpoint process alert and a firewall pattern into one alert, and the analyst isolates the PC before touching anything else.",
+      "refs": [
+        "official:4.4"
+      ]
+    },
+    {
+      "id": "4.4-pbq03",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities",
+        "4.4.tools"
+      ],
+      "type": "pbq_log",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "cloud-audit-log-analysis",
+      "stem": "A cloud platform's alerting tool reported unusual activity on a storage bucket that holds customer exports. Review the audit trail. Click the lines that show the attack, then answer the questions.",
+      "log_source": "Cloud audit trail (management and data events)",
+      "log": [
+        "2026-10-27T03:12:31Z ConsoleLogin   user=ci-admin   src=203.0.113.99 country=RO mfa=false result=Success",
+        "2026-10-27T03:14:02Z CreateAccessKey user=ci-admin   target=ci-admin src=203.0.113.99",
+        "2026-10-27T03:15:48Z PutBucketPolicy user=ci-admin   bucket=customer-exports principal=* action=s3:GetObject effect=Allow",
+        "2026-10-27T03:16:55Z AssumeRole      service=backup  role=nightly-backup src=internal",
+        "2026-10-27T03:20:07Z GetObject       user=anonymous  bucket=customer-exports key=export-2026-09.csv src=203.0.113.99",
+        "2026-10-27T03:20:09Z GetObject       user=anonymous  bucket=customer-exports key=export-2026-08.csv src=203.0.113.99",
+        "2026-10-27T03:20:12Z GetObject       user=anonymous  bucket=customer-exports key=export-2026-07.csv src=203.0.113.99",
+        "2026-10-27T07:58:12Z ConsoleLogin   user=a.nasser   src=192.0.2.18 country=GB mfa=true result=Success",
+        "2026-10-27T08:10:44Z ListBuckets    user=a.nasser   src=192.0.2.18",
+        "2026-10-27T08:44:20Z PutObject      user=svc-export bucket=customer-exports key=export-2026-10.csv src=10.8.0.30"
+      ],
+      "flag_lines": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "optional_lines": [],
+      "fields": [
+        {
+          "prompt": "What happened?",
+          "options": [
+            "A scheduled backup job ran late",
+            "A denial of service against the storage service",
+            "A ransomware encryption of the bucket",
+            "A sign-in without MFA, then a bucket made public, then its contents downloaded anonymously",
+            "Routine administration by the cloud team"
+          ],
+          "answer": "A sign-in without MFA, then a bucket made public, then its contents downloaded anonymously",
+          "rationale": "An administrator account signed in from an unusual country without MFA, created an access key, opened the bucket to everyone and the files were then read anonymously.",
+          "misconceptions": {
+            "A scheduled backup job ran late": "The backup role was assumed by an internal service. The flagged activity comes from an outside address.",
+            "A denial of service against the storage service": "There is no flood of requests. A few reads of specific files follow a policy change.",
+            "A ransomware encryption of the bucket": "Nothing was encrypted or overwritten. The files were read.",
+            "Routine administration by the cloud team": "The cloud team signed in from the UK with MFA. The flagged sign-in is from another country with MFA off."
+          }
+        },
+        {
+          "prompt": "Which weakness MOST directly allowed the first flagged event?",
+          "options": [
+            "An unpatched storage service",
+            "A missing backup of the bucket",
+            "No encryption at rest on the bucket",
+            "A weak TLS cipher suite",
+            "Console access for a privileged account without MFA"
+          ],
+          "answer": "Console access for a privileged account without MFA",
+          "rationale": "The first flagged line is a successful console sign-in for a privileged account with MFA off, so a stolen password was enough.",
+          "misconceptions": {
+            "An unpatched storage service": "No exploit is involved. The attacker signed in with valid credentials.",
+            "A missing backup of the bucket": "Backups affect recovery, not how the attacker got in.",
+            "No encryption at rest on the bucket": "The files were read through the service, which decrypts for authorised or permitted readers, so encryption at rest would not have stopped this.",
+            "A weak TLS cipher suite": "Nothing suggests traffic was intercepted. The attacker used valid credentials."
+          }
+        },
+        {
+          "prompt": "What is the BEST first containment action?",
+          "options": [
+            "Delete the customer-exports bucket",
+            "Wait for the monthly access review",
+            "Disable the ci-admin account, revoke its keys and remove the public bucket policy",
+            "Rotate the TLS certificate",
+            "Turn on versioning for the bucket"
+          ],
+          "answer": "Disable the ci-admin account, revoke its keys and remove the public bucket policy",
+          "rationale": "This closes the attacker's access and stops further reads, while keeping the bucket and the audit trail as evidence.",
+          "misconceptions": {
+            "Delete the customer-exports bucket": "Deleting destroys evidence and the customer data, and does not address the compromised account or its key.",
+            "Wait for the monthly access review": "Waiting leaves the data exposed and the attacker's key active.",
+            "Rotate the TLS certificate": "The certificate was not involved in the compromise.",
+            "Turn on versioning for the bucket": "Versioning helps recovery from overwrites, but it neither stops the access nor removes the public policy."
+          }
+        }
+      ],
+      "explanation": "Lines 1 to 3 are the compromise: a privileged sign-in from an unusual country without MFA, a new access key and a bucket policy opening the data to everyone. Lines 5 to 7 are the anonymous downloads. The backup role and the UK sign-in are routine. Contain by disabling the account, revoking the key and removing the public policy, and keep the evidence.",
+      "teaching_point": "A privileged sign-in without MFA, a new key and a bucket opened to everyone, followed by anonymous reads, is a cloud account takeover leading to data exposure.",
+      "reinforcement_example": "A start-up finds its audit trail shows a policy change at 3am followed by anonymous downloads, and the first fix is to disable the account that made the change.",
+      "refs": [
+        "official:4.4"
+      ]
+    },
+    {
+      "id": "4.4-025",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "archiving",
+      "stem": "A hospital's security logs are searchable for 90 days. An inquiry now needs records of who opened a patient file 14 months ago. Which monitoring activity would have preserved them?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Alerting",
+          "correct": false,
+          "rationale": "Alerting notifies analysts of suspicious events as they happen; it does not keep old records.",
+          "misconception": "Believes that raising an alert also keeps the underlying records.",
+          "concept": "alerting"
+        },
+        {
+          "key": "B",
+          "text": "Archiving",
+          "correct": true,
+          "rationale": "Archiving moves older logs into long-term storage, so records stay available for inquiries that start months later.",
+          "concept": "archiving"
+        },
+        {
+          "key": "C",
+          "text": "Scanning",
+          "correct": false,
+          "rationale": "Scanning looks for weaknesses on hosts; it does not record who accessed data.",
+          "misconception": "Confuses assessing weaknesses with recording activity.",
+          "concept": "vulnerability-scanner"
+        },
+        {
+          "key": "D",
+          "text": "Reporting",
+          "correct": false,
+          "rationale": "Reporting summarises data for managers, and a summary does not hold the original access records.",
+          "misconception": "Treats a summary as a substitute for the underlying records.",
+          "concept": "reporting"
+        }
+      ],
+      "explanation": "Archiving is the monitoring activity that retains logs beyond the period they stay searchable, usually in cheaper long-term storage. Without it, records older than the live window are gone when an inquiry, legal case or audit needs them.",
+      "teaching_point": "Archiving keeps older logs available for investigations and obligations that arise long after the event.",
+      "reinforcement_example": "A council keeps audit logs from its housing system for seven years in cold storage, so a complaint raised in year five can still be traced to the officer who viewed the record.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-026",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "multi",
+      "select": 2,
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "archiving",
+      "stem": "A payments company moves firewall and authentication logs to cheaper storage when they are 90 days old and keeps them for six years. Which TWO benefits does this archiving give? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Faster correlation of fresh events as they happen live",
+          "correct": false,
+          "rationale": "Correlation works best on recent data in the live platform; older stored logs are slower to search.",
+          "misconception": "Thinks older stored logs speed up real-time detection.",
+          "concept": "siem"
+        },
+        {
+          "key": "B",
+          "text": "Evidence for an inquiry opened long after the incident",
+          "correct": true,
+          "rationale": "Retained logs let investigators reconstruct events years later.",
+          "concept": "archiving"
+        },
+        {
+          "key": "C",
+          "text": "Fewer false positives from rules that are too noisy",
+          "correct": false,
+          "rationale": "False positives are reduced by changing the rules, not by moving old data.",
+          "misconception": "Confuses retention with detection quality.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "D",
+          "text": "Demonstrable compliance with mandatory retention rules",
+          "correct": true,
+          "rationale": "Keeping logs for the required period is how an organisation shows it met its obligations.",
+          "concept": "archiving"
+        },
+        {
+          "key": "E",
+          "text": "Automatic isolation of hosts that look compromised",
+          "correct": false,
+          "rationale": "Containment is a response action such as quarantine; stored logs do not isolate anything.",
+          "misconception": "Mixes a storage activity with a response action.",
+          "concept": "quarantine"
+        }
+      ],
+      "explanation": "Archiving keeps older logs in cheaper long-term storage after they leave the live platform. Its value is evidence for investigations and complaints that arise years later, and proof that mandatory retention periods were met. It does not improve live detection, reduce false positives or contain hosts.",
+      "teaching_point": "Archiving serves investigation and compliance needs after the live search window has passed.",
+      "reinforcement_example": "A solicitors' practice keeps client-portal access logs for six years, so a data protection complaint raised long afterwards can be answered with records.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-027",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "scap",
+      "stem": "A cloud software start-up wants a consensus-based list of recommended hardening settings to compare its Linux servers against during scans. What should it use?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A threat intelligence feed",
+          "correct": false,
+          "rationale": "A feed lists known malicious addresses and file hashes, not recommended settings for its own servers.",
+          "misconception": "Confuses indicators of attacker activity with defensive guidance.",
+          "concept": "threat-intelligence"
+        },
+        {
+          "key": "B",
+          "text": "A penetration test report",
+          "correct": false,
+          "rationale": "A report records one engagement's findings at a point in time; it is not a reusable baseline.",
+          "misconception": "Treats a one-off finding list as a standing reference.",
+          "concept": "penetration-testing"
+        },
+        {
+          "key": "C",
+          "text": "A vendor patch advisory",
+          "correct": false,
+          "rationale": "An advisory announces a fix for a specific flaw; it does not define a full hardened baseline.",
+          "misconception": "Assumes patching alone defines a secure configuration.",
+          "concept": "patch-management"
+        },
+        {
+          "key": "D",
+          "text": "A published benchmark",
+          "correct": true,
+          "rationale": "A benchmark is a consensus set of recommended settings that scanners compare systems against, reporting each deviation.",
+          "concept": "scap"
+        }
+      ],
+      "explanation": "A benchmark is a published, consensus-based set of recommended settings for a given product or operating system. Scanners compare a system to it and report each setting that deviates, which makes hardening measurable. Threat feeds, test reports and advisories answer different questions.",
+      "teaching_point": "A benchmark gives a consensus baseline of secure settings that scans can measure systems against.",
+      "reinforcement_example": "A bank's compliance team scans its database servers monthly against a published hardening benchmark and tracks the number of deviations falling over time.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-028",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "scap",
+      "stem": "A hospital trust buys two compliance scanners from different vendors and requires both to support SCAP (Security Content Automation Protocol). Auditors want to review the output side by side. What is the MAIN benefit of that requirement?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Both can run the same machine-readable checklists and give comparable results",
+          "correct": true,
+          "rationale": "Standard, machine-readable content means each tool runs the same checks and reports in a common form.",
+          "concept": "scap"
+        },
+        {
+          "key": "B",
+          "text": "Both can capture and decode packets crossing the monitored network segments",
+          "correct": false,
+          "rationale": "Packet capture records traffic and has no link to standard checklist formats.",
+          "misconception": "Confuses a content standard with a network visibility feature.",
+          "concept": "packet-capture"
+        },
+        {
+          "key": "C",
+          "text": "Both can collect data from remote hosts without any software installed on them",
+          "correct": false,
+          "rationale": "Whether a scanner needs an agent depends on its design, not on support for standard content.",
+          "misconception": "Assumes a content standard decides how data is collected.",
+          "concept": "agentless"
+        },
+        {
+          "key": "D",
+          "text": "Both can correlate events from many different log sources into single alerts",
+          "correct": false,
+          "rationale": "Correlation belongs to a security information and event management platform, not to checklist content.",
+          "misconception": "Confuses compliance checking with event correlation.",
+          "concept": "siem"
+        }
+      ],
+      "explanation": "SCAP (Security Content Automation Protocol) is a suite of standards for expressing checklists, configuration checks and vulnerability data in machine-readable form. Tools that support it can run the same content and report in a common format, so results from different vendors can be compared and audited.",
+      "teaching_point": "Standard, machine-readable content lets different tools run the same checks and report comparable results.",
+      "reinforcement_example": "A defence supplier loads one published hardening checklist into two different scanners and finds that both flag the same twelve settings on a test server.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-029",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "snmp-traps",
+      "stem": "A network management server uses SNMP (Simple Network Management Protocol) to ask a core router for its interface counters every minute. What is this method called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trap",
+          "correct": false,
+          "rationale": "A trap is sent by the device on its own when an event occurs; here the server is asking.",
+          "misconception": "Mixes up a device-initiated message with a manager request.",
+          "concept": "snmp-traps"
+        },
+        {
+          "key": "B",
+          "text": "Port mirroring",
+          "correct": false,
+          "rationale": "Mirroring copies traffic to an analyser; it does not retrieve counters.",
+          "misconception": "Confuses traffic copying with reading device statistics.",
+          "concept": "port-mirroring"
+        },
+        {
+          "key": "C",
+          "text": "Polling",
+          "correct": true,
+          "rationale": "Polling is the manager requesting values from a device at set intervals.",
+          "concept": "snmp-polling"
+        },
+        {
+          "key": "D",
+          "text": "Flow export",
+          "correct": false,
+          "rationale": "Flow export sends conversation records from the device; it is not a request for counters.",
+          "misconception": "Confuses flow records with interface counters.",
+          "concept": "netflow"
+        }
+      ],
+      "explanation": "In SNMP (Simple Network Management Protocol), polling is the manager asking a device for values at set intervals. A trap is the opposite: the device sends a message on its own when a defined event occurs, so the manager hears about it at once instead of at the next poll.",
+      "teaching_point": "Polling is the manager asking on a schedule; a trap is the device speaking up unprompted.",
+      "reinforcement_example": "A hospital's monitoring server polls its power units every five minutes for battery charge, and each unit also sends a trap the moment mains power fails.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-030",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 2,
+      "concept": "snmp-traps",
+      "stem": "A water utility's pump controllers send SNMP (Simple Network Management Protocol) traps to a central station using a shared community string that crosses the network in clear text. An auditor warns that an attacker could read or forge the traps. Which change BEST addresses this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Upgrade to version 3 with authentication and encryption enabled",
+          "correct": true,
+          "rationale": "Version 3 authenticates senders and can encrypt messages, which protects the content and origin of traps.",
+          "concept": "snmp-traps"
+        },
+        {
+          "key": "B",
+          "text": "Poll the controllers every minute instead of waiting for traps",
+          "correct": false,
+          "rationale": "Polling does not protect the clear-text community string; it only changes who starts the exchange.",
+          "misconception": "Believes the risk comes from device-initiated messages rather than the clear-text credential.",
+          "concept": "snmp-polling"
+        },
+        {
+          "key": "C",
+          "text": "Install a monitoring agent on each pump controller to relay events",
+          "correct": false,
+          "rationale": "An agent would need its own secure channel and does nothing to protect the existing messages.",
+          "misconception": "Assumes adding software fixes a weakness in the transport.",
+          "concept": "agent-based"
+        },
+        {
+          "key": "D",
+          "text": "Send copies of every trap to a long-term archive for later review",
+          "correct": false,
+          "rationale": "Storing copies does not stop anyone reading or forging messages on the wire.",
+          "misconception": "Confuses retention with protection in transit.",
+          "concept": "archiving"
+        }
+      ],
+      "explanation": "Community strings in older SNMP (Simple Network Management Protocol) versions act as shared passwords sent in clear text, so an attacker on the path can read them and forge messages. Version 3 adds authentication and optional encryption of messages, which protects both content and origin. Polling, agents and storage do not fix the transport weakness.",
+      "teaching_point": "Protect management traffic with version 3 authentication and encryption, not by changing how data is collected.",
+      "reinforcement_example": "A rail operator replaces version 2c on its signalling-room switches with version 3, so temperature and door traps can no longer be read or spoofed on the management network.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-031",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "agentless",
+      "stem": "A retailer's agentless monitoring queries its till servers every 15 minutes. An attacker runs a tool that starts and stops within five minutes. Which limitation of this approach does that show?",
+      "options": [
+        {
+          "key": "A",
+          "text": "It cannot reach devices that sit on a remote network segment",
+          "correct": false,
+          "rationale": "Agentless collectors can query remote devices over the network; reach is not the weakness shown.",
+          "misconception": "Confuses agentless collection with a local-only method.",
+          "concept": "agentless"
+        },
+        {
+          "key": "B",
+          "text": "It needs software installed and updated on every monitored server",
+          "correct": false,
+          "rationale": "Needing installed software is a trait of agent-based monitoring.",
+          "misconception": "Swaps the traits of the two approaches.",
+          "concept": "agent-based"
+        },
+        {
+          "key": "C",
+          "text": "It can miss activity that happens between scheduled checks",
+          "correct": true,
+          "rationale": "Periodic queries only see the state at each check, so brief activity in between can go unrecorded.",
+          "concept": "agentless"
+        },
+        {
+          "key": "D",
+          "text": "It cannot read any configuration settings from a monitored server",
+          "correct": false,
+          "rationale": "Agentless collection commonly reads settings through remote management interfaces.",
+          "misconception": "Assumes agentless means no host detail at all.",
+          "concept": "vulnerability-scanner"
+        }
+      ],
+      "explanation": "Agentless monitoring collects data by querying devices from a central point on a schedule. That avoids installing software but only shows the state at each check, so anything that starts and stops between checks can go unseen. Agent-based tools record events on the host continuously.",
+      "teaching_point": "Agentless collection is periodic, so short-lived activity between checks can be missed.",
+      "reinforcement_example": "A bank's agentless configuration check runs hourly and misses a firewall rule that an administrator added and removed within twenty minutes.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-032",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "multi",
+      "select": 2,
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "agentless",
+      "stem": "A care-home group wants to monitor 60 environmental sensors whose firmware cannot be changed. Which TWO describe how agentless monitoring would work? (Select TWO.)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Local software on each unit forwards events when the network drops",
+          "correct": false,
+          "rationale": "Software running on the unit is an agent, which these sensors cannot host.",
+          "misconception": "Describes agent behaviour as if it were agentless.",
+          "concept": "agent-based"
+        },
+        {
+          "key": "B",
+          "text": "The vendor releases a signed software package for every unit",
+          "correct": false,
+          "rationale": "Distributing packages to each unit is agent deployment, not agentless collection.",
+          "misconception": "Assumes monitoring always needs vendor code on the device.",
+          "concept": "agent-based"
+        },
+        {
+          "key": "C",
+          "text": "A central collector queries each unit over management protocols",
+          "correct": true,
+          "rationale": "Remote querying from a collector is the core of agentless monitoring.",
+          "concept": "agentless"
+        },
+        {
+          "key": "D",
+          "text": "Each unit enforces its own policy locally while offline",
+          "correct": false,
+          "rationale": "Local enforcement needs on-device software, so it is an agent trait.",
+          "misconception": "Expects an agentless method to act on the device itself.",
+          "concept": "agent-based"
+        },
+        {
+          "key": "E",
+          "text": "Nothing at all is installed on the units themselves",
+          "correct": true,
+          "rationale": "Agentless monitoring leaves the monitored device unchanged, which suits fixed firmware.",
+          "concept": "agentless"
+        }
+      ],
+      "explanation": "Agentless monitoring relies on a collector that queries devices remotely, for example through management protocols, and needs nothing installed on them. That suits equipment whose firmware cannot be changed. Local forwarding, offline policy enforcement and vendor packages are all agent-based traits.",
+      "teaching_point": "Agentless monitoring queries devices remotely and installs nothing on them.",
+      "reinforcement_example": "A hotel group monitors its door-lock controllers by querying them from a central server, because the controllers cannot run extra software.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-033",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "netflow",
+      "stem": "A university security team finds a NetFlow entry showing 4 GB sent from a lab host to an external address. An investigator asks which file names were sent. Why can NetFlow not answer that?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Flow data is deleted from the collector after only one hour",
+          "correct": false,
+          "rationale": "Retention is set by the organisation and is not what limits the content of a record.",
+          "misconception": "Assumes a fixed short retention explains the gap.",
+          "concept": "archiving"
+        },
+        {
+          "key": "B",
+          "text": "Flow records hold conversation metadata, not packet contents",
+          "correct": true,
+          "rationale": "Flow records give addresses, ports, protocol, volumes and timing, never the data inside the packets.",
+          "concept": "netflow"
+        },
+        {
+          "key": "C",
+          "text": "It only monitors traffic that stays on the internal network",
+          "correct": false,
+          "rationale": "Flow data can be exported from perimeter devices and covers external conversations too.",
+          "misconception": "Assumes flow monitoring is limited to internal traffic.",
+          "concept": "netflow"
+        },
+        {
+          "key": "D",
+          "text": "The transfer was encrypted, so no flow record was ever created",
+          "correct": false,
+          "rationale": "Flow records are built from packet headers and counters, so encrypted traffic still produces them.",
+          "misconception": "Thinks encryption stops flow records from being created.",
+          "concept": "tls-inspection"
+        }
+      ],
+      "explanation": "NetFlow-style flow records summarise each conversation: source and destination addresses, ports, protocol, byte and packet counts and timing. They do not store packet contents, so an analyst can see that 4 GB left a host and where it went but not the names of the files sent. Full packet capture is needed for contents.",
+      "teaching_point": "Flow records show who talked to whom and how much, not what was said.",
+      "reinforcement_example": "A telecoms firm uses flow data to spot a server sending unusual volumes to a foreign address overnight, then pulls a packet capture of that conversation to read the content.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-034",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "dlp",
+      "stem": "A marketing agency keeps client documents in an online file-sharing platform. Staff sometimes create public links to folders that hold clients' personal data, and the agency learns of this only weeks later. Laptops are a mix of company-issued and personally owned, and staff often work from home networks the agency does not control. Management wants these exposures detected and blocked at the moment a link is created. Which control BEST fits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Endpoint-based data loss prevention agents installed on every staff laptop and phone",
+          "correct": false,
+          "rationale": "Endpoint agents miss links created from personally owned devices or from the platform's own interface.",
+          "misconception": "Assumes an agent on managed laptops sees every sharing action.",
+          "concept": "dlp"
+        },
+        {
+          "key": "B",
+          "text": "Network-based data loss prevention inspecting traffic at the office web proxy and gateway",
+          "correct": false,
+          "rationale": "A proxy only sees traffic that passes the office network, and staff often work from home.",
+          "misconception": "Overlooks that remote staff bypass the office network.",
+          "concept": "dlp"
+        },
+        {
+          "key": "C",
+          "text": "Full-disk encryption on every laptop, with recovery keys held centrally by the agency",
+          "correct": false,
+          "rationale": "Encryption protects data at rest on a lost device; it does not control sharing links in the platform.",
+          "misconception": "Confuses protecting stored data with controlling sharing.",
+          "concept": "disk-encryption"
+        },
+        {
+          "key": "D",
+          "text": "Data loss prevention connected to the provider's API (application programming interface)",
+          "correct": true,
+          "rationale": "Integration through the provider's interface lets policy see content and permissions and act when a link is created.",
+          "concept": "dlp"
+        }
+      ],
+      "explanation": "Data loss prevention can be deployed at the endpoint, on the network or inside cloud services. When the risk is sharing settings inside an online platform, the control must integrate with that platform, usually through its API (application programming interface), so it can see content and permissions and act when a link is created. Endpoint and network tools only see activity that passes them.",
+      "teaching_point": "Choose the data loss prevention deployment that sits where the data is exposed: endpoint, network or cloud.",
+      "reinforcement_example": "A law firm uses data loss prevention integrated with its document platform to remove external sharing from any folder tagged as privileged.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-035",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "siem",
+      "stem": "A SIEM (Security Information and Event Management) platform receives firewall logs with a field named 'src', Windows logs with 'ClientAddr' and cloud logs with 'callerAddress'. Analysts want to search one field name across all three. Which function provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Normalisation",
+          "correct": true,
+          "rationale": "Normalisation maps each source's fields to common names and formats, so one search works across all sources.",
+          "concept": "siem"
+        },
+        {
+          "key": "B",
+          "text": "Correlation",
+          "correct": false,
+          "rationale": "Correlation links related events into one alert; it relies on fields already being comparable.",
+          "misconception": "Confuses linking events with standardising their fields.",
+          "concept": "siem"
+        },
+        {
+          "key": "C",
+          "text": "Log forwarding",
+          "correct": false,
+          "rationale": "Forwarding moves logs to the platform but does not change their field names.",
+          "misconception": "Confuses transporting logs with standardising them.",
+          "concept": "log-aggregation"
+        },
+        {
+          "key": "D",
+          "text": "Alert tuning",
+          "correct": false,
+          "rationale": "Tuning adjusts rules to improve alert quality and does not rename fields.",
+          "misconception": "Confuses refining rules with standardising data.",
+          "concept": "alert-tuning"
+        }
+      ],
+      "explanation": "Normalisation parses logs from different sources and maps their values to common field names and formats, so one search or rule works across firewall, server and cloud data. Correlation then links the normalised events, archiving stores them long term and tuning refines the rules.",
+      "teaching_point": "Normalisation gives logs from different sources a common structure so they can be searched and correlated together.",
+      "reinforcement_example": "A retailer's platform maps 'username', 'user_name' and 'account' from its tills, remote access and warehouse system to one field called user, so a single query finds a staff member's activity everywhere.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-036",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "monitoring-infrastructure",
+      "stem": "Engineers at an online retailer track checkout error rates, payment call response times and page-load failures in the shop software. Which category of computing resource is being monitored?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Systems",
+          "correct": false,
+          "rationale": "Systems monitoring covers hosts and their operating systems, not the behaviour of the software running on them.",
+          "misconception": "Treats every metric from a server as a host metric.",
+          "concept": "monitoring-systems"
+        },
+        {
+          "key": "B",
+          "text": "Infrastructure",
+          "correct": false,
+          "rationale": "Infrastructure covers shared network and platform components such as firewalls, switches and hypervisors.",
+          "misconception": "Assumes anything shared across the business counts as infrastructure.",
+          "concept": "monitoring-infrastructure"
+        },
+        {
+          "key": "C",
+          "text": "Applications",
+          "correct": true,
+          "rationale": "Error rates and response times describe how the software delivering the service is behaving.",
+          "concept": "monitoring-applications"
+        },
+        {
+          "key": "D",
+          "text": "Identities",
+          "correct": false,
+          "rationale": "Identity monitoring watches accounts and sign-in behaviour, which the scenario does not mention.",
+          "misconception": "Reads any user-facing fault as an account problem.",
+          "concept": "identity-monitoring"
+        }
+      ],
+      "explanation": "Monitoring computing resources is usually grouped as systems (hosts and their operating systems), applications (the software that delivers a service) and infrastructure (shared network and platform components). Error rates and response times in shop software are application metrics.",
+      "teaching_point": "Application monitoring watches the behaviour and health of the software itself, such as errors and response times.",
+      "reinforcement_example": "A bank tracks failed transfers and slow responses in its mobile banking service and alerts when the error rate passes a set level.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-037",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 1,
+      "concept": "monitoring-infrastructure",
+      "stem": "A university IT team watches processor load, memory use and missing Windows patches on its staff laptops and file servers. Which category of computing resource is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Infrastructure",
+          "correct": false,
+          "rationale": "Infrastructure means shared network and platform components, not individual hosts.",
+          "misconception": "Treats servers as infrastructure rather than systems.",
+          "concept": "monitoring-infrastructure"
+        },
+        {
+          "key": "B",
+          "text": "Systems",
+          "correct": true,
+          "rationale": "Systems monitoring covers the health and state of hosts, including resource use and patch status.",
+          "concept": "monitoring-systems"
+        },
+        {
+          "key": "C",
+          "text": "Applications",
+          "correct": false,
+          "rationale": "Application monitoring tracks the software's own behaviour, such as errors and response times.",
+          "misconception": "Assumes patch status is an application metric.",
+          "concept": "monitoring-applications"
+        },
+        {
+          "key": "D",
+          "text": "Data stores",
+          "correct": false,
+          "rationale": "Data store monitoring covers databases and repositories, such as access and query activity.",
+          "misconception": "Reads file servers as only a place where data sits.",
+          "concept": "data-monitoring"
+        }
+      ],
+      "explanation": "Systems monitoring covers the hosts themselves: processor, memory and disk use, patch state and local logs. Infrastructure is the shared network and platform components, and application monitoring is about the software's own behaviour.",
+      "teaching_point": "Systems monitoring covers the health and state of hosts and their operating systems.",
+      "reinforcement_example": "A council monitors disk space and failed updates on its desktops and print servers, so faults are fixed before staff are affected.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-038",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "reporting",
+      "stem": "Each quarter the board of a logistics firm receives a summary of open critical vulnerabilities, mean time to patch and alert volumes by month. Which monitoring activity produces this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Log aggregation",
+          "correct": false,
+          "rationale": "Aggregation collects logs into one place; it does not build management summaries.",
+          "misconception": "Confuses collecting data with presenting it.",
+          "concept": "log-aggregation"
+        },
+        {
+          "key": "B",
+          "text": "Alert tuning",
+          "correct": false,
+          "rationale": "Tuning refines detection rules; it does not produce trends for the board.",
+          "misconception": "Confuses improving rules with summarising results.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "C",
+          "text": "Quarantine",
+          "correct": false,
+          "rationale": "Quarantine isolates a suspect item or host; it produces no summaries.",
+          "misconception": "Mixes a response action with a communication activity.",
+          "concept": "quarantine"
+        },
+        {
+          "key": "D",
+          "text": "Reporting",
+          "correct": true,
+          "rationale": "Reporting turns monitoring data into summaries and trends for decision makers.",
+          "concept": "reporting"
+        }
+      ],
+      "explanation": "Reporting turns monitoring data into summaries and trends for managers, such as open vulnerabilities, time to patch and alert volumes. Aggregation collects logs, tuning improves rules and quarantine contains threats; none of those produce management summaries.",
+      "teaching_point": "Reporting summarises monitoring data into trends and metrics for decision makers.",
+      "reinforcement_example": "A school trust gives its governors a monthly one-page summary of phishing reports, patching progress and incidents closed.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-039",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "vulnerability-scanner",
+      "stem": "A council runs two scans of its public web server using the same vulnerability signature feed, released that morning. The first scan comes from the internet with no login and reaches every open port: 2 medium findings, 0 critical. The second scan uses a read-only service account on the server: 2 medium findings and 7 critical findings, mostly missing updates. Which explanation is MOST accurate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "An authenticated scan can read patch levels and settings from inside the host",
+          "correct": true,
+          "rationale": "Logging in lets the scanner inspect software versions and configuration that the network does not reveal.",
+          "concept": "vulnerability-scanner"
+        },
+        {
+          "key": "B",
+          "text": "The second scan used a newer set of vulnerability signatures from the vendor",
+          "correct": false,
+          "rationale": "Both scans used the same feed, so the content was identical.",
+          "misconception": "Blames the signature content instead of the vantage point.",
+          "concept": "vulnerability-scanner"
+        },
+        {
+          "key": "C",
+          "text": "A firewall blocked part of the first scan's traffic before it reached the server",
+          "correct": false,
+          "rationale": "The first scan reached every open port, so filtering does not explain the gap.",
+          "misconception": "Assumes blocking hid the issues.",
+          "concept": "firewall"
+        },
+        {
+          "key": "D",
+          "text": "The read-only account let the scanner exploit and confirm each flaw it found",
+          "correct": false,
+          "rationale": "A scan reads state rather than exploiting flaws, and a read-only account cannot change anything on the server.",
+          "misconception": "Confuses authenticated scanning with exploitation.",
+          "concept": "penetration-testing"
+        }
+      ],
+      "explanation": "An authenticated scan logs in to the host and can inspect installed software, patch levels and configuration directly, so it finds flaws that cannot be seen from outside. An unauthenticated scan only sees what the network exposes. Because both scans used the same signatures and the external findings matched, the difference is the vantage point, not the content or blocking.",
+      "teaching_point": "Authenticated scans see inside the host, so they find many issues an unauthenticated scan cannot.",
+      "reinforcement_example": "A university runs an unauthenticated scan of its student records server and finds little, then an authenticated scan reveals dozens of missing operating system updates.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-040",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "quarantine",
+      "stem": "A secure email gateway quarantines a supplier's invoice because it contains a macro. The finance team says they were expecting it from a known supplier. What should the analyst do NEXT?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Delete the message and block the supplier's whole domain",
+          "correct": false,
+          "rationale": "Deleting and blocking acts on an unproven assumption of malice and would disrupt a legitimate supplier.",
+          "misconception": "Treats every quarantined item as a confirmed threat.",
+          "concept": "blocklist"
+        },
+        {
+          "key": "B",
+          "text": "Detonate the file in a sandbox, then release it if clean",
+          "correct": true,
+          "rationale": "Validating the alert with evidence shows whether it is a true positive, so release only follows a clean result.",
+          "concept": "quarantine"
+        },
+        {
+          "key": "C",
+          "text": "Release the message at once, because finance is expecting it",
+          "correct": false,
+          "rationale": "Expectation is not proof; a compromised supplier account could send a real malicious invoice.",
+          "misconception": "Trusts the business request in place of technical validation.",
+          "concept": "false-positive"
+        },
+        {
+          "key": "D",
+          "text": "Turn off macro inspection on the gateway for every supplier",
+          "correct": false,
+          "rationale": "Disabling the check for all suppliers creates false negatives for a common attack route.",
+          "misconception": "Treats tuning as switching detection off.",
+          "concept": "alert-tuning"
+        }
+      ],
+      "explanation": "Quarantine holds a suspect item safely while it is examined. The analyst's job is to validate the alert with evidence, for example by detonating the file in a sandbox. If it is a false positive, release it and consider a narrow tuning change; if it is a true positive, keep it contained and investigate the supplier account.",
+      "teaching_point": "Validate a quarantined item with evidence before releasing or deleting it.",
+      "reinforcement_example": "A bank's web gateway blocks an executable download; the analyst checks its hash against a reputation service and analyses it in a sandbox before deciding to allow or remove it.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-041",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "antivirus",
+      "stem": "Antivirus on a developer's laptop reports no threats, yet a newly released infostealer sends saved browser sessions to an unknown server. The malware has no known signature. Which antivirus capability would MOST likely have caught it?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Scheduled full-disk scans of the whole laptop",
+          "correct": false,
+          "rationale": "A scan with no matching signature still finds nothing, however often it runs.",
+          "misconception": "Believes more frequent scanning detects unknown malware.",
+          "concept": "antivirus"
+        },
+        {
+          "key": "B",
+          "text": "Daily signature updates from the vendor's servers",
+          "correct": false,
+          "rationale": "No signature exists yet for this sample, so an update has nothing to add.",
+          "misconception": "Assumes updates cover malware that has not been catalogued.",
+          "concept": "antivirus"
+        },
+        {
+          "key": "C",
+          "text": "Behavioural analysis of running processes",
+          "correct": true,
+          "rationale": "Watching what processes do, such as reading session stores and sending them out, can flag malware with no signature.",
+          "concept": "antivirus"
+        },
+        {
+          "key": "D",
+          "text": "Blocking of removable drives and external storage",
+          "correct": false,
+          "rationale": "Drive blocking limits one delivery route; this malware sends data over the network.",
+          "misconception": "Assumes malware always arrives or leaves by physical media.",
+          "concept": "removable-media-control"
+        }
+      ],
+      "explanation": "Signature-based detection only recognises malware that has been seen before. Antivirus products also use behavioural or heuristic analysis, which watches what processes do, such as reading browser session stores and sending them out, and can flag new malware that has no signature. Scans and updates both depend on signatures.",
+      "teaching_point": "Behavioural analysis lets antivirus catch new malware that signatures cannot yet recognise.",
+      "reinforcement_example": "A hotel group's endpoint protection blocks a document that launches a hidden script and contacts an unknown address, even though the document matches no known sample.",
+      "objective_id": "4.4"
+    },
+    {
+      "id": "4.4-042",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "alerting",
+      "stem": "Which monitoring activity sends a notification to the on-call analyst when a monitored resource meets a defined condition?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Reporting",
+          "correct": false,
+          "rationale": "Reporting summarises activity for managers at set intervals; it does not interrupt anyone when a condition is met.",
+          "misconception": "Confuses a periodic summary with a prompt notification.",
+          "concept": "reporting"
+        },
+        {
+          "key": "B",
+          "text": "Archiving",
+          "correct": false,
+          "rationale": "Archiving moves old data to long-term storage; it does not notify anyone of anything.",
+          "misconception": "Thinks keeping data is the same as acting on it.",
+          "concept": "archiving"
+        },
+        {
+          "key": "C",
+          "text": "Alerting",
+          "correct": true,
+          "rationale": "Alerting compares monitored data with thresholds or rules and notifies the responsible person or system when one is met.",
+          "concept": "alerting"
+        },
+        {
+          "key": "D",
+          "text": "Scanning",
+          "correct": false,
+          "rationale": "Scanning actively probes systems for weaknesses on a schedule; it is not a notification triggered by a condition.",
+          "misconception": "Confuses looking for weaknesses with being told about an event.",
+          "concept": "vulnerability-scanner"
+        }
+      ],
+      "explanation": "Monitoring produces data, and alerting turns it into action by notifying people when a rule or threshold is met. Reporting summarises over time, archiving retains data for later, and scanning looks for weaknesses.",
+      "teaching_point": "Alerting notifies responders when monitored data meets a defined condition.",
+      "reinforcement_example": "A retailer's monitoring tool texts the on-call engineer when the payment service's error rate stays above two per cent for five minutes.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-043",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "recall",
+      "difficulty": 1,
+      "concept": "vulnerability-scanner",
+      "stem": "Which tool probes hosts and applications for missing patches and insecure settings so that they can be fixed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Vulnerability scanner",
+          "correct": true,
+          "rationale": "A vulnerability scanner checks systems against known flaws and weak configurations and reports what to fix.",
+          "concept": "vulnerability-scanner"
+        },
+        {
+          "key": "B",
+          "text": "SIEM (Security Information and Event Management)",
+          "correct": false,
+          "rationale": "A SIEM (Security Information and Event Management) collects and correlates logs from many sources; it does not probe hosts itself.",
+          "misconception": "Confuses log analysis with active checking of systems.",
+          "concept": "siem"
+        },
+        {
+          "key": "C",
+          "text": "DLP (Data Loss Prevention)",
+          "correct": false,
+          "rationale": "DLP (Data Loss Prevention) inspects data in motion or at rest to stop leakage; it does not look for missing patches.",
+          "misconception": "Associates every security tool with finding weaknesses.",
+          "concept": "dlp"
+        },
+        {
+          "key": "D",
+          "text": "Antivirus",
+          "correct": false,
+          "rationale": "Antivirus detects and removes malware; it does not report unpatched software or insecure settings.",
+          "misconception": "Assumes malware detection covers patch status.",
+          "concept": "antivirus"
+        }
+      ],
+      "explanation": "A vulnerability scanner actively checks systems against a database of known flaws and configuration weaknesses, then reports what needs fixing. Log collection, data protection and malware detection are different monitoring jobs.",
+      "teaching_point": "A vulnerability scanner finds missing patches and weak settings so they can be fixed before attackers use them.",
+      "reinforcement_example": "A university runs a weekly scan of its student-records servers and sends the list of missing patches to the system administrators.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-044",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "remediation-validation",
+      "stem": "A vulnerability scan reported an unpatched remote code execution flaw on a hospital's appointment server. An administrator has now installed the vendor update. What should the team do NEXT to validate the remediation?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Close the finding because the update installed without errors",
+          "correct": false,
+          "rationale": "An install without errors shows the update ran, not that the flaw is gone; some patches need a restart or leave the vulnerable component in place.",
+          "misconception": "Treats a successful installation as proof of remediation.",
+          "concept": "remediation-validation"
+        },
+        {
+          "key": "B",
+          "text": "Rescan the server and confirm the finding no longer appears",
+          "correct": true,
+          "rationale": "A follow-up scan gives evidence that the flaw is no longer detectable, which is what validation means.",
+          "concept": "remediation-validation"
+        },
+        {
+          "key": "C",
+          "text": "Quarantine the server until the next scheduled scan",
+          "correct": false,
+          "rationale": "Quarantine contains a compromised host; this server is not known to be compromised, and isolating it would cause an outage without proving anything.",
+          "misconception": "Applies containment to a problem that needs verification.",
+          "concept": "quarantine"
+        },
+        {
+          "key": "D",
+          "text": "Lower the finding's severity to informational",
+          "correct": false,
+          "rationale": "Severity describes the flaw, not whether it has been fixed; lowering it hides the risk instead of checking it.",
+          "misconception": "Believes changing the rating is a way of closing a finding.",
+          "concept": "alert-tuning"
+        }
+      ],
+      "explanation": "Remediation is not finished until it is validated. A follow-up scan or test shows whether the flaw can still be found, whereas an installer that reports success does not, because a restart may be pending or the wrong component may have been updated.",
+      "teaching_point": "Validate remediation with a rescan or test, not by assuming the update worked.",
+      "reinforcement_example": "After upgrading a firewall, a bank's team reruns the same scan profile and confirms the earlier critical finding has gone before closing the ticket.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-045",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "snmp-traps",
+      "stem": "Switches in a university's halls of residence will send SNMP (Simple Network Management Protocol) traps to a central manager across a firewall. Which destination port must the firewall permit for the traps to reach the manager?",
+      "options": [
+        {
+          "key": "A",
+          "text": "UDP (User Datagram Protocol) 161",
+          "correct": false,
+          "rationale": "UDP (User Datagram Protocol) 161 is the port on which an SNMP (Simple Network Management Protocol) agent listens for the manager's polling requests; traps do not go there.",
+          "misconception": "Confuses the polling port with the trap port.",
+          "concept": "snmp-polling"
+        },
+        {
+          "key": "B",
+          "text": "UDP (User Datagram Protocol) 514",
+          "correct": false,
+          "rationale": "UDP (User Datagram Protocol) 514 is used by syslog, a separate log-forwarding protocol.",
+          "misconception": "Mixes up two different monitoring protocols.",
+          "concept": "syslog"
+        },
+        {
+          "key": "C",
+          "text": "UDP (User Datagram Protocol) 123",
+          "correct": false,
+          "rationale": "UDP (User Datagram Protocol) 123 carries time synchronisation, not management traps.",
+          "misconception": "Picks a well-known management port without matching it to the protocol.",
+          "concept": "time-synchronisation"
+        },
+        {
+          "key": "D",
+          "text": "UDP (User Datagram Protocol) 162",
+          "correct": true,
+          "rationale": "A manager receives SNMP (Simple Network Management Protocol) traps on UDP (User Datagram Protocol) port 162, so the firewall must allow inbound traffic to that port.",
+          "concept": "snmp-traps"
+        }
+      ],
+      "explanation": "SNMP (Simple Network Management Protocol) managers poll agents on UDP (User Datagram Protocol) port 161, and agents send unsolicited traps to the manager on UDP port 162. A firewall between them must therefore allow inbound UDP 162 to the manager. That is separate from syslog on 514 and time synchronisation on 123.",
+      "teaching_point": "SNMP (Simple Network Management Protocol) traps arrive at the manager on UDP (User Datagram Protocol) port 162, while polling goes to agents on port 161.",
+      "reinforcement_example": "A water company's pumping stations send traps to its control room across a firewall rule that permits only UDP (User Datagram Protocol) 162 from the stations' addresses.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-046",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "antivirus",
+      "stem": "A solicitors' firm pauses all updates to its antivirus software for two weeks while it tests a new desktop build. What is the main security effect of the pause?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Newly released malware may go undetected",
+          "correct": true,
+          "rationale": "Antivirus detects what it has signatures and rules for; anything released after the last update is likely to be missed until updates resume.",
+          "concept": "antivirus"
+        },
+        {
+          "key": "B",
+          "text": "Malware already in the signature database will stop being detected",
+          "correct": false,
+          "rationale": "Existing signatures keep working; only new malware is missed.",
+          "misconception": "Believes signatures expire when updates stop.",
+          "concept": "antivirus-signatures"
+        },
+        {
+          "key": "C",
+          "text": "The software will quarantine more legitimate files than before",
+          "correct": false,
+          "rationale": "Fewer updates do not make detection more aggressive; false positives come from the rules, not from missing updates.",
+          "misconception": "Confuses missed detections with false detections.",
+          "concept": "quarantine"
+        },
+        {
+          "key": "D",
+          "text": "Real-time scanning will switch itself off after seven days",
+          "correct": false,
+          "rationale": "Real-time scanning keeps running on the last installed version; it does not time out when updates pause.",
+          "misconception": "Assumes the protection lapses on a timer.",
+          "concept": "real-time-scanning"
+        }
+      ],
+      "explanation": "Signature-based antivirus detects malware it has a signature or rule for, and vendors release new ones constantly. If updates stop, everything already known is still detected, but anything first seen after the pause begins is likely to be missed until the updates resume.",
+      "teaching_point": "Antivirus is only as current as its latest signature and rule updates.",
+      "reinforcement_example": "A care home's antivirus fell three weeks behind after a proxy change, and a new malware strain passed straight through until updates resumed.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-047",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "alert-tuning",
+      "stem": "An analyst mutes a SIEM (Security Information and Event Management) rule for a whole address range to quieten one noisy backup server. What is the main risk?",
+      "options": [
+        {
+          "key": "A",
+          "text": "False positives",
+          "correct": false,
+          "rationale": "False positives are alerts for harmless activity; silencing the rule reduces them rather than raising them.",
+          "misconception": "Reads the change as making the rule more sensitive.",
+          "concept": "false-positive"
+        },
+        {
+          "key": "B",
+          "text": "Alert fatigue",
+          "correct": false,
+          "rationale": "Alert fatigue comes from too many alerts; silencing the rule lowers volume and so reduces it.",
+          "misconception": "Mixes up the problem being fixed with the risk created.",
+          "concept": "alert-fatigue"
+        },
+        {
+          "key": "C",
+          "text": "False negatives",
+          "correct": true,
+          "rationale": "Real attacks from any host in the range will no longer raise an alert, so detections are missed.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "D",
+          "text": "Duplicate alerts",
+          "correct": false,
+          "rationale": "Silencing a rule produces fewer alerts, not repeated ones.",
+          "misconception": "Confuses suppression with duplication.",
+          "concept": "alert-deduplication"
+        }
+      ],
+      "explanation": "Tuning should remove noise without removing detection. Silencing a rule for a whole range, instead of excluding the single known server, creates a blind spot where genuine attacks raise no alert: false negatives. A narrower exclusion keeps the rule active for every other host.",
+      "teaching_point": "Tune alerts narrowly: broad suppression trades noise for false negatives.",
+      "reinforcement_example": "A bank excludes one named scanner address from its port-scan rule, rather than the whole test network, so real scans from the rest of the network still raise alerts.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-048",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "multi",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "monitoring-infrastructure",
+      "stem": "An online bank wants to monitor its applications. Which TWO measures are application monitoring, as opposed to system or infrastructure monitoring? (Select TWO.)",
+      "select": 2,
+      "options": [
+        {
+          "key": "A",
+          "text": "Memory use on the database host",
+          "correct": false,
+          "rationale": "Memory on a host is system monitoring, which watches the machine rather than the software's behaviour.",
+          "misconception": "Treats host resource use as application behaviour.",
+          "concept": "system-monitoring"
+        },
+        {
+          "key": "B",
+          "text": "Failed sign-in attempts recorded by the mobile service",
+          "correct": true,
+          "rationale": "Sign-in failures are recorded by the application itself and show how it is being used or attacked.",
+          "concept": "monitoring-infrastructure"
+        },
+        {
+          "key": "C",
+          "text": "Packet loss on the data centre's core switches",
+          "correct": false,
+          "rationale": "Switches are shared network infrastructure, so this is infrastructure monitoring.",
+          "misconception": "Treats a network measure as an application measure.",
+          "concept": "infrastructure-monitoring"
+        },
+        {
+          "key": "D",
+          "text": "Missing operating system patches on the servers",
+          "correct": false,
+          "rationale": "Patch state belongs to the host, so this is system monitoring.",
+          "misconception": "Treats patch status as application behaviour.",
+          "concept": "system-monitoring"
+        },
+        {
+          "key": "E",
+          "text": "Error rates returned by the payments interface",
+          "correct": true,
+          "rationale": "Error rates show how the application is behaving for its users, which is application monitoring.",
+          "concept": "monitoring-infrastructure"
+        }
+      ],
+      "explanation": "Application monitoring watches how the software itself behaves: sign-in failures, transaction errors and response times. System monitoring covers the host, such as processor, memory, disk and patch state. Infrastructure monitoring covers shared network and platform components such as switches, firewalls and load balancers.",
+      "teaching_point": "Application monitoring watches software behaviour, system monitoring watches the host, and infrastructure monitoring watches shared network and platform components.",
+      "reinforcement_example": "A retailer alerts on checkout error rates (application), disk space on the order server (system) and packet loss on its core router (infrastructure).",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-049",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "siem",
+      "stem": "A retail group's SIEM (Security Information and Event Management) received these event counts from four of its 40 stores over the last seven days.\n\n| Store | Events received |\n|---|---|\n| Leeds | 48,210 |\n| Bristol | 51,044 |\n| Manchester | 0 |\n| Glasgow | 47,873 |\n\nThe Manchester store's firewall is working normally, its staff report no problems and no alert has fired. Which control would have exposed the gap soonest?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A threshold that raises an alert after ten failed logins in a row",
+          "correct": false,
+          "rationale": "A failed-login threshold detects password attacks that are logged; it cannot fire when no events arrive.",
+          "misconception": "Assumes a detection rule will fire when data is missing.",
+          "concept": "siem-alert-rule"
+        },
+        {
+          "key": "B",
+          "text": "A correlation rule joining firewall events and badge-reader events",
+          "correct": false,
+          "rationale": "Correlation joins events that do arrive; with nothing coming from the store there is nothing to join.",
+          "misconception": "Thinks correlation can detect missing data.",
+          "concept": "siem-correlation"
+        },
+        {
+          "key": "C",
+          "text": "A report listing the ten noisiest sources at each month end",
+          "correct": false,
+          "rationale": "A monthly report is too slow, and it ranks sources that are talking the most, the opposite of this problem.",
+          "misconception": "Confuses reporting on volume with monitoring for silence.",
+          "concept": "reporting"
+        },
+        {
+          "key": "D",
+          "text": "A health check that flags any source that goes quiet",
+          "correct": true,
+          "rationale": "A log-source health check expects regular events and alerts when a source goes quiet, which is exactly this failure.",
+          "concept": "siem"
+        }
+      ],
+      "explanation": "A SIEM (Security Information and Event Management) can only detect what it receives. A silent source may mean a broken forwarder, a changed firewall rule or an attacker who has stopped logging, and none of the detection rules will fire. A health check on each log source that alerts when events stop arriving closes that blind spot.",
+      "teaching_point": "Monitor the monitoring: alert when a log source goes quiet.",
+      "reinforcement_example": "A council's security team alerts whenever a server that normally sends events every minute has been silent for fifteen minutes.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-050",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "dlp",
+      "stem": "A law firm switches on a new DLP (Data Loss Prevention) policy that blocks matching emails from day one. Within hours it blocks legitimate emails to clients, and the partners demand it be turned off. The team does not yet know which regular traffic matches the rules. Which approach BEST gets the policy working without disruption?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Keep blocking and allow-list every client's email domain",
+          "correct": false,
+          "rationale": "An allow list removes the legitimate noise but also stops the policy catching real leaks to those domains, and the list is hard to keep complete.",
+          "misconception": "Treats an allow list as a substitute for reviewing what the policy actually flags.",
+          "concept": "dlp-allow-list"
+        },
+        {
+          "key": "B",
+          "text": "Run it in monitor-only mode, review what it flags, tune it, then enforce",
+          "correct": true,
+          "rationale": "Monitor-only mode records what the policy would have blocked without interrupting work, so false positives can be removed before enforcement.",
+          "concept": "dlp"
+        },
+        {
+          "key": "C",
+          "text": "Move the same rules to endpoint agents and keep blocking",
+          "correct": false,
+          "rationale": "Moving untested rules to endpoints changes where they run, not whether they are accurate.",
+          "misconception": "Thinks relocating the control fixes its accuracy.",
+          "concept": "endpoint-dlp"
+        },
+        {
+          "key": "D",
+          "text": "Narrow the rules to one keyword such as 'confidential' and keep blocking",
+          "correct": false,
+          "rationale": "A single keyword misses most sensitive data and still blocks any email that uses the word.",
+          "misconception": "Believes simpler rules are automatically more accurate.",
+          "concept": "dlp-keyword"
+        }
+      ],
+      "explanation": "New DLP (Data Loss Prevention) rules produce false positives until they are tuned against real traffic. Running in monitor-only (audit) mode logs what would have been blocked without stopping work, so the team can adjust patterns, exceptions and thresholds, then switch to enforcement. Broad allow lists, moving the rules or cutting them to one keyword do not show what the policy actually flags.",
+      "teaching_point": "Introduce DLP (Data Loss Prevention) in monitor-only mode, tune it on real traffic, then enforce.",
+      "reinforcement_example": "A hospital trust runs its patient-identifier rules in audit mode for a month, removes two noisy patterns, then turns on blocking.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-051",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "netflow",
+      "stem": "A manufacturer's NetFlow collector shows a finance workstation sending about 120 bytes to the same external address every 60 seconds, around the clock, for six days. No approved application uses that address. Which activity does this pattern BEST indicate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Command-and-control beaconing",
+          "correct": true,
+          "rationale": "Tiny, regular, long-running connections to one unapproved address are typical of malware checking in with its controller for instructions.",
+          "concept": "netflow"
+        },
+        {
+          "key": "B",
+          "text": "Bulk data exfiltration",
+          "correct": false,
+          "rationale": "Exfiltration would appear as large outbound volumes, not 120 bytes a minute.",
+          "misconception": "Assumes any unexpected outbound traffic is data theft.",
+          "concept": "data-exfiltration"
+        },
+        {
+          "key": "C",
+          "text": "Horizontal port scanning",
+          "correct": false,
+          "rationale": "A scan would show one host contacting many different addresses or ports, not one address repeatedly.",
+          "misconception": "Confuses repeated contact with one target for probing many targets.",
+          "concept": "port-scanning"
+        },
+        {
+          "key": "D",
+          "text": "Volumetric denial-of-service traffic",
+          "correct": false,
+          "rationale": "A flood would show very high packet or byte rates, not a trickle.",
+          "misconception": "Treats any abnormal traffic as an attack on availability.",
+          "concept": "denial-of-service"
+        }
+      ],
+      "explanation": "Flow records show who talked to whom, when and how much. A tiny, regular, long-running connection to one unapproved address is the signature of beaconing: malware checking in with its controller. Exfiltration would show large outbound volumes, scanning would show many different destinations, and a denial-of-service flood would show very high rates.",
+      "teaching_point": "Small, regular, long-lived flows to one rare external address suggest beaconing.",
+      "reinforcement_example": "A school's flow data shows a classroom computer contacting one overseas address every five minutes all night, which the team traces to a remote access tool.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-052",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "scap",
+      "stem": "A manufacturer takes a published consensus hardening guide, removes two settings that break its machine-control software, adds a stricter password rule, and applies the result to every new server build. A SCAP (Security Content Automation Protocol) scanner then checks each server against it. What is the tailored result called?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A published benchmark",
+          "correct": false,
+          "rationale": "A benchmark is the generic published guide the manufacturer started from; tailoring it produces the organisation's own baseline.",
+          "misconception": "Confuses the starting point with the tailored result.",
+          "concept": "benchmark"
+        },
+        {
+          "key": "B",
+          "text": "A vulnerability feed",
+          "correct": false,
+          "rationale": "A vulnerability feed lists known flaws; it is not a set of required settings.",
+          "misconception": "Thinks any list that a scanner uses is a settings standard.",
+          "concept": "vulnerability-scanner"
+        },
+        {
+          "key": "C",
+          "text": "A configuration baseline",
+          "correct": true,
+          "rationale": "The tailored set of settings that an organisation enforces and audits is its configuration baseline, and a SCAP (Security Content Automation Protocol) scanner can check against it.",
+          "concept": "scap"
+        },
+        {
+          "key": "D",
+          "text": "An incident playbook",
+          "correct": false,
+          "rationale": "A playbook lists steps for responding to an incident, not required settings.",
+          "misconception": "Mixes up a response procedure with a configuration standard.",
+          "concept": "incident-playbook"
+        }
+      ],
+      "explanation": "A benchmark is a consensus guide to secure settings, such as those published by the Center for Internet Security. An organisation adapts it to its own systems and risk, and the adapted set that it enforces and audits is its configuration baseline. SCAP (Security Content Automation Protocol) content lets scanners check systems against that baseline automatically.",
+      "teaching_point": "A benchmark is the published starting point, and the tailored settings an organisation enforces are its baseline.",
+      "reinforcement_example": "A university takes a vendor hardening guide for its Linux servers, relaxes one setting that breaks a research tool, and audits every server against the result.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-053",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "best",
+      "difficulty": 3,
+      "concept": "log-aggregation",
+      "stem": "A hospital trust forwards switch logs to its SIEM (Security Information and Event Management) over UDP (User Datagram Protocol). The counts for one switch are shown below.\n\n| Period | Events logged on the switch | Events received by the SIEM |\n|---|---|---|\n| 03:00 to 03:05 | 311 | 311 |\n| 09:00 to 09:05 | 4,812 | 3,150 |\n\nNeither the switch nor the SIEM reports an error. Which change BEST fixes this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Normalise events into one format before they are forwarded",
+          "correct": false,
+          "rationale": "Normalisation converts events to a common format; it does not stop events being dropped in transit.",
+          "misconception": "Confuses formatting with reliable delivery.",
+          "concept": "siem"
+        },
+        {
+          "key": "B",
+          "text": "Archive older events to cheaper storage sooner than before",
+          "correct": false,
+          "rationale": "Archiving affects where old events are kept and has no effect on whether new events arrive.",
+          "misconception": "Thinks storage tiering affects collection.",
+          "concept": "archiving"
+        },
+        {
+          "key": "C",
+          "text": "Raise the switches' logging level to the most detailed setting available",
+          "correct": false,
+          "rationale": "More detail creates more traffic, which makes loss on a busy path worse.",
+          "misconception": "Assumes more logging means more reliable logging.",
+          "concept": "logging-level"
+        },
+        {
+          "key": "D",
+          "text": "Switch the transport to TCP with TLS (Transport Layer Security)",
+          "correct": true,
+          "rationale": "UDP (User Datagram Protocol) gives no acknowledgement or retransmission, so events are lost silently when the path is busy; TCP retransmits lost data and TLS (Transport Layer Security) also protects the logs in transit.",
+          "concept": "log-aggregation"
+        }
+      ],
+      "explanation": "Syslog over UDP (User Datagram Protocol) is connectionless, so a sender cannot tell that a datagram was lost, and events disappear without any error when switches or links are busy. Forwarding over TCP provides acknowledgement and retransmission, and wrapping it in TLS (Transport Layer Security) also protects the logs in transit. Normalising, archiving or increasing detail do not change how events travel.",
+      "teaching_point": "Use reliable, encrypted transport such as TCP with TLS (Transport Layer Security) for log forwarding when events must not be lost.",
+      "reinforcement_example": "A retailer moves its firewall syslog feed from UDP (User Datagram Protocol) to TCP with TLS (Transport Layer Security) after finding gaps in the central events during its busiest trading hours.",
+      "mock_only": true
+    },
+    {
+      "id": "4.4-pbq04",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities",
+        "4.4.tools"
+      ],
+      "type": "pbq_log",
+      "style": "pbq",
+      "difficulty": 3,
+      "concept": "network-flow-analysis",
+      "stem": "An architecture practice exports flow records from its edge router for the night of 9 to 10 November. The nightly cloud backup runs from the backup server 10.12.3.5 to its provider at 198.51.100.20 between 01:00 and 03:00, and is expected. Click the lines that show the suspicious activity, then answer the questions.",
+      "log_source": "Edge router flow records (NetFlow style export)",
+      "log": [
+        "2026-11-09 17:42:10 10.12.6.40 -> 192.0.2.80 tcp/443 out=2MB in=14MB dur=311s",
+        "2026-11-09 18:05:31 10.12.4.15 -> 10.12.1.10 tcp/445 out=3MB in=250MB dur=900s",
+        "2026-11-10 01:00:04 10.12.3.5 -> 198.51.100.20 tcp/443 out=1900MB in=41MB dur=2210s",
+        "2026-11-10 01:48:02 10.12.6.40 -> 203.0.113.77 tcp/8443 out=1KB in=1KB dur=2s",
+        "2026-11-10 01:58:03 10.12.6.40 -> 203.0.113.77 tcp/8443 out=1KB in=1KB dur=2s",
+        "2026-11-10 02:05:44 10.12.2.8 -> 10.12.1.53 udp/53 out=1KB in=2KB dur=1s",
+        "2026-11-10 02:08:03 10.12.6.40 -> 203.0.113.77 tcp/8443 out=1200MB in=2MB dur=1405s",
+        "2026-11-10 02:34:40 10.12.6.40 -> 203.0.113.77 tcp/8443 out=2800MB in=3MB dur=3120s",
+        "2026-11-10 03:27:18 10.12.6.40 -> 203.0.113.77 tcp/8443 out=900MB in=1MB dur=1060s",
+        "2026-11-10 07:55:20 10.12.6.22 -> 192.0.2.80 tcp/443 out=4MB in=22MB dur=640s"
+      ],
+      "flag_lines": [
+        6,
+        7,
+        8
+      ],
+      "optional_lines": [
+        3,
+        4
+      ],
+      "fields": [
+        {
+          "prompt": "What activity do the flagged lines show?",
+          "options": [
+            "Data exfiltration from a workstation to an unfamiliar external host",
+            "A denial of service flood against the practice",
+            "A port scan of the internal network",
+            "The scheduled cloud backup running late",
+            "Normal file sharing between colleagues"
+          ],
+          "answer": "Data exfiltration from a workstation to an unfamiliar external host",
+          "rationale": "One workstation sends about 4.9 gigabytes out and receives almost nothing, to a single external address that is not an approved service, in the middle of the night.",
+          "misconceptions": {
+            "A denial of service flood against the practice": "A flood would show many sources sending traffic in towards the practice. These flows leave the network from one host.",
+            "A port scan of the internal network": "A scan shows one source touching many ports or hosts with tiny flows. These are three very large flows to one port.",
+            "The scheduled cloud backup running late": "The backup comes from 10.12.3.5 and goes to 198.51.100.20. The flagged flows come from a workstation and go to a different address.",
+            "Normal file sharing between colleagues": "File sharing stays on internal addresses, such as the tcp/445 flow earlier in the evening, and does not leave for an external host."
+          }
+        },
+        {
+          "prompt": "Which feature BEST separates the flagged flows from the expected backup?",
+          "options": [
+            "A workstation sending bulk data to an address no approved service uses",
+            "Gigabytes of data sent out overnight",
+            "Traffic leaving over TCP (Transmission Control Protocol)",
+            "Far more data sent out than received",
+            "Encrypted traffic on a port above 1024"
+          ],
+          "answer": "A workstation sending bulk data to an address no approved service uses",
+          "rationale": "The backup is also large, outbound, overnight and one-directional, so those features alone separate nothing. What differs is who sent it and where it went: a workstation to an unknown destination, rather than the backup server to its provider.",
+          "misconceptions": {
+            "Gigabytes of data sent out overnight": "The backup does exactly this, so volume and timing alone would flag the backup as well.",
+            "Traffic leaving over TCP (Transmission Control Protocol)": "Almost all web and backup traffic uses TCP (Transmission Control Protocol), including the expected backup.",
+            "Far more data sent out than received": "The backup also sends far more than it receives, so the ratio does not separate them.",
+            "Encrypted traffic on a port above 1024": "Port 8443 is a common alternative web port. An unusual port may add suspicion, but it is the source and destination that identify the activity."
+          }
+        },
+        {
+          "prompt": "Which monitoring activity would have raised this automatically?",
+          "options": [
+            "Alerting on outbound volume per host against a baseline",
+            "Archiving flow records for seven years",
+            "Weekly vulnerability scanning of workstations",
+            "A monthly summary report of traffic by protocol",
+            "Daily antivirus signature updates"
+          ],
+          "answer": "Alerting on outbound volume per host against a baseline",
+          "rationale": "A workstation that normally sends a few megabytes a day and suddenly sends gigabytes is exactly what a per-host baseline alert detects while it is happening.",
+          "misconceptions": {
+            "Archiving flow records for seven years": "Archiving keeps evidence for later. It does not tell anyone the transfer is happening.",
+            "Weekly vulnerability scanning of workstations": "Scanning looks for weaknesses in the host, not for unusual traffic leaving it.",
+            "A monthly summary report of traffic by protocol": "A monthly report would show the transfer weeks too late, and protocol totals would hide one host's behaviour.",
+            "Daily antivirus signature updates": "Updating signatures helps detect known malware files. It says nothing about the volume of data leaving a host."
+          }
+        }
+      ],
+      "explanation": "Lines 7, 8 and 9 are three very large outbound flows from workstation 10.12.6.40 to 203.0.113.77 on port 8443, receiving almost nothing back. The backup server's large overnight flow to its known provider is the expected comparison: it shares the volume, direction and timing, so only the source and destination separate the two. The two small flows to the same address earlier in the night look like a check-in before the transfer, and they are arguable on their own, so they are not scored. The alert that should have fired is a per-host baseline on outbound volume.",
+      "teaching_point": "Flow records show who talked to whom and how much. Judge a large transfer by its source, destination and the host's normal behaviour, not by volume or time of day alone.",
+      "reinforcement_example": "A solicitors' firm sees its print server send 3 gigabytes to an unknown address at 03:00. Flow alerting based on a baseline for that server catches it within minutes.",
+      "refs": [
+        "official:4.4"
+      ],
+      "mock_only": true
+    },
+    {
+      "id": "4.4-054",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.activities"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 2,
+      "concept": "alert-tuning",
+      "stem": "A SOC (Security Operations Centre) refines rule thresholds and exclusions so that fewer harmless events raise alarms. Which activity is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Alerting",
+          "correct": false,
+          "rationale": "Alerting sends the notification when a condition is met; it does not change the conditions.",
+          "misconception": "Thinks adjusting the rules is the same as generating the notifications.",
+          "concept": "alerting"
+        },
+        {
+          "key": "B",
+          "text": "Quarantine",
+          "correct": false,
+          "rationale": "Quarantine isolates a suspect file or host after an alert has been judged to matter.",
+          "misconception": "Treats an incident response action as a rule maintenance task.",
+          "concept": "quarantine"
+        },
+        {
+          "key": "C",
+          "text": "Alert tuning",
+          "correct": true,
+          "rationale": "Alert tuning adjusts thresholds, exclusions and rule logic so that harmless activity stops raising alarms while real threats still do.",
+          "concept": "alert-tuning"
+        },
+        {
+          "key": "D",
+          "text": "Archiving",
+          "correct": false,
+          "rationale": "Archiving moves older logs to long-term storage; it does not change which events raise alarms.",
+          "misconception": "Associates reducing noise with storing less-used data elsewhere.",
+          "concept": "archiving"
+        }
+      ],
+      "explanation": "Alert tuning adjusts thresholds, exclusions and rule logic so that harmless activity stops raising alarms while real threats still do. Alerting only sends the notification, quarantine isolates a suspect file or host, and archiving moves older logs to long-term storage.",
+      "teaching_point": "Alert tuning reduces false positives by refining the rules that generate alerts, without switching detection off.",
+      "reinforcement_example": "A hospital raises the failed-login threshold for its ward kiosk accounts and excludes the vulnerability scanner's address, cutting daily alerts from 900 to 120.",
+      "refs": [
+        "official:4.4"
+      ]
+    },
+    {
+      "id": "4.4-055",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "scenario",
+      "difficulty": 3,
+      "concept": "dlp",
+      "stem": "Sensitive files must be stopped from leaving through web uploads from unmanaged devices on the office network. Where should DLP (Data Loss Prevention) inspection happen?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Network egress point",
+          "correct": true,
+          "rationale": "Inspecting at the point where traffic leaves the network covers web uploads from any device, including ones that cannot run an agent.",
+          "concept": "network-dlp"
+        },
+        {
+          "key": "B",
+          "text": "Endpoint agent",
+          "correct": false,
+          "rationale": "An endpoint agent has to be installed on the device, and the scenario says the devices are unmanaged.",
+          "misconception": "Overlooks that agents cannot be deployed to devices the organisation does not manage.",
+          "concept": "endpoint-dlp"
+        },
+        {
+          "key": "C",
+          "text": "Cloud provider connector",
+          "correct": false,
+          "rationale": "A connector to a cloud service inspects data held in that sanctioned service, not arbitrary web uploads to other sites.",
+          "misconception": "Assumes a connector to one cloud service can see all web traffic.",
+          "concept": "cloud-api-dlp"
+        },
+        {
+          "key": "D",
+          "text": "Email gateway",
+          "correct": false,
+          "rationale": "An email gateway inspects email only, so web uploads pass it by.",
+          "misconception": "Applies the channel it knows best, email, to every route data can leave by.",
+          "concept": "email-gateway"
+        }
+      ],
+      "explanation": "Web uploads from unmanaged devices cannot be inspected by an endpoint agent, so DLP (Data Loss Prevention) inspection has to sit where the traffic leaves the network, at the egress point. Inspecting encrypted uploads there needs TLS (Transport Layer Security) inspection. A cloud connector covers data held in sanctioned cloud services, and an email gateway covers only email.",
+      "teaching_point": "Network DLP (Data Loss Prevention) inspects traffic at the egress point, which covers devices that cannot run an endpoint agent.",
+      "reinforcement_example": "A solicitors' practice lets visitors use guest Wi-Fi and inspects outbound uploads at its internet gateway for client reference numbers.",
+      "refs": [
+        "official:4.4"
+      ]
+    },
+    {
+      "id": "4.4-056",
+      "objective_id": "4.4",
+      "topics": [
+        "4.4.tools"
+      ],
+      "type": "single",
+      "style": "comparison",
+      "difficulty": 3,
+      "concept": "antivirus",
+      "stem": "Which antivirus technique inspects a file's code characteristics, such as suspicious instructions, before it runs, without needing a signature?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Signature matching",
+          "correct": false,
+          "rationale": "Signature matching needs a known pattern, and the scenario says no signature is needed.",
+          "misconception": "Assumes antivirus can only recognise malware it has already catalogued.",
+          "concept": "signature-matching"
+        },
+        {
+          "key": "B",
+          "text": "Heuristic analysis",
+          "correct": true,
+          "rationale": "Heuristic analysis judges a file by characteristics such as suspicious instructions or structure, so it can flag new malware that has no signature yet.",
+          "concept": "heuristic-analysis"
+        },
+        {
+          "key": "C",
+          "text": "Behavioural analysis",
+          "correct": false,
+          "rationale": "Behavioural analysis watches what a program does while it is running, not before it runs.",
+          "misconception": "Confuses judging a file's code with watching its runtime actions.",
+          "concept": "behavioural-analysis"
+        },
+        {
+          "key": "D",
+          "text": "Sandbox detonation",
+          "correct": false,
+          "rationale": "Sandbox detonation runs the file in an isolated environment, so it does execute the file.",
+          "misconception": "Treats running a file in isolation as inspection before it runs.",
+          "concept": "sandbox-detonation"
+        }
+      ],
+      "explanation": "Heuristic analysis judges a file by its characteristics, such as suspicious instructions or structure, so it can flag new malware that has no signature yet. Signature matching needs a known pattern, behavioural analysis watches what a program does while it runs, and sandbox detonation runs the file in an isolated environment.",
+      "teaching_point": "Heuristic analysis flags files by suspicious characteristics before they run; behavioural analysis watches them while they run.",
+      "reinforcement_example": "A design agency's endpoint protection blocks a freshly packed attachment because its code structure resembles known ransomware loaders, though no signature exists yet.",
+      "refs": [
+        "official:4.4"
+      ]
     }
   ]
 }
